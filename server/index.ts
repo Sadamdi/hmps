@@ -3,13 +3,11 @@ import { registerRoutes } from "./routes";
 import { setupVite, serveStatic, log } from "./vite";
 import { connectDB } from '../db/models';
 
-// Set ke 'true' jika Anda tidak memiliki PostgreSQL dan ingin menggunakan PostgreSQL
-// Anda juga bisa menambahkan DISABLE_DATABASE=true di file .env
-if (!process.env.DISABLE_DATABASE) {
-  // Jika tidak ada PostgreSQL lokal dan tidak ada PostgreSQL URI, 
-  // otomatis menggunakan PostgreSQL
-  process.env.DISABLE_DATABASE = 'true';
-}
+// Set PostgreSQL URI yang Anda berikan
+process.env.DATABASE_URL = 'postgres://USER:PASSWORD@recipesdb.pjmdt.database.net/?retryWrites=true&w=majority&appName=recipesDB';
+
+// Karena kita menggunakan PostgreSQL, pastikan DISABLE_DATABASE dinonaktifkan
+process.env.DISABLE_DATABASE = 'false';
 
 const app = express();
 app.use(express.json());
