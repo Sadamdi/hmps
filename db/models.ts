@@ -1,0 +1,138 @@
+import odm from './pg';
+
+// Konek ke PostgreSQL
+const connectDB = async () => {
+  try {
+    // Untuk produksi, gunakan database cloud
+    // Contoh URI: postgres://username:password@cluster.database.net/hmti_informatika
+    const DATABASE_URL = process.env.DATABASE_URL || 'postgres://hmps@127.0.0.1:5432/postgres/hmti_informatika';
+    
+    console.log('Connecting to PostgreSQL...');
+    
+    // Tambahkan opsi untuk mencegah timeout koneksi
+    await odm.connect(DATABASE_URL, {
+      serverSelectionTimeoutMS: 5000, // 5 detik
+      connectTimeoutMS: 10000, // 10 detik
+    });
+    
+    console.log('PostgreSQL connected successfully');
+  } catch (error) {
+    console.error('PostgreSQL connection error:', error);
+    console.error(`
+    PETUNJUK: 
+    
+    Untuk menggunakan PostgreSQL, Anda memerlukan koneksi PostgreSQL yang aktif.
+    
+    1. Untuk pengguna Windows lokal:
+       - Instal PostgreSQL dari https://www.database.com/try/download/community
+       - Mulai layanan PostgreSQL
+       - Gunakan URI: postgres://hmps@127.0.0.1:5432/postgres/hmti_informatika
+    
+    2. Untuk pengguna database cloud (direkomendasikan):
+       - Daftar di https://www.database.com/cloud/atlas
+       - Buat cluster gratis
+       - Gunakan URI connection string dari database cloud
+       - Contoh: postgres://username:password@cluster.database.net/hmti_informatika
+    
+    Tambahkan DATABASE_URL ke file .env Anda.
+    `);
+    
+    // Coba gunakan PostgreSQL sebagai fallback
+    console.log('Coba menggunakan PostgreSQL sebagai fallback');
+    process.exit(1);
+  }
+};
+
+// Model User
+const userSchema = new odm.Schema({
+  username: { type: String, required: true, unique: true },
+  password: { type: String, required: true },
+  name: { type: String, required: true },
+  email: { type: String, required: true },
+  role: { 
+    type: String, 
+    enum: ['owner', 'admin', 'chair', 'vice_chair', 'division_head'], 
+    default: 'division_head' 
+  },
+  division: { type: String, default: '' },
+  lastLogin: { type: Date, default: Date.now },
+  createdAt: { type: Date, default: Date.now },
+  updatedAt: { type: Date, default: Date.now }
+});
+
+// Model Article
+const articleSchema = new odm.Schema({
+  title: { type: String, required: true },
+  excerpt: { type: String, required: true },
+  content: { type: String, required: true },
+  image: { type: String, required: true },
+  published: { type: Boolean, default: false },
+  authorId: { 
+    type: odm.Schema.Types.ObjectId, 
+    ref: 'User',
+    required: true 
+  },
+  author: { type: String, required: true },
+  createdAt: { type: Date, default: Date.now },
+  updatedAt: { type: Date, default: Date.now }
+});
+
+// Model Library
+const librarySchema = new odm.Schema({
+  title: { type: String, required: true },
+  description: { type: String, required: true },
+  fullDescription: { type: String, required: true },
+  images: [{ type: String }],
+  type: { type: String, enum: ['photo', 'video'], default: 'photo' },
+  authorId: { 
+    type: odm.Schema.Types.ObjectId, 
+    ref: 'User',
+    required: true 
+  },
+  createdAt: { type: Date, default: Date.now },
+  updatedAt: { type: Date, default: Date.now }
+});
+
+// Model Organization
+const organizationSchema = new odm.Schema({
+  name: { type: String, required: true },
+  position: { type: String, required: true },
+  period: { type: String, required: true },
+  imageUrl: { type: String, required: true },
+  createdAt: { type: Date, default: Date.now },
+  updatedAt: { type: Date, default: Date.now }
+});
+
+// Model Settings
+const settingsSchema = new odm.Schema({
+  siteName: { type: String, default: 'HMTI UIN Malang' },
+  siteTagline: { type: String, default: 'Salam Satu Saudara Informatika' },
+  siteDescription: { type: String, default: 'Himpunan Mahasiswa Teknik Informatika UIN Maulana Malik Ibrahim Malang' },
+  contactEmail: { type: String, default: 'hmti@uin-malang.ac.id' },
+  address: { type: String, default: 'Gedung Fakultas Sains dan Teknologi UIN Malang, Jl. Gajayana No.50, Malang' },
+  enableRegistration: { type: Boolean, default: false },
+  maintenanceMode: { type: Boolean, default: false },
+  footerText: { type: String, default: '© 2023 Himpunan Mahasiswa Teknik Informatika UIN Malang. All rights reserved.' },
+  socialLinks: {
+    facebook: { type: String, default: 'https://facebook.com/hmtiuinmalang' },
+    twitter: { type: String, default: 'https://twitter.com/hmtiuinmalang' },
+    instagram: { type: String, default: 'https://instagram.com/hmtiuinmalang' },
+    youtube: { type: String, default: 'https://youtube.com/channel/hmtiuinmalang' }
+  }
+});
+
+// Create models
+const User = odm.models.User || odm.model('User', userSchema);
+const Article = odm.models.Article || odm.model('Article', articleSchema);
+const Library = odm.models.Library || odm.model('Library', librarySchema);
+const Organization = odm.models.Organization || odm.model('Organization', organizationSchema);
+const Settings = odm.models.Settings || odm.model('Settings', settingsSchema);
+
+export {
+  connectDB,
+  User,
+  Article,
+  Library,
+  Organization,
+  Settings
+};
