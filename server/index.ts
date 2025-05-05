@@ -3,6 +3,14 @@ import { registerRoutes } from "./routes";
 import { setupVite, serveStatic, log } from "./vite";
 import { connectDB } from '../db/models';
 
+// Set ke 'true' jika Anda tidak memiliki PostgreSQL dan ingin menggunakan PostgreSQL
+// Anda juga bisa menambahkan DISABLE_DATABASE=true di file .env
+if (!process.env.DISABLE_DATABASE) {
+  // Jika tidak ada PostgreSQL lokal dan tidak ada PostgreSQL URI, 
+  // otomatis menggunakan PostgreSQL
+  process.env.DISABLE_DATABASE = 'true';
+}
+
 const app = express();
 app.use(express.json());
 app.use(express.urlencoded({ extended: false }));
@@ -41,9 +49,10 @@ app.use((req, res, next) => {
   // Connect to PostgreSQL
   try {
     await connectDB();
-    console.log('PostgreSQL connected successfully');
+    // Nota: connectDB sekarang mengembalikan false jika gagal, tapi tidak melempar error
+    // karena kita mau fallback ke PostgreSQL
   } catch (error) {
-    console.error('PostgreSQL connection error:', error);
+    console.error('Error saat inisialisasi database:', error);
     process.exit(1);
   }
     

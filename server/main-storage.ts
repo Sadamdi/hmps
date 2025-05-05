@@ -1,4 +1,5 @@
-import { User, Article, Library, Organization, Settings } from '../db/models';
+import { User, Article, Library, Organization, Settings, usePostgreSQL } from '../db/models';
+import { storage } from './storage'; // Import PostgreSQL storage
 import { hashPassword } from './auth';
 import odm from '../db/pg';
 
@@ -265,8 +266,8 @@ async function resetSettings(): Promise<any> {
   return await defaultSettings.save();
 }
 
-// Export all storage functions
-export const mainStorage = {
+// Define PostgreSQL-specific storage functions
+const baseStorage = {
   // User functions
   getAllUsers,
   getUserById,
@@ -309,3 +310,39 @@ export const mainStorage = {
   updateSettings,
   resetSettings
 };
+
+// Create dynamic proxy to use either PostgreSQL (preferred) or PostgreSQL (fallback)
+export const mainStorage = new Proxy({} as typeof baseStorage, {
+  get: function(target, prop) {
+    // Jika PostgreSQL aktif, gunakan PostgreSQL storage
+    if (usePostgreSQL) {
+      return (baseStorage as any)[prop];
+    } 
+    // Jika PostgreSQL tidak aktif, gunakan PostgreSQL storage sebagai fallback
+    else {
+      // Konversi ObjectId string (jika diperlukan)
+      const pgFunction = (storage as any)[prop];
+      
+      if (typeof pgFunction === 'function') {
+        return function(...args: any[]) {
+          console.log(`Using PostgreSQL fallback for: ${String(prop)}`);
+          // Untuk fungsi yang menerima ID, konversi string ID ke angka
+          if (String(prop).includes('ById') && args[0] && typeof args[0] === 'string') {
+            // Coba konversi ObjectId ke angka integer untuk PostgreSQL
+            try {
+              const numId = parseInt(args[0].toString(), 10);
+              if (!isNaN(numId)) {
+                args[0] = numId;
+              }
+            } catch (e) {
+              console.error(`Error converting ID: ${args[0]}`, e);
+            }
+          }
+          return pgFunction(...args);
+        };
+      } else {
+        return pgFunction;
+      }
+    }
+  }
+});

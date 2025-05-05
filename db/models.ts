@@ -1,8 +1,18 @@
 import odm from './pg';
 
+// Variabel untuk mengontrol mode database
+export let usePostgreSQL = true;
+
 // Konek ke PostgreSQL
 const connectDB = async () => {
   try {
+    // Jika DISABLE_DATABASE=true, langsung biarkan fallback ke PostgreSQL
+    if (process.env.DISABLE_DATABASE === 'true') {
+      console.log('PostgreSQL disabled by configuration. Using PostgreSQL instead.');
+      usePostgreSQL = false;
+      return false;
+    }
+    
     // Untuk produksi, gunakan database cloud
     // Contoh URI: postgres://username:password@cluster.database.net/hmti_informatika
     const DATABASE_URL = process.env.DATABASE_URL || 'postgres://hmps@127.0.0.1:5432/postgres/hmti_informatika';
@@ -16,6 +26,8 @@ const connectDB = async () => {
     });
     
     console.log('PostgreSQL connected successfully');
+    usePostgreSQL = true;
+    return true;
   } catch (error) {
     console.error('PostgreSQL connection error:', error);
     console.error(`
@@ -34,12 +46,13 @@ const connectDB = async () => {
        - Gunakan URI connection string dari database cloud
        - Contoh: postgres://username:password@cluster.database.net/hmti_informatika
     
-    Tambahkan DATABASE_URL ke file .env Anda.
+    Tambahkan DATABASE_URL ke file .env Anda atau DISABLE_DATABASE=true untuk menggunakan PostgreSQL.
     `);
     
-    // Coba gunakan PostgreSQL sebagai fallback
-    console.log('Coba menggunakan PostgreSQL sebagai fallback');
-    process.exit(1);
+    // Set mode database ke PostgreSQL
+    console.log('Menggunakan PostgreSQL sebagai fallback');
+    usePostgreSQL = false;
+    return false;
   }
 };
 
