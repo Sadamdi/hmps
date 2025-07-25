@@ -5,6 +5,9 @@ import { registerRoutes } from './routes';
 import { ChatService } from './services/chat-service';
 import { log, serveStatic, setupVite } from './vite';
 
+// Import models to ensure they are registered
+import './models/activity';
+
 // Set PostgreSQL URI yang Anda berikan
 process.env.DATABASE_URL =
 	'postgres://USER:PASSWORD@recipesdb.pjmdt.database.net/?retryWrites=true&w=majority&appName=recipesDB';
