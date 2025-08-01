@@ -1,7 +1,7 @@
 import odm from './pg';
 
 // Variabel untuk mengontrol mode database
-export let usePostgreSQL = true;
+let usePostgreSQL = true;
 
 // Konek ke PostgreSQL
 const connectDB = async () => {
@@ -218,6 +218,19 @@ const settingsSchema = new odm.Schema({
 	},
 });
 
+// Position Schema - untuk mengelola position per tahun
+const positionSchema = new odm.Schema({
+	period: { type: String, required: true },
+	positions: [
+		{
+			name: { type: String, required: true },
+			order: { type: Number, required: true },
+		},
+	],
+	createdAt: { type: Date, default: Date.now },
+	updatedAt: { type: Date, default: Date.now },
+});
+
 // Create models
 const User = odm.models.User || odm.model('User', userSchema);
 const Article =
@@ -230,4 +243,8 @@ const Organization =
 const Settings =
 	odm.models.Settings || odm.model('Settings', settingsSchema);
 
-export { Article, Library, Organization, Settings, User, connectDB };
+// Create Position model
+export const Position =
+	odm.models.Position || odm.model('Position', positionSchema);
+
+export { Article, connectDB, Library, Organization, Settings, User, usePostgreSQL };
