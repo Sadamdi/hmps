@@ -1,20 +1,8 @@
 import odm from './pg';
 
-// Variabel untuk mengontrol mode database
-let usePostgreSQL = true;
-
 // Konek ke PostgreSQL
 const connectDB = async () => {
 	try {
-		// Jika DISABLE_DATABASE=true, langsung biarkan fallback ke PostgreSQL
-		if (process.env.DISABLE_DATABASE === 'true') {
-			console.log(
-				'PostgreSQL disabled by configuration. Using PostgreSQL instead.'
-			);
-			usePostgreSQL = false;
-			return false;
-		}
-
 		// Untuk produksi, gunakan database cloud
 		// Contoh URI: postgres://username:password@cluster.database.net/hmti_informatika
 		const DATABASE_URL = process.env.DATABASE_URL;
@@ -32,7 +20,6 @@ const connectDB = async () => {
 		});
 
 		console.log('Connected to PostgreSQL');
-		usePostgreSQL = true;
 		return true;
 	} catch (error) {
 		console.error('PostgreSQL connection error:', error);
@@ -52,13 +39,10 @@ const connectDB = async () => {
        - Gunakan URI connection string dari database cloud
        - Contoh: postgres://username:password@cluster.database.net/hmti_informatika
     
-    Tambahkan DATABASE_URL ke file .env Anda atau DISABLE_DATABASE=true untuk menggunakan PostgreSQL.
+    Tambahkan DATABASE_URL ke file .env Anda.
     `);
 
-		// Set mode database ke PostgreSQL
-		console.log('Menggunakan PostgreSQL sebagai fallback');
-		usePostgreSQL = false;
-		return false;
+		throw error; // Re-throw error instead of falling back to PostgreSQL
 	}
 };
 
@@ -134,6 +118,7 @@ const settingsSchema = new odm.Schema({
 		default:
 			'Himpunan Mahasiswa Teknik Informatika UIN Maulana Malik Ibrahim Malang',
 	},
+	navbarBrand: { type: String, default: 'HMTI' },
 	aboutUs: { type: String, default: '' },
 	visionMission: { type: String, default: '' },
 	contactEmail: { type: String, default: 'hmti@uin-malang.ac.id' },
@@ -247,4 +232,5 @@ const Settings =
 export const Position =
 	odm.models.Position || odm.model('Position', positionSchema);
 
-export { Article, connectDB, Library, Organization, Settings, User, usePostgreSQL };
+export { Article, connectDB, Library, Organization, Settings, User };
+
