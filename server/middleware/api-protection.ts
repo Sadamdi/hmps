@@ -100,7 +100,13 @@ export const apiProtectionMiddleware = (
 		referer.includes('https://203.0.113.30') ||
 		origin.includes('https://203.0.113.30') ||
 		referer.includes('http://203.0.113.30') ||
-		origin.includes('http://203.0.113.30');
+		origin.includes('http://203.0.113.30') ||
+		referer.includes('himatif-encoder.com') ||
+		origin.includes('himatif-encoder.com') ||
+		referer.includes('https://himatif-encoder.com') ||
+		origin.includes('https://himatif-encoder.com') ||
+		referer.includes('www.himatif-encoder.com') ||
+		origin.includes('www.himatif-encoder.com');
 
 	// Cek apakah ada authentication header atau session
 	const hasAuth =
