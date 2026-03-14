@@ -117,6 +117,7 @@ const articleSchema = new odm.Schema({
 	gdriveFileId: { type: String, default: '' },
 	tags: [{ type: String }], // Array of tags
 	published: { type: Boolean, default: false },
+	viewCount: { type: Number, default: 0 },
 	authorId: {
 		type: odm.Schema.Types.ObjectId,
 		ref: 'User',
