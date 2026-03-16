@@ -598,6 +598,7 @@ const eventSchema = new odm.Schema(
 			},
 		],
 		published: { type: Boolean, default: false },
+		viewCount: { type: Number, default: 0 },
 		createdBy: {
 			type: odm.Schema.Types.ObjectId,
 			ref: 'User',
