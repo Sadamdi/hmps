@@ -650,6 +650,22 @@ const homeImagesSchema = new odm.Schema(
 	{ timestamps: true },
 );
 
+// Model OtpChallenge — reusable OTP verification
+const otpChallengeSchema = new odm.Schema({
+	purpose: { type: String, required: true },
+	email: { type: String, required: true },
+	userId: { type: odm.Schema.Types.ObjectId, ref: 'User', default: null },
+	codeHash: { type: String, required: true },
+	attempts: { type: Number, default: 0 },
+	maxAttempts: { type: Number, default: 5 },
+	consumedAt: { type: Date, default: null },
+	expiresAt: { type: Date, required: true },
+	createdAt: { type: Date, default: Date.now },
+});
+
+otpChallengeSchema.index({ expiresAt: 1 }, { expireAfterSeconds: 0 });
+otpChallengeSchema.index({ email: 1, purpose: 1, createdAt: -1 });
+
 // Create models
 const EventYear =
 	odm.models.EventYear || odm.model('EventYear', eventYearSchema);
@@ -672,6 +688,8 @@ const Permission =
 	odm.models.Permission || odm.model('Permission', permissionSchema);
 const Session =
 	odm.models.Session || odm.model('Session', sessionSchema);
+const OtpChallenge =
+	odm.models.OtpChallenge || odm.model('OtpChallenge', otpChallengeSchema);
 
 // Create Position model
 export const Position =
@@ -688,6 +706,7 @@ export {
 	HomeImages,
 	Library,
 	Organization,
+	OtpChallenge,
 	Permission,
 	Role,
 	Session,
