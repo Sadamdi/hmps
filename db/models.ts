@@ -106,7 +106,7 @@ const permissionSchema = new odm.Schema({
 	createdAt: { type: Date, default: Date.now },
 });
 
-// Model Berita (formerly Article)
+// Model Berita
 const beritaSchema = new odm.Schema({
 	title: { type: String, required: true },
 	slug: { type: String, required: true, unique: true }, // SEO-friendly URL
@@ -680,8 +680,6 @@ const HomeImages =
 const User = odm.models.User || odm.model('User', userSchema);
 const Berita =
 	odm.models.Berita || odm.model('Berita', beritaSchema, 'berita');
-/** @deprecated Use Berita directly */
-const Article = Berita;
 const Library =
 	odm.models.Library || odm.model('Library', librarySchema);
 const Organization =
@@ -706,7 +704,6 @@ export const Division =
 	odm.models.Division || odm.model('Division', divisionSchema);
 
 export {
-	Article,
 	Berita,
 	Event,
 	EventYear,
