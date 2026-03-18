@@ -101,7 +101,7 @@ const permissionSchema = new odm.Schema({
 	name: { type: String, required: true, unique: true },
 	displayName: { type: String, required: true },
 	description: { type: String, default: '' },
-	category: { type: String, required: true }, // 'dashboard', 'articles', 'users', etc.
+	category: { type: String, required: true }, // 'dashboard', 'berita', 'users', etc.
 	isActive: { type: Boolean, default: true },
 	createdAt: { type: Date, default: Date.now },
 });
@@ -680,6 +680,7 @@ const HomeImages =
 const User = odm.models.User || odm.model('User', userSchema);
 const Berita =
 	odm.models.Berita || odm.model('Berita', beritaSchema, 'berita');
+/** @deprecated Use Berita directly */
 const Article = Berita;
 const Library =
 	odm.models.Library || odm.model('Library', librarySchema);
