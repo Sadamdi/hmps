@@ -106,8 +106,8 @@ const permissionSchema = new odm.Schema({
 	createdAt: { type: Date, default: Date.now },
 });
 
-// Model Article
-const articleSchema = new odm.Schema({
+// Model Berita (formerly Article)
+const beritaSchema = new odm.Schema({
 	title: { type: String, required: true },
 	slug: { type: String, required: true, unique: true }, // SEO-friendly URL
 	excerpt: { type: String, required: true },
@@ -133,8 +133,7 @@ const articleSchema = new odm.Schema({
 	updatedAt: { type: Date, default: Date.now },
 });
 
-// Index untuk slug
-articleSchema.index({ slug: 1 });
+beritaSchema.index({ slug: 1 });
 
 // Model Library
 const librarySchema = new odm.Schema({
@@ -606,17 +605,17 @@ const eventSchema = new odm.Schema(
 			ref: 'User',
 			required: true,
 		},
-		relatedArticles: [
-			{
-				type: odm.Schema.Types.ObjectId,
-				ref: 'Article',
-			},
-		],
-		sourceArticleId: {
+	relatedBerita: [
+		{
 			type: odm.Schema.Types.ObjectId,
-			ref: 'Article',
-			default: null,
+			ref: 'Berita',
 		},
+	],
+	sourceBeritaId: {
+		type: odm.Schema.Types.ObjectId,
+		ref: 'Berita',
+		default: null,
+	},
 	},
 	{ timestamps: true },
 );
@@ -679,8 +678,9 @@ const Event =
 const HomeImages =
 	odm.models.HomeImages || odm.model('HomeImages', homeImagesSchema);
 const User = odm.models.User || odm.model('User', userSchema);
-const Article =
-	odm.models.Article || odm.model('Article', articleSchema);
+const Berita =
+	odm.models.Berita || odm.model('Berita', beritaSchema, 'berita');
+const Article = Berita;
 const Library =
 	odm.models.Library || odm.model('Library', librarySchema);
 const Organization =
@@ -706,6 +706,7 @@ export const Division =
 
 export {
 	Article,
+	Berita,
 	Event,
 	EventYear,
 	HomeImages,
