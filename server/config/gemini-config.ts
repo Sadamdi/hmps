@@ -31,15 +31,41 @@ export interface PageContext {
 }
 
 // Membangun prompt konteks halaman berbasis path, permission, dan data halaman
+function contextPathIsDashboard(p: string | undefined): boolean {
+	if (!p || typeof p !== 'string') return false;
+	const t = p.trim();
+	try {
+		if (/^https?:\/\//i.test(t)) {
+			return new URL(t).pathname.startsWith('/dashboard');
+		}
+	} catch {
+		return false;
+	}
+	return t.startsWith('/dashboard');
+}
+
 export function buildPageContextPrompt(context?: PageContext): string {
 	if (!context) return '';
 
 	const { path, permissions, pageData } = context;
 	const perms = new Set(permissions || []);
+	const onDashboard = contextPathIsDashboard(path);
 
 	const lines: string[] = [];
 	lines.push('KONTEKS SISTEM (jangan dibaca sebagai pesan user):');
 	lines.push(`- Path halaman aktif: ${path}`);
+	if (!onDashboard) {
+		lines.push(
+			'- Mode halaman: PUBLIK. Tool database yang mengubah data (buat/edit/hapus/publish berita-event-galeri, link berita-event, dll) tidak tersedia di sini meskipun pengguna punya permission — gunakan blok [[NAV:...]] untuk mengarahkan pengguna ke Dashboard modul terkait.'
+		);
+	} else {
+		lines.push(
+			'- Mode halaman: DASHBOARD. Tool tulis (sesuai permission) diizinkan untuk path ini.'
+		);
+	}
+	lines.push(
+		'- INGAT: Gunakan blok [[NAV:{"path":"...","label":"..."}]] di akhir jawaban Anda setiap kali relevan untuk mengarahkan pengguna ke halaman lain (lihat aturan Navigasi Interaktif di system prompt).'
+	);
 
 	// Info akses fitur berbasis permission
 	const canViewBerita =
@@ -57,6 +83,19 @@ export function buildPageContextPrompt(context?: PageContext): string {
 	const canViewDashboard = perms.has('dashboard.view');
 	const canViewDashboardStats = perms.has('dashboard.stats');
 	const canViewDashboardActivities = perms.has('dashboard.activities');
+	const canViewProfil =
+		perms.has('profil.view') || perms.has('profil.edit');
+	const canViewKelembagaan =
+		perms.has('kelembagaan.view') || perms.has('kelembagaan.edit');
+	const canViewProdi =
+		perms.has('prodi.view') || perms.has('prodi.edit');
+	const canViewEvents =
+		perms.has('events.view') || perms.has('events.create');
+	const canCreateBerita = perms.has('berita.create');
+	const canPublishBerita = perms.has('berita.publish');
+	const canCreateEvents = perms.has('events.create');
+	const canPublishEvents = perms.has('events.publish');
+	const canCreateLibrary = perms.has('library.create');
 
 	if (canViewDashboard) {
 		lines.push(
@@ -112,6 +151,87 @@ export function buildPageContextPrompt(context?: PageContext): string {
 		);
 	}
 
+	if (canViewProfil) {
+		lines.push(
+			'- Pengguna memiliki akses ke manajemen Profil Himatif. Ia bisa mengelola konten Tentang Kami, Sejarah/Rekam Jejak, dan Filosofi Lambang melalui Dashboard > Profil.',
+		);
+	}
+
+	if (canViewKelembagaan) {
+		lines.push(
+			'- Pengguna memiliki akses ke manajemen Kelembagaan. Ia bisa mengelola visi-misi, struktur organisasi, dan divisi melalui Dashboard > Kelembagaan.',
+		);
+	}
+
+	if (canViewProdi) {
+		lines.push(
+			'- Pengguna memiliki akses ke manajemen Prodi. Ia bisa mengelola dan menyinkronkan konten program studi (profil, dosen, kurikulum, laboratorium) melalui Dashboard > Prodi.',
+		);
+	}
+
+	if (canViewEvents) {
+		lines.push(
+			'- Pengguna memiliki akses ke manajemen Events. Ia bisa melihat, membuat, mengedit, dan menghapus event melalui Dashboard > Events.',
+		);
+	}
+
+	if (canCreateBerita) {
+		lines.push(
+			'- Pengguna BISA MEMBUAT berita baru. Anda bisa membuatkan draft berita melalui tool create_berita_draft. Ikuti gaya penulisan berita yang sudah ada di database.',
+		);
+	}
+	if (canPublishBerita) {
+		lines.push(
+			'- Pengguna BISA MEMPUBLIKASIKAN berita. Anda bisa membantu publish/unpublish melalui tool toggle_berita_publish.',
+		);
+	}
+	if (canCreateEvents) {
+		lines.push(
+			'- Pengguna BISA MEMBUAT event baru. Anda bisa membuatkan event melalui tool create_event.',
+		);
+	}
+	if (canPublishEvents) {
+		lines.push(
+			'- Pengguna bisa mempublikasikan event melalui dashboard.',
+		);
+	}
+	if (canCreateLibrary) {
+		lines.push(
+			'- Pengguna BISA MEMBUAT item galeri baru. Anda bisa membuatkan entry galeri melalui tool create_library_item.',
+		);
+	}
+
+	if (perms.has('berita.edit') || perms.has('berita.edit_others')) {
+		lines.push(
+			'- Pengguna BISA MENGEDIT berita. Anda bisa mengedit konten, judul, tag, dan timestamp berita melalui tool update_berita dan set_berita_timestamps.',
+		);
+	}
+	if (perms.has('berita.delete') || perms.has('berita.delete_others')) {
+		lines.push(
+			'- Pengguna BISA MENGHAPUS berita melalui tool delete_berita.',
+		);
+	}
+	if (perms.has('events.edit') || perms.has('events.edit_others')) {
+		lines.push(
+			'- Pengguna BISA MENGEDIT event. Anda bisa mengedit detail dan timestamp event melalui tool update_event dan set_event_timestamps.',
+		);
+	}
+	if (perms.has('events.delete') || perms.has('events.delete_others')) {
+		lines.push(
+			'- Pengguna BISA MENGHAPUS event melalui tool delete_event.',
+		);
+	}
+	if (perms.has('library.edit') || perms.has('library.edit_others')) {
+		lines.push(
+			'- Pengguna BISA MENGEDIT item galeri melalui tool update_library_item dan set_library_timestamps.',
+		);
+	}
+	if (perms.has('library.delete') || perms.has('library.delete_others')) {
+		lines.push(
+			'- Pengguna BISA MENGHAPUS item galeri melalui tool delete_library_item.',
+		);
+	}
+
 	// Deskripsi khusus per path
 	if (path.startsWith('/dashboard/berita')) {
 		lines.push(
@@ -141,6 +261,22 @@ export function buildPageContextPrompt(context?: PageContext): string {
 		lines.push(
 			'- Pengguna sedang berada di halaman Dashboard Content. Jelaskan cara mengelola konten statis/dinamis seperti hero, about, visi-misi, dan struktur/divisi yang tampil di halaman publik.',
 		);
+	} else if (path.startsWith('/dashboard/profil')) {
+		lines.push(
+			'- Pengguna sedang berada di halaman Dashboard Profil. Jelaskan cara mengelola konten Tentang Kami (teks intro), Sejarah/Rekam Jejak (ketua himpunan per tahun + divisi), dan Filosofi Lambang (gambar + deskripsi tiap elemen lambang).',
+		);
+	} else if (path.startsWith('/dashboard/kelembagaan')) {
+		lines.push(
+			'- Pengguna sedang berada di halaman Dashboard Kelembagaan. Jelaskan cara mengelola visi-misi, nama-nama divisi, foto/nama ketua/wakil ketua, kepala divisi, serta anggota organisasi melalui tab Members, Positions, dan Divisions.',
+		);
+	} else if (path.startsWith('/dashboard/prodi')) {
+		lines.push(
+			'- Pengguna sedang berada di halaman Dashboard Prodi. Jelaskan cara: menjalankan Sync untuk mengambil data dari website prodi, mengedit konten profil/dosen/kurikulum/laboratorium, mengatur mode auto-sync, dan menyimpan perubahan.',
+		);
+	} else if (path.startsWith('/dashboard/events')) {
+		lines.push(
+			'- Pengguna sedang berada di halaman Dashboard Events. Jelaskan cara: membuat event baru (tombol "Buat Event"), mengedit event, menambahkan sub-event, mengatur tahun event, toggle publish, dan menambahkan lampiran/thumbnail.',
+		);
 	} else if (path.startsWith('/dashboard')) {
 		lines.push(
 			'- Pengguna sedang berada di halaman Dashboard utama. Berikan gambaran umum cara membaca kartu statistik, melihat Recent Activities, dan menggunakan tombol-tombol Quick Actions untuk berpindah ke modul lain (Berita, Library, Organization, Settings, dll).',
@@ -152,6 +288,38 @@ export function buildPageContextPrompt(context?: PageContext): string {
 	} else if (path === '/berita') {
 		lines.push(
 			'- Pengguna sedang berada di halaman daftar berita publik. Bantu jelaskan cara mencari dan membuka berita.',
+		);
+	} else if (path === '/profil') {
+		lines.push(
+			'- Pengguna sedang berada di halaman Profil publik yang berisi Tentang Kami, Sejarah Rekam Jejak Ketua Himpunan, dan Filosofi Lambang Himatif Encoder.',
+		);
+	} else if (path === '/kelembagaan') {
+		lines.push(
+			'- Pengguna sedang berada di halaman Kelembagaan publik yang berisi Visi & Misi serta Struktur Organisasi Himatif Encoder.',
+		);
+	} else if (path.startsWith('/prodi/dosen/')) {
+		lines.push(
+			'- Pengguna sedang melihat halaman detail dosen publik. Bantu jelaskan informasi tentang dosen tersebut.',
+		);
+	} else if (path.startsWith('/prodi/curriculum/')) {
+		lines.push(
+			'- Pengguna sedang melihat halaman detail mata kuliah publik termasuk materi PPT dan link file.',
+		);
+	} else if (path.startsWith('/prodi/laboratorium/')) {
+		lines.push(
+			'- Pengguna sedang melihat halaman detail laboratorium publik.',
+		);
+	} else if (path === '/prodi' || path.startsWith('/prodi')) {
+		lines.push(
+			'- Pengguna sedang berada di halaman Prodi publik yang berisi Profil, Dosen, Kurikulum, dan Laboratorium Prodi S1 Teknik Informatika UIN Malang.',
+		);
+	} else if (path.startsWith('/events/') && path.split('/').length > 3) {
+		lines.push(
+			'- Pengguna sedang melihat halaman detail event publik. Bantu jelaskan informasi event tersebut.',
+		);
+	} else if (path.startsWith('/events')) {
+		lines.push(
+			'- Pengguna sedang berada di halaman Events publik yang berisi daftar kegiatan Himatif Encoder.',
 		);
 	}
 
