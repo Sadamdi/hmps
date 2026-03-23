@@ -198,6 +198,7 @@ npm run dev
 DATABASE_URL=postgres://hmps@127.0.0.1:5432/hmps
 DISABLE_DATABASE=false
 # Opsional: cluster backup untuk snapshot bulanan; jika diset, app juga connect + ping saat startup (bukan dual-write per request)
+# Snapshot per bulan (nama DB: himatifwebmain_backup_YYYY_MM): jika belum ada di cluster backup, backup jalan otomatis (mis. saat startup); jika sudah ada, dilewati sampai bulan berikutnya (cron tanggal 1 jam 02:00).
 # DATABASE_BACKUP_URL=postgres://...
 
 # Authentication
