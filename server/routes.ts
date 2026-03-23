@@ -30,6 +30,7 @@ import {
 import { mainStorage } from './main-storage'; // Use mainStorage instead of storage
 import chatRouter from './routes/chat';
 import commentRouter from './routes/comments';
+import feedbackRouter from './routes/feedback';
 import sharingRouter, { expirePendingShares } from './routes/sharing';
 import { PostSharing } from '../db/models';
 import {
@@ -4273,6 +4274,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
 	app.use('/api/chat', chatRouter);
 	app.use('/api/comments', commentRouter);
+	app.use('/api/feedback', feedbackRouter);
 	app.use('/api/sharing', sharingRouter);
 
 	// SPA Routing - Handle all frontend routes
