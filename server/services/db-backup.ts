@@ -1,7 +1,10 @@
 /**
  * Backup & restore PostgreSQL: main DB <-> backup cluster (12 bulan rolling)
+ * Main memakai klien lapisan model yang sama; backup memakai singleton dari db/backup.ts jika sudah connect saat startup.
  */
 import { DbClient } from '../../db/pg';
+import odm from '../../db/pg';
+import { getBackupClient } from '../../db/backup';
 import { mainStorage } from '../main-storage';
 
 const SKIP_COLLECTIONS = ['sessions', 'otpchallenges'];
@@ -87,16 +90,21 @@ export async function runMonthlyBackup(): Promise<{
 		return { success: true, snapshotKey: currentKey };
 	}
 
-	const mainUri = process.env.DATABASE_URL;
-	if (!mainUri) return { success: false, error: 'DATABASE_URL not defined' };
+	if (odm.connection.readyState !== 1) {
+		return { success: false, error: 'Main DB (lapisan model) belum terhubung' };
+	}
 
-	const mainClient = new DbClient(mainUri);
-	const backupClient = new DbClient(backupUri);
+	const mainClient = odm.connection.getClient();
+
+	let backupClient = getBackupClient();
+	let closeBackup = false;
+	if (!backupClient) {
+		backupClient = new DbClient(backupUri);
+		await backupClient.connect();
+		closeBackup = true;
+	}
 
 	try {
-		await mainClient.connect();
-		await backupClient.connect();
-
 		const mainDb = mainClient.db(mainDbName);
 		const backupDb = backupClient.db(snapshotDbName);
 
@@ -121,8 +129,10 @@ export async function runMonthlyBackup(): Promise<{
 		console.error('[db-backup] runMonthlyBackup error:', err?.message);
 		return { success: false, error: err?.message || 'Backup failed' };
 	} finally {
-		await mainClient.close();
-		await backupClient.close();
+		// Jangan tutup mainClient — itu klien lapisan model yang sama dengan app
+		if (closeBackup && backupClient) {
+			await backupClient.close().catch(() => {});
+		}
 	}
 }
 
@@ -148,9 +158,11 @@ export async function listAvailableBackups(): Promise<
 	const backupUri = process.env.DATABASE_BACKUP_URL;
 	if (!backupUri) return [];
 
-	const client = new DbClient(backupUri);
+	const pooled = getBackupClient();
+	const client = pooled ?? new DbClient(backupUri);
+	const shouldClose = !pooled;
 	try {
-		await client.connect();
+		if (shouldClose) await client.connect();
 		const admin = client.db().admin();
 		const { databases } = await admin.listDatabases();
 		const backups = databases
@@ -171,7 +183,7 @@ export async function listAvailableBackups(): Promise<
 			return { key, label };
 		});
 	} finally {
-		await client.close();
+		if (shouldClose) await client.close().catch(() => {});
 	}
 }
 
@@ -188,13 +200,25 @@ export async function restoreFromSnapshot(snapshotKey: string): Promise<{
 	const mainDbName = getMainDbName();
 	const snapshotDbName = `${SNAPSHOT_PREFIX}${snapshotKey}`;
 
-	const mainClient = new DbClient(mainUri);
-	const backupClient = new DbClient(backupUri);
+	let mainClient: DbClient;
+	let closeMain = false;
+	if (odm.connection.readyState === 1) {
+		mainClient = odm.connection.getClient();
+	} else {
+		mainClient = new DbClient(mainUri);
+		await mainClient.connect();
+		closeMain = true;
+	}
+
+	let backupClient = getBackupClient();
+	let closeBackup = false;
+	if (!backupClient) {
+		backupClient = new DbClient(backupUri);
+		await backupClient.connect();
+		closeBackup = true;
+	}
 
 	try {
-		await mainClient.connect();
-		await backupClient.connect();
-
 		const mainDb = mainClient.db(mainDbName);
 		const snapshotDb = backupClient.db(snapshotDbName);
 
@@ -220,8 +244,9 @@ export async function restoreFromSnapshot(snapshotKey: string): Promise<{
 			// Recreate indexes (drop existing non-_id first)
 			const existingIndexes = await mainColl.indexes();
 			for (const idx of existingIndexes) {
-				if (idx.name !== '_id_') {
-					await mainColl.dropIndex(idx.name).catch(() => {});
+				const n = idx.name;
+				if (n && n !== '_id_') {
+					await mainColl.dropIndex(n).catch(() => {});
 				}
 			}
 			const snapshotIndexes = await snapshotColl.indexes();
@@ -246,8 +271,8 @@ export async function restoreFromSnapshot(snapshotKey: string): Promise<{
 		console.error('[db-backup] restoreFromSnapshot error:', err?.message);
 		return { success: false, error: err?.message || 'Restore failed' };
 	} finally {
-		await mainClient.close();
-		await backupClient.close();
+		if (closeMain) await mainClient.close().catch(() => {});
+		if (closeBackup && backupClient) await backupClient.close().catch(() => {});
 	}
 }
 

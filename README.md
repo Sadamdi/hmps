@@ -197,6 +197,8 @@ npm run dev
 # Database
 DATABASE_URL=postgres://hmps@127.0.0.1:5432/hmps
 DISABLE_DATABASE=false
+# Opsional: cluster backup untuk snapshot bulanan; jika diset, app juga connect + ping saat startup (bukan dual-write per request)
+# DATABASE_BACKUP_URL=postgres://...
 
 # Authentication
 JWT_SECRET=your-super-secret-jwt-key
@@ -222,8 +224,6 @@ GEMINI_API_KEY_2=...
 # GEMINI_KEY_COOLDOWN_MS=90000
 VITE_TINYMCE_API_KEY=your-tiny-api-key
 ```
-
-Saat server start, migrasi idempotent mengubah dokumen lama `apikeyusages` / `chats` yang masih menyimpan key plaintext menjadi slot numerik. Untuk menjalankan migrasi manual: `npm run migrate:gemini-slots`.
 
 ---
 
