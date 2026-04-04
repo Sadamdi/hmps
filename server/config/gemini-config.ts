@@ -30,6 +30,10 @@ export interface PageContext {
 	permissions: string[];
 	// eslint-disable-next-line @typescript-eslint/no-explicit-any
 	pageData?: Record<string, any>;
+	/** Komunitas: slug untuk prefix NAV dan batasan modul */
+	tenantSlug?: string | null;
+	basePath?: string;
+	isTenant?: boolean;
 }
 
 // Membangun prompt konteks halaman berbasis path, permission, dan data halaman
@@ -60,16 +64,124 @@ function normalizePathForModuleHints(pathStr: string): string {
 	return t;
 }
 
+/** /slug/berita -> /berita agar cabang hint publik cocok untuk komunitas */
+function normalizePathStripTenantPrefix(pathStr: string): string {
+	let t = pathStr.trim();
+	try {
+		if (/^https?:\/\//i.test(t)) t = new URL(t).pathname;
+	} catch {
+		return pathStr;
+	}
+	const m = t.match(/^\/[a-zA-Z0-9_-]+(\/.*)$/);
+	if (m && m[1]) return m[1];
+	return t;
+}
+
+function appendSettingsTabHints(
+	tab: string | undefined,
+	lines: string[],
+): void {
+	if (!tab) return;
+	const t = String(tab);
+	const map: Record<string, string> = {
+		general:
+			'Tab General: Site Name, Navbar Brand, Tagline, Deskripsi, Footer — simpan lewat Save; butuh settings.edit.',
+		appearance:
+			'Tab Appearance: tema/warna/tampilan situs sesuai form; simpan perubahan; butuh settings.edit.',
+		contact:
+			'Tab Contact: kontak/email/telepon/alamat untuk situs; simpan; butuh settings.edit.',
+		links:
+			'Tab Links: tautan sosial/media; simpan; butuh settings.edit.',
+		security:
+			'Tab Security: pengaturan keamanan (mis. sandi/API jika ada); hati-hati mengubah; biasanya owner.',
+		'home-images':
+			'Tab Home Images: gambar hero/beranda; unggah/sesuai petunjuk di halaman; simpan.',
+		'home-config':
+			'Tab Beranda (home-config): konfigurasi konten beranda (hero, blok, dll.) sesuai form di halaman.',
+		middleware:
+			'Tab Middleware: pengaturan middleware (hanya situs utama, owner); jangan ubah tanpa paham dampaknya.',
+		profile:
+			'Tab Profile: profil akun pengguna (bukan konten organisasi publik).',
+	};
+	const extra = map[t];
+	if (extra) {
+		lines.push(`- Tab Settings aktif: "${t}". ${extra}`);
+	} else {
+		lines.push(`- Tab Settings aktif: "${t}". Ikuti hint di UI dan izin settings.view/settings.edit.`);
+	}
+}
+
+/** Konteks UI dari klien (pageData): URL sering tetap /dashboard/... sementara pengguna di sub-alur. */
+function appendDashboardSurfaceFromPageData(
+	pageData: Record<string, unknown> | undefined,
+	lines: string[],
+): void {
+	if (!pageData || typeof pageData !== 'object') return;
+	const mod = pageData.module;
+	const surface = pageData.surface;
+	if (typeof mod !== 'string' || typeof surface !== 'string') return;
+
+	lines.push(
+		`- Konteks UI dashboard (dari aplikasi, bukan URL saja): modul "${mod}", surface "${surface}". Path browser bisa tetap sama saat navigasi dalam halaman.`,
+	);
+	if (typeof pageData.summary === 'string' && pageData.summary.trim()) {
+		lines.push(`- Ringkasan lokasi pengguna: ${pageData.summary.trim()}`);
+	}
+	if (pageData.requestOnly === true) {
+		lines.push(
+			'- Pengguna sedang dalam mode terbatas (ajuan/request sharing): jelaskan langkah request akses, bukan seolah punya akses penuh kecuali izin mengatakan lain.',
+		);
+	}
+	if (mod === 'events') {
+		if (typeof pageData.eventsYear === 'number') {
+			lines.push(`- Tahun event (konteks UI): ${pageData.eventsYear}.`);
+		}
+		if (typeof pageData.parentEventTitle === 'string' && pageData.parentEventTitle) {
+			lines.push(
+				`- Sedang di tingkat sub-event: induk "${pageData.parentEventTitle}". Jelaskan sub-event, breadcrumb, Tambah Sub-event, dan izin events.* sesuai pengguna.`,
+			);
+		}
+	}
+	if (mod === 'berita' && surface === 'berita.editor_dialog') {
+		if (typeof pageData.beritaTitle === 'string' || pageData.isNewBerita === true) {
+			lines.push(
+				'- Dialog editor berita terbuka (bukan hanya daftar). Bantu langkah simpan, publish, thumbnail, tag, event terkait, copy ke event — sesuai izin.',
+			);
+		}
+	}
+	if (typeof pageData.tab === 'string' && pageData.tab) {
+		lines.push(`- Tab/panel aktif di halaman: "${pageData.tab}".`);
+	}
+	lines.push(
+		'- Gunakan konteks UI ini untuk menjawab "saya di mana" dan langkah spesifik. Jangan sarankan aksi yang melanggar permission pengguna; untuk data live gunakan tool jika tersedia.',
+	);
+}
+
 export function buildPageContextPrompt(context?: PageContext): string {
 	if (!context) return '';
 
 	const { path, permissions, pageData } = context;
 	const perms = new Set(permissions || []);
 	const onDashboard = contextPathIsDashboard(path);
+	const pathPub = normalizePathStripTenantPrefix(path);
 
 	const lines: string[] = [];
 	lines.push('KONTEKS SISTEM (jangan dibaca sebagai pesan user):');
 	lines.push(`- Path halaman aktif: ${path}`);
+	if (context.isTenant || context.tenantSlug || /^\/[^/]+\/dashboard(\/|$)/.test(path)) {
+		const slug =
+			context.tenantSlug ||
+			(path.match(/^\/([^/]+)\//)?.[1] ?? '');
+		const base = context.basePath || (slug ? `/${slug}` : '');
+		if (slug && base) {
+			lines.push(
+				`- Konteks situs: KOMUNITAS (slug: ${slug}). Prefix navigasi untuk blok [[NAV:...]]: gunakan path penuh dengan awalan ${base} (contoh: ${base}/dashboard/berita), BUKAN hanya /dashboard/... agar tombol navigasi di chat berfungsi.`,
+			);
+			lines.push(
+				'- Di rute komunitas, modul Dashboard yang tersedia: utama, berita, library, users, roles, settings, profil, kelembagaan, events, feedback. Modul yang tidak di-route di komunitas (hanya situs utama): Dashboard Prodi, Dashboard Registrasi/kode undangan. Jangan sarankan buka /dashboard/prodi atau /dashboard/registration di komunitas; arahkan ke situs utama jika user butuh fitur itu.',
+			);
+		}
+	}
 	if (!onDashboard) {
 		lines.push(
 			'- Mode halaman: PUBLIK. Tool database yang mengubah data (buat/edit/hapus/publish berita-event-galeri, link berita-event, dll) tidak tersedia di sini meskipun pengguna punya permission — gunakan blok [[NAV:...]] untuk mengarahkan pengguna ke Dashboard modul terkait.'
@@ -82,6 +194,8 @@ export function buildPageContextPrompt(context?: PageContext): string {
 	lines.push(
 		'- INGAT: Gunakan blok [[NAV:{"path":"...","label":"..."}]] di akhir jawaban Anda setiap kali relevan untuk mengarahkan pengguna ke halaman lain (lihat aturan Navigasi Interaktif di system prompt).'
 	);
+
+	appendDashboardSurfaceFromPageData(pageData, lines);
 
 	// Info akses fitur berbasis permission
 	const canViewBerita =
@@ -258,9 +372,13 @@ export function buildPageContextPrompt(context?: PageContext): string {
 		lines.push(
 			'- Pengguna sedang berada di halaman Dashboard Library Media. Jelaskan cara mengunggah media baru (misalnya melalui tombol Upload), mengubah detail media, serta menghapus media yang tidak diperlukan lagi.',
 		);
-	} else if (pathMod.startsWith('/dashboard/organization')) {
+	} else if (pathMod.startsWith('/dashboard/registration')) {
 		lines.push(
-			'- Pengguna sedang berada di halaman Dashboard Organization. Jelaskan cara: memilih periode kepengurusan, memfilter berdasarkan divisi, menambah/mengedit/menghapus anggota pengurus, mengatur urutan posisi, serta mengelola daftar divisi dan atributnya.',
+			'- Pengguna sedang di Dashboard Registrasi: buat/kelola kode undangan, expiry, max uses; kelola komunitas (slug unik); hapus komunitas membutuhkan OTP owner. Izin: registration.view / registration.manage.',
+		);
+	} else if (pathMod.startsWith('/dashboard/feedback')) {
+		lines.push(
+			'- Pengguna sedang di Dashboard Feedback: tinjau masukan pengguna (saran/kritik), status, rating; moderasi sesuai izin.',
 		);
 	} else if (pathMod.startsWith('/dashboard/users')) {
 		lines.push(
@@ -272,8 +390,9 @@ export function buildPageContextPrompt(context?: PageContext): string {
 		);
 	} else if (pathMod.startsWith('/dashboard/settings')) {
 		lines.push(
-			'- Pengguna sedang berada di halaman Dashboard Settings. Jelaskan cara mengubah konfigurasi situs (seperti nama situs, deskripsi, visi-misi, kontak, social links, dan opsi maintenance mode) sesuai akses yang dimiliki.',
+			'- Pengguna sedang berada di halaman Dashboard Settings. Jelaskan cara mengubah konfigurasi situs (nama, tampilan, kontak, tautan, keamanan, gambar beranda, konfigurasi beranda, middleware jika ada, profil akun) sesuai tab dan izin settings.view/settings.edit.',
 		);
+		appendSettingsTabHints(pageData?.settingsTab as string | undefined, lines);
 	} else if (pathMod.startsWith('/dashboard/content')) {
 		lines.push(
 			'- Pengguna sedang berada di halaman Dashboard Content. Jelaskan cara mengelola konten statis/dinamis seperti hero, about, visi-misi, dan struktur/divisi yang tampil di halaman publik.',
@@ -298,43 +417,43 @@ export function buildPageContextPrompt(context?: PageContext): string {
 		lines.push(
 			'- Pengguna sedang berada di halaman Dashboard utama. Berikan gambaran umum cara membaca kartu statistik, melihat Recent Activities, dan menggunakan tombol-tombol Quick Actions untuk berpindah ke modul lain (Berita, Library, Organization, Settings, dll).',
 		);
-	} else if (path.startsWith('/berita/')) {
+	} else if (pathPub.startsWith('/berita/')) {
 		lines.push(
 			'- Pengguna sedang melihat halaman detail berita publik. Bantu menjelaskan isi berita dan cara kerjanya jika diperlukan.',
 		);
-	} else if (path === '/berita') {
+	} else if (pathPub === '/berita') {
 		lines.push(
 			'- Pengguna sedang berada di halaman daftar berita publik. Bantu jelaskan cara mencari dan membuka berita.',
 		);
-	} else if (path === '/profil') {
+	} else if (pathPub === '/profil') {
 		lines.push(
 			'- Pengguna sedang berada di halaman Profil publik yang berisi Tentang Kami, Sejarah Rekam Jejak Ketua Himpunan, dan Filosofi Lambang Himatif Encoder.',
 		);
-	} else if (path === '/kelembagaan') {
+	} else if (pathPub === '/kelembagaan') {
 		lines.push(
 			'- Pengguna sedang berada di halaman Kelembagaan publik yang berisi Visi & Misi serta Struktur Organisasi Himatif Encoder.',
 		);
-	} else if (path.startsWith('/prodi/dosen/')) {
+	} else if (pathPub.startsWith('/prodi/dosen/')) {
 		lines.push(
 			'- Pengguna sedang melihat halaman detail dosen publik. Bantu jelaskan informasi tentang dosen tersebut.',
 		);
-	} else if (path.startsWith('/prodi/curriculum/')) {
+	} else if (pathPub.startsWith('/prodi/curriculum/')) {
 		lines.push(
 			'- Pengguna sedang melihat halaman detail mata kuliah publik termasuk materi PPT dan link file.',
 		);
-	} else if (path.startsWith('/prodi/laboratorium/')) {
+	} else if (pathPub.startsWith('/prodi/laboratorium/')) {
 		lines.push(
 			'- Pengguna sedang melihat halaman detail laboratorium publik.',
 		);
-	} else if (path === '/prodi' || path.startsWith('/prodi')) {
+	} else if (pathPub === '/prodi' || pathPub.startsWith('/prodi')) {
 		lines.push(
 			'- Pengguna sedang berada di halaman Prodi publik yang berisi Profil, Dosen, Kurikulum, dan Laboratorium Prodi S1 Teknik Informatika UIN Malang.',
 		);
-	} else if (path.startsWith('/events/') && path.split('/').length > 3) {
+	} else if (pathPub.startsWith('/events/') && pathPub.split('/').length > 3) {
 		lines.push(
 			'- Pengguna sedang melihat halaman detail event publik. Bantu jelaskan informasi event tersebut.',
 		);
-	} else if (path.startsWith('/events')) {
+	} else if (pathPub.startsWith('/events')) {
 		lines.push(
 			'- Pengguna sedang berada di halaman Events publik yang berisi daftar kegiatan Himatif Encoder.',
 		);
