@@ -250,7 +250,7 @@ export function buildPageContextPrompt(context?: PageContext): string {
 
 	if (canViewOrganization) {
 		lines.push(
-			'- Pengguna memiliki akses ke pengelolaan struktur organisasi/pengurus. Jelaskan bahwa di tab Members dapat: memilih periode, memfilter berdasarkan divisi, menambah/mengedit/menghapus anggota. Di tab Positions dapat mengatur urutan jabatan (drag & drop). Di tab Divisions dapat mengelola daftar divisi dan atributnya.',
+			'- Pengguna memiliki akses ke pengelolaan struktur organisasi/pengurus. Jelaskan bahwa di tab Anggota dapat: memilih periode, memfilter berdasarkan divisi, menambah/mengedit/menghapus anggota. Di tab Jabatan dapat menambah periode (tombol +), mengelola daftar nama jabatan per periode, dan mengatur urutan (seret/naik-turun). Di tab Divisi dapat mengelola daftar divisi dan atributnya.',
 		);
 	}
 
@@ -292,7 +292,7 @@ export function buildPageContextPrompt(context?: PageContext): string {
 
 	if (canViewKelembagaan) {
 		lines.push(
-			'- Pengguna memiliki akses ke manajemen Kelembagaan. Ia bisa mengelola visi-misi, struktur organisasi, dan divisi melalui Dashboard > Kelembagaan.',
+			'- Pengguna memiliki akses ke manajemen Kelembagaan. Ia bisa mengelola visi-misi, struktur organisasi (tab Anggota, Jabatan, Divisi), dan divisi melalui Dashboard > Kelembagaan.',
 		);
 	}
 
@@ -406,7 +406,7 @@ export function buildPageContextPrompt(context?: PageContext): string {
 		);
 	} else if (pathMod.startsWith('/dashboard/kelembagaan')) {
 		lines.push(
-			'- Pengguna sedang berada di halaman Dashboard Kelembagaan. Jelaskan cara mengelola visi-misi, nama-nama divisi, foto/nama ketua/wakil ketua, kepala divisi, serta anggota organisasi melalui tab Members, Positions, dan Divisions.',
+			'- Pengguna sedang berada di halaman Dashboard Kelembagaan. Jelaskan cara mengelola visi-misi, nama-nama divisi, foto/nama ketua/wakil ketua, kepala divisi, serta anggota organisasi melalui tab Anggota, Jabatan, dan Divisi.',
 		);
 	} else if (pathMod.startsWith('/dashboard/prodi')) {
 		lines.push(
