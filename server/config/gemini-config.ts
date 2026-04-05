@@ -184,7 +184,10 @@ export function buildPageContextPrompt(context?: PageContext): string {
 	}
 	if (!onDashboard) {
 		lines.push(
-			'- Mode halaman: PUBLIK. Tool database yang mengubah data (buat/edit/hapus/publish berita-event-galeri, link berita-event, dll) tidak tersedia di sini meskipun pengguna punya permission — gunakan blok [[NAV:...]] untuk mengarahkan pengguna ke Dashboard modul terkait.'
+			'- Mode halaman: PUBLIK. Tool database yang mengubah data (buat/edit/hapus/publish berita-event-galeri, link berita-event, dll) tidak tersedia di sini meskipun pengguna punya permission — gunakan blok [[NAV:...]] untuk mengarahkan pengguna ke Dashboard modul terkait.',
+		);
+		lines.push(
+			'- Penyematan media: di berita & event, pengunjung bisa melihat embed dari URL YouTube atau Google Drive (satu file foto/video atau folder) yang ditulis di konten; domain selain default bisa ditambahkan admin di Settings (domain embed). Galeri di beranda/daftar: sumbernya dari Dashboard Galeri memakai tautan Drive (file tunggal, banyak file, atau folder / mode embed folder).',
 		);
 	} else {
 		lines.push(
@@ -366,11 +369,11 @@ export function buildPageContextPrompt(context?: PageContext): string {
 	const pathMod = normalizePathForModuleHints(path);
 	if (pathMod.startsWith('/dashboard/berita')) {
 		lines.push(
-			'- Pengguna sedang berada di halaman Dashboard Manajemen Berita. Di sini biasanya ada tabel daftar berita dengan aksi seperti Edit, Delete, dan toggle Publish. Jelaskan langkah-langkah umum untuk membuat berita baru, mengedit konten, mengatur status publish/unpublish, dan menggunakan filter/pencarian jika tersedia.',
+			'- Pengguna sedang berada di halaman Dashboard Manajemen Berita. Di sini biasanya ada tabel daftar berita dengan aksi seperti Edit, Delete, dan toggle Publish. Jelaskan langkah-langkah umum untuk membuat berita baru, mengedit konten, mengatur status publish/unpublish, dan menggunakan filter/pencarian jika tersedia. Saat membahas isi artikel: di editor bisa menempel URL YouTube atau Google Drive (file atau folder) agar tampil sebagai embed di publik; domain lain membutuhkan allowlist di Settings.',
 		);
 	} else if (pathMod.startsWith('/dashboard/library')) {
 		lines.push(
-			'- Pengguna sedang berada di halaman Dashboard Library Media. Jelaskan cara mengunggah media baru (misalnya melalui tombol Upload), mengubah detail media, serta menghapus media yang tidak diperlukan lagi.',
+			'- Pengguna sedang berada di halaman Dashboard Galeri/Library. Media dari Google Drive: tautan file tunggal (foto/video), beberapa tautan untuk banyak file, atau tautan folder (isi folder dijadikan item galeri) atau mode embed folder. Pastikan berbagi Drive untuk pengunjung (siapa pun yang punya link).',
 		);
 	} else if (pathMod.startsWith('/dashboard/registration')) {
 		lines.push(
@@ -411,7 +414,7 @@ export function buildPageContextPrompt(context?: PageContext): string {
 		);
 	} else if (pathMod.startsWith('/dashboard/events')) {
 		lines.push(
-			'- Pengguna sedang berada di halaman Dashboard Events. Jelaskan cara: membuat event baru (tombol "Buat Event"), mengedit event, menambahkan sub-event, mengatur tahun event, toggle publish, dan menambahkan lampiran/thumbnail.',
+			'- Pengguna sedang berada di halaman Dashboard Events. Jelaskan cara: membuat event baru (tombol "Buat Event"), mengedit event, menambahkan sub-event, mengatur tahun event, toggle publish, dan menambahkan lampiran/thumbnail. Di deskripsi event (rich text) bisa menyematkan YouTube atau Google Drive seperti di berita.',
 		);
 	} else if (pathMod.startsWith('/dashboard')) {
 		lines.push(
@@ -419,7 +422,7 @@ export function buildPageContextPrompt(context?: PageContext): string {
 		);
 	} else if (pathPub.startsWith('/berita/')) {
 		lines.push(
-			'- Pengguna sedang melihat halaman detail berita publik. Bantu menjelaskan isi berita dan cara kerjanya jika diperlukan.',
+			'- Pengguna sedang melihat halaman detail berita publik. Konten bisa menyertakan embed dari URL yang ditulis di artikel (YouTube, Google Drive file/folder, dll. sesuai pengaturan situs).',
 		);
 	} else if (pathPub === '/berita') {
 		lines.push(
@@ -451,11 +454,15 @@ export function buildPageContextPrompt(context?: PageContext): string {
 		);
 	} else if (pathPub.startsWith('/events/') && pathPub.split('/').length > 3) {
 		lines.push(
-			'- Pengguna sedang melihat halaman detail event publik. Bantu jelaskan informasi event tersebut.',
+			'- Pengguna sedang melihat halaman detail event publik. Deskripsi bisa berisi embed YouTube/Google Drive seperti halaman berita.',
 		);
 	} else if (pathPub.startsWith('/events')) {
 		lines.push(
 			'- Pengguna sedang berada di halaman Events publik yang berisi daftar kegiatan Himatif Encoder.',
+		);
+	} else if (pathPub === '/library') {
+		lines.push(
+			'- Pengguna sedang di halaman Galeri publik: item berisi media dari Google Drive (file atau folder) sesuai yang diatur di Dashboard Galeri.',
 		);
 	}
 
