@@ -180,7 +180,14 @@ export function buildPageContextPrompt(context?: PageContext): string {
 			lines.push(
 				'- Di rute komunitas, modul Dashboard yang tersedia: utama, berita, library, users, roles, settings, profil, kelembagaan, events, feedback. Modul yang tidak di-route di komunitas (hanya situs utama): Dashboard Prodi, Dashboard Registrasi/kode undangan. Jangan sarankan buka /dashboard/prodi atau /dashboard/registration di komunitas; arahkan ke situs utama jika user butuh fitur itu.',
 			);
+			lines.push(
+				'- Isolasi konteks: selama berada di komunitas ini, gunakan hanya data komunitas aktif. Jika user meminta data situs utama atau komunitas lain, lakukan soft-redirect dengan [[NAV:...]] ke konteks yang benar.',
+			);
 		}
+	} else {
+		lines.push(
+			'- Isolasi konteks: Anda sedang di situs utama. Jangan mengklaim data komunitas tertentu kecuali user pindah ke komunitas terkait; tawarkan soft-redirect via [[NAV:...]] bila diminta.',
+		);
 	}
 	if (!onDashboard) {
 		lines.push(
@@ -414,7 +421,7 @@ export function buildPageContextPrompt(context?: PageContext): string {
 		);
 	} else if (pathMod.startsWith('/dashboard/events')) {
 		lines.push(
-			'- Pengguna sedang berada di halaman Dashboard Events. Jelaskan cara: membuat event baru (tombol "Buat Event"), mengedit event, menambahkan sub-event, mengatur tahun event, toggle publish, dan menambahkan lampiran/thumbnail. Di deskripsi event (rich text) bisa menyematkan YouTube atau Google Drive seperti di berita.',
+			'- Pengguna sedang berada di halaman Dashboard Events. Jelaskan cara: membuat event baru (tombol "Buat Event"), mengedit event, menambahkan sub-event, mengatur tahun event, toggle publish, dan menambahkan lampiran/thumbnail. Lampiran mendukung upload file lokal serta link online; Google Drive untuk lampiran link hanya single-file. Di deskripsi event (rich text) bisa menyematkan YouTube atau Google Drive seperti di berita.',
 		);
 	} else if (pathMod.startsWith('/dashboard')) {
 		lines.push(
