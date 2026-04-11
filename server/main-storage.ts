@@ -1,6 +1,7 @@
 import odm from '../db/pg';
 import { deleteFile } from './upload';
 import { DEFAULT_IMAGE_URL } from './constants/default-image';
+import { DB_QUERY_MAX_TIME_MS } from './lib/query-limits';
 import {
 	Berita,
 	Community,
@@ -164,7 +165,9 @@ async function getAllBerita(options?: PaginationOptions): Promise<any[]> {
 }
 
 async function getPublishedBerita(options?: PaginationOptions): Promise<any[]> {
-	const query = Berita.find({ published: true }).sort({ createdAt: -1 });
+	const query = Berita.find({ published: true })
+		.sort({ createdAt: -1 })
+		.maxTimeMS(DB_QUERY_MAX_TIME_MS);
 	return await applyPagination(query, options).lean();
 }
 
@@ -247,7 +250,10 @@ async function deleteBerita(id: string | number): Promise<void> {
 }
 
 async function getBeritaCount(): Promise<number> {
-	return await Berita.countDocuments();
+	return await Berita.countDocuments(
+		{},
+		{ maxTimeMS: DB_QUERY_MAX_TIME_MS },
+	);
 }
 
 // Library functions
