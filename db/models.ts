@@ -13,10 +13,11 @@ const connectDB = async () => {
 
 		console.log('Connecting to PostgreSQL...');
 
-		// Tambahkan opsi untuk mencegah timeout koneksi
+		odm.set('bufferTimeoutMS', 60_000);
 		await odm.connect(DATABASE_URL, {
-			serverSelectionTimeoutMS: 5000, // 5 detik
-			connectTimeoutMS: 10000, // 10 detik
+			serverSelectionTimeoutMS: 5000,
+			connectTimeoutMS: 10000,
+			socketTimeoutMS: 120_000,
 		});
 
 		console.log('Connected to PostgreSQL');
