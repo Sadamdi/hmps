@@ -149,6 +149,38 @@ function appendDashboardSurfaceFromPageData(
 			);
 		}
 	}
+	if (mod === 'toko') {
+		if (pageData.manageEnabled === true) {
+			lines.push(
+				'- Pengguna punya izin kelola toko (manage). Tool tulis katalog (create/update/delete/layout) hanya boleh digunakan jika path halaman adalah Dashboard Toko; jika konteks UI menunjuk tab/produk tertentu, sesuaikan saran.',
+			);
+		} else {
+			lines.push(
+				'- Pengguna tidak punya toko.manage: bantu baca/penjelasan atau edit terbatas sesuai sharing produk; jangan sarankan tool tulis katalog.',
+			);
+		}
+		if (surface === 'toko.product_editor_open') {
+			lines.push(
+				'- Form/dialog produk sedang terbuka: bantu isian, publish vs draft, thumbnail & galeri, override WA — ingat thumbnail wajib sebelum tampil sempurna di publik.',
+			);
+		} else if (surface === 'toko.tab_settings') {
+			lines.push(
+				'- Tab Pengaturan toko aktif: jelaskan navbar publik, layout blok /toko, WA global, pajak — simpan per area setelah mengubah.',
+			);
+		} else if (surface === 'toko.tab_orders') {
+			lines.push(
+				'- Tab Pesanan aktif: ubah status per order (menunggu → dibayar → dikonfirmasi → diterima / dibatalkan); hapus satu pesanan atau hapus semua lewat UI (bukan lewat tool AI kecuali nanti ditambahkan).',
+			);
+		} else if (surface === 'toko.tab_categories') {
+			lines.push(
+				'- Tab Kategori aktif: buat/hapus kategori; pengaitan ke produk lewat form di tab Produk.',
+			);
+		} else if (surface === 'toko.tab_products') {
+			lines.push(
+				'- Tab Produk aktif: grid/tabel produk, tambah/edit, sharing — get_dashboard_store_products untuk daftar live.',
+			);
+		}
+	}
 	if (typeof pageData.tab === 'string' && pageData.tab) {
 		lines.push(`- Tab/panel aktif di halaman: "${pageData.tab}".`);
 	}
@@ -178,7 +210,7 @@ export function buildPageContextPrompt(context?: PageContext): string {
 				`- Konteks situs: KOMUNITAS (slug: ${slug}). Prefix navigasi untuk blok [[NAV:...]]: gunakan path penuh dengan awalan ${base} (contoh: ${base}/dashboard/berita), BUKAN hanya /dashboard/... agar tombol navigasi di chat berfungsi.`,
 			);
 			lines.push(
-				'- Di rute komunitas, modul Dashboard yang tersedia: utama, berita, library, users, roles, settings, profil, kelembagaan, events, feedback. Modul yang tidak di-route di komunitas (hanya situs utama): Dashboard Prodi, Dashboard Registrasi/kode undangan. Jangan sarankan buka /dashboard/prodi atau /dashboard/registration di komunitas; arahkan ke situs utama jika user butuh fitur itu.',
+				'- Di rute komunitas, modul Dashboard yang tersedia: utama, berita, library, users, roles, settings, profil, kelembagaan, events, feedback, toko. Modul yang tidak di-route di komunitas (hanya situs utama): Dashboard Prodi, Dashboard Registrasi/kode undangan. Jangan sarankan buka /dashboard/prodi atau /dashboard/registration di komunitas; arahkan ke situs utama jika user butuh fitur itu.',
 			);
 			lines.push(
 				'- Isolasi konteks: selama berada di komunitas ini, gunakan hanya data komunitas aktif. Jika user meminta data situs utama atau komunitas lain, lakukan soft-redirect dengan [[NAV:...]] ke konteks yang benar.',
@@ -267,6 +299,9 @@ export function buildPageContextPrompt(context?: PageContext): string {
 	const canCreateEvents = perms.has('events.create');
 	const canPublishEvents = perms.has('events.publish');
 	const canCreateLibrary = perms.has('library.create');
+	const canViewTokoDash =
+		perms.has('toko.view') || perms.has('toko.manage');
+	const canManageToko = perms.has('toko.manage');
 
 	if (canViewDashboard) {
 		lines.push(
@@ -371,6 +406,16 @@ export function buildPageContextPrompt(context?: PageContext): string {
 			'- Pengguna BISA MEMBUAT item galeri baru. Anda bisa membuatkan entry galeri melalui tool create_library_item.',
 		);
 	}
+	if (canViewTokoDash) {
+		lines.push(
+			'- Pengguna memiliki akses toko (view/manage/sharing). Untuk daftar nama produk, slug, harga, status publikasi: panggil get_dashboard_store_products — **boleh dari halaman apa pun** (mis. dashboard utama, komunitas, chat) selama masih konteks situs yang sama; tidak wajib membuka /toko publik.',
+		);
+	}
+	if (canManageToko) {
+		lines.push(
+			'- Pengguna memiliki toko.manage: kelola penuh produk, pengaturan toko, layout publik, kategori, dan pesanan. Tool tulis katalog (create/update/delete/update_store_layout_blocks) hanya aktif jika path halaman adalah /dashboard/toko (atau /{slug}/dashboard/toko).',
+		);
+	}
 
 	if (perms.has('berita.edit') || perms.has('berita.edit_others')) {
 		lines.push(
@@ -453,6 +498,10 @@ export function buildPageContextPrompt(context?: PageContext): string {
 	} else if (pathMod.startsWith('/dashboard/events')) {
 		lines.push(
 			'- Pengguna sedang berada di halaman Dashboard Events. Jelaskan cara: membuat event baru (tombol "Buat Event"), mengedit event, menambahkan sub-event, mengatur tahun event, toggle publish, dan menambahkan lampiran/thumbnail. Lampiran mendukung upload file lokal serta link online; Google Drive untuk lampiran link hanya single-file. Di deskripsi event (rich text) bisa menyematkan YouTube atau Google Drive seperti di berita.',
+		);
+	} else if (pathMod.startsWith('/dashboard/toko')) {
+		lines.push(
+			'- Pengguna sedang di Dashboard Toko & Katalog: tab Produk; Pengaturan; Pesanan (status 4 langkah + hapus riwayat); Kategori. Di situs publik toko: checkout parsial dari keranjang. Jelaskan fitur yang ada di UI ini saja. Tool tulis katalog hanya jika toko.manage; untuk menjawab "produk apa saja" gunakan get_dashboard_store_products.',
 		);
 	} else if (pathMod.startsWith('/dashboard')) {
 		lines.push(
