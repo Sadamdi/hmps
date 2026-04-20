@@ -11,7 +11,25 @@ const connectDB = async () => {
 			throw new Error('DATABASE_URL is not defined in environment variables.');
 		}
 
-		console.log('Connecting to PostgreSQL...');
+		let parsedUri: URL;
+		try {
+			parsedUri = new URL(DATABASE_URL);
+		} catch {
+			throw new Error('DATABASE_URL tidak valid (gagal parse URL).');
+		}
+
+		const explicitDbName = process.env.DATABASE_NAME?.trim() || '';
+		const dbNameFromUri = parsedUri.pathname.replace(/^\/+/, '').trim();
+		const resolvedDbName = explicitDbName || dbNameFromUri;
+		if (!resolvedDbName) {
+			throw new Error(
+				'DATABASE_URL tidak menyertakan nama database. Tambahkan path DB pada URI (contoh: /himatifwebmain) atau set DATABASE_NAME.',
+			);
+		}
+
+		console.log(
+			`Connecting to PostgreSQL (${parsedUri.hostname}/${resolvedDbName})...`,
+		);
 
 		odm.set('bufferTimeoutMS', 60_000);
 
@@ -19,6 +37,7 @@ const connectDB = async () => {
 		const pool = Number.isFinite(maxPool) && maxPool > 0 ? maxPool : 14;
 
 		await odm.connect(DATABASE_URL, {
+			dbName: resolvedDbName,
 			serverSelectionTimeoutMS: 5000,
 			connectTimeoutMS: 10000,
 			socketTimeoutMS: 120_000,
@@ -27,7 +46,7 @@ const connectDB = async () => {
 			maxConnecting: Math.min(3, pool),
 		});
 
-		console.log('Connected to PostgreSQL');
+		console.log(`Connected to PostgreSQL database: ${resolvedDbName}`);
 		return true;
 	} catch (error) {
 		console.error('PostgreSQL connection error:', error);
