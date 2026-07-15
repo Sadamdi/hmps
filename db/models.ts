@@ -1147,6 +1147,8 @@ const prodiContentSchema = new odm.Schema(
 				s3ManualUrl: { type: String, default: '' },
 				lastSyncAt: { type: Date, default: null },
 			},
+			/** Student hub: calendars, portals, guides, skripsi/PKL, announcements */
+			studentHub: { type: odm.Schema.Types.Mixed, default: () => ({}) },
 		},
 
 		curriculumByYear: [curriculumYearEntrySchema],
