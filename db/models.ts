@@ -335,6 +335,11 @@ const settingsSchema = new odm.Schema({
 			default: 'https://www.youtube.com/@himatifencoder',
 		},
 	},
+	/** Home YT/IG feed toggles + URLs (see shared/social-feed.ts) */
+	socialFeedConfig: { type: odm.Schema.Types.Mixed, default: () => ({}) },
+	/** Cached scraped feed items (server-only write via sync) */
+	socialFeedCache: { type: odm.Schema.Types.Mixed, default: () => ({}) },
+	lastSocialFeedSyncAt: { type: Date, default: null },
 	links: {
 		uinMalang: {
 			type: String,
