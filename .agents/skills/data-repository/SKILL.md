@@ -1,4 +1,4 @@
-﻿---
+---
 name: data-repository
 description: Use for PostgreSQL/storage/query changes.
 ---
