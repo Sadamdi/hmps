@@ -4,10 +4,12 @@ import { GoogleGenerativeAI } from '@google/generative-ai';
 export const GEMINI_MODELS = [
 	// NOTE:
 	// - Hindari model *preview* yang bisa 404 pada v1beta generateContent.
-	// - Urutkan dari paling stabil → fallback.
-	'gemini-2.5-flash', // Primary (stable)
-	'gemini-2.5-flash-lite', // Fallback 1 (lebih hemat)
-	'gemini-3.1-flash-lite', // Fallback 2 (stable lite; hindari gemini-3.1-flash yang 404)
+	// - Urutkan dari paling stabil → fallback. Snapshot: ops/list-gemini-models.ts
+	'gemini-2.5-flash', // Primary (stable, smoke OK)
+	'gemini-3.5-flash-lite', // Fallback 1 (GA lite, smoke OK)
+	'gemini-2.5-flash-lite', // Fallback 2 (hemat)
+	'gemini-3.1-flash-lite', // Fallback 3
+	'gemini-3.6-flash', // Fallback 4 (newer flash, smoke OK)
 ];
 
 export const GEMINI_MODEL = GEMINI_MODELS[0]; // Default model
