@@ -9,6 +9,12 @@ SemVer per **unit kerja**. Detail lengkap: [release/](../release/) · Template: 
 
 _Tidak ada._
 
+## [4.76.5] - 2026-11-28
+
+### Fixed
+- `dashboard`: sidebar dan header tidak ikut memuat atau beranimasi saat pindah menu
+- `ui`: navbar tetap tampil selama halaman publik dimuat
+
 ## [4.76.4] - 2026-11-28
 
 ### Changed

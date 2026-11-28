@@ -1,3 +1,4 @@
+import { ContentSkeleton } from '@/components/ui/content-skeleton';
 import { KaryaAvatar, KaryaCard, categoryLabel, useCoverUrl } from '@/components/karya/karya-card';
 import { KaryaPublicLayout } from '@/components/karya/karya-public-layout';
 import RichHtmlWithEmbeds from '@/components/public/rich-html-with-embeds';
@@ -6,7 +7,7 @@ import { Button } from '@/components/ui/button';
 import { KARYA_PATHS, usePublicProject, type KaryaProjectDetail } from '@/hooks/use-karya';
 import { useToast } from '@/hooks/use-toast';
 import { gdriveFileIdFromUrl, KARYA_REPO_HOSTS, KARYA_STATUS_LABEL, youtubeIdFromUrl, karyaLinkIcon, karyaCategoriesOf, type KaryaRepoInfo } from '@shared/karya';
-import { BookOpen, Download, Palette, PlayCircle, Smartphone, BadgeCheck, Code2, Eye, ExternalLink, GitFork, Globe, Link2, Loader2, Scale, Share2, Star } from 'lucide-react';
+import { BookOpen, Download, Palette, PlayCircle, Smartphone, BadgeCheck, Code2, Eye, ExternalLink, GitFork, Globe, Link2, Scale, Share2, Star } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { KARYA_TAG_GROUPS, karyaTagGroup, karyaTagToneClass } from '@shared/karya-tags';
 import { useState } from 'react';
@@ -366,9 +367,9 @@ export default function KaryaDetailPage() {
 	if (isLoading) {
 		return (
 			<KaryaPublicLayout breadcrumb={crumbs}>
-				<div className="flex justify-center py-24">
-					<Loader2 className="h-8 w-8 animate-spin text-primary" aria-label="Memuat" />
-				</div>
+				<div className="mx-auto w-full max-w-6xl px-4 py-8 sm:px-6 lg:px-8">
+<ContentSkeleton variant="detail" />
+</div>
 			</KaryaPublicLayout>
 		);
 	}
