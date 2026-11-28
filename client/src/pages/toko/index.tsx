@@ -1,7 +1,7 @@
 import { thumb } from '@/lib/thumb';
 import { ContentSkeleton } from '@/components/ui/content-skeleton';
 import { softNavigate } from '@/lib/page-transitions';
-import AIChat from '@/components/public/ai-chat';
+import AIChat from '@/components/public/ai-chat-lazy';
 import Footer from '@/components/public/footer';
 import MediaDisplay from '@/components/MediaDisplay';
 import { StoreBundleCard } from '@/components/toko/store-bundle-card';
