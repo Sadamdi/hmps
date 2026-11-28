@@ -1,3 +1,4 @@
+import { thumb } from '@/lib/thumb';
 import { DEFAULT_IMAGE_URL } from '@/constants/default-image';
 import { Badge } from '@/components/ui/badge';
 import { Film } from 'lucide-react';
@@ -39,7 +40,7 @@ export default function RelatedContentSection({
 								<Film className="h-10 w-10 text-muted-foreground" aria-hidden />
 							) : (
 								<img
-									src={it.image || DEFAULT_IMAGE_URL}
+									src={thumb(it.image || DEFAULT_IMAGE_URL, 640)}
 									alt={it.title}
 									loading="lazy"
 									className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-300"

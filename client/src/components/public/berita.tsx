@@ -1,3 +1,4 @@
+import { thumb } from '@/lib/thumb';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
@@ -272,7 +273,7 @@ export default function BeritaList() {
 													<div className="overflow-y-auto overflow-x-hidden px-4 sm:px-6 py-4 max-h-[calc(90vh-8rem)] space-y-4">
 														<div className="overflow-hidden rounded-xl bg-muted aspect-[16/10]">
 															<img
-																src={item.image || DEFAULT_IMAGE_URL}
+																src={thumb(item.image || DEFAULT_IMAGE_URL, 640)}
 																alt={item.title}
 																className="w-full h-full object-cover"
 																onError={(e) => {

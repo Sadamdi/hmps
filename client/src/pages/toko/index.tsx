@@ -1,3 +1,4 @@
+import { thumb } from '@/lib/thumb';
 import { ContentSkeleton } from '@/components/ui/content-skeleton';
 import { softNavigate } from '@/lib/page-transitions';
 import AIChat from '@/components/public/ai-chat';
@@ -361,7 +362,7 @@ export default function TokoIndexPage() {
 												<div className="mb-4 space-y-2">
 													{productsPayload!.unavailable!.map((u) => (
 														<div key={u._id} className="flex items-center gap-3 rounded-lg border bg-muted/30 p-3 opacity-80">
-															{u.thumbnail ? <img src={u.thumbnail} alt="" className="h-12 w-12 rounded object-cover grayscale" /> : null}
+															{u.thumbnail ? <img src={thumb(u.thumbnail, 320)} alt="" className="h-12 w-12 rounded object-cover grayscale" /> : null}
 															<div className="min-w-0 flex-1">
 																<p className="truncate text-sm font-medium line-through">{u.name}</p>
 																<p className="text-xs text-destructive">{u.reason === 'removed' ? 'Produk sudah tidak dijual' : 'Sedang disembunyikan penjual'}</p>
