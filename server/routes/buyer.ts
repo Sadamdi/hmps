@@ -501,7 +501,7 @@ router.get('/orders', authenticateBuyer, async (req, res) => {
 		const stores = await allStores();
 		const lists = await Promise.all(
 			stores.map(async (st) => {
-				const rows: any[] = await st.StoreOrder.find({ buyerId: me._id }).sort({ createdAt: -1 }).limit(100).select(ORDER_FIELDS).lean();
+				const rows: any[] = await st.StoreOrder.find({ buyerId: { $in: await (await import('../services/account-link')).linkedBuyerIds(me._id) } }).sort({ createdAt: -1 }).limit(100).select(ORDER_FIELDS).lean();
 				return rows.map(({ paymentChannelsSnapshot, ...o }) => ({
 					...o,
 					payOnWeb: Array.isArray(paymentChannelsSnapshot) && paymentChannelsSnapshot.length > 0,

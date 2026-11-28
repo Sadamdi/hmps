@@ -1,3 +1,4 @@
+import { IntegrationCard } from '@/components/account/integration';
 import { ContentSkeleton } from '@/components/ui/content-skeleton';
 import { softNavigate } from '@/lib/page-transitions';
 import AIChat from '@/components/public/ai-chat';
@@ -388,6 +389,7 @@ export default function TokoBuyerAccountPage() {
 							</TabsList>
 
 							<TabsContent value="ringkasan" className="mt-4 space-y-4">
+								<IntegrationCard as="buyer" className="mb-4" />
 								<div className="grid gap-3 sm:grid-cols-3">
 									<Card>
 										<CardContent className="p-4 flex items-center gap-3">
