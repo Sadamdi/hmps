@@ -9,6 +9,11 @@ SemVer per **unit kerja**. Detail lengkap: [release/](../release/) · Template: 
 
 _Tidak ada._
 
+## [4.80.1] - 2026-11-28
+
+### Fixed
+- `gambar`: versi kecil dicoba ulang sebelum memakai berkas asli
+
 ## [4.80.0] - 2026-11-28
 
 ### Added
