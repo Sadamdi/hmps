@@ -1,3 +1,4 @@
+import { useStudentGate } from '@/components/karya/student-access-gate';
 import { ContentSkeleton } from '@/components/ui/content-skeleton';
 import { KaryaPublicLayout } from '@/components/karya/karya-public-layout';
 import { Alert, AlertDescription } from '@/components/ui/alert';
@@ -87,9 +88,8 @@ export default function KaryaEditorPage() {
 	const [error, setError] = useState('');
 	const fileRef = useRef<HTMLInputElement>(null);
 
-	useEffect(() => {
-		if (!loading && !student) navigate(`/login?next=${encodeURIComponent(window.location.pathname)}`);
-	}, [loading, student, navigate]);
+	// Belum punya sesi mahasiswa: tamu ke login; pembeli mendapat layar aktivasi/penjelasan (tidak berputar ke login)
+	const gate = useStudentGate(!loading && !student, window.location.pathname);
 
 	const hydrate = (p: KaryaOwnProject) => {
 		setProject(p);
@@ -373,6 +373,8 @@ export default function KaryaEditorPage() {
 	const setCover = (mediaId: string) => {
 		if (project) setProject({ ...project, coverMediaId: mediaId });
 	};
+
+	if (gate) return gate;
 
 	if (loading || !student || (id && loadingProject)) {
 		return (

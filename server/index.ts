@@ -2195,6 +2195,13 @@ process.on('unhandledRejection', (reason: any) => {
 	server.listen(listenOptions, () => {
 		log(`🛡️ Secure server running on port ${port}`);
 
+		// Sekali jalan: akun lama berpemilik email kampus TI dilengkapi pasangan Store/Karya-nya
+		import('./services/account-provision')
+			.then(({ syncExistingUinAccounts }) => syncExistingUinAccounts())
+			.catch((err) => {
+				console.warn('   ⚠️ Sinkron akun lama gagal:', err.message);
+			});
+
 		import('./services/file-scanner')
 			.then(({ startScanWorker }) => {
 				startScanWorker();
