@@ -1,3 +1,4 @@
+import { LinkedAccountItems } from '@/components/account/integration';
 import { useStudent } from '@/hooks/use-karya';
 import { useState } from 'react';
 import { Link } from 'wouter';
@@ -98,6 +99,7 @@ export function BuyerNavMenu({ variant }: { variant: 'desktop' | 'icon' }) {
 						Masuk sebagai pengurus
 					</DropdownMenuItem>
 				)}
+				<LinkedAccountItems as="buyer" />
 				<DropdownMenuSeparator />
 				<DropdownMenuItem onClick={logout} disabled={busy} className="cursor-pointer text-red-500 focus:text-red-500">
 					<LogOut className="mr-2 h-4 w-4" />
