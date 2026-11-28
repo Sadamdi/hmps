@@ -1,3 +1,4 @@
+import { IntegrationCard } from '@/components/account/integration';
 import DashboardLayout from '@/components/dashboard/dashboard-layout';
 import { DashboardHintCard } from '@/components/dashboard/dashboard-hint-card';
 import { Badge } from '@/components/ui/badge';
@@ -673,6 +674,8 @@ export default function Dashboard() {
 				</OverviewRangeProvider>
 			)}
 
+			<IntegrationCard as="staff" className="mt-6" />
+
 			{/* All Activities Modal */}
 			<Dialog
 				open={
@@ -742,7 +745,7 @@ export default function Dashboard() {
 										</div>
 									</div>
 								))}
-							</div>
+			</div>
 						)}
 					</ScrollArea>
 				</DialogContent>
