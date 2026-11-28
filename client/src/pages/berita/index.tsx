@@ -1,3 +1,4 @@
+import { thumb } from '@/lib/thumb';
 import { softNavigate } from '@/lib/page-transitions';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -335,7 +336,7 @@ export default function AllBerita() {
 													<Link href={beritaHref(item)} className="block" tabIndex={-1} aria-hidden>
 														<div className="archive-card-media relative aspect-[4/3] sm:aspect-[16/10] overflow-hidden bg-muted">
 															<img
-																src={item.image}
+																src={thumb(item.image, 640)}
 																alt=""
 																loading="lazy"
 																className="w-full h-full object-cover"
