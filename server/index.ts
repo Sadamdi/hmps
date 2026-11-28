@@ -1,3 +1,4 @@
+import { thumbnailHandler } from './services/thumbnails';
 // Harus import PERTAMA: import ESM dievaluasi sebelum body modul, jadi `dotenv.config()` di body
 // terlambat untuk modul yang membaca env saat load (mis. JWT_SECRET di server/auth.ts).
 import 'dotenv/config';
@@ -136,6 +137,20 @@ const fileAccessGuard = async (req: any, res: any, next: any) => {
 	} catch {}
 	next();
 };
+
+// Versi kecil gambar publik (dibuat saat diminta; berkas asli tidak diubah)
+app.get(
+	/^\/thumb\/(\d{3,4})\/(uploads|attached_assets)\/(.+)$/,
+	thumbnailHandler({ uploads: uploadDir, attached_assets: assetsDir }, path.resolve(process.cwd(), '.cache', 'thumbs'), async (url) => {
+		try {
+			const { FileUpload } = await import('../db/mongodb');
+			const record = (await FileUpload.findOne({ url }).lean()) as any;
+			return record?.scanStatus === 'infected';
+		} catch {
+			return false;
+		}
+	}),
+);
 
 // Tambahkan middleware static agar file upload bisa diakses publik
 app.use('/uploads', activeContentServeGuard, fileAccessGuard, express.static(uploadDir));

@@ -1,3 +1,4 @@
+import { thumb } from '@/lib/thumb';
 import { ArchiveIndex, formatArchiveIndex } from '@/components/public/archive/archive-meta';
 import { Badge } from '@/components/ui/badge';
 import { DEFAULT_IMAGE_URL } from '@/constants/default-image';
@@ -51,7 +52,7 @@ export function BeritaLead({
 				<Link href={beritaHref(lead)} className="block">
 					<div className="archive-card-media relative aspect-[16/10] sm:aspect-[16/9] overflow-hidden bg-muted">
 						<img
-							src={lead.image}
+							src={thumb(lead.image, 1280)}
 							alt={lead.title}
 							className="h-full w-full object-cover"
 							onError={(e) => {
@@ -111,7 +112,7 @@ export function BeritaLead({
 									</span>
 									<span className="relative h-16 w-16 sm:h-[72px] sm:w-[72px] shrink-0 overflow-hidden rounded-lg bg-muted ring-1 ring-border/60">
 										<img
-											src={item.image || DEFAULT_IMAGE_URL}
+											src={thumb(item.image || DEFAULT_IMAGE_URL, 320)}
 											alt=""
 											loading="lazy"
 											className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
