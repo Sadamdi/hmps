@@ -222,4 +222,5 @@ Lihat [`docs/api/endpoints.md` § Karya Mahasiswa TI](../../api/endpoints.md) da
 
 - Email `NIM@student.uin-malang.ac.id` TI yang terverifikasi memiliki akun Store dan Karya; dibuat saat login/verifikasi, dan sekali jalan untuk akun lama.
 - Akun terverifikasi tidak pernah ditimpa; akun pengurus tidak dibuat atau disentuh; akun yang dihapus pemiliknya tidak dibuat ulang (`karyaOptOut`, `buyerOptOut`).
+- Akun Karya yang dibuat otomatis berstatus profil privat sampai pemiliknya menyalakan sendiri.
 - Pembeli yang membuka halaman mahasiswa mendapat aktivasi otomatis atau layar penjelasan, bukan pengalihan ke login.

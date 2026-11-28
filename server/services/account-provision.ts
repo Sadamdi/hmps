@@ -65,7 +65,8 @@ export async function provisionStudent(buyer: any): Promise<{ state: KaryaAccess
 	}
 	const name = String(buyer.name || '').trim() || 'Mahasiswa TI';
 	try {
-		return { state: 'ready', student: (await KaryaStudent.create({ email, name, username: await uniqueUsername(name), ...proven })).toObject() };
+		// Dibuat otomatis → privat dulu; pemilik sendiri yang memutuskan tampil di direktori publik
+		return { state: 'ready', student: (await KaryaStudent.create({ email, name, username: await uniqueUsername(name), profilePublic: false, ...proven })).toObject() };
 	} catch (e: any) {
 		// Dua permintaan bersamaan: akun sudah dibuat permintaan lain
 		if (e?.code === 11000) return { state: 'exists' };
@@ -127,6 +128,24 @@ export async function createBuyerFromStudent(req: Request, res: Response, studen
 }
 
 const SYNC_MIGRATION = 'uin-ti-account-sync-v1';
+const PRIVATE_MIGRATION = 'uin-ti-account-private-v1';
+
+/**
+ * Sekali jalan: akun Karya hasil sinkron 4.78.0 yang belum pernah dipakai pemiliknya (tidak pernah masuk, belum memilih
+ * username, bukan buatan admin) dijadikan privat.
+ */
+export async function hideUnusedAutoStudents(): Promise<number | null> {
+	const { Settings } = await import('../../db/mongodb');
+	const settings: any = await Settings.findOne().select('appliedMigrations').lean();
+	if (!settings || (settings.appliedMigrations || []).includes(PRIVATE_MIGRATION)) return null;
+	const r = await KaryaStudent.updateMany(
+		{ lastLoginAt: null, usernameSet: { $ne: true }, createdByAdmin: { $ne: true }, profilePublic: { $ne: false } },
+		{ $set: { profilePublic: false } },
+	);
+	await Settings.updateOne({ _id: settings._id }, { $addToSet: { appliedMigrations: PRIVATE_MIGRATION } });
+	console.log(`[account-provision] ${r.modifiedCount || 0} akun Karya otomatis dijadikan privat`);
+	return r.modifiedCount || 0;
+}
 
 /**
  * Sekali jalan: akun yang SUDAH ada dengan email kampus TI terverifikasi dilengkapi pasangannya
