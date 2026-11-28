@@ -1,3 +1,4 @@
+import { thumb } from '@/lib/thumb';
 import { softNavigate } from '@/lib/page-transitions';
 import AIChat from '@/components/public/ai-chat';
 import CommentThread from '@/components/public/comment-thread';
@@ -488,7 +489,7 @@ export default function BeritaDetail() {
 							data-aos-delay="150">
 							<div className="relative w-full max-w-full overflow-hidden rounded-xl shadow-lg bg-muted aspect-[16/10] md:aspect-[2/1]">
 								<img
-									src={berita.image}
+									src={thumb(berita.image, 1280)}
 									alt={berita.title}
 									className="absolute inset-0 h-full w-full max-w-full object-cover"
 									onError={(e) => {
@@ -703,7 +704,7 @@ export default function BeritaDetail() {
 												onClick={() => setLocation(href)}>
 												<div className="aspect-video overflow-hidden">
 													<img
-														src={r.image || DEFAULT_IMAGE_URL}
+														src={thumb(r.image || DEFAULT_IMAGE_URL, 640)}
 														alt={r.title}
 														className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-300"
 														onError={(e) => {

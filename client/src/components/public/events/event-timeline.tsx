@@ -1,3 +1,4 @@
+import { thumb } from '@/lib/thumb';
 import type {
 	ArchiveActiveChip,
 	ArchiveDateRangeControl,
@@ -191,7 +192,7 @@ function TimelineEventCard({ ev, year, order }: { ev: TimelineEventItem; year: n
 			<article className="archive-card group relative overflow-hidden rounded-xl border border-border/70 bg-card hover:border-primary/40 focus-within:ring-2 focus-within:ring-primary/40 sm:flex">
 				<div className="archive-card-media relative aspect-video sm:aspect-auto sm:min-h-[11rem] sm:w-56 lg:w-64 shrink-0 overflow-hidden bg-muted">
 					<img
-						src={ev.thumbnail || DEFAULT_IMAGE_URL}
+						src={thumb(ev.thumbnail || DEFAULT_IMAGE_URL, 640)}
 						alt=""
 						loading="lazy"
 						className="h-full w-full object-cover sm:absolute sm:inset-0"

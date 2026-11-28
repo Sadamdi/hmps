@@ -1,3 +1,4 @@
+import { thumb } from '@/lib/thumb';
 import { useQuery } from '@tanstack/react-query';
 import { detectMediaSource } from '@shared/mediaUtils';
 import React, { useEffect, useRef, useState } from 'react';
@@ -112,7 +113,7 @@ const LazyThumbnail = ({
 				<div className="w-full h-full bg-gray-100 flex items-center justify-center">
 					{inView ? (
 						<img decoding="async" loading="lazy"
-							src={thumbnailUrl}
+							src={thumb(thumbnailUrl, 640)}
 							alt={`${alt} ${index + 1}`}
 							className={`w-full h-full object-cover transition-opacity duration-300 ${
 								loaded ? 'opacity-100' : 'opacity-0'
@@ -147,7 +148,7 @@ export default function MediaDisplay({
 	if (type === 'image' && src && !src.includes('drive.google.com')) {
 		return (
 			<img decoding="async" loading="lazy"
-				src={src}
+				src={thumb(src, 1280)}
 				alt={alt}
 				className={className}
 				onError={(e) => {
@@ -783,7 +784,7 @@ export default function MediaDisplay({
 			<div
 				className={`${frameCn} flex justify-center items-center bg-gray-50 rounded relative group`}>
 				<img decoding="async"
-					src={currentUrl}
+					src={thumb(currentUrl, 1920)}
 					alt={alt}
 					className="w-full h-full max-h-[min(75vh,56rem)] object-contain cursor-pointer"
 					onError={handleImageError}
@@ -985,7 +986,7 @@ export default function MediaDisplay({
 						})()
 					) : (
 						<img decoding="async" loading="lazy"
-							src={currentUrl}
+							src={thumb(currentUrl, 1280)}
 							alt={alt}
 							className="max-w-full max-h-full object-contain"
 							onError={handleImageError}

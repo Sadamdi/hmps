@@ -1,3 +1,4 @@
+import { thumb } from '@/lib/thumb';
 import { DEFAULT_IMAGE_URL } from '@/constants/default-image';
 import { useTenant } from '@/lib/tenant-context';
 import { useQuery } from '@tanstack/react-query';
@@ -93,6 +94,11 @@ const DEFAULT_SLOT_ORDER = [
 	'religius',
 	'senor',
 ];
+
+/** Setiap slot banner/orang tampil jauh lebih kecil dari berkas aslinya. */
+function thumbAll<T extends Record<string, string>>(urls: T): T {
+	return Object.fromEntries(Object.entries(urls).map(([k, v]) => [k, thumb(v, 960)])) as T;
+}
 
 export default function Hero({
 	scrollToSection,
@@ -201,26 +207,26 @@ export default function Hero({
 		? settings?.logoUrl || DEFAULT_IMAGE_URL
 		: DEFAULT_IMAGE_URL;
 	const bennerfullSrc = homeImages?.bennerfull
-		? homeImages.bennerfull + versionSuffix
+		? thumb(homeImages.bennerfull, 1920) + versionSuffix
 		: tenantOrMainFallback
 			? tenantOrMainFallback + versionSuffix
 			: '';
 	const orangSrc = homeImages?.orang
-		? homeImages.orang + versionSuffix
+		? thumb(homeImages.orang, 960) + versionSuffix
 		: tenantOrMainFallback
 			? tenantOrMainFallback + versionSuffix
 			: '';
 	const desktopBackgroundSrc = homeImages?.desktopBackground
-		? homeImages.desktopBackground + versionSuffix
+		? thumb(homeImages.desktopBackground, 1920) + versionSuffix
 		: '';
 
 	const versionedBanners = useMemo(
-		() => versionHomeImageUrls(homeImages?.banners || {}, versionSuffix),
+		() => versionHomeImageUrls(thumbAll(homeImages?.banners || {}), versionSuffix),
 		[homeImages?.banners, versionSuffix],
 	);
 
 	const versionedPeople = useMemo(
-		() => versionHomeImageUrls(homeImages?.people || {}, versionSuffix),
+		() => versionHomeImageUrls(thumbAll(homeImages?.people || {}), versionSuffix),
 		[homeImages?.people, versionSuffix],
 	);
 

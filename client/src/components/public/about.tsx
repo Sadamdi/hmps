@@ -1,3 +1,4 @@
+import { thumb } from '@/lib/thumb';
 import { AboutVideoEmbed } from '@/components/public/about-video-embed';
 import { safeHtml } from '@/lib/safe-html';
 import { PublicSectionHeader } from '@/components/public/section-header';
@@ -186,7 +187,7 @@ function AnimatedGallery({
 							willChange: 'transform',
 						}}>
 						<img
-							src={image}
+							src={thumb(image, 960)}
 							alt={`Gallery ${index + 1}`}
 							className="w-full h-full object-cover transition-all duration-500 hover:scale-105"
 							loading="lazy"

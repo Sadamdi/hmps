@@ -1,3 +1,4 @@
+import { thumb } from '@/lib/thumb';
 import { softNavigate } from '@/lib/page-transitions';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { useToast } from '@/hooks/use-toast';
@@ -1458,7 +1459,7 @@ export default function Navbar({
 							className="flex items-center gap-2 text-xl font-bold tracking-tight hover:opacity-90 transition-opacity">
 							{settings?.logoUrl ? (
 								<img
-									src={settings.logoUrl}
+									src={thumb(settings.logoUrl, 320)}
 									alt={settings.navbarBrand || settings.siteName || 'Logo'}
 									className="h-8 w-8 object-contain shrink-0"
 								/>
