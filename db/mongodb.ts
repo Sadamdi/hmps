@@ -2331,6 +2331,8 @@ const customerSchema = new mongoose.Schema(
 		status: { type: String, enum: ['pending', 'active', 'blocked', 'deleted'], default: 'pending' },
 		tokenVersion: { type: Number, default: 0 },
 		lastLoginAt: { type: Date, default: null },
+		/** Pemilik menghapus akun Karya TI → jangan dibuat ulang otomatis */
+		karyaOptOut: { type: Boolean, default: false },
 		/** Login sebelum yang terakhir (untuk tampilan "login terakhir" yang berarti bagi pemilik) */
 		prevLoginAt: { type: Date, default: null },
 		/** Dibuat dari akun pengurus ("pakai sebagai pembeli"): password ikut disinkronkan saat pengurus mengganti password */
