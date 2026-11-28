@@ -704,3 +704,9 @@ POST   /api/account/link          # {as: staff|buyer|student, type: buyer|studen
 POST   /api/account/unlink        # {key}
 POST   /api/account/switch        # {key, password?|idToken?} naik ke pengurus: 403 STEP_UP_REQUIRED bila perlu bukti
 ```
+
+## Gambar (4.80.0)
+
+```text
+GET    /thumb/:lebar/(uploads|attached_assets)/*   # lebar 320|640|960|1280|1920, WebP, cache 7 hari
+```

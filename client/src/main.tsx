@@ -1,3 +1,4 @@
+import { initThumbFallback } from '@/lib/thumb';
 import { createRoot } from "react-dom/client";
 import App from "./App";
 import "./index.css";
@@ -10,6 +11,7 @@ installGlobalErrorMonitor();
 // Versi lama setelah deploy → muat ulang sekali (bukan error 500)
 installStaleChunkReload();
 
+initThumbFallback();
 createRoot(document.getElementById("root")!).render(
 	<ErrorBoundary>
 		<App />

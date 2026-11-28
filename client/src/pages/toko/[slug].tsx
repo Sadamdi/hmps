@@ -1,3 +1,4 @@
+import { thumb } from '@/lib/thumb';
 import { ContentSkeleton } from '@/components/ui/content-skeleton';
 import { softNavigate } from '@/lib/page-transitions';
 import { activeVariants, productAsVariant, type StoreVariant } from '@shared/store-variants';
@@ -109,7 +110,7 @@ export default function TokoProductDetailPage() {
 		const activeSrc = candidates[candidateIndex] || src;
 		return (
 			<img
-				src={activeSrc}
+				src={thumb(activeSrc, 1280)}
 				alt={alt}
 				className={className}
 				loading="lazy"
