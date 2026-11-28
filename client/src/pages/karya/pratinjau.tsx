@@ -1,7 +1,7 @@
+import { ContentSkeleton } from '@/components/ui/content-skeleton';
 import { KaryaPublicLayout } from '@/components/karya/karya-public-layout';
 import { Button } from '@/components/ui/button';
 import { KARYA_PATHS, useProjectPreview, useStudent } from '@/hooks/use-karya';
-import { Loader2 } from 'lucide-react';
 import { useEffect } from 'react';
 import { Link, useLocation, useParams } from 'wouter';
 import { KaryaDetailView } from './[slug]';
@@ -28,9 +28,9 @@ export default function KaryaPreviewPage() {
 				{ label: 'Pratinjau karya' },
 			]}>
 			{loading || isLoading ? (
-				<div className="flex justify-center py-24">
-					<Loader2 className="h-8 w-8 animate-spin text-primary" aria-label="Memuat" />
-				</div>
+				<div className="mx-auto w-full max-w-6xl px-4 py-8 sm:px-6 lg:px-8">
+<ContentSkeleton variant="detail" />
+</div>
 			) : !p ? (
 				<div className="py-24 text-center text-muted-foreground">Karya tidak ditemukan.</div>
 			) : (

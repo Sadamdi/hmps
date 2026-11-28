@@ -1,6 +1,8 @@
 import ForgotPassword from '@/components/auth/forgot-password';
 import { ScrollToTopButton } from '@/components/public/scroll-to-top-button';
 import LoginForm from '@/components/auth/login-form';
+import { DashboardShell } from '@/components/dashboard/dashboard-layout';
+import Navbar from '@/components/public/navbar';
 import ProtectedRoute from '@/components/auth/protected-route';
 import { Toaster } from '@/components/ui/toaster';
 import { AuthProvider } from '@/lib/auth.tsx';
@@ -96,10 +98,41 @@ function RedirectTo({ to }: { to: string }) {
 	return null;
 }
 
+/** Semua halaman dashboard berbagi satu rangka: pindah menu hanya mengganti isi. */
+function DashboardArea() {
+	return (
+		<ProtectedRoute>
+			<DashboardShell>
+				<Switch>
+					<Route path="/dashboard" component={Dashboard} />
+					<Route path="/dashboard/berita" component={DashboardBerita} />
+					<Route path="/dashboard/library" component={DashboardLibrary} />
+					<Route path="/dashboard/users" component={DashboardUsers} />
+					<Route path="/dashboard/roles" component={DashboardRoles} />
+					<Route path="/dashboard/settings" component={DashboardSettings} />
+					<Route path="/dashboard/profil" component={DashboardProfil} />
+					<Route path="/dashboard/kelembagaan" component={DashboardKelembagaan} />
+					<Route path="/dashboard/prodi" component={DashboardProdi} />
+					<Route path="/dashboard/events" component={DashboardEvents} />
+					<Route path="/dashboard/karya" component={DashboardKarya} />
+					<Route path="/dashboard/feedback" component={DashboardFeedback} />
+					<Route path="/dashboard/registration" component={DashboardRegistration} />
+					<Route path="/dashboard/toko" component={DashboardToko} />
+					<Route>{() => <NotFound />}</Route>
+				</Switch>
+			</DashboardShell>
+		</ProtectedRoute>
+	);
+}
+
+/** Halaman tanpa navbar situs (autentikasi, dashboard, error). */
+const NO_NAVBAR = /(^|\/)(login|register|forgot-password|error|dashboard)(\/|$)/;
+
 function RouteLoadingFallback() {
 	return (
 		<div data-route-loading aria-busy="true" aria-label="Memuat halaman" className="route-skeleton">
 			<div className="route-progress" aria-hidden />
+			{NO_NAVBAR.test(window.location.pathname) ? null : <Navbar activeSection="" scrollToSection={() => {}} />}
 			<div className="mx-auto w-full max-w-7xl px-4 pt-10 sm:px-6 lg:px-8">
 				<div className="skeleton-line mx-auto h-3 w-40" />
 				<div className="skeleton-line mx-auto mt-5 h-9 w-3/4 max-w-xl" />
@@ -278,105 +311,8 @@ function Router() {
 					</>
 				)}
 
-				{/* Dashboard Routes - Protected */}
-				<Route path="/dashboard">
-					{() => (
-						<ProtectedRoute>
-							<Dashboard />
-						</ProtectedRoute>
-					)}
-				</Route>
-			<Route path="/dashboard/berita">
-				{() => (
-					<ProtectedRoute>
-						<DashboardBerita />
-					</ProtectedRoute>
-				)}
-			</Route>
-				<Route path="/dashboard/library">
-					{() => (
-						<ProtectedRoute>
-							<DashboardLibrary />
-						</ProtectedRoute>
-					)}
-				</Route>
-			<Route path="/dashboard/users">
-					{() => (
-						<ProtectedRoute>
-							<DashboardUsers />
-						</ProtectedRoute>
-					)}
-				</Route>
-				<Route path="/dashboard/roles">
-					{() => (
-						<ProtectedRoute>
-							<DashboardRoles />
-						</ProtectedRoute>
-					)}
-				</Route>
-				<Route path="/dashboard/settings">
-					{() => (
-						<ProtectedRoute>
-							<DashboardSettings />
-						</ProtectedRoute>
-					)}
-				</Route>
-		<Route path="/dashboard/profil">
-				{() => (
-					<ProtectedRoute>
-						<DashboardProfil />
-					</ProtectedRoute>
-				)}
-			</Route>
-		<Route path="/dashboard/kelembagaan">
-			{() => (
-				<ProtectedRoute>
-					<DashboardKelembagaan />
-				</ProtectedRoute>
-			)}
-		</Route>
-		<Route path="/dashboard/prodi">
-			{() => (
-				<ProtectedRoute>
-					<DashboardProdi />
-				</ProtectedRoute>
-			)}
-		</Route>
-		<Route path="/dashboard/events">
-			{() => (
-				<ProtectedRoute>
-					<DashboardEvents />
-				</ProtectedRoute>
-			)}
-		</Route>
-		<Route path="/dashboard/karya">
-			{() => (
-				<ProtectedRoute>
-					<DashboardKarya />
-				</ProtectedRoute>
-			)}
-		</Route>
-		<Route path="/dashboard/feedback">
-			{() => (
-				<ProtectedRoute>
-					<DashboardFeedback />
-				</ProtectedRoute>
-			)}
-		</Route>
-		<Route path="/dashboard/registration">
-			{() => (
-				<ProtectedRoute>
-					<DashboardRegistration />
-				</ProtectedRoute>
-			)}
-		</Route>
-		<Route path="/dashboard/toko">
-			{() => (
-				<ProtectedRoute>
-					<DashboardToko />
-				</ProtectedRoute>
-			)}
-		</Route>
+				{/* Dashboard (terproteksi) */}
+				<Route path="/dashboard/:page?" component={DashboardArea} />
 
 		{/* Communities listing */}
 		<Route path="/communities" component={AllCommunitiesPage} />
