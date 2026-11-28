@@ -201,6 +201,8 @@ body {
 /* ── Transisi antarhalaman (View Transitions API, lihat lib/page-transitions.ts) ── */
 .site-header { view-transition-name: site-header; }
 ::view-transition-group(site-header) { animation: none; }
+.dash-sidebar nav { scrollbar-width: thin; scrollbar-color: hsl(var(--border)) transparent; }
+
 /* Dashboard: sidebar & header diam, hanya area konten yang beranimasi. */
 .dash-sidebar { view-transition-name: dash-sidebar; }
 .dash-header { view-transition-name: dash-header; }
@@ -720,6 +722,7 @@ html:has(.dash-content)::view-transition-new(root) { animation: none; }
 	   LIGHT MODE (Siang) — Pure White, seperti himatif-encoder.com
 	   ============================================================ */
 	:root {
+		color-scheme: light;
 		--background: 0 0% 100%; /* pure #ffffff */
 		--foreground: 222 47% 11%; /* slate-900 dark text */
 
@@ -836,6 +839,7 @@ html:has(.dash-content)::view-transition-new(root) { animation: none; }
 	   DARK MODE (Malam) — Navy-Indigo enriched, tidak flat
 	   ============================================================ */
 	.dark {
+		color-scheme: dark; /* scrollbar & kontrol bawaan browser ikut gelap */
 		--background: 230 62% 7%; /* #06091f navy-indigo base */
 		--foreground: 214 32% 95%;
 
