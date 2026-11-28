@@ -8,9 +8,10 @@ import { useQuery } from '@tanstack/react-query';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Link, useLocation } from 'wouter';
 
-type Access = { state: string; email?: string; name?: string };
+type Access = { state: string; email?: string; name?: string; linked?: { key: string; email: string } };
 
 const COPY: Record<string, { title: string; body: string }> = {
+	staff: { title: 'Karya TI memakai akun email kampus', body: 'Anda sedang masuk sebagai pengurus, sedangkan Karya TI memakai akun mahasiswa. Masuk atau daftar dengan email NIM@student.uin-malang.ac.id. Akun pengurus Anda tidak berubah.' },
 	exists: { title: 'Anda sudah punya akun Karya TI', body: 'Email ini sudah terdaftar di Karya TI dengan password yang berbeda dari akun Store. Masuk dengan Google kampus, password Karya, atau atur ulang lewat "Lupa password".' },
 	not_uin: { title: 'Karya TI khusus email kampus', body: 'Anda sedang masuk dengan akun pembeli yang memakai email biasa. Untuk memajang karya, daftar atau masuk dengan email NIM@student.uin-malang.ac.id. Akun pembeli Anda tetap aktif.' },
 	not_ti: { title: 'Khusus mahasiswa Teknik Informatika', body: 'Email kampus Anda bukan NIM Teknik Informatika. Bila Anda mahasiswa TI dan ini keliru, hubungi administrator.' },
@@ -21,15 +22,15 @@ const COPY: Record<string, { title: string; body: string }> = {
 	unverified: { title: 'Verifikasi email dulu', body: 'Verifikasi email akun Anda, lalu buka halaman ini lagi.' },
 };
 
-function AccessNotice({ access, onActivate, busy, error }: { access: Access; onActivate: () => void; busy: boolean; error: string }) {
+function AccessNotice({ access, onActivate, onSwitch, busy, error }: { access: Access; onActivate: () => void; onSwitch: () => void; busy: boolean; error: string }) {
 	const copy = COPY[access.state] || COPY.blocked;
-	const canSignIn = access.state === 'exists' || access.state === 'not_uin';
+	const canSignIn = access.state === 'exists' || access.state === 'not_uin' || access.state === 'staff';
 	return (
 		<KaryaPublicLayout noindex title="Ruang Mahasiswa | Karya TI">
 			<div className="mx-auto w-full max-w-xl px-4 py-14 sm:py-20">
 				<div className="rounded-2xl border border-border bg-card p-6 text-center shadow-sm sm:p-8">
 					<h1 className="text-xl font-bold text-foreground sm:text-2xl">{copy.title}</h1>
-					{access.email ? <p className="mt-2 break-all text-sm text-muted-foreground">Masuk sebagai pembeli: {access.email}</p> : null}
+					{access.email ? <p className="mt-2 break-all text-sm text-muted-foreground">Masuk sebagai {access.state === 'staff' ? 'pengurus' : 'pembeli'}: {access.email}</p> : null}
 					<p className="mt-4 text-sm leading-relaxed text-foreground">{copy.body}</p>
 					{error ? <p role="alert" className="mt-3 text-sm text-destructive">{error}</p> : null}
 					<div className="mt-6 flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:justify-center">
@@ -38,12 +39,17 @@ function AccessNotice({ access, onActivate, busy, error }: { access: Access; onA
 								{busy ? 'Mengaktifkan…' : 'Aktifkan lagi'}
 							</Button>
 						) : null}
+						{access.linked ? (
+							<Button onClick={onSwitch} disabled={busy} className="h-auto whitespace-normal break-all">
+								{busy ? 'Membuka…' : `Buka Karya terhubung (${access.linked.email})`}
+							</Button>
+						) : null}
 						{canSignIn ? (
-							<Button asChild>
+							<Button asChild variant={access.linked ? 'outline' : 'default'}>
 								<Link href={KARYA_PATHS.login}>{access.state === 'exists' ? 'Masuk ke akun Karya' : 'Masuk dengan email kampus'}</Link>
 							</Button>
 						) : null}
-						{access.state === 'not_uin' ? (
+						{access.state === 'not_uin' || access.state === 'staff' ? (
 							<Button asChild variant="outline">
 								<Link href="/ruang-mahasiswa/daftar">Daftar mahasiswa TI</Link>
 							</Button>
@@ -96,6 +102,22 @@ export function useStudentGate(needed: boolean, next: string): ReactNode {
 		}
 	};
 
+	/** Pindah ke akun Karya yang sudah diintegrasikan. */
+	const openLinked = async () => {
+		if (!access?.linked) return;
+		setBusy(true);
+		setError('');
+		try {
+			await apiRequest('POST', '/api/account/switch', { key: access.linked.key });
+			refreshStudent();
+		} catch {
+			setError('Akun terhubung belum bisa dibuka. Masuk dengan email kampus.');
+		} finally {
+			setBusy(false);
+			queryClient.removeQueries({ queryKey: ['karya-access'] });
+		}
+	};
+
 	useEffect(() => {
 		if (!needed || !access) return;
 		if (access.state === 'guest') navigate(`/login?next=${encodeURIComponent(next)}`);
@@ -117,5 +139,5 @@ export function useStudentGate(needed: boolean, next: string): ReactNode {
 			</KaryaPublicLayout>
 		);
 	}
-	return <AccessNotice access={access} onActivate={() => void activate(true)} busy={busy} error={error} />;
+	return <AccessNotice access={access} onActivate={() => void activate(true)} onSwitch={() => void openLinked()} busy={busy} error={error} />;
 }

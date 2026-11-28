@@ -1,8 +1,9 @@
 import { LoadingScreen } from '@/components/LoadingScreen';
+import { LazyBlock } from '@/components/public/lazy-block';
 import { scrollToSection as smoothScrollToSection } from '@/lib/scroll-to-section';
 import MaintenanceMode from '@/components/maintenance-mode';
 import About from '@/components/public/about';
-import AIChat from '@/components/public/ai-chat';
+import AIChat from '@/components/public/ai-chat-lazy';
 import BeritaList from '@/components/public/berita';
 import Footer from '@/components/public/footer';
 import Hero from '@/components/public/hero';
@@ -542,7 +543,12 @@ export default function Home() {
 				activeSection={activeSection}
 				scrollToSection={scrollToSection}
 			/>
-			{visibleBlocks.map(renderBlock)}
+			{visibleBlocks.map((block, i) => (
+				// Dua blok pertama (layar awal) langsung dibangun
+				<LazyBlock key={`${block.kind}-${block.id}`} eager={i < 2}>
+					{renderBlock(block)}
+				</LazyBlock>
+			))}
 			<AIChat
 				pageContext={{
 					path: '/',
