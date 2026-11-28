@@ -23,13 +23,14 @@ export const HIMATIF_QUICK_LINKS = [
 	{ label: 'Perpustakaan', url: 'https://library.uin-malang.ac.id/' },
 ];
 
+/** Sumber: informatika.uin-malang.ac.id/id/hmps/ */
 export const HIMATIF_VISION =
-	'Mewujudkan Himpunan Mahasiswa Teknik Informatika yang berintegritas, progresif, dan adaptif sebagai wadah kolaborasi yang responsif, transparan, partisipatif, menjunjung tinggi nilai kekeluargaan, menciptakan lingkungan yang harmonis, inovatif, dan berorientasi pada kemajuan berkelanjutan.';
+	'Mewujudkan Himpunan Mahasiswa Teknik Informatika yang berintegritas, adaptif, dan inovatif dalam mengembangkan potensi akademik, teknologi, serta sebagai wadah aspirasi mahasiswa informatika dan kolaborasi untuk kemajuan bersama.';
 
 export const HIMATIF_MISSION = [
-	'Meningkatkan lingkungan yang kondusif untuk dialog terbuka, penguatan solidaritas, dan pengamalan kepedulian kolektif, dengan semangat kebersamaan untuk mendukung hubungan yang harmonis dan produktif antar anggota.',
-	'Mengintegrasikan nilai-nilai budaya lokal, nasional, dan profesionalisme dalam setiap program kerja, menumbuhkan kesadaran akan tanggung jawab sosial, meningkatkan kompetensi akademik, soft skills, kepemimpinan, dan inovasi teknologi melalui berbagai kegiatan produktif.',
-	'Mengoptimalkan peran Himpunan sebagai wadah pemberdayaan anggota dengan memberikan perhatian terhadap aspirasi, memfasilitasi pengembangan diri, dan menciptakan jaringan kolaborasi yang efektif dengan berbagai pihak untuk mendorong kontribusi aktif dalam pembangunan dan pengembangan organisasi.',
+	'Membangun solidaritas dan komunikasi aktif antar mahasiswa Teknik Informatika melalui kegiatan yang inklusif, produktif, dan berorientasi kebersamaan.',
+	'Meningkatkan kolaborasi eksternal dengan himpunan lain, lembaga kampus, dan industri teknologi untuk memperluas jaringan serta kesempatan bagi mahasiswa.',
+	'Mewujudkan sistem organisasi yang transparan, responsif, dan adaptif terhadap aspirasi serta kebutuhan seluruh mahasiswa Teknik Informatika.',
 ];
 
 export const HIMATIF_ABOUT_HTML =

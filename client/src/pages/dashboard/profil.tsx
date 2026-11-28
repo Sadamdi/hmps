@@ -753,7 +753,7 @@ export default function DashboardProfil() {
 										/>
 										</>
 									) : settings?.aboutUs ? (
-										<div className="prose max-w-none border rounded-md p-4 bg-muted/30">
+										<div className="prose max-w-none border rounded-md p-4 bg-muted/30 dark:prose-invert">
 											<div dangerouslySetInnerHTML={{ __html: safeHtml(settings.aboutUs) }} />
 										</div>
 									) : (

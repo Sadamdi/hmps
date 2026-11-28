@@ -1,6 +1,6 @@
 # HMPS Versions
 
-**Current version:** `4.76.5`  
+**Current version:** `4.77.0`  
 **Policy:** setiap selesai satu unit kerja, bump SemVer dan tulis release note **lengkap** dari [version-template.md](./version-template.md).
 
 ## Structure
@@ -25,7 +25,8 @@ docs/version/
 
 | Version | Date | Title | Bump | Commits | Status |
 |---------|------|-------|------|---------|--------|
-| [`4.76.5`](./release/4.76.5.md) | 2026-11-28 | Sidebar dan header dashboard menetap, navbar tidak ikut memuat | PATCH | 1 | **Current** |
+| [`4.77.0`](./release/4.77.0.md) | 2026-11-28 | Halaman pemeliharaan saat deploy, perbaikan Visi Misi, dan teks default terbaru | MINOR | 1 | **Current** |
+| [`4.76.5`](./release/4.76.5.md) | 2026-11-28 | Sidebar dan header dashboard menetap, navbar tidak ikut memuat | PATCH | 1 | Released |
 | [`4.76.4`](./release/4.76.4.md) | 2026-11-28 | Kerangka konten menggantikan spinner di halaman Toko | PATCH | 1 | Released |
 | [`4.76.3`](./release/4.76.3.md) | 2026-11-28 | Pindah halaman halus di semua menu, tautan, dan tombol kembali | PATCH | 1 | Released |
 | [`4.76.2`](./release/4.76.2.md) | 2026-11-28 | Batas login seragam untuk pengurus, pembeli, dan mahasiswa | PATCH | 1 | Released |
