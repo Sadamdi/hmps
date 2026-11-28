@@ -9,6 +9,14 @@ SemVer per **unit kerja**. Detail lengkap: [release/](../release/) · Template: 
 
 _Tidak ada._
 
+## [4.78.0] - 2026-11-28
+
+### Added
+- `akun`: akun Encoder Store dan Karya TI otomatis untuk email kampus TI, termasuk akun lama
+
+### Fixed
+- `karya`: pembeli tidak lagi berputar ke halaman login
+
 ## [4.77.1] - 2026-11-28
 
 ### Fixed

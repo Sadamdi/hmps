@@ -1,20 +1,20 @@
+import { useStudentGate } from '@/components/karya/student-access-gate';
 import { KaryaPublicLayout } from '@/components/karya/karya-public-layout';
 import { Button } from '@/components/ui/button';
 import { KARYA_PATHS, useProfilePreview, useStudent } from '@/hooks/use-karya';
 import { Loader2 } from 'lucide-react';
-import { useEffect } from 'react';
-import { Link, useLocation } from 'wouter';
+import { Link } from 'wouter';
 import { StudentProfileView } from './mahasiswa/[username]';
 
 /** Pratinjau profil sendiri persis seperti tampilan publik (walau masih privat / belum aktivasi). noindex. */
 export default function KaryaProfilePreviewPage() {
-	const [, navigate] = useLocation();
-	const { student, loading } = useStudent();
+		const { student, loading } = useStudent();
 	const { data, isLoading } = useProfilePreview(!!student);
 
-	useEffect(() => {
-		if (!loading && !student) navigate(`/login?next=${encodeURIComponent(KARYA_PATHS.profilePreview)}`);
-	}, [loading, student, navigate]);
+	// Belum punya sesi mahasiswa: tamu ke login; pembeli mendapat layar aktivasi/penjelasan (tidak berputar ke login)
+	const gate = useStudentGate(!loading && !student, KARYA_PATHS.profilePreview);
+
+	if (gate) return gate;
 
 	return (
 		<KaryaPublicLayout noindex title="Pratinjau profil | Karya TI" breadcrumb={[{ label: 'Beranda', href: '/' }, { label: 'Ruang Mahasiswa', href: KARYA_PATHS.home }, { label: 'Dashboard', href: KARYA_PATHS.dashboard }, { label: 'Pratinjau profil' }]}>
