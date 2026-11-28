@@ -430,6 +430,8 @@ router.post('/password/reset', authLimiter, async (req, res) => {
 		c.tokenVersion = (c.tokenVersion || 0) + 1; // keluarkan semua sesi lama
 		await c.save();
 		await CustomerSession.updateMany({ customerId: c._id, revokedAt: null }, { $set: { revokedAt: new Date() } });
+		const { keyOf, propagatePassword } = await import('../services/account-link');
+		await propagatePassword(keyOf('buyer', '', c._id));
 		return completeLogin(req, res, c.toObject());
 	} catch (e) {
 		otpErrorResponse(res, e);
