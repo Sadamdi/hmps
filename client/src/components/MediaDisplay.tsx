@@ -148,7 +148,7 @@ export default function MediaDisplay({
 	if (type === 'image' && src && !src.includes('drive.google.com')) {
 		return (
 			<img decoding="async" loading="lazy"
-				src={thumb(src, 1280)}
+				src={thumb(src, 640)}
 				alt={alt}
 				className={className}
 				onError={(e) => {
@@ -986,7 +986,7 @@ export default function MediaDisplay({
 						})()
 					) : (
 						<img decoding="async" loading="lazy"
-							src={thumb(currentUrl, 1280)}
+							src={thumb(currentUrl, 960)}
 							alt={alt}
 							className="max-w-full max-h-full object-contain"
 							onError={handleImageError}
