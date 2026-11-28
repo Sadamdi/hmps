@@ -9,6 +9,11 @@ SemVer per **unit kerja**. Detail lengkap: [release/](../release/) · Template: 
 
 _Tidak ada._
 
+## [4.77.1] - 2026-11-28
+
+### Fixed
+- `dashboard`: muat ulang tidak lagi melempar ke beranda dashboard
+
 ## [4.77.0] - 2026-11-28
 
 ### Added
