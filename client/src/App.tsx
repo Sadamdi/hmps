@@ -1,3 +1,4 @@
+import { AccountStepUpDialog, IntegrationPrompt } from '@/components/account/integration';
 import ForgotPassword from '@/components/auth/forgot-password';
 import { ScrollToTopButton } from '@/components/public/scroll-to-top-button';
 import LoginForm from '@/components/auth/login-form';
@@ -5,7 +6,9 @@ import { DashboardShell } from '@/components/dashboard/dashboard-layout';
 import Navbar from '@/components/public/navbar';
 import ProtectedRoute from '@/components/auth/protected-route';
 import { Toaster } from '@/components/ui/toaster';
-import { AuthProvider } from '@/lib/auth.tsx';
+import { AuthProvider, useAuth } from '@/lib/auth.tsx';
+import { useBuyer } from '@/hooks/use-buyer';
+import { useStudent } from '@/hooks/use-karya';
 import { ThemeProvider } from '@/lib/theme';
 import Error from '@/pages/error';
 import NotFound from '@/pages/not-found';
@@ -91,6 +94,15 @@ const TokoOrdersHistoryPage = lazy(() => import('@/pages/toko/orders/index'));
 const TokoBuyerLoginPage = lazy(() => import('@/pages/toko/masuk'));
 const TokoBuyerAccountPage = lazy(() => import('@/pages/toko/akun'));
 const DashboardToko = lazy(() => import('@/pages/dashboard/toko'));
+
+/** Ajakan integrasi hanya diperiksa bila ada tanda sudah masuk, agar pengunjung biasa tidak memicu permintaan. */
+function IntegrationPromptGate() {
+	const { user } = useAuth();
+	const { buyer } = useBuyer();
+	const { student } = useStudent();
+	// Satu sesi pun sudah mengambil data, agar tombol di menu profil langsung tersedia
+	return <IntegrationPrompt active={!!(user || buyer || student)} />;
+}
 
 function RedirectTo({ to }: { to: string }) {
 	const [, setLocation] = useLocation();
@@ -435,6 +447,8 @@ function App() {
 					<PublicNotifPrompt />
 					<PublicNotifStream />
 					<Toaster />
+					<AccountStepUpDialog />
+					<IntegrationPromptGate />
 				</AuthProvider>
 			</ThemeProvider>
 		</QueryClientProvider>
