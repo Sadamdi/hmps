@@ -9,6 +9,11 @@ SemVer per **unit kerja**. Detail lengkap: [release/](../release/) · Template: 
 
 _Tidak ada._
 
+## [4.82.1] - 2026-11-28
+
+### Fixed
+- `beranda`: gambar utama kembali dimuat awal
+
 ## [4.82.0] - 2026-11-28
 
 ### Added
