@@ -1,3 +1,4 @@
+import { IntegrationCard } from '@/components/account/integration';
 import { useStudentGate } from '@/components/karya/student-access-gate';
 import { ContentSkeleton } from '@/components/ui/content-skeleton';
 import RichTextEditor from '@/components/dashboard/rich-text-editor';
@@ -144,6 +145,7 @@ export default function KaryaDashboardPage() {
 						<ShortlinkTab />
 					</TabsContent>
 					<TabsContent value="akun" className="mt-6">
+						<IntegrationCard as="student" className="mb-6" />
 						<AccountTab student={student} onDeleted={() => navigate(KARYA_PATHS.index)} />
 					</TabsContent>
 				</Tabs>
