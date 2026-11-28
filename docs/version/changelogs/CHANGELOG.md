@@ -9,6 +9,11 @@ SemVer per **unit kerja**. Detail lengkap: [release/](../release/) · Template: 
 
 _Tidak ada._
 
+## [4.82.3] - 2026-11-28
+
+### Added
+- `docs`: SOP 14 performa dan diagnosa produksi
+
 ## [4.82.2] - 2026-11-28
 
 ### Fixed
