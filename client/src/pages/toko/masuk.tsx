@@ -1,5 +1,5 @@
 import { softNavigate } from '@/lib/page-transitions';
-import AIChat from '@/components/public/ai-chat';
+import AIChat from '@/components/public/ai-chat-lazy';
 import { PasswordInput } from '@/components/ui/password-input';
 import Footer from '@/components/public/footer';
 import Navbar from '@/components/public/navbar';

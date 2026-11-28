@@ -1,5 +1,5 @@
 import { softNavigate } from '@/lib/page-transitions';
-import AIChat from '@/components/public/ai-chat';
+import AIChat from '@/components/public/ai-chat-lazy';
 import Footer from '@/components/public/footer';
 import { LibraryGalleryCard, deriveItemYear } from '@/components/public/library';
 import type { LibraryDetailItem as LibraryItem } from '@/components/public/library-item-detail';
