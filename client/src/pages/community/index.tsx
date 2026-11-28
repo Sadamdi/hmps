@@ -9,6 +9,9 @@ import NotFound from '@/pages/not-found';
 import { useQuery } from '@tanstack/react-query';
 import type { ReactNode } from 'react';
 import { lazy, Suspense, useEffect } from 'react';
+import { DashboardShell } from '@/components/dashboard/dashboard-layout';
+import Navbar from '@/components/public/navbar';
+import { ContentSkeleton } from '@/components/ui/content-skeleton';
 import { usePublicBrand } from '@/hooks/use-public-brand';
 import { Link, Route, Router, Switch, useParams } from 'wouter';
 
@@ -97,6 +100,45 @@ function CrossTenantGuard({ slug, children }: { slug: string; children: ReactNod
 	}, [mainTenantSlug, slug]);
 
 	return <>{children}</>;
+}
+
+/** Semua halaman dashboard berbagi satu rangka: pindah menu hanya mengganti isi. */
+function DashboardArea() {
+	return (
+		<ProtectedRoute>
+			<DashboardShell>
+				<Switch>
+					<Route path="/dashboard" component={Dashboard} />
+					<Route path="/dashboard/berita" component={DashboardBerita} />
+					<Route path="/dashboard/library" component={DashboardLibrary} />
+					<Route path="/dashboard/users" component={DashboardUsers} />
+					<Route path="/dashboard/roles" component={DashboardRoles} />
+					<Route path="/dashboard/settings" component={DashboardSettings} />
+					<Route path="/dashboard/profil" component={DashboardProfil} />
+					<Route path="/dashboard/kelembagaan" component={DashboardKelembagaan} />
+					<Route path="/dashboard/events" component={DashboardEvents} />
+					<Route path="/dashboard/feedback" component={DashboardFeedback} />
+					<Route path="/dashboard/toko" component={DashboardToko} />
+					<Route>
+						<p className="py-16 text-center text-muted-foreground">Halaman dashboard ini tidak tersedia di komunitas ini.</p>
+					</Route>
+				</Switch>
+			</DashboardShell>
+		</ProtectedRoute>
+	);
+}
+
+/** Saat halaman komunitas dimuat, navbar tetap tampil; hanya area konten yang berupa kerangka. */
+function TenantPageFallback() {
+	if (/\/(login|forgot-password|register|dashboard)(\/|$)/.test(window.location.pathname)) return <RouteLoadingFallback />;
+	return (
+		<div className="min-h-screen">
+			<Navbar activeSection="" scrollToSection={() => {}} />
+			<div className="mx-auto w-full max-w-7xl px-4 pt-10 sm:px-6 lg:px-8">
+				<ContentSkeleton />
+			</div>
+		</div>
+	);
 }
 
 /**
@@ -197,7 +239,7 @@ export default function CommunityShell() {
 					<Suspense fallback={null}>
 						<NotificationStream />
 					</Suspense>
-					<Suspense fallback={<RouteLoadingFallback />}>
+					<Suspense fallback={<TenantPageFallback />}>
 						<Switch>
 							<Route path="/" component={Home} />
 							<Route path="/berita" component={AllBerita} />
@@ -238,39 +280,7 @@ export default function CommunityShell() {
 							<Route path="/login" component={LoginForm} />
 							<Route path="/forgot-password" component={ForgotPassword} />
 
-							<Route path="/dashboard">
-								{() => <ProtectedRoute><Dashboard /></ProtectedRoute>}
-							</Route>
-							<Route path="/dashboard/berita">
-								{() => <ProtectedRoute><DashboardBerita /></ProtectedRoute>}
-							</Route>
-							<Route path="/dashboard/library">
-								{() => <ProtectedRoute><DashboardLibrary /></ProtectedRoute>}
-							</Route>
-							<Route path="/dashboard/users">
-								{() => <ProtectedRoute><DashboardUsers /></ProtectedRoute>}
-							</Route>
-							<Route path="/dashboard/roles">
-								{() => <ProtectedRoute><DashboardRoles /></ProtectedRoute>}
-							</Route>
-							<Route path="/dashboard/settings">
-								{() => <ProtectedRoute><DashboardSettings /></ProtectedRoute>}
-							</Route>
-							<Route path="/dashboard/profil">
-								{() => <ProtectedRoute><DashboardProfil /></ProtectedRoute>}
-							</Route>
-							<Route path="/dashboard/kelembagaan">
-								{() => <ProtectedRoute><DashboardKelembagaan /></ProtectedRoute>}
-							</Route>
-							<Route path="/dashboard/events">
-								{() => <ProtectedRoute><DashboardEvents /></ProtectedRoute>}
-							</Route>
-							<Route path="/dashboard/feedback">
-								{() => <ProtectedRoute><DashboardFeedback /></ProtectedRoute>}
-							</Route>
-							<Route path="/dashboard/toko">
-								{() => <ProtectedRoute><DashboardToko /></ProtectedRoute>}
-							</Route>
+							<Route path="/dashboard/:page?" component={DashboardArea} />
 							<Route>
 								{() => (
 									<div className="min-h-screen flex flex-col items-center justify-center gap-6 px-4">

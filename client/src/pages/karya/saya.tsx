@@ -1,3 +1,4 @@
+import { ContentSkeleton } from '@/components/ui/content-skeleton';
 import RichTextEditor from '@/components/dashboard/rich-text-editor';
 import { PasswordInput } from '@/components/ui/password-input';
 import { KaryaAvatar, useCoverUrl } from '@/components/karya/karya-card';
@@ -64,9 +65,9 @@ export default function KaryaDashboardPage() {
 	if (loading || !student) {
 		return (
 			<KaryaPublicLayout noindex title="Ruang Mahasiswa | Karya TI">
-				<div className="py-24 flex justify-center">
-					<Loader2 className="h-8 w-8 animate-spin text-primary" aria-label="Memuat" />
-				</div>
+				<div className="mx-auto w-full max-w-6xl px-4 py-8 sm:px-6 lg:px-8">
+<ContentSkeleton variant="list" />
+</div>
 			</KaryaPublicLayout>
 		);
 	}

@@ -221,7 +221,7 @@ export default function Sidebar({
 			{/* Sidebar: lebar/transform pakai 300ms; warna tema pakai 150ms (bukan transition-all — supaya selaras dengan header/konten) */}
 			<aside
 				aria-label="Navigasi dashboard"
-				className={`fixed z-50 h-screen overflow-hidden transition-[width,transform] duration-300 ease-out ${
+				className={`dash-sidebar fixed z-50 h-screen overflow-hidden transition-[width,transform] duration-300 ease-out ${
 					isExpanded ? 'w-64' : 'w-20'
 				} ${
 					mobileOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'
