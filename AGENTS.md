@@ -46,6 +46,7 @@ Setiap kali merencanakan atau mengimplementasikan fitur, **WAJIB** baca:
 16. `docs/todo/master-todo.md` — Cek progress saat ini
 17. `docs/version/versions.md` — Versi Current + policy bump per unit kerja
 18. `docs/SOP/13-publikasi-berita-dan-broadcast.md` — Alur berita, galeri, event, dan teks WA grup/status
+19. `docs/SOP/14-performa-dan-diagnosa-produksi.md` — Alur muat, aturan performa, diagnosa server, pekerjaan terbuka
 
 ### Skills Lokal yang Tersedia
 
@@ -394,4 +395,4 @@ Pakai graph **dulu jika MCP available**. Fall back ke Grep/Glob/Read jika server
 
 ---
 
-*Terakhir diperbarui: 2026-11-28 · Current app version: `4.82.2` — lihat `docs/version/versions.md`*
+*Terakhir diperbarui: 2026-11-28 · Current app version: `4.82.3` — lihat `docs/version/versions.md`*
