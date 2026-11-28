@@ -1,4 +1,4 @@
-import AIChat from '@/components/public/ai-chat';
+import AIChat from '@/components/public/ai-chat-lazy';
 import { useAuth } from '@/lib/auth';
 import { useTenant } from '@/lib/tenant-context';
 import { ContentSkeleton } from '@/components/ui/content-skeleton';

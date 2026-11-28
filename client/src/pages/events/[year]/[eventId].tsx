@@ -1,6 +1,6 @@
 import { thumb } from '@/lib/thumb';
 import { softNavigate } from '@/lib/page-transitions';
-import AIChat from '@/components/public/ai-chat';
+import AIChat from '@/components/public/ai-chat-lazy';
 import CommentThread from '@/components/public/comment-thread';
 import {
 	formatEventDate,
