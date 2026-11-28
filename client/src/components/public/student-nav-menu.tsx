@@ -1,3 +1,4 @@
+import { LinkedAccountItems } from '@/components/account/integration';
 import { KaryaAvatar } from '@/components/karya/karya-card';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { useBuyer, useStorePaths } from '@/hooks/use-buyer';
@@ -76,6 +77,7 @@ export function StudentNavMenu({ variant }: { variant: 'desktop' | 'icon' }) {
 						</Link>
 					</DropdownMenuItem>
 				) : null}
+				<LinkedAccountItems as="student" />
 				<DropdownMenuSeparator />
 				<DropdownMenuItem onClick={logout} disabled={busy} className="cursor-pointer text-red-500 focus:text-red-500">
 					<LogOut className="mr-2 h-4 w-4" /> Keluar akun mahasiswa
