@@ -97,7 +97,9 @@ const DEFAULT_SLOT_ORDER = [
 
 /** Setiap slot banner/orang tampil jauh lebih kecil dari berkas aslinya. */
 function thumbAll<T extends Record<string, string>>(urls: T): T {
-	return Object.fromEntries(Object.entries(urls).map(([k, v]) => [k, thumb(v, 960)])) as T;
+	// Layar HP jauh lebih sempit: 640 px sudah tajam
+	const width = typeof window !== 'undefined' && window.innerWidth < 768 ? 640 : 960;
+	return Object.fromEntries(Object.entries(urls).map(([k, v]) => [k, thumb(v, width)])) as T;
 }
 
 export default function Hero({
@@ -212,7 +214,7 @@ export default function Hero({
 			? tenantOrMainFallback + versionSuffix
 			: '';
 	const orangSrc = homeImages?.orang
-		? thumb(homeImages.orang, 960) + versionSuffix
+		? thumb(homeImages.orang, typeof window !== 'undefined' && window.innerWidth < 768 ? 640 : 960) + versionSuffix
 		: tenantOrMainFallback
 			? tenantOrMainFallback + versionSuffix
 			: '';

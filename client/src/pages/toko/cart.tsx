@@ -9,7 +9,7 @@ import { EMAIL_PATTERN, StoreEmailField, readSavedBuyerEmail, saveBuyerEmail } f
 import { StoreBuyerPrompt } from '@/components/toko/store-buyer-prompt';
 import { useBuyer, type BuyerAccount } from '@/hooks/use-buyer';
 import type { StoreWaAdminPublic } from '@shared/store-wa';
-import AIChat from '@/components/public/ai-chat';
+import AIChat from '@/components/public/ai-chat-lazy';
 import Footer from '@/components/public/footer';
 import Navbar from '@/components/public/navbar';
 import { StorePublicHeaderRow } from '@/components/public/store-public-header';
