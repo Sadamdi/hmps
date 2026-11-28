@@ -1,6 +1,6 @@
 # HMPS Versions
 
-**Current version:** `4.79.1`  
+**Current version:** `4.79.2`  
 **Policy:** setiap selesai satu unit kerja, bump SemVer dan tulis release note **lengkap** dari [version-template.md](./version-template.md).
 
 ## Structure
@@ -25,7 +25,8 @@ docs/version/
 
 | Version | Date | Title | Bump | Commits | Status |
 |---------|------|-------|------|---------|--------|
-| [`4.79.1`](./release/4.79.1.md) | 2026-11-28 | Beranda lebih ringan: banner tidak diunduh dua kali, animasi berhenti di luar layar | PATCH | 1 | **Current** |
+| [`4.79.2`](./release/4.79.2.md) | 2026-11-28 | Gambar hero mulai diunduh lebih awal | PATCH | 1 | **Current** |
+| [`4.79.1`](./release/4.79.1.md) | 2026-11-28 | Beranda lebih ringan: banner tidak diunduh dua kali, animasi berhenti di luar layar | PATCH | 1 | Released |
 | [`4.79.0`](./release/4.79.0.md) | 2026-11-28 | Integrasi akun pengurus, pembeli, dan mahasiswa dengan pengaman admin (API) | MINOR | 1 | Released |
 | [`4.78.1`](./release/4.78.1.md) | 2026-11-28 | Akun Karya yang dibuat otomatis bersifat privat | PATCH | 1 | Released |
 | [`4.78.0`](./release/4.78.0.md) | 2026-11-28 | Akun Store dan Karya TI otomatis untuk email kampus TI; pembeli tidak lagi mental ke login | MINOR | 1 | Released |
