@@ -9,7 +9,10 @@ export function thumb<T extends string | null | undefined>(src: T, width: ThumbW
 	return (m ? `/thumb/${width}${m[1]}${m[2] || ''}` : src) as T;
 }
 
-/** Bila versi kecil gagal dimuat (batas server, format tak didukung), pakai berkas asli — sekali saja. */
+/** Jeda coba ulang: pembatas server menolak sesaat bila banyak gambar diminta bersamaan. */
+const RETRY_MS = [700, 2000, 4500];
+
+/** Versi kecil gagal dimuat → coba lagi beberapa kali; tetap gagal → pakai berkas asli. */
 export function initThumbFallback() {
 	if (typeof document === 'undefined') return;
 	document.addEventListener(
@@ -20,7 +23,19 @@ export function initThumbFallback() {
 			// Hentikan penanganan error komponen: gambar masih punya cadangan
 			e.stopImmediatePropagation();
 			img.removeAttribute('srcset');
-			img.src = img.src.replace(/\/thumb\/\d+(?=\/)/, '');
+			const tries = Number(img.dataset.thumbTries || 0);
+			const failed = img.src.replace(/[?&]coba=\d+/, '');
+			if (tries < RETRY_MS.length) {
+				img.dataset.thumbTries = String(tries + 1);
+				window.setTimeout(() => {
+					// Komponen sudah mengganti gambarnya → biarkan
+					if (img.src.replace(/[?&]coba=\d+/, '') !== failed) return;
+					img.src = `${failed}${failed.includes('?') ? '&' : '?'}coba=${tries + 1}`;
+				}, RETRY_MS[tries] + Math.random() * 600);
+				return;
+			}
+			delete img.dataset.thumbTries;
+			img.src = failed.replace(/\/thumb\/\d+(?=\/)/, '');
 		},
 		true,
 	);
