@@ -90,3 +90,7 @@ Jangan commit nilai secret. Credential JSON service account tidak boleh masuk so
 - store product/cart route
 - owner system-errors dashboard (jika monitoring aktif)
 - banner-render health (jika sidecar aktif)
+
+## Nginx untuk versi kecil gambar (`/thumb/`)
+
+`ops/deploy-server.sh` menjalankan `ops/apply-nginx-thumb.sh` pada setiap deploy. Skrip hanya menyisipkan blok `location /thumb/` bila belum ada, mencadangkan konfigurasi ke `/var/backups/hmps-nginx`, menguji dengan `nginx -t`, dan mengembalikan cadangan bila gagal. Matikan dengan `HMPS_APPLY_NGINX=0`.

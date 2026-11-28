@@ -1,7 +1,7 @@
 import { IntegrationCard } from '@/components/account/integration';
 import { ContentSkeleton } from '@/components/ui/content-skeleton';
 import { softNavigate } from '@/lib/page-transitions';
-import AIChat from '@/components/public/ai-chat';
+import AIChat from '@/components/public/ai-chat-lazy';
 import { openNotifSettings } from '@/components/public/navbar';
 import { useLinkPushIdentity } from '@/lib/push-identity';
 import { PasswordInput } from '@/components/ui/password-input';

@@ -710,3 +710,5 @@ POST   /api/account/switch        # {key, password?|idToken?} naik ke pengurus: 
 ```text
 GET    /thumb/:lebar/(uploads|attached_assets)/*   # lebar 320|640|960|1280|1920, WebP, cache 7 hari
 ```
+
+> `GET /api/karya/auth/access` (v4.82.0): sesi pengurus tanpa sesi pembeli mengembalikan `state: "staff"` (bukan `guest`). Bila ada akun mahasiswa terintegrasi, respons memuat `linked: { key, email }` untuk dipakai pada `POST /api/account/switch`.

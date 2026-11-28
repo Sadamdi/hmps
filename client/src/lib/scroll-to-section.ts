@@ -7,9 +7,10 @@
  * mengoreksi beberapa kali, serta langsung mundur bila pengguna scroll sendiri.
  */
 
-const MAX_DURATION_MS = 2500;
+// Bagian di atas tujuan masih bisa memuat data beberapa detik setelah gulir selesai
+const MAX_DURATION_MS = 7000;
 const SETTLE_MS = 140;
-const MAX_CORRECTIONS = 4;
+const MAX_CORRECTIONS = 12;
 
 let activeCancel: (() => void) | null = null;
 
@@ -21,7 +22,19 @@ function targetTop(el: HTMLElement): number {
 
 export function scrollToSection(id: string): boolean {
 	const el = document.getElementById(id);
-	if (!el) return false;
+	if (!el) {
+		// Bagian beranda belum dibangun: minta dibangun, lalu gulir setelah ada
+		if (!document.querySelector('[data-lazy-pending]')) return false;
+		window.dispatchEvent(new Event('hmps:mount-all'));
+		let tries = 0;
+		const wait = () => {
+			if (document.getElementById(id)) return void scrollToSection(id);
+			if (++tries < 40) window.setTimeout(wait, 100);
+		};
+		window.setTimeout(wait, 100);
+		return true;
+	}
+	if (document.querySelector('[data-lazy-pending]')) window.dispatchEvent(new Event('hmps:mount-all'));
 
 	activeCancel?.();
 	const reduceMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
@@ -39,6 +52,7 @@ export function scrollToSection(id: string): boolean {
 		cancelAnimationFrame(raf);
 		window.removeEventListener('wheel', onUserInput);
 		window.removeEventListener('touchstart', onUserInput);
+		window.removeEventListener('pointerdown', onUserInput);
 		window.removeEventListener('keydown', onKey);
 		if (activeCancel === cleanup) activeCancel = null;
 	};
@@ -50,6 +64,8 @@ export function scrollToSection(id: string): boolean {
 	window.addEventListener('wheel', onUserInput, { passive: true });
 	window.addEventListener('touchstart', onUserInput, { passive: true });
 	window.addEventListener('keydown', onKey);
+	// Klik atau seret bilah gulir juga berarti pengguna mengambil alih
+	window.addEventListener('pointerdown', onUserInput, { passive: true });
 	activeCancel = cleanup;
 
 	window.scrollTo({ top: targetTop(el), behavior });
@@ -64,10 +80,13 @@ export function scrollToSection(id: string): boolean {
 		} else if (now - lastMoveAt > SETTLE_MS) {
 			// Scroll berhenti: cek apakah target bergeser karena konten di atasnya baru dimuat
 			const top = targetTop(el);
-			if (Math.abs(top - y) <= 4 || corrections >= MAX_CORRECTIONS) return cleanup();
-			corrections++;
+			if (corrections >= MAX_CORRECTIONS) return cleanup();
 			lastMoveAt = now;
-			window.scrollTo({ top, behavior });
+			// Sudah pas: tetap diawasi sampai batas waktu, karena konten di atasnya bisa bertambah belakangan
+			if (Math.abs(top - y) > 4) {
+				corrections++;
+				window.scrollTo({ top, behavior });
+			}
 		}
 		raf = requestAnimationFrame(tick);
 	};
