@@ -386,6 +386,11 @@ for p in "${PROTECTED_PATHS[@]}"; do
 	restore_item "$p"
 done
 
+# Pengaturan Nginx tambahan (hanya menyisipkan bila belum ada; aman diulang)
+if [[ "${HMPS_APPLY_NGINX:-1}" == "1" && -f "$APP_DIR/ops/apply-nginx-thumb.sh" ]]; then
+	bash "$APP_DIR/ops/apply-nginx-thumb.sh" || log "apply-nginx-thumb warning (non-fatal)"
+fi
+
 NEED_NPM=0
 NEED_BUILD=0
 if [[ "$PREV_HEAD" != "$NEW_HEAD" ]]; then
