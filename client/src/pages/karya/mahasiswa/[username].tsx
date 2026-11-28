@@ -1,9 +1,10 @@
+import { ContentSkeleton } from '@/components/ui/content-skeleton';
 import RichHtmlWithEmbeds from '@/components/public/rich-html-with-embeds';
 import { KaryaAvatar, KaryaCard } from '@/components/karya/karya-card';
 import { KaryaPublicLayout } from '@/components/karya/karya-public-layout';
 import { Button } from '@/components/ui/button';
 import { KARYA_PATHS, usePublicStudent } from '@/hooks/use-karya';
-import { BadgeCheck, BookOpen, FileText, FolderGit2, Github, Globe, Instagram, Link2, Linkedin, Loader2 } from 'lucide-react';
+import { BadgeCheck, BookOpen, FileText, FolderGit2, Github, Globe, Instagram, Link2, Linkedin } from 'lucide-react';
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { Input } from '@/components/ui/input';
 import { cn } from '@/lib/utils';
@@ -37,9 +38,9 @@ export default function KaryaStudentPage() {
 	if (isLoading) {
 		return (
 			<KaryaPublicLayout breadcrumb={crumbs}>
-				<div className="py-24 flex justify-center">
-					<Loader2 className="h-8 w-8 animate-spin text-primary" aria-label="Memuat" />
-				</div>
+				<div className="mx-auto w-full max-w-6xl px-4 py-8 sm:px-6 lg:px-8">
+<ContentSkeleton variant="detail" />
+</div>
 			</KaryaPublicLayout>
 		);
 	}
