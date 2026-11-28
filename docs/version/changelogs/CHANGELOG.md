@@ -9,6 +9,11 @@ SemVer per **unit kerja**. Detail lengkap: [release/](../release/) · Template: 
 
 _Tidak ada._
 
+## [4.82.2] - 2026-11-28
+
+### Fixed
+- `server`: setiap permintaan tidak lagi menunggu pembacaan penuh dokumen pengaturan
+
 ## [4.82.1] - 2026-11-28
 
 ### Fixed
