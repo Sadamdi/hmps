@@ -1,3 +1,4 @@
+import { thumb } from '@/lib/thumb';
 import { softNavigate } from '@/lib/page-transitions';
 import AIChat from '@/components/public/ai-chat';
 import CommentThread from '@/components/public/comment-thread';
@@ -179,7 +180,7 @@ export default function EventDetailPage() {
 							{event.thumbnail && (
 								<div className="rounded-xl overflow-hidden">
 									<img
-										src={event.thumbnail}
+										src={thumb(event.thumbnail, 1280)}
 										alt={event.title}
 										className="w-full h-auto max-h-[400px] object-cover"
 									/>
@@ -287,7 +288,7 @@ export default function EventDetailPage() {
 													<CardContent className="p-4 flex items-center gap-4">
 														{child.thumbnail && (
 															<img
-																src={child.thumbnail}
+																src={thumb(child.thumbnail, 640)}
 																alt={child.title}
 																className="w-16 h-16 rounded-lg object-cover flex-shrink-0"
 															/>
