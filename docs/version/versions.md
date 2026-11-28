@@ -1,6 +1,6 @@
 # HMPS Versions
 
-**Current version:** `4.78.0`  
+**Current version:** `4.78.1`  
 **Policy:** setiap selesai satu unit kerja, bump SemVer dan tulis release note **lengkap** dari [version-template.md](./version-template.md).
 
 ## Structure
@@ -25,7 +25,8 @@ docs/version/
 
 | Version | Date | Title | Bump | Commits | Status |
 |---------|------|-------|------|---------|--------|
-| [`4.78.0`](./release/4.78.0.md) | 2026-11-28 | Akun Store dan Karya TI otomatis untuk email kampus TI; pembeli tidak lagi mental ke login | MINOR | 1 | **Current** |
+| [`4.78.1`](./release/4.78.1.md) | 2026-11-28 | Akun Karya yang dibuat otomatis bersifat privat | PATCH | 1 | **Current** |
+| [`4.78.0`](./release/4.78.0.md) | 2026-11-28 | Akun Store dan Karya TI otomatis untuk email kampus TI; pembeli tidak lagi mental ke login | MINOR | 1 | Released |
 | [`4.77.1`](./release/4.77.1.md) | 2026-11-28 | Muat ulang halaman dashboard tidak lagi kembali ke beranda | PATCH | 1 | Released |
 | [`4.77.0`](./release/4.77.0.md) | 2026-11-28 | Halaman pemeliharaan saat deploy, perbaikan Visi Misi, dan teks default terbaru | MINOR | 1 | Released |
 | [`4.76.5`](./release/4.76.5.md) | 2026-11-28 | Sidebar dan header dashboard menetap, navbar tidak ikut memuat | PATCH | 1 | Released |
