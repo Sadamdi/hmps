@@ -176,12 +176,18 @@ function FeedbackCarousel({ cards, enabled, onCardClick }: { cards: PublicFeedba
 		let initDone = false;
 		let initTimer: ReturnType<typeof setTimeout> | null = setTimeout(() => { initDone = true; }, INTRO_DELAY_MS);
 
+		// Lebar dibaca saat berubah saja; loop berhenti total saat footer di luar layar
+		let partWidth = 0;
+		let inView = false;
+		const ro = new ResizeObserver(() => { partWidth = track.scrollWidth / 2; });
+		ro.observe(track);
+
 		const step = (now: number) => {
 			const dt = Math.min((now - lastTsRef.current) / 1000, 0.1);
 			lastTsRef.current = now;
 
-			const partWidth = track.scrollWidth / 2;
-			if (partWidth <= 0) { rafRef.current = requestAnimationFrame(step); return; }
+			if (!inView && !isDraggingRef.current) { rafRef.current = null; return; }
+			if (partWidth <= 0) { partWidth = track.scrollWidth / 2; rafRef.current = requestAnimationFrame(step); return; }
 
 			if (!initDone) {
 				const wrapped = wrapOffset(offsetRef.current, partWidth);
@@ -200,9 +206,19 @@ function FeedbackCarousel({ cards, enabled, onCardClick }: { cards: PublicFeedba
 			rafRef.current = requestAnimationFrame(step);
 		};
 
-		rafRef.current = requestAnimationFrame(step);
+		const io = new IntersectionObserver(([entry]) => {
+			inView = entry.isIntersecting;
+			if (inView && rafRef.current === null) {
+				lastTsRef.current = performance.now();
+				rafRef.current = requestAnimationFrame(step);
+			}
+		}, { rootMargin: '100px' });
+		io.observe(track.parentElement || track);
 		return () => {
+			io.disconnect();
+			ro.disconnect();
 			if (rafRef.current !== null) cancelAnimationFrame(rafRef.current);
+			rafRef.current = null;
 			if (initTimer) clearTimeout(initTimer);
 		};
 	}, [enabled, cards.length, baseCards.length]);
