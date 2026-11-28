@@ -416,7 +416,7 @@ const settingsSchema = new mongoose.Schema({
 	aboutPageIntro: {
 		type: String,
 		default:
-			'<p>HIMATIF "Encoder" didirikan atas kesepakatan bersama antar-pengurus Himpunan Mahasiswa Program Studi Teknik Informatika Universitas Islam Negeri Maulana Malik Ibrahim Malang, pada tanggal 18 Mei 2013 di Pasuruan dan disahkan di Pasuruan pada tanggal 18 Mei 2013 untuk jangka waktu yang tidak ditentukan. Sebelum itu organisasi ini masih sebuah himpunan persiapan.</p><p>HIMATIF "Encoder" terdiri dari beberapa divisi yang memiliki tugas dan wewenang masing-masing. Sejak 2013 hingga 2017 nama per-divisi yang ada masih berubah ubah, hingga pada tahun 2018 nama-nama divisi tersebut menjadi tetap hingga sekarang. Pada tahun 2021 terdapat perubahan nama atau penyebutan. Hal tersebut sesuai Surat Ketetapan Direktorat Jenderal Pendidikan Islam Kemenag RI yang menetapkan tentang perubahan nomenklatur pada awalnya "Jurusan" menjadi "Program Studi". Oleh karena itu pada periode tersebut dilakukan MUBES (Musyawarah Besar) untuk mengganti nomenklatur sekaligus logo yang masih terdapat kata "Jurusan".</p>',
+			'<p>Himpunan Mahasiswa Program Studi Teknik Informatika Universitas Islam Negeri Maulana Malik Ibrahim Malang, atau yang dikenal dengan HIMATIF "Encoder", didirikan melalui kesepakatan bersama antar-pengurus pada tanggal 18 Mei 2013 di Pasuruan. Pada tanggal yang sama, HIMATIF "Encoder" resmi disahkan di Pasuruan untuk jangka waktu yang tidak ditentukan setelah sebelumnya berstatus sebagai himpunan persiapan.</p><p>HIMATIF "Encoder" menaungi beberapa divisi dengan fungsi kerja strategis dan wewenang yang spesifik. Dalam perjalanannya dari tahun 2013 hingga 2017, struktur serta nomenklatur divisi mengalami proses penyesuaian dinamis. Struktur divisi tersebut kemudian disempurnakan dan dibakukan sejak tahun 2018, menjadi landasan departemen yang konsisten dijalankan hingga masa kini.</p><p>Tonggak sejarah berlanjut pada tahun 2021 seiring diterbitkannya Surat Ketetapan Direktorat Jenderal Pendidikan Islam Kementerian Agama Republik Indonesia terkait penyesuaian nomenklatur institusi dari istilah "Jurusan" menjadi "Program Studi". Merespons ketetapan ini, kepengurusan menyelenggarakan Musyawarah Besar (MUBES) guna merevitalisasi AD/ART serta memperbarui logo resmi himpunan dari identitas nomenklatur lama ke format baru.</p>',
 	},
 	aboutPageTrackRecord: {
 		type: [
@@ -565,6 +565,30 @@ const settingsSchema = new mongoose.Schema({
 			{
 				year: '2024',
 				chairpersonName: 'Mohammad Aulia Syamsul Hadi',
+				divisions: [
+					'Public Relation',
+					'Intelektual',
+					'Seni dan Olahraga',
+					'Media dan Informasi',
+					'Technopreneurship',
+					'Religius',
+				],
+			},
+			{
+				year: '2025',
+				chairpersonName: 'Moh. Faizal Alvin',
+				divisions: [
+					'Public Relation',
+					'Intelektual',
+					'Seni dan Olahraga',
+					'Media dan Informasi',
+					'Technopreneurship',
+					'Religius',
+				],
+			},
+			{
+				year: '2026',
+				chairpersonName: 'Abdul Aziz Maftuh',
 				divisions: [
 					'Public Relation',
 					'Intelektual',
