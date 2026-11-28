@@ -59,6 +59,32 @@ export function useSocialFeed() {
 }
 
 /** Fallback bila respons API versi lama (tanpa *ByKind / counts). */
+/** Gambar sampul + tombol putar; iframe YouTube baru dipasang setelah diklik. */
+function LiteYoutube({ id, title }: { id: string; title: string }) {
+	const [playing, setPlaying] = useState(false);
+	if (playing) {
+		return (
+			<iframe
+				title={title}
+				src={`https://www.youtube-nocookie.com/embed/${id}?autoplay=1`}
+				className="h-full w-full"
+				allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+				allowFullScreen
+			/>
+		);
+	}
+	return (
+		<button type="button" onClick={() => setPlaying(true)} aria-label={`Putar video: ${title}`} className="group relative block h-full w-full">
+			<img src={`https://i.ytimg.com/vi/${id}/hqdefault.jpg`} alt="" loading="lazy" decoding="async" className="h-full w-full object-cover" />
+			<span className="absolute inset-0 m-auto flex h-16 w-16 items-center justify-center rounded-full bg-black/70 transition-transform group-hover:scale-110 group-focus-visible:ring-4 group-focus-visible:ring-primary">
+				<svg viewBox="0 0 24 24" className="ml-1 h-7 w-7 fill-white" aria-hidden>
+					<path d="M8 5v14l11-7z" />
+				</svg>
+			</span>
+		</button>
+	);
+}
+
 function byKind(data: PublicSocialFeed | undefined, platform: 'youtube' | 'instagram', kind: string): SocialFeedItem[] {
 	const grouped = platform === 'youtube' ? data?.youtubeByKind : data?.instagramByKind;
 	if (grouped?.[kind]) return grouped[kind];
@@ -185,13 +211,10 @@ export function YoutubeHomeSection() {
 						{featuredId && (
 							<div className="mb-6 overflow-hidden rounded-xl border border-border/70 bg-black">
 								<div className="aspect-video">
-									<iframe
+									<LiteYoutube
+										key={featuredId}
+										id={featuredId}
 										title={live?.isLive ? live.title || 'Live' : shown[0]?.title || 'YouTube'}
-										src={`https://www.youtube-nocookie.com/embed/${featuredId}`}
-										className="h-full w-full"
-										allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-										allowFullScreen
-										loading="lazy"
 									/>
 								</div>
 							</div>
