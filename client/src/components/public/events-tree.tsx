@@ -1,3 +1,4 @@
+import { thumb } from '@/lib/thumb';
 import {
 	Dialog,
 	DialogContent,
@@ -810,7 +811,7 @@ export default function EventsTree({
 						<div className="space-y-4">
 							{showSubEvents.thumbnail && (
 								<div className="w-full rounded-lg overflow-hidden">
-									<img src={showSubEvents.thumbnail} alt={showSubEvents.title} className="w-full h-auto max-h-64 object-cover" />
+									<img src={thumb(showSubEvents.thumbnail, 960)} alt={showSubEvents.title} className="w-full h-auto max-h-64 object-cover" />
 								</div>
 							)}
 							<div className="flex items-center gap-3 flex-wrap">
@@ -880,7 +881,7 @@ export default function EventsTree({
 												<div className="flex-1 rounded-lg border border-white/10 bg-white/5 p-3 group-hover:bg-white/10 transition-colors">
 													<div className="flex items-center gap-2 flex-wrap">
 														{child.thumbnail && (
-															<img src={child.thumbnail} alt={child.title} className="w-12 h-12 rounded object-cover" />
+															<img src={thumb(child.thumbnail, 320)} alt={child.title} className="w-12 h-12 rounded object-cover" />
 														)}
 														<div className="flex-1 min-w-0">
 															<h4 className="font-medium text-white text-sm truncate">{child.title}</h4>
@@ -921,7 +922,7 @@ export default function EventsTree({
 						<div className="space-y-4">
 							{selectedEvent.thumbnail && (
 								<div className="w-full rounded-lg overflow-hidden">
-									<img src={selectedEvent.thumbnail} alt={selectedEvent.title} className="w-full h-auto max-h-80 object-cover" />
+									<img src={thumb(selectedEvent.thumbnail, 960)} alt={selectedEvent.title} className="w-full h-auto max-h-80 object-cover" />
 								</div>
 							)}
 							<div className="flex items-center gap-3 flex-wrap">
