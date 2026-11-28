@@ -89,3 +89,6 @@ uploads/_quarantine/
 
 # Dokumen privat (berisi API key) — jangan pernah di-commit
 docs-private/
+
+# Versi kecil gambar buatan server
+.cache/

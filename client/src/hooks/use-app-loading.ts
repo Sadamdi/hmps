@@ -1,3 +1,4 @@
+import { thumb } from '@/lib/thumb';
 import { useCallback, useEffect, useState } from 'react';
 import { DEFAULT_IMAGE_URL } from '@/constants/default-image';
 import { queryClient } from '@/lib/queryClient';
@@ -64,7 +65,7 @@ export function useAppLoading() {
 							if (typeof url !== 'string' || !url) return;
 							const img = new Image();
 							img.decoding = 'async';
-							img.src = url + suffix;
+							img.src = thumb(url, 960) + suffix;
 						});
 					})
 					.catch(() => {});
