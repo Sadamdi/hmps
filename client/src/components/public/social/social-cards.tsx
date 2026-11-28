@@ -1,3 +1,4 @@
+import { thumb } from '@/lib/thumb';
 import { cn } from '@/lib/utils';
 import { isNewSocialItem, type SocialContentKind, type SocialFeedItem } from '@shared/social-feed';
 import { Clapperboard, GalleryHorizontalEnd, Pin, Play, Radio, Youtube } from 'lucide-react';
@@ -58,7 +59,7 @@ export function YoutubeCard({ item, className }: { item: SocialFeedItem; classNa
 			)}>
 			<div className="archive-card-media relative aspect-video overflow-hidden bg-muted">
 				{item.thumbnailUrl ? (
-					<img src={item.thumbnailUrl} alt="" loading="lazy" className="h-full w-full object-cover" />
+					<img src={thumb(item.thumbnailUrl, 640)} alt="" loading="lazy" className="h-full w-full object-cover" />
 				) : (
 					<div className="flex h-full items-center justify-center text-muted-foreground">
 						<Youtube className="h-8 w-8 opacity-50" />
@@ -115,7 +116,7 @@ export function InstagramTile({ item }: { item: SocialFeedItem }) {
 			)}>
 			{item.thumbnailUrl ? (
 				<img
-					src={item.thumbnailUrl}
+					src={thumb(item.thumbnailUrl, 640)}
 					alt=""
 					loading="lazy"
 					className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03] motion-reduce:transition-none motion-reduce:group-hover:scale-100"

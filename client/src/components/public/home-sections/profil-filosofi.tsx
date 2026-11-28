@@ -1,3 +1,4 @@
+import { thumb } from '@/lib/thumb';
 import { apiRequest } from '@/lib/queryClient';
 import type { AboutPageLambangItem } from '@shared/schema';
 import { useQuery } from '@tanstack/react-query';
@@ -47,7 +48,7 @@ export default function ProfilFilosofiSection() {
 											<div className="max-w-sm w-full bg-card border border-border rounded-xl shadow-sm p-5 hover:shadow-md hover:border-primary/40 transition-all flex gap-4 items-start">
 												<div className="flex-shrink-0 w-20 h-20 rounded-lg overflow-hidden bg-muted border border-border">
 													<img
-														src={item.imageUrl || `/attached_assets/filosofi/${item.key}.png`}
+														src={thumb(item.imageUrl || `/attached_assets/filosofi/${item.key}.png`, 640)}
 														alt={item.title}
 														className="w-full h-full object-contain"
 														onError={(e) => { (e.target as HTMLImageElement).style.display = 'none'; }}
@@ -71,7 +72,7 @@ export default function ProfilFilosofiSection() {
 											<div className="max-w-sm w-full bg-card border border-border rounded-xl shadow-sm p-5 hover:shadow-md hover:border-primary/40 transition-all flex gap-4 items-start">
 												<div className="flex-shrink-0 w-20 h-20 rounded-lg overflow-hidden bg-muted border border-border">
 													<img
-														src={item.imageUrl || `/attached_assets/filosofi/${item.key}.png`}
+														src={thumb(item.imageUrl || `/attached_assets/filosofi/${item.key}.png`, 640)}
 														alt={item.title}
 														className="w-full h-full object-contain"
 														onError={(e) => { (e.target as HTMLImageElement).style.display = 'none'; }}
@@ -91,7 +92,7 @@ export default function ProfilFilosofiSection() {
 										<div className="flex-1 bg-card border border-border rounded-xl shadow-sm p-4 flex gap-3 items-start">
 											<div className="flex-shrink-0 w-16 h-16 rounded-lg overflow-hidden bg-muted border border-border">
 												<img
-													src={item.imageUrl || `/attached_assets/filosofi/${item.key}.png`}
+													src={thumb(item.imageUrl || `/attached_assets/filosofi/${item.key}.png`, 640)}
 													alt={item.title}
 													className="w-full h-full object-contain"
 													onError={(e) => { (e.target as HTMLImageElement).style.display = 'none'; }}

@@ -1,3 +1,4 @@
+import { thumb } from '@/lib/thumb';
 import { ContentSkeleton } from '@/components/ui/content-skeleton';
 import { softNavigate } from '@/lib/page-transitions';
 import { storeOrderStatusLabel } from '@shared/store-order-status';
@@ -397,7 +398,7 @@ export default function TokoCartPage() {
 												/>
 											</div>
 											{it.thumbnail ? (
-												<img src={it.thumbnail} alt="" loading="lazy" className="h-16 w-16 shrink-0 rounded-md object-cover bg-muted" onError={(e) => { e.currentTarget.style.display = 'none'; }} />
+												<img src={thumb(it.thumbnail, 320)} alt="" loading="lazy" className="h-16 w-16 shrink-0 rounded-md object-cover bg-muted" onError={(e) => { e.currentTarget.style.display = 'none'; }} />
 											) : null}
 											<div className="flex-1 min-w-0">
 											<div className="font-medium break-words">
