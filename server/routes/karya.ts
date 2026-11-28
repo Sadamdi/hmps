@@ -151,9 +151,16 @@ async function requireEnabled(_req: Request, res: Response, next: NextFunction) 
 	next();
 }
 
+/** Mahasiswa TI dengan email terverifikasi → akun Encoder Store disiapkan sekaligus. */
+async function ensureStoreAccount(req: Request, res: Response, student: any): Promise<boolean> {
+	const { createBuyerFromStudent, quietly } = await import('../services/account-provision');
+	return !!(await quietly('pembeli dari mahasiswa', () => createBuyerFromStudent(req, res, student)));
+}
+
 async function completeLogin(req: Request, res: Response, student: any, extra: Record<string, unknown> = {}) {
 	await startStudentSession(req, res, student);
-	const fresh = await KaryaStudent.findById(student._id).lean();
+	const fresh: any = await KaryaStudent.findById(student._id).lean();
+	if (await ensureStoreAccount(req, res, fresh)) extra = { ...extra, storeCreated: true };
 	return ok(res, { student: ownStudent(fresh), ...extra }, 'Berhasil masuk');
 }
 
@@ -223,7 +230,10 @@ router.post('/auth/register/verify', requireEnabled, authLimiter, async (req, re
 		await s.save();
 		const me = await getStudent(req);
 		// Diaktivasi dari browser yang sama → tetap masuk; dari perangkat lain (link email) → masuk juga (pemilik email terbukti)
-		if (me && String(me._id) === String(s._id)) return ok(res, { student: ownStudent(s.toObject()), activated: true }, 'Email berhasil diaktivasi');
+		if (me && String(me._id) === String(s._id)) {
+			const storeCreated = await ensureStoreAccount(req, res, s.toObject());
+			return ok(res, { student: ownStudent(s.toObject()), activated: true, storeCreated }, 'Email berhasil diaktivasi');
+		}
 		return completeLogin(req, res, s.toObject(), { activated: true });
 	} catch (e) {
 		otpErrorResponse(res, e);
@@ -349,6 +359,32 @@ router.post('/auth/google/complete', requireEnabled, authLimiter, async (req, re
 	} catch (e) {
 		console.error('[karya] google complete', e);
 		return fail(res, 500, 'Gagal membuat akun. Coba lagi.', 'INTERNAL');
+	}
+});
+
+/** Pembeli yang membuka Karya TI: apa yang bisa/harus dilakukan (tanpa membuat apa pun). */
+router.get('/auth/access', publicLimiter, async (req, res) => {
+	const { getBuyer } = await import('../services/buyer-auth');
+	const buyer = await getBuyer(req);
+	if (!buyer) return ok(res, { state: 'guest' });
+	const { karyaAccessForBuyer } = await import('../services/account-provision');
+	const { state } = await karyaAccessForBuyer(buyer);
+	ok(res, { state, email: buyer.email, name: buyer.name || '' });
+});
+
+/** Aktifkan Karya TI dari sesi pembeli (email kampus TI terverifikasi). Akun yang sudah ada tidak disentuh. */
+router.post('/auth/from-buyer', requireEnabled, authLimiter, async (req, res) => {
+	const { getBuyer } = await import('../services/buyer-auth');
+	const buyer = await getBuyer(req);
+	if (!buyer) return fail(res, 401, 'Silakan masuk dulu', 'BUYER_AUTH_REQUIRED');
+	try {
+		const { activateStudentFromBuyer } = await import('../services/account-provision');
+		const r = await activateStudentFromBuyer(req, res, buyer, req.body?.reactivate === true);
+		if (!r.created) return fail(res, 409, 'Akun Karya TI tidak bisa diaktifkan otomatis untuk akun ini.', `KARYA_${r.state.toUpperCase()}`);
+		ok(res, { activated: true }, 'Akun Karya TI aktif');
+	} catch (e) {
+		console.error('[karya] from-buyer', e);
+		fail(res, 500, 'Gagal mengaktifkan akun Karya TI. Coba lagi.', 'INTERNAL');
 	}
 });
 
@@ -568,7 +604,12 @@ async function purgeStudent(studentId: any): Promise<void> {
 	const id = String(studentId);
 	const projects: any[] = await KaryaProject.find({ studentId }).select('media').lean();
 	for (const p of projects) for (const m of p.media || []) await deleteKaryaMediaFile(m.url, id);
-	const s: any = await KaryaStudent.findById(studentId).select('avatarUrl').lean();
+	const s: any = await KaryaStudent.findById(studentId).select('avatarUrl email').lean();
+	// Akun Karya dihapus → login Store tidak membuatnya lagi
+	if (s?.email) {
+		const { Customer } = await import('../../db/mongodb');
+		await Customer.updateOne({ email: s.email }, { $set: { karyaOptOut: true } });
+	}
 	if (s?.avatarUrl) await deleteKaryaMediaFile(s.avatarUrl, id);
 	await KaryaProject.deleteMany({ studentId });
 	await KaryaShortlink.deleteMany({ studentId });

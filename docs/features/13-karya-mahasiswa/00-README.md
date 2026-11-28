@@ -217,3 +217,9 @@ Lihat [`docs/api/endpoints.md` § Karya Mahasiswa TI](../../api/endpoints.md) da
 - Typecheck: `npm run check`.
 - Uji jalur (DB memori, bukan Atlas): server dev dengan `MONGODB_URI` mongodb-memory-server, `STORE_EMAIL_OUTBOX` (OTP ke file), `GOOGLE_LOGIN_TEST_MODE=1` (token `test:<email>|<nama>|<uid>`).
 - Smoke test manual setelah deploy: daftar email TI angkatan lama & baru, tolak email non-UIN/non-TI, karya publik → pending → approve → muncul di beranda + `/sitemap.xml`, karya privat → 404 + noindex, suspend akun → karya hilang & login ditolak, shortlink pending → aktif → redirect.
+
+## Akun otomatis email kampus TI (4.78.0)
+
+- Email `NIM@student.uin-malang.ac.id` TI yang terverifikasi memiliki akun Store dan Karya; dibuat saat login/verifikasi, dan sekali jalan untuk akun lama.
+- Akun terverifikasi tidak pernah ditimpa; akun pengurus tidak dibuat atau disentuh; akun yang dihapus pemiliknya tidak dibuat ulang (`karyaOptOut`, `buyerOptOut`).
+- Pembeli yang membuka halaman mahasiswa mendapat aktivasi otomatis atau layar penjelasan, bukan pengalihan ke login.

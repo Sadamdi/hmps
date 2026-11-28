@@ -76,7 +76,11 @@ const cleanPhone = (v: unknown) => String(v || '').replace(/[^\d+]/g, '').slice(
 async function completeLogin(req: Request, res: Response, customer: any, extra: Record<string, unknown> = {}) {
 	await startBuyerSession(req, res, customer);
 	const claimed = await claimOrdersForCustomer(req, customer);
-	const fresh = await Customer.findById(customer._id).lean();
+	const fresh: any = await Customer.findById(customer._id).lean();
+	// Email kampus mahasiswa TI yang terverifikasi → akun Karya TI disiapkan sekaligus
+	const { activateStudentFromBuyer, quietly } = await import('../services/account-provision');
+	const karya = await quietly('karya dari pembeli', () => activateStudentFromBuyer(req, res, fresh));
+	if (karya?.created) extra = { ...extra, karyaCreated: true };
 	return res.json({ success: true, data: { customer: publicCustomer(fresh), claimedOrders: claimed, ...extra } });
 }
 
@@ -618,6 +622,9 @@ router.post('/delete', authenticateBuyer, authLimiter, async (req, res) => {
 		const ch: any = await OtpChallenge.findById(parsed.data.challengeId).lean();
 		if (!ch || String(ch.userId) !== String(me._id)) return fail(res, 400, 'Kode OTP tidak valid', 'OTP_INVALID');
 		await verifyOtpChallenge({ challengeId: parsed.data.challengeId, code: parsed.data.code, purpose: 'buyer_delete' });
+		// Akun Store dihapus pemiliknya → login Karya tidak membuatnya lagi
+		const { KaryaStudent } = await import('../models/karya');
+		await KaryaStudent.updateOne({ email: me.email }, { $set: { buyerOptOut: true } });
 		await Customer.updateOne(
 			{ _id: me._id },
 			{
