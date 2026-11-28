@@ -17,6 +17,13 @@ function wasLoadedThisSession() {
 	}
 }
 
+type ActiveHomeImages = {
+	desktopMode?: 'bennerfull' | 'combined';
+	updatedAt?: string;
+	banners?: Record<string, string>;
+	people?: Record<string, string>;
+};
+
 export function useAppLoading() {
 	const [isLoading, setIsLoading] = useState(() => !wasLoadedThisSession());
 	const [assetsLoaded, setAssetsLoaded] = useState(() => wasLoadedThisSession());
@@ -44,9 +51,23 @@ export function useAppLoading() {
 
 				CRITICAL_ASSETS.forEach((src) => imagePromises.push(decodeImage(src)));
 
-				// Gambar hero dimuat oleh Hero sendiri (URL berversi). Di sini cukup datanya, agar tidak diunduh dua kali
-				// dan layar pembuka tidak menunggu belasan gambar divisi.
-				void queryClient.prefetchQuery({ queryKey: ['/api/home-images/active'], staleTime: 30 * 1000 });
+				// Mulai unduh gambar hero sedini mungkin dengan URL yang SAMA persis dengan Hero (berversi) agar tidak dobel.
+				// Tidak ditunggu: layar pembuka tidak tertahan belasan gambar.
+				void queryClient
+					.fetchQuery<ActiveHomeImages>({ queryKey: ['/api/home-images/active'], staleTime: 30 * 1000 })
+					.then((active) => {
+						if (active?.desktopMode !== 'combined' || window.innerWidth < 768) return;
+						const ts = active.updatedAt ? new Date(active.updatedAt).getTime() : 0;
+						const suffix = ts ? `?v=${ts}` : '';
+						const urls = new Set([...Object.values(active.banners || {}), ...Object.values(active.people || {})]);
+						urls.forEach((url) => {
+							if (typeof url !== 'string' || !url) return;
+							const img = new Image();
+							img.decoding = 'async';
+							img.src = url + suffix;
+						});
+					})
+					.catch(() => {});
 
 				await Promise.all(imagePromises);
 
