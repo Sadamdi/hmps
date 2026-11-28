@@ -115,8 +115,9 @@ export default function LoginForm() {
 			window.location.href = `/${slug}/dashboard`;
 			return;
 		}
-		navigate('/dashboard');
-	}, [sessionUser, navigate, isTenant]);
+		// Hanya tujuan di dalam dashboard yang diterima dari ?next=.
+		navigate(/^\/dashboard(\/[\w-]+)?$/.test(nextParam) ? nextParam : '/dashboard');
+	}, [sessionUser, navigate, isTenant, nextParam]);
 
 	// Countdown timer untuk rate limit
 	useEffect(() => {
