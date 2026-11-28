@@ -527,6 +527,8 @@ POST   /api/karya/auth/login                     # {email, password}; STUDENT_BL
 POST   /api/karya/auth/google                    # {idToken}; akun baru → {needsOnboarding, email, name}
 POST   /api/karya/auth/google/complete           # {idToken, name, password, confirmPassword}
 POST   /api/karya/auth/logout
+GET    /api/karya/auth/access                    # sesi pembeli: state ready|exists|not_uin|not_ti|blocked|closed|opted_out|disabled|guest
+POST   /api/karya/auth/from-buyer                # {reactivate?} aktifkan Karya TI dari sesi pembeli (email kampus TI terverifikasi)
 GET    /api/karya/auth/me                        # data.student | null
 POST   /api/karya/auth/password/otp              # {email} (jawaban generik)
 POST   /api/karya/auth/password/reset            # {challengeId, code, newPassword} → cabut semua sesi
