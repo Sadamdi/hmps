@@ -17,12 +17,6 @@ function wasLoadedThisSession() {
 	}
 }
 
-type ActiveHomeImages = {
-	desktopMode?: 'bennerfull' | 'combined';
-	banners?: Record<string, string>;
-	people?: Record<string, string>;
-};
-
 export function useAppLoading() {
 	const [isLoading, setIsLoading] = useState(() => !wasLoadedThisSession());
 	const [assetsLoaded, setAssetsLoaded] = useState(() => wasLoadedThisSession());
@@ -50,23 +44,9 @@ export function useAppLoading() {
 
 				CRITICAL_ASSETS.forEach((src) => imagePromises.push(decodeImage(src)));
 
-				// Dedup dengan Hero: pakai React Query cache key yang sama
-				try {
-					const active = await queryClient.fetchQuery<ActiveHomeImages>({
-						queryKey: ['/api/home-images/active'],
-						staleTime: 30 * 1000,
-					});
-					if (active?.desktopMode === 'combined') {
-						const urls = new Set<string>();
-						Object.values(active?.banners || {}).forEach((u) => u && urls.add(u));
-						Object.values(active?.people || {}).forEach((u) => {
-							if (typeof u === 'string' && u) urls.add(u);
-						});
-						urls.forEach((url) => imagePromises.push(decodeImage(url)));
-					}
-				} catch {
-					// ignore fetch errors here; loader will still wait for local critical assets
-				}
+				// Gambar hero dimuat oleh Hero sendiri (URL berversi). Di sini cukup datanya, agar tidak diunduh dua kali
+				// dan layar pembuka tidak menunggu belasan gambar divisi.
+				void queryClient.prefetchQuery({ queryKey: ['/api/home-images/active'], staleTime: 30 * 1000 });
 
 				await Promise.all(imagePromises);
 
