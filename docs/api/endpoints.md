@@ -695,3 +695,12 @@ Halaman (bukan API) dipindah dari `/karya*` ke `/ruang-mahasiswa/*` (sumber: `sh
 | `/karya/masuk`, `/karya/daftar` | `/ruang-mahasiswa/masuk`, `/ruang-mahasiswa/daftar` |
 
 API tetap `/api/karya/*`; shortlink tetap `/go/:slug`. Halaman dashboard/masuk/daftar `noindex`.
+
+## Integrasi akun (4.79.0)
+
+```text
+GET    /api/account/integration   # sesi aktif, grup, akun belum terintegrasi
+POST   /api/account/link          # {as: staff|buyer|student, type: buyer|student, email+password | idToken}
+POST   /api/account/unlink        # {key}
+POST   /api/account/switch        # {key, password?|idToken?} naik ke pengurus: 403 STEP_UP_REQUIRED bila perlu bukti
+```

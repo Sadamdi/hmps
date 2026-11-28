@@ -110,6 +110,28 @@ export async function sendOtpEmail(params: {
 	await getTransporter().sendMail({ from: FROM(), to, subject, html, text });
 }
 
+/** Pemberitahuan akun disambungkan/dicopot, ke semua email dalam grup. */
+export async function sendAccountLinkEmail(params: { to: string; event: 'linked' | 'unlinked'; accounts: string[]; by: string }): Promise<void> {
+	const linked = params.event === 'linked';
+	const subject = `[Himatif Encoder] Akun ${linked ? 'diintegrasikan' : 'dicopot dari integrasi'}`;
+	if (outbox({ to: params.to, kind: `account:${params.event}`, accounts: params.accounts, subject })) return;
+	const { html, text } = renderEmailLayout({
+		subject,
+		preheader: `${params.accounts.join(', ')}`,
+		badge: { text: 'Integrasi akun', tone: (linked ? 'info' : 'warning') as EmailTone },
+		headline: linked ? 'Ada akun yang diintegrasikan' : 'Ada akun yang dicopot dari integrasi',
+		paragraphs: ['Integrasi membuat Anda bisa berpindah antar dashboard tanpa keluar. Bisa dicopot kapan saja dari dashboard.'],
+		details: [
+			...params.accounts.map((a, i) => [i ? 'Akun lain' : 'Akun', a] as [string, string]),
+			['Dilakukan oleh', params.by],
+			['Waktu', wib(new Date())],
+		],
+		notice: { text: 'Bukan Anda yang melakukannya? Segera ganti password dan copot integrasi, lalu hubungi himatif.encoder@gmail.com.', tone: 'warning' },
+		footerReason: `Email ini dikirim karena ada perubahan integrasi pada akun ${params.to}.`,
+	});
+	await getTransporter().sendMail({ from: FROM(), to: params.to, subject, html, text });
+}
+
 const clip = (v: string, n = 300) => (v.length > n ? v.slice(0, n - 3) + '...' : v);
 
 export async function sendKaryaWarningEmail(params: { to: string; name: string; target: string; message: string; adminName: string }): Promise<void> {
