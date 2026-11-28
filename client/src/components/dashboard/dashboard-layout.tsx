@@ -1,7 +1,8 @@
 import AIChat from '@/components/public/ai-chat';
 import { useAuth } from '@/lib/auth';
 import { useTenant } from '@/lib/tenant-context';
-import { useEffect, useMemo, useState } from 'react';
+import { ContentSkeleton } from '@/components/ui/content-skeleton';
+import { createContext, Suspense, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useLocation } from 'wouter';
 import Header from './header';
 import Sidebar from './sidebar';
@@ -26,11 +27,47 @@ interface DashboardLayoutProps {
 	pageContextExtra?: { pageData?: Record<string, unknown> };
 }
 
-export default function DashboardLayout({
-	title,
-	children,
-	pageContextExtra,
-}: DashboardLayoutProps) {
+type PageMeta = Omit<DashboardLayoutProps, 'children'>;
+
+/** Ada bila halaman sudah berada di dalam rangka dashboard yang menetap. */
+const ShellContext = createContext<((meta: PageMeta) => void) | null>(null);
+
+/**
+ * Dipakai tiap halaman dashboard. Di dalam DashboardShell ia hanya melaporkan judul & konteks halaman,
+ * sehingga sidebar dan header tidak dipasang ulang saat pindah menu.
+ */
+export default function DashboardLayout({ title, children, pageContextExtra }: DashboardLayoutProps) {
+	const report = useContext(ShellContext);
+	const latest = useRef(pageContextExtra);
+	latest.current = pageContextExtra;
+	const extraKey = JSON.stringify(pageContextExtra ?? null);
+
+	useLayoutEffect(() => {
+		report?.({ title, pageContextExtra: latest.current });
+	}, [report, title, extraKey]);
+
+	if (report) return <>{children}</>;
+	return (
+		<DashboardShell>
+			<DashboardLayout title={title} pageContextExtra={pageContextExtra}>
+				{children}
+			</DashboardLayout>
+		</DashboardShell>
+	);
+}
+
+/** Kerangka konten selama berkas halaman diunduh; judul lama tidak dibiarkan menempel di header. */
+function PageLoading() {
+	const report = useContext(ShellContext);
+	useLayoutEffect(() => {
+		report?.({ title: 'Memuat…' });
+	}, [report]);
+	return <ContentSkeleton variant="list" count={5} />;
+}
+
+/** Rangka dashboard (sidebar, header, AI chat). Hanya area konten yang berganti, memuat, dan beranimasi. */
+export function DashboardShell({ children }: { children: React.ReactNode }) {
+	const [{ title, pageContextExtra }, setMeta] = useState<PageMeta>({ title: 'Dashboard' });
 	const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 	const [sidebarExpanded, setSidebarExpanded] = useState(true);
 	const { permissions } = useAuth();
@@ -63,24 +100,26 @@ export default function DashboardLayout({
 				<main
 					id="dashboard-main"
 					tabIndex={-1}
-					className="relative min-w-0 flex-1 px-3 py-4 transition-colors duration-150 ease-out focus:outline-none sm:px-5 sm:py-6 lg:px-8 lg:py-8">
+					className="dash-content relative min-w-0 flex-1 px-3 py-4 transition-colors duration-150 ease-out focus:outline-none sm:px-5 sm:py-6 lg:px-8 lg:py-8">
 					<div className="mx-auto min-w-0 max-w-[1600px] [&_h1]:tracking-tight [&_form]:min-w-0 [&_[role=dialog]]:min-w-0 [&_.overflow-x-auto]:rounded-lg [&_.overflow-x-auto]:border [&_.overflow-x-auto]:border-border/60">
-						{children}
+						<ShellContext.Provider value={setMeta}>
+							<Suspense fallback={<PageLoading />}>{children}</Suspense>
+						</ShellContext.Provider>
 					</div>
-					{/* AI Chat untuk semua halaman dashboard, dengan context path + permissions */}
-					<AIChat
-						pageContext={{
-							path: fullPath,
-							permissions,
-							isTenant,
-							tenantSlug: isTenant ? slug : undefined,
-							basePath: isTenant ? basePath : undefined,
-							...(pageContextExtra?.pageData
-								? { pageData: pageContextExtra.pageData }
-								: {}),
-						}}
-					/>
 				</main>
+				{/* AI Chat untuk semua halaman dashboard, dengan context path + permissions */}
+				<AIChat
+					pageContext={{
+						path: fullPath,
+						permissions,
+						isTenant,
+						tenantSlug: isTenant ? slug : undefined,
+						basePath: isTenant ? basePath : undefined,
+						...(pageContextExtra?.pageData
+							? { pageData: pageContextExtra.pageData }
+							: {}),
+					}}
+				/>
 			</div>
 		</div>
 	);
