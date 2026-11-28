@@ -1893,6 +1893,123 @@ export async function registerRoutes(app: Express): Promise<Server> {
 		return staffLoginByVerifiedEmail(req, res, buyer.email, lt);
 	});
 
+	// ── Integrasi akun (pengurus ↔ pembeli ↔ mahasiswa) ──
+	const accountLinkLimiter = createIdentifyRateLimiter('account-link', [
+		{ windowMs: 60_000, maxPerIp: 30, maxPerDevice: 20, label: '1 menit' },
+		{ windowMs: 24 * 60 * 60 * 1000, maxPerIp: 400, maxPerDevice: 150, label: '1 hari' },
+	]);
+	const proofSchema = z.object({ email: z.string().max(200).optional(), password: z.string().max(200).optional(), idToken: z.string().max(8192).optional() });
+	const linkSchema = proofSchema.extend({ as: z.enum(['staff', 'buyer', 'student']), type: z.enum(['buyer', 'student']) });
+	const keySchema = z.string().regex(/^(staff:[a-z0-9-]{1,80}|buyer:|student:):[a-f0-9]{24}$/);
+
+	const linkRoute = (handler: (req: any, res: any, svc: typeof import('./services/account-link')) => Promise<unknown>) => async (req: any, res: any) => {
+		const svc = await import('./services/account-link');
+		res.set('Cache-Control', 'no-store');
+		try {
+			await handler(req, res, svc);
+		} catch (e: any) {
+			if (e instanceof svc.LinkError) {
+				return res.status(e.status).json({ success: false, message: e.message, ...(e.retryAfter ? { retryAfter: e.retryAfter } : {}), error: { code: e.code } });
+			}
+			console.error('[account-link]', e);
+			return res.status(500).json({ success: false, message: 'Terjadi kesalahan. Coba lagi.', error: { code: 'INTERNAL' } });
+		}
+	};
+	const needSession = (res: any) => res.status(401).json({ success: false, message: 'Silakan masuk dulu', error: { code: 'AUTH_REQUIRED' } });
+
+	/** Akun yang sedang masuk, grup integrasinya, dan akun aktif yang belum terintegrasi. */
+	app.get('/api/account/integration', accountLinkLimiter, linkRoute(async (req, res, svc) => {
+		const sessions = await svc.sessionAccounts(req);
+		if (!sessions.length) return needSession(res);
+		const view = (a: any) => ({ key: a.key, type: a.type, scope: a.scope, email: a.email, name: a.name, current: sessions.some((s) => s.key === a.key) });
+		const groups = new Map<string, any>();
+		const grouped = new Set<string>();
+		for (const s of sessions) {
+			if (grouped.has(s.key)) continue;
+			const g = await svc.groupOf(s.key);
+			if (!g) continue;
+			g.members.forEach((m) => grouped.add(m.link.key));
+			groups.set(g.id, { members: g.members.map((m) => view(m.account)) });
+		}
+		res.json({ success: true, data: { sessions: sessions.map(view), groups: Array.from(groups.values()), unlinked: sessions.filter((s) => !grouped.has(s.key)).map(view) } });
+	}));
+
+	app.post('/api/account/link', accountLinkLimiter, linkRoute(async (req, res, svc) => {
+		const parsed = linkSchema.safeParse(req.body || {});
+		if (!parsed.success) return res.status(400).json({ success: false, message: 'Permintaan integrasi tidak valid', error: { code: 'VALIDATION_ERROR' } });
+		const { as, type, ...proof } = parsed.data;
+		const initiator = (await svc.sessionAccounts(req)).find((a) => a.type === as);
+		if (!initiator) return needSession(res);
+		const { account, password } = await svc.proveAccount(type, proof);
+		await svc.linkAccounts(req, initiator, account, password);
+		res.json({ success: true, message: 'Akun terintegrasi' });
+	}));
+
+	app.post('/api/account/unlink', accountLinkLimiter, linkRoute(async (req, res, svc) => {
+		const key = keySchema.safeParse(req.body?.key);
+		if (!key.success) return res.status(400).json({ success: false, message: 'Akun tidak valid', error: { code: 'VALIDATION_ERROR' } });
+		const sessions = await svc.sessionAccounts(req);
+		if (!sessions.length) return needSession(res);
+		await svc.unlinkAccount(req, sessions, key.data);
+		res.json({ success: true, message: 'Integrasi dicopot' });
+	}));
+
+	/** Pindah ke akun lain dalam grup. Naik ke pengurus butuh bukti pengurus (lihat proveStaffStepUp). */
+	app.post('/api/account/switch', accountLinkLimiter, linkRoute(async (req, res, svc) => {
+		const key = keySchema.safeParse(req.body?.key);
+		const proof = proofSchema.safeParse({ password: req.body?.password, idToken: req.body?.idToken });
+		if (!key.success || !proof.success) return res.status(400).json({ success: false, message: 'Permintaan tidak valid', error: { code: 'VALIDATION_ERROR' } });
+		const sessions = await svc.sessionAccounts(req);
+		if (!sessions.length) return needSession(res);
+		const group = await svc.groupOf(key.data);
+		const target = group?.members.find((m) => m.link.key === key.data)?.account;
+		const sources = group ? sessions.filter((s) => group.members.some((m) => m.link.key === s.key)) : [];
+		if (!target || !sources.length) return res.status(404).json({ success: false, message: 'Akun itu tidak terintegrasi dengan akun Anda.', error: { code: 'NOT_LINKED' } });
+		const done = { success: true, data: { type: target.type, scope: target.scope } };
+		if (sessions.some((s) => s.key === target.key)) return res.json(done);
+
+		if (target.type === 'buyer') {
+			const { startBuyerSession } = await import('./services/buyer-auth');
+			// Pengurus dan pembeli = satu identitas aktif
+			if (sources.some((s) => s.type === 'staff')) await (await import('./auth')).endStaffSession(req, res);
+			await startBuyerSession(req, res, target.raw);
+			return res.json(done);
+		}
+		if (target.type === 'student') {
+			const { startStudentSession } = await import('./services/karya-auth');
+			await startStudentSession(req, res, target.raw);
+			return res.json(done);
+		}
+		await svc.proveStaffStepUp(target, sources, proof.data);
+		const { Session, Community } = await import('../db/mongodb');
+		let dbName: string | undefined;
+		let storage: any = mongoStorage;
+		let SessionModel: any = Session;
+		if (target.scope !== 'main') {
+			const community: any = await Community.findOne({ slug: target.scope, status: 'active' }).lean();
+			if (!community) return res.status(404).json({ success: false, message: 'Komunitas tidak aktif', error: { code: 'NOT_LINKED' } });
+			const { getTenantModels } = await import('../db/tenant');
+			const { createTenantStorage } = await import('./tenant-storage');
+			const models = getTenantModels(community.dbName);
+			dbName = community.dbName;
+			storage = createTenantStorage(models);
+			SessionModel = models.Session;
+		}
+		const user: any = await storage.getUserById(target.id);
+		if (!user) return res.status(404).json({ success: false, message: 'Akun pengurus tidak ditemukan', error: { code: 'NOT_LINKED' } });
+		const { dropBuyerSession } = await import('./services/buyer-auth');
+		const origJson = res.json.bind(res);
+		res.json = ((body: any) => {
+			if (res.statusCode === 200) {
+				dropBuyerSession(req, res);
+				return origJson({ ...done, user: body });
+			}
+			return origJson(body);
+		}) as typeof res.json;
+		req.body = {}; // password step-up sudah diperiksa; jangan diperlakukan sebagai login password
+		return finalizeLogin(req, res, user, storage, SessionModel, dbName);
+	}));
+
 	app.get('/api/auth/firebase-config', (_req, res) => {
 		// Konfigurasi publik Firebase Web SDK (bukan secret) — dipakai tombol "Masuk dengan Google"
 		const cfg = {

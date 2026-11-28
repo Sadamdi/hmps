@@ -224,3 +224,9 @@ Lihat [`docs/api/endpoints.md` § Karya Mahasiswa TI](../../api/endpoints.md) da
 - Akun terverifikasi tidak pernah ditimpa; akun pengurus tidak dibuat atau disentuh; akun yang dihapus pemiliknya tidak dibuat ulang (`karyaOptOut`, `buyerOptOut`).
 - Akun Karya yang dibuat otomatis berstatus profil privat sampai pemiliknya menyalakan sendiri.
 - Pembeli yang membuka halaman mahasiswa mendapat aktivasi otomatis atau layar penjelasan, bukan pengalihan ke login.
+
+## Integrasi akun (4.79.0)
+
+- Pengurus hanya masuk grup dari sesinya sendiri; grup berpengurus hanya bisa ditambah dari sesi pengurus.
+- Naik ke admin dari pembeli/mahasiswa: langsung hanya bila email dan hash password sama dengan pengurus; selain itu password pengurus atau Google.
+- Reset password pembeli/mahasiswa tidak pernah mengubah password pengurus.

@@ -11,6 +11,7 @@ export interface ISecurityEvent {
 		| 'dns_block'
 		| 'load_shed'
 		| 'xss'
+		| 'account_link'
 		| 'other';
 	ip: string;
 	path: string;
@@ -35,6 +36,7 @@ const securityEventSchema = new Schema<ISecurityEvent>(
 				'dns_block',
 				'load_shed',
 				'xss',
+				'account_link',
 				'other',
 			],
 		},
