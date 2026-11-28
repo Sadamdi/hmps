@@ -21,7 +21,8 @@ export default function ProtectedRoute({
 		if (isLoading) return;
 
 		if (!user) {
-			setLocation('/login');
+			// Bawa tujuan agar setelah login kembali ke halaman yang sama (situs utama).
+			setLocation(!isTenant && location.startsWith('/dashboard/') ? `/login?next=${encodeURIComponent(location)}` : '/login');
 			return;
 		}
 
