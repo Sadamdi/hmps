@@ -459,6 +459,8 @@ router.post('/auth/password/reset', requireEnabled, authLimiter, async (req, res
 		s.tokenVersion = (s.tokenVersion || 0) + 1; // keluarkan semua sesi lama
 		await s.save();
 		await KaryaStudentSession.updateMany({ studentId: s._id, revokedAt: null }, { $set: { revokedAt: new Date() } });
+		const { keyOf, propagatePassword } = await import('../services/account-link');
+		await propagatePassword(keyOf('student', '', s._id));
 		return completeLogin(req, res, s.toObject());
 	} catch (e) {
 		otpErrorResponse(res, e);
@@ -512,6 +514,8 @@ router.post('/auth/password/change/confirm', requireEnabled, authLimiter, async 
 		s.tokenVersion = (s.tokenVersion || 0) + 1;
 		await s.save();
 		await KaryaStudentSession.updateMany({ studentId: s._id, revokedAt: null }, { $set: { revokedAt: new Date() } });
+		const { keyOf, propagatePassword } = await import('../services/account-link');
+		await propagatePassword(keyOf('student', '', s._id));
 		return completeLogin(req, res, s.toObject(), { passwordChanged: true });
 	} catch (e) {
 		otpErrorResponse(res, e);

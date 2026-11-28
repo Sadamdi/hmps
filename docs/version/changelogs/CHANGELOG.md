@@ -9,6 +9,11 @@ SemVer per **unit kerja**. Detail lengkap: [release/](../release/) · Template: 
 
 _Tidak ada._
 
+## [4.79.0] - 2026-11-28
+
+### Added
+- `akun`: API integrasi, copot, dan pindah dashboard dengan pengaman admin
+
 ## [4.78.1] - 2026-11-28
 
 ### Fixed
