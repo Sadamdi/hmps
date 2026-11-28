@@ -1,10 +1,11 @@
+import { DEFAULT_IMAGE_URL } from '@/constants/default-image';
 import { thumb } from '@/lib/thumb';
 import { useCallback, useEffect, useState } from 'react';
 import { queryClient } from '@/lib/queryClient';
 
 const LOAD_SESSION_KEY = 'app-loaded';
 // Hanya yang benar-benar tampil di layar pembuka (alamat sama dengan LoadingScreen)
-const CRITICAL_ASSETS = ['/thumb/320/attached_assets/content/1753431673566_LOGO_HMPS___Himatif__b27bdf89e7255aaa.webp'];
+const CRITICAL_ASSETS = [DEFAULT_IMAGE_URL, '/thumb/320/attached_assets/content/1753431673566_LOGO_HMPS___Himatif__b27bdf89e7255aaa.webp'];
 
 function wasLoadedThisSession() {
 	if (typeof window === 'undefined') return false;
