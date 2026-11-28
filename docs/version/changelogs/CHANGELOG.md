@@ -9,6 +9,11 @@ SemVer per **unit kerja**. Detail lengkap: [release/](../release/) · Template: 
 
 _Tidak ada._
 
+## [4.80.2] - 2026-11-28
+
+### Fixed
+- `gambar`: foto anggota tidak lagi ditolak pembatas server
+
 ## [4.80.1] - 2026-11-28
 
 ### Fixed
