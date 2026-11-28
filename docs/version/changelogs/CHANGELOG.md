@@ -9,6 +9,19 @@ SemVer per **unit kerja**. Detail lengkap: [release/](../release/) · Template: 
 
 _Tidak ada._
 
+## [4.82.0] - 2026-11-28
+
+### Added
+- `ops`: konfigurasi Nginx `/thumb/` dipasang otomatis saat deploy
+
+### Changed
+- `beranda`: dibangun bertahap, skrip dipecah, animasi luar layar dijeda, aset HP lebih kecil
+
+### Fixed
+- `karya`: pengurus tidak lagi dipantulkan ke dashboard admin
+- `muat`: satu layar pembuka, tanpa kerangka kotak tiruan
+- `akun`: pesan password terlalu umum tampil jelas
+
 ## [4.81.0] - 2026-11-28
 
 ### Added

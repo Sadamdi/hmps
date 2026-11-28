@@ -7,13 +7,18 @@ interface LoadingScreenProps {
 	onExitStart?: () => void;
 }
 
+/** Layar pembuka bisa dipasang dua kali (saat kode halaman diunduh, lalu oleh beranda): bilah lanjut, tidak mulai dari 0. */
+let sharedProgress = 0;
+
 export function LoadingScreen({
 	onLoadingComplete,
 	forceComplete,
 	assetsLoaded,
 	onExitStart,
 }: LoadingScreenProps) {
-	const [progress, setProgress] = useState(0);
+	const [progress, setProgress] = useState(() => sharedProgress);
+	// Pemasangan kedua tidak mengulang animasi masuk logo dan teks
+	const [resumed] = useState(() => sharedProgress > 0);
 	const [currentStep, setCurrentStep] = useState(0);
 	const [isComplete, setIsComplete] = useState(false);
 	const [isExiting, setIsExiting] = useState(false);
@@ -30,6 +35,10 @@ export function LoadingScreen({
 	useEffect(() => {
 		(window as any).loadingStartTime = Date.now();
 	}, []);
+
+	useEffect(() => {
+		sharedProgress = progress;
+	}, [progress]);
 
 	const handleSkip = () => {
 		if (isExiting || isComplete) return;
@@ -52,7 +61,7 @@ export function LoadingScreen({
 			setProgress((prev) => {
 				if (assetsLoaded) return 100;
 				const remaining = 92 - prev;
-				return Math.min(92, prev + Math.max(0.4, remaining * 0.08));
+				return Math.round(Math.min(92, prev + Math.max(0.4, remaining * 0.08)));
 			});
 		}, 100);
 
@@ -108,24 +117,24 @@ export function LoadingScreen({
 					: 'scale-100 opacity-100 translate-y-0'
 			}`}>
 			{/* Logo HMPS – glow ring */}
-			<div className="mb-8 animate-fade-in">
+			<div className={`mb-8 ${resumed ? '' : 'animate-fade-in'}`}>
 				<div className="w-20 h-20 mx-auto mb-4 rounded-full ring-2 ring-primary/50 flex items-center justify-center bg-card animate-glow-pulse">
 					<img
-						src="/attached_assets/content/1753431673566_LOGO_HMPS___Himatif__b27bdf89e7255aaa.webp"
+						src="/thumb/320/attached_assets/content/1753431673566_LOGO_HMPS___Himatif__b27bdf89e7255aaa.webp"
 						alt="Logo HMPS"
 						className="w-14 h-14 object-contain"
 					/>
 				</div>
-				<h1 className="text-lg font-bold mb-1 animate-slide-up text-foreground">
+				<h1 className={`text-lg font-bold mb-1 ${resumed ? '' : 'animate-slide-up'} text-foreground`}>
 					HIMATIF ENCODER
 				</h1>
-				<p className="text-muted-foreground text-xs animate-slide-up-delay-1">
+				<p className={`text-muted-foreground text-xs ${resumed ? '' : 'animate-slide-up-delay-1'}`}>
 					Himpunan Mahasiswa Teknik Informatika
 				</p>
 			</div>
 
 			{/* Progress bar – vibrant gradient */}
-			<div className="w-44 mx-auto mb-4 animate-fade-in-delay">
+			<div className={`w-44 mx-auto mb-4 ${resumed ? '' : 'animate-fade-in-delay'}`}>
 				<div className="bg-secondary rounded-full h-1.5 mb-3 overflow-hidden">
 					<div
 						className="h-1.5 rounded-full transition-all duration-500 ease-out bg-gradient-to-r from-amber-400 via-cyan-400 to-blue-500"

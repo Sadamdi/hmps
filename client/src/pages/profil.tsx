@@ -1,7 +1,7 @@
 import { softNavigate } from '@/lib/page-transitions';
 import { AboutVideoEmbed } from '@/components/public/about-video-embed';
 import { safeHtml } from '@/lib/safe-html';
-import AIChat from '@/components/public/ai-chat';
+import AIChat from '@/components/public/ai-chat-lazy';
 import Footer from '@/components/public/footer';
 import Navbar from '@/components/public/navbar';
 import { PageBreadcrumb } from '@/components/public/page-breadcrumb';
