@@ -336,7 +336,7 @@ export default function Header({ title, onMobileMenuToggle }: HeaderProps) {
 	};
 
 	return (
-		<header className="sticky top-0 z-30 border-b border-border bg-background/90 shadow-sm backdrop-blur transition-colors duration-150 ease-out">
+		<header className="dash-header sticky top-0 z-30 border-b border-border bg-background/90 shadow-sm backdrop-blur transition-colors duration-150 ease-out">
 			<div className="flex min-h-16 items-center justify-between gap-2 px-3 py-2 sm:px-5 lg:px-6">
 				<div className="flex items-center min-w-0 flex-1 gap-2">
 					<Button
