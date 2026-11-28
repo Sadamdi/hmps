@@ -11,7 +11,6 @@ import type { ReactNode } from 'react';
 import { lazy, Suspense, useEffect } from 'react';
 import { DashboardShell } from '@/components/dashboard/dashboard-layout';
 import Navbar from '@/components/public/navbar';
-import { ContentSkeleton } from '@/components/ui/content-skeleton';
 import { usePublicBrand } from '@/hooks/use-public-brand';
 import { Link, Route, Router, Switch, useParams } from 'wouter';
 
@@ -133,10 +132,8 @@ function TenantPageFallback() {
 	if (/\/(login|forgot-password|register|dashboard)(\/|$)/.test(window.location.pathname)) return <RouteLoadingFallback />;
 	return (
 		<div className="min-h-screen">
+			<div className="route-progress" aria-hidden />
 			<Navbar activeSection="" scrollToSection={() => {}} />
-			<div className="mx-auto w-full max-w-7xl px-4 pt-10 sm:px-6 lg:px-8">
-				<ContentSkeleton />
-			</div>
 		</div>
 	);
 }

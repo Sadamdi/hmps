@@ -17,7 +17,7 @@ import { StoreStatsLine } from '@/components/toko/store-stats-line';
 import { postView } from '@/lib/store-stats';
 import type { BuyerAccount } from '@/hooks/use-buyer';
 import { STORE_CLOSED_MESSAGE, type StoreWaAdminPublic } from '@shared/store-wa';
-import AIChat from '@/components/public/ai-chat';
+import AIChat from '@/components/public/ai-chat-lazy';
 import Footer from '@/components/public/footer';
 import Navbar from '@/components/public/navbar';
 import { StorePublicHeaderRow } from '@/components/public/store-public-header';

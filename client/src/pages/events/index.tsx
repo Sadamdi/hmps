@@ -1,7 +1,7 @@
 import { softNavigate } from '@/lib/page-transitions';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
-import AIChat from '@/components/public/ai-chat';
+import AIChat from '@/components/public/ai-chat-lazy';
 import Footer from '@/components/public/footer';
 import Navbar from '@/components/public/navbar';
 import { ArchiveHeader } from '@/components/public/archive/archive-header';

@@ -176,6 +176,14 @@ body {
 	.reveal-ready [data-aos] { opacity: 1 !important; transform: none !important; }
 }
 
+/* Pesan galat terbaca di latar gelap (warna destructive gelap hanya cocok untuk latar tombol) */
+.dark .text-destructive { color: hsl(0 91% 71%); }
+
+/* Bagian beranda di luar layar: animasi dijeda (lanjut saat terlihat lagi) */
+[data-offscreen] *,
+[data-offscreen] *::before,
+[data-offscreen] *::after { animation-play-state: paused !important; }
+
 /* ── Kerangka halaman saat kode/data halaman belum siap (pengganti spinner) ── */
 .route-skeleton { min-height: 70vh; animation: skel-in 220ms ease-out both; }
 .route-progress {
