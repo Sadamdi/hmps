@@ -232,6 +232,17 @@ export async function unlinkAccount(req: Request, callers: Account[], targetKey:
 	announce(req, 'unlinked', [target], everyone, by);
 }
 
+/** Id akun pembeli milik orang yang sama (terintegrasi). Dipakai untuk menampilkan riwayat pesanan gabungan. */
+export async function linkedBuyerIds(buyerId: unknown): Promise<any[]> {
+	try {
+		const group = await groupOf(keyOf('buyer', '', buyerId));
+		const ids = group?.members.filter((m) => m.account.type === 'buyer').map((m) => m.account.raw._id);
+		return ids?.length ? ids : [buyerId];
+	} catch {
+		return [buyerId];
+	}
+}
+
 async function setPasswordHash(account: Account, hash: string, signOut: boolean) {
 	const update: any = { $set: { passwordHash: hash } };
 	if (signOut) update.$inc = { tokenVersion: 1 };

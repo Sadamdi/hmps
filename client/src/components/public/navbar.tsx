@@ -1,3 +1,4 @@
+import { LinkedAccountItems } from '@/components/account/integration';
 import { thumb } from '@/lib/thumb';
 import { softNavigate } from '@/lib/page-transitions';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
@@ -1709,6 +1710,7 @@ export default function Navbar({
 											<LogOut className="mr-2 h-4 w-4" />
 											Logout
 										</DropdownMenuItem>
+										<LinkedAccountItems as="staff" />
 									</DropdownMenuContent>
 								</DropdownMenu>
 							) : (
@@ -2078,6 +2080,7 @@ export default function Navbar({
 														<LogOut className="mr-2 h-4 w-4" />
 														Logout
 													</DropdownMenuItem>
+													<LinkedAccountItems as="staff" />
 												</DropdownMenuContent>
 											</DropdownMenu>
 										) : (
