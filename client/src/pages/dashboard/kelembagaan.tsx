@@ -1,3 +1,5 @@
+import { HIMATIF_MISSION, HIMATIF_VISION } from '@shared/himatif-defaults';
+import { parseVisionMission } from '@shared/vision-mission';
 import DashboardLayout from '@/components/dashboard/dashboard-layout';
 import { safeHtml } from '@/lib/safe-html';
 import { DashboardHintCard } from '@/components/dashboard/dashboard-hint-card';
@@ -28,12 +30,38 @@ interface Settings {
 const DEFAULT_VISION_MISSION = `VISI MISI
 
 - VISI
-Mewujudkan Himpunan Mahasiswa Teknik Informatika yang berintegritas, progresif, dan adaptif sebagai wadah kolaborasi yang responsif, transparan, partisipatif, menjunjung tinggi nilai kekeluargaan, menciptakan lingkungan yang harmonis, inovatif, dan berorientasi pada kemajuan berkelanjutan.
+${HIMATIF_VISION}
 
 - MISI
-* Meningkatkan lingkungan yang kondusif untuk dialog terbuka, penguatan solidaritas, dan pengamalan kepedulian kolektif, dengan semangat kebersamaan untuk mendukung hubungan yang harmonis dan produktif antar anggota.
-* Mengintegrasikan nilai-nilai budaya lokal, nasional, dan profesionalisme dalam setiap program kerja, menumbuhkan kesadaran akan tanggung jawab sosial, meningkatkan kompetensi akademik, soft skills, kepemimpinan, dan inovasi teknologi melalui berbagai kegiatan produktif.
-* Mengoptimalkan peran Himpunan sebagai wadah pemberdayaan anggota dengan memberikan perhatian terhadap aspirasi, memfasilitasi pengembangan diri, dan menciptakan jaringan kolaborasi yang efektif dengan berbagai pihak untuk mendorong kontribusi aktif dalam pembangunan dan pengembangan organisasi.`;
+${HIMATIF_MISSION.map((m) => `* ${m}`).join('\n')}`;
+
+/** Pratinjau tersusun seperti halaman publik; teks tanpa kerangka VISI/MISI ditampilkan apa adanya. */
+function VisionMissionPreview({ html }: { html: string }) {
+	const { visi, misi } = parseVisionMission(html);
+	if (!misi.length) {
+		return (
+			<div className="prose max-w-none rounded-md border bg-muted/30 p-4 dark:prose-invert">
+				<div dangerouslySetInnerHTML={{ __html: safeHtml(html) }} />
+			</div>
+		);
+	}
+	return (
+		<div className="space-y-5 rounded-md border bg-muted/30 p-4 text-foreground sm:p-5">
+			<section>
+				<h3 className="text-sm font-semibold uppercase tracking-wide text-primary">Visi</h3>
+				<p className="mt-2 leading-relaxed">{visi}</p>
+			</section>
+			<section>
+				<h3 className="text-sm font-semibold uppercase tracking-wide text-primary">Misi</h3>
+				<ol className="mt-2 list-decimal space-y-2 pl-5 leading-relaxed">
+					{misi.map((item, i) => (
+						<li key={i}>{item}</li>
+					))}
+				</ol>
+			</section>
+		</div>
+	);
+}
 
 export default function DashboardKelembagaan() {
 	const { hasSpecificPermission } = useAuth();
@@ -269,9 +297,7 @@ export default function DashboardKelembagaan() {
 											/>
 										</div>
 									) : settings?.visionMission ? (
-										<div className="prose max-w-none border rounded-md p-4 bg-muted/30">
-											<div dangerouslySetInnerHTML={{ __html: safeHtml(settings.visionMission) }} />
-										</div>
+										<VisionMissionPreview html={settings.visionMission} />
 									) : (
 										<p className="text-muted-foreground italic">Belum ada konten. Klik Edit untuk mengisi.</p>
 									)}
