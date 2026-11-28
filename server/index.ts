@@ -2197,7 +2197,10 @@ process.on('unhandledRejection', (reason: any) => {
 
 		// Sekali jalan: akun lama berpemilik email kampus TI dilengkapi pasangan Store/Karya-nya
 		import('./services/account-provision')
-			.then(({ syncExistingUinAccounts }) => syncExistingUinAccounts())
+			.then(async ({ syncExistingUinAccounts, hideUnusedAutoStudents }) => {
+				await syncExistingUinAccounts();
+				await hideUnusedAutoStudents();
+			})
 			.catch((err) => {
 				console.warn('   ⚠️ Sinkron akun lama gagal:', err.message);
 			});

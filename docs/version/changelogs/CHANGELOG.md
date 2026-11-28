@@ -9,6 +9,11 @@ SemVer per **unit kerja**. Detail lengkap: [release/](../release/) · Template: 
 
 _Tidak ada._
 
+## [4.78.1] - 2026-11-28
+
+### Fixed
+- `akun`: profil Karya yang dibuat otomatis tidak tampil publik
+
 ## [4.78.0] - 2026-11-28
 
 ### Added
