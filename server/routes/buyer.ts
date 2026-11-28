@@ -1,3 +1,4 @@
+import { isCommonWeakPassword, WeakPasswordError } from '../lib/weak-passwords';
 /**
  * API akun pembeli toko — /api/buyer/* (juga lewat /api/c/:slug/buyer/* di toko komunitas).
  *
@@ -42,6 +43,7 @@ const fail = (res: Response, status: number, message: string, code: string) =>
 	res.status(status).json({ success: false, message, error: { code } });
 
 function otpErrorResponse(res: Response, e: unknown) {
+	if (e instanceof WeakPasswordError) return fail(res, 400, e.message, e.code);
 	if (e instanceof RateLimitError) return res.status(429).json({ success: false, message: e.message, retryAfterSeconds: e.retryAfterSeconds, error: { code: 'RATE_LIMITED' } });
 	if (e instanceof OtpError) return fail(res, 400, e.message, 'OTP_INVALID');
 	console.error('[buyer]', e);
@@ -95,6 +97,7 @@ const registerSchema = z.object({
 router.post('/register', authLimiter, async (req, res) => {
 	const parsed = registerSchema.safeParse(req.body || {});
 	if (!parsed.success) return fail(res, 400, `Lengkapi nama, email, dan password (minimal ${PASSWORD_MIN} karakter)`, 'VALIDATION_ERROR');
+	if (isCommonWeakPassword(parsed.data.password)) return fail(res, 400, new WeakPasswordError().message, 'WEAK_PASSWORD');
 	const email = normalizeBuyerEmail(parsed.data.email);
 	if (!BUYER_EMAIL_RE.test(email)) return fail(res, 400, 'Format email tidak valid', 'EMAIL_INVALID');
 	try {
@@ -262,6 +265,7 @@ router.post('/google/complete', authLimiter, async (req, res) => {
 		const c: any = existing ? await Customer.findOneAndUpdate({ _id: existing._id }, { $set: fields }, { new: true }) : await Customer.create(fields);
 		return completeLogin(req, res, c.toObject ? c.toObject() : c, { created: true });
 	} catch (e) {
+		if (e instanceof WeakPasswordError) return fail(res, 400, e.message, e.code);
 		console.error('[buyer] google complete', e);
 		return fail(res, 500, 'Gagal membuat akun. Coba lagi.', 'INTERNAL');
 	}
@@ -420,6 +424,7 @@ const resetSchema = otpVerifySchema.extend({ newPassword: z.string().min(PASSWOR
 router.post('/password/reset', authLimiter, async (req, res) => {
 	const parsed = resetSchema.safeParse(req.body || {});
 	if (!parsed.success) return fail(res, 400, `Kode OTP dan password baru (minimal ${PASSWORD_MIN} karakter) wajib diisi`, 'VALIDATION_ERROR');
+	if (isCommonWeakPassword(parsed.data.newPassword)) return fail(res, 400, new WeakPasswordError().message, 'WEAK_PASSWORD');
 	try {
 		const r = await verifyOtpChallenge({ challengeId: parsed.data.challengeId, code: parsed.data.code, purpose: 'buyer_password' });
 		const c: any = r.userId ? await Customer.findById(r.userId) : null;
