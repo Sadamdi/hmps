@@ -3,14 +3,20 @@ export type ThumbWidth = 320 | 640 | 960 | 1280 | 1920;
 
 const LOCAL = /^(?:https:\/\/(?:www\.)?himatif-encoder\.com)?(\/(?:uploads|attached_assets)\/[^?#]+\.(?:jpe?g|png|webp))(\?[^#]*)?$/i;
 
+/**
+ * Folder yang berkasnya sudah kecil dan diminta puluhan sekaligus (foto anggota). Tetap dilayani langsung oleh Nginx,
+ * yang kuota permintaannya jauh lebih longgar daripada jalur ke aplikasi.
+ */
+const SKIP = /^\/uploads\/organization\//i;
+
 export function thumb<T extends string | null | undefined>(src: T, width: ThumbWidth): T {
 	if (!src) return src;
 	const m = LOCAL.exec(src);
-	return (m ? `/thumb/${width}${m[1]}${m[2] || ''}` : src) as T;
+	return (m && !SKIP.test(m[1]) ? `/thumb/${width}${m[1]}${m[2] || ''}` : src) as T;
 }
 
 /** Jeda coba ulang: pembatas server menolak sesaat bila banyak gambar diminta bersamaan. */
-const RETRY_MS = [700, 2000, 4500];
+const RETRY_MS = [1500];
 
 /** Versi kecil gagal dimuat → coba lagi beberapa kali; tetap gagal → pakai berkas asli. */
 export function initThumbFallback() {
