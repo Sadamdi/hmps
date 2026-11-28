@@ -9,6 +9,11 @@ SemVer per **unit kerja**. Detail lengkap: [release/](../release/) · Template: 
 
 _Tidak ada._
 
+## [4.79.2] - 2026-11-28
+
+### Changed
+- `beranda`: gambar hero mulai diunduh lebih awal
+
 ## [4.79.1] - 2026-11-28
 
 ### Changed
