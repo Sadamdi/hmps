@@ -159,15 +159,12 @@ body {
 	transition-property: opacity, transform;
 	transition-duration: 380ms;
 	transition-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1);
-	will-change: opacity, transform;
 }
 .reveal-ready [data-aos='fade-up'] { transform: translate3d(0, 14px, 0); }
 .reveal-ready [data-aos='fade-left'] { transform: translate3d(22px, 0, 0); }
 .reveal-ready [data-aos='fade-right'] { transform: translate3d(-22px, 0, 0); }
 .reveal-ready [data-aos='zoom-in'] { transform: scale(0.96); }
 .reveal-ready [data-aos][data-aos-in] { opacity: 1; transform: none; }
-.reveal-ready [data-aos][data-aos-done],
-.reveal-ready [data-aos][data-aos-in='i'] { will-change: auto; }
 .reveal-ready [data-aos][data-aos-in='i'] { transition: none !important; }
 @media (max-width: 767px) {
 	.reveal-ready [data-aos] { transition-duration: 300ms; }
