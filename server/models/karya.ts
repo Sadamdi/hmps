@@ -71,6 +71,8 @@ const studentSchema = new Schema(
 		/** Alasan blokir/suspend (ditampilkan ke mahasiswa saat login) */
 		moderationReason: { type: String, default: '' },
 		tokenVersion: { type: Number, default: 0 },
+		/** Pemilik menghapus akun Encoder Store → jangan dibuat ulang otomatis */
+		buyerOptOut: { type: Boolean, default: false },
 		storageUsedBytes: { type: Number, default: 0 },
 		lastLoginAt: { type: Date, default: null },
 		prevLoginAt: { type: Date, default: null },
