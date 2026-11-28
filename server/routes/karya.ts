@@ -1,3 +1,4 @@
+import { isCommonWeakPassword, WeakPasswordError } from '../lib/weak-passwords';
 /**
  * API Karya Mahasiswa TI — /api/karya/*
  *
@@ -136,6 +137,7 @@ const cleanName = (v: unknown) => cleanText(v, 80).replace(/\s+/g, ' ');
 const isId = (v: unknown) => typeof v === 'string' && /^[a-f0-9]{24}$/.test(v);
 
 function otpErrorResponse(res: Response, e: unknown) {
+	if (e instanceof WeakPasswordError) return fail(res, 400, e.message, e.code);
 	if (e instanceof RateLimitError) return res.status(429).json({ success: false, message: e.message, retryAfterSeconds: e.retryAfterSeconds, error: { code: 'RATE_LIMITED' } });
 	if (e instanceof OtpError) return fail(res, 400, e.message, 'OTP_INVALID');
 	console.error('[karya]', e);
@@ -192,6 +194,7 @@ const registerSchema = z.object({
 router.post('/auth/register', requireEnabled, authLimiter, async (req, res) => {
 	const parsed = registerSchema.safeParse(req.body || {});
 	if (!parsed.success) return fail(res, 400, `Lengkapi nama, email, dan password (minimal ${PASSWORD_MIN} karakter)`, 'VALIDATION_ERROR');
+	if (isCommonWeakPassword(parsed.data.password)) return fail(res, 400, new WeakPasswordError().message, 'WEAK_PASSWORD');
 	const settings = await getKaryaSettings();
 	if (!settings.registrationOpen) return fail(res, 403, 'Pendaftaran akun mahasiswa sedang ditutup administrator.', 'REGISTRATION_CLOSED');
 	const email = normalizeStudentEmail(parsed.data.email);
@@ -357,6 +360,7 @@ router.post('/auth/google/complete', requireEnabled, authLimiter, async (req, re
 			: await KaryaStudent.create({ ...fields, username: await uniqueUsername(fields.name || 'mahasiswa') });
 		return completeLogin(req, res, s.toObject ? s.toObject() : s, { created: true });
 	} catch (e) {
+		if (e instanceof WeakPasswordError) return fail(res, 400, e.message, e.code);
 		console.error('[karya] google complete', e);
 		return fail(res, 500, 'Gagal membuat akun. Coba lagi.', 'INTERNAL');
 	}
@@ -366,10 +370,30 @@ router.post('/auth/google/complete', requireEnabled, authLimiter, async (req, re
 router.get('/auth/access', publicLimiter, async (req, res) => {
 	const { getBuyer } = await import('../services/buyer-auth');
 	const buyer = await getBuyer(req);
-	if (!buyer) return ok(res, { state: 'guest' });
-	const { karyaAccessForBuyer } = await import('../services/account-provision');
-	const { state } = await karyaAccessForBuyer(buyer);
-	ok(res, { state, email: buyer.email, name: buyer.name || '' });
+	const { sessionAccounts, groupOf } = await import('../services/account-link');
+	/** Akun Karya yang sudah diintegrasikan dengan akun yang sedang masuk (bisa dibuka tanpa login ulang). */
+	const linkedStudent = async (sessions: Awaited<ReturnType<typeof sessionAccounts>>) => {
+		for (const s of sessions) {
+			const m = (await groupOf(s.key))?.members.find((x) => x.account.type === 'student');
+			if (m) return { key: m.account.key, email: m.account.email };
+		}
+		return undefined;
+	};
+	try {
+		if (!buyer) {
+			// Pengurus bukan tamu: jangan dilempar ke /login (di sana langsung dipantulkan ke dashboard pengurus)
+			const sessions = await sessionAccounts(req);
+			const staff = sessions.find((a) => a.type === 'staff');
+			if (!staff) return ok(res, { state: 'guest' });
+			return ok(res, { state: 'staff', email: staff.email, name: staff.name, linked: await linkedStudent(sessions) });
+		}
+		const { karyaAccessForBuyer } = await import('../services/account-provision');
+		const { state } = await karyaAccessForBuyer(buyer);
+		ok(res, { state, email: buyer.email, name: buyer.name || '', linked: state === 'ready' ? undefined : await linkedStudent(await sessionAccounts(req)) });
+	} catch (e) {
+		console.error('[karya] access', e);
+		fail(res, 500, 'Terjadi kesalahan. Coba lagi.', 'INTERNAL');
+	}
 });
 
 /** Aktifkan Karya TI dari sesi pembeli (email kampus TI terverifikasi). Akun yang sudah ada tidak disentuh. */
@@ -448,6 +472,7 @@ const resetSchema = otpVerifySchema.extend({ newPassword: z.string().min(PASSWOR
 router.post('/auth/password/reset', requireEnabled, authLimiter, async (req, res) => {
 	const parsed = resetSchema.safeParse(req.body || {});
 	if (!parsed.success) return fail(res, 400, `Kode OTP dan password baru (minimal ${PASSWORD_MIN} karakter) wajib diisi`, 'VALIDATION_ERROR');
+	if (isCommonWeakPassword(parsed.data.newPassword)) return fail(res, 400, new WeakPasswordError().message, 'WEAK_PASSWORD');
 	try {
 		const r = await verifyOtpChallenge({ challengeId: parsed.data.challengeId, code: parsed.data.code, purpose: 'karya_password' });
 		const s: any = r.userId ? await KaryaStudent.findById(r.userId) : null;

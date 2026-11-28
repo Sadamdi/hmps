@@ -115,6 +115,11 @@ export default function LoginForm() {
 			window.location.href = `/${slug}/dashboard`;
 			return;
 		}
+		// Tujuannya Ruang Mahasiswa: jangan dipantulkan ke dashboard pengurus, minta akun email kampus
+		if (nextParam.startsWith('/ruang-mahasiswa')) {
+			navigate(`/ruang-mahasiswa/masuk?next=${encodeURIComponent(nextParam)}`, { replace: true });
+			return;
+		}
 		// Hanya tujuan di dalam dashboard yang diterima dari ?next=.
 		navigate(/^\/dashboard(\/[\w-]+)?$/.test(nextParam) ? nextParam : '/dashboard');
 	}, [sessionUser, navigate, isTenant, nextParam]);

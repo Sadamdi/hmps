@@ -1,6 +1,6 @@
 # HMPS Versions
 
-**Current version:** `4.81.0`  
+**Current version:** `4.82.0`  
 **Policy:** setiap selesai satu unit kerja, bump SemVer dan tulis release note **lengkap** dari [version-template.md](./version-template.md).
 
 ## Structure
@@ -25,7 +25,8 @@ docs/version/
 
 | Version | Date | Title | Bump | Commits | Status |
 |---------|------|-------|------|---------|--------|
-| [`4.81.0`](./release/4.81.0.md) | 2026-11-28 | Tampilan integrasi akun: tombol dashboard di menu profil dan pesanan gabungan | MINOR | 1 | **Current** |
+| [`4.82.0`](./release/4.82.0.md) | 2026-11-28 | Beranda lebih ringan, layar muat tunggal, dan masuk Karya TI untuk akun pengurus | MINOR | 1 | **Current** |
+| [`4.81.0`](./release/4.81.0.md) | 2026-11-28 | Tampilan integrasi akun: tombol dashboard di menu profil dan pesanan gabungan | MINOR | 1 | Released |
 | [`4.80.2`](./release/4.80.2.md) | 2026-11-28 | Foto anggota kembali dilayani langsung agar tidak kena pembatas | PATCH | 1 | Released |
 | [`4.80.1`](./release/4.80.1.md) | 2026-11-28 | Versi kecil gambar dicoba ulang saat ditolak pembatas server | PATCH | 1 | Released |
 | [`4.80.0`](./release/4.80.0.md) | 2026-11-28 | Gambar diperkecil otomatis sesuai ukuran tampil | MINOR | 1 | Released |
