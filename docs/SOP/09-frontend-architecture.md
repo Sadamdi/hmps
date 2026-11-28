@@ -33,6 +33,12 @@ SOP ini berlaku untuk semua perubahan di `client/src/**`: pages, components, hoo
 6. Home social feed (YT/IG) adalah public widget — tangani loading/empty/soft-fail.
 7. Page orphan (mis. folder tanpa route aktif) jangan diasumsikan live; verifikasi di `App.tsx`.
 
+## Rangka Dashboard
+
+- Semua rute `/dashboard/:page?` dibungkus satu `DashboardShell` (sidebar, header, AI chat) yang menetap; halaman tetap memakai `<DashboardLayout title="...">`.
+- Menu dashboard baru ditambahkan di `DashboardArea` (`App.tsx`, dan `pages/community/index.tsx` bila tersedia di komunitas), bukan sebagai rute terpisah.
+- Kerangka muat dan transisi halaman hanya boleh mengganti area konten; navbar/sidebar/header tidak ikut.
+
 ## UI State Requirements
 
 Every async page/widget should handle:
