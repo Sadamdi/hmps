@@ -118,6 +118,32 @@ export const uploadSchema = z.object({
 });
 
 // ==================== SECURITY MIDDLEWARE ====================
+// Dipakai pada SETIAP permintaan: hanya isian yang perlu (dokumen pengaturan penuh bisa ratusan KB) dan disimpan sementara.
+const EMBED_HOSTS_TTL_MS = 30_000;
+let embedHosts: { at: number; hosts: string[] } | null = null;
+let embedHostsLoading: Promise<string[]> | null = null;
+
+function loadEmbedHosts(): Promise<string[]> {
+	embedHostsLoading ??= (async () => {
+		try {
+			const { Settings } = await import('../db/mongodb');
+			const s: any = await Settings.findOne().select('embedAllowedHosts').lean();
+			embedHosts = { at: Date.now(), hosts: s?.embedAllowedHosts ?? [] };
+			return embedHosts.hosts;
+		} finally {
+			embedHostsLoading = null;
+		}
+	})();
+	return embedHostsLoading;
+}
+
+/** Setelah terisi, permintaan tidak pernah menunggu basis data: data lama dipakai sambil diperbarui di belakang. */
+async function getEmbedHosts(): Promise<string[]> {
+	if (!embedHosts) return loadEmbedHosts();
+	if (Date.now() - embedHosts.at > EMBED_HOSTS_TTL_MS) void loadEmbedHosts().catch(() => {});
+	return embedHosts.hosts;
+}
+
 export const securityMiddleware = {
 	helmet: helmet({
 		contentSecurityPolicy: {
@@ -185,9 +211,7 @@ export const securityMiddleware = {
 	 */
 	dynamicFrameSrc: async (req: any, res: any, next: any) => {
 		try {
-			const { Settings } = await import('../db/mongodb');
-			const settings: any = await Settings.findOne().lean();
-			const extraHosts: string[] = settings?.embedAllowedHosts ?? [];
+			const extraHosts = await getEmbedHosts();
 			if (extraHosts.length === 0) return next();
 
 			// Hanya hostname murni: nilai berisi spasi/; bisa menyisipkan directive CSP baru (header injection).
