@@ -9,6 +9,17 @@ SemVer per **unit kerja**. Detail lengkap: [release/](../release/) · Template: 
 
 _Tidak ada._
 
+## [4.77.0] - 2026-11-28
+
+### Added
+- `ops`: halaman pemeliharaan selama deploy
+
+### Fixed
+- `kelembagaan`: tag HTML mentah dan teks pratinjau pudar
+
+### Changed
+- `defaults`: visi, misi, sejarah, dan rekam jejak terbaru
+
 ## [4.76.5] - 2026-11-28
 
 ### Fixed

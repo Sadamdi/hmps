@@ -232,7 +232,7 @@ export default function Sidebar({
 				<div className="flex min-w-0 items-center space-x-2">
 						<Link
 							href="/"
-							className="font-bold text-xl bg-gradient-to-r from-blue-300 via-cyan-200 to-blue-100 bg-clip-text text-transparent hover:opacity-80 transition-opacity">
+							className="font-bold text-xl bg-gradient-to-r from-blue-700 via-sky-600 to-blue-800 dark:from-blue-300 dark:via-cyan-200 dark:to-blue-100 bg-clip-text text-transparent hover:opacity-80 transition-opacity">
 							{isExpanded
 								? ((settings as any)?.navbarBrand || 'HMTI')
 								: ((settings as any)?.navbarBrand || 'HMTI').charAt(0)}
