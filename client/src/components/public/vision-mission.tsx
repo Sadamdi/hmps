@@ -1,6 +1,7 @@
 import { useRevealAnimation } from "@/hooks/use-reveal-animation";
 import { PublicSectionHeader } from "@/components/public/section-header";
 import { HIMATIF_MISSION, HIMATIF_VISION } from "@shared/himatif-defaults";
+import { parseVisionMission } from "@shared/vision-mission";
 import { useQuery } from "@tanstack/react-query";
 import { Check, Target } from "lucide-react";
 import { Link } from "wouter";
@@ -59,6 +60,7 @@ export default function VisionMission({ showLink = true }: VisionMissionProps) {
 
   const hasVision = Boolean(settings?.visionMission?.trim());
   const showHimatifDefault = !hasVision;
+  const parsed = parseVisionMission(settings?.visionMission || "");
 
   return (
     <section
@@ -90,10 +92,7 @@ export default function VisionMission({ showLink = true }: VisionMissionProps) {
             </div>
             <p className="text-lg text-center leading-relaxed text-foreground/90">
               {hasVision
-                ? settings!.visionMission
-                    .split("- MISI")[0]
-                    .replace("- VISI", "")
-                    .trim()
+                ? parsed.visi
                 : showHimatifDefault
                   ? defaultVisionMission.visi
                   : "Visi & misi belum diisi. Lengkapi di Dashboard → Kelembagaan."}
@@ -112,10 +111,7 @@ export default function VisionMission({ showLink = true }: VisionMissionProps) {
             <div className="space-y-4">
               {hasVision
                 ? // If we have settings, extract misi points from the settings string
-                  settings!.visionMission
-                    .split("- MISI")[1]
-                    ?.split("*")
-                    .filter((item) => item.trim().length > 0)
+                  parsed.misi
                     .map((item, index) => (
                       <div
                         key={index}
@@ -126,7 +122,7 @@ export default function VisionMission({ showLink = true }: VisionMissionProps) {
                         <div className="flex-shrink-0 mt-0.5 w-7 h-7 rounded-full bg-teal-500/20 border border-teal-400/40 flex items-center justify-center">
                           <Check className="h-4 w-4 text-teal-400" />
                         </div>
-                        <p className="text-base text-foreground/90 leading-relaxed">{item.trim()}</p>
+                        <p className="text-base text-foreground/90 leading-relaxed">{item}</p>
                       </div>
                     ))
                 : showHimatifDefault
