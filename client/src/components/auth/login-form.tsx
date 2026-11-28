@@ -161,8 +161,14 @@ export default function LoginForm() {
 					if (tErr?.status === 429) throw tErr;
 				}
 				if (t.student && t.buyer) {
-					// Lebih dari satu akun cocok → pilih tujuan (Pengurus tetap bisa dicoba dari dialog)
-					setGoogleStep({ kind: 'choose', idToken: '', email, name: '', roles: { staff: true, buyer: true, student: true } });
+					// Password cocok untuk akun Store dan Karya (email sama) → masuk keduanya sekaligus
+					await studentPasswordLogin(email, password);
+					const r = await buyerApi<{ alsoStaff?: boolean }>('POST', '/login', { email, password });
+					if (r?.alsoStaff) {
+						setGoogleStep({ kind: 'choose', idToken: '', email, name: '', roles: { staff: true, buyer: true, student: true } });
+						return;
+					}
+					goBoth();
 					return;
 				}
 				if (t.student) {
@@ -212,6 +218,13 @@ export default function LoginForm() {
 			const who = await identifyGoogle(idToken);
 			const roles = { staff: !!who.isStaff, buyer: !!who.isBuyer, student: !!who.isStudent };
 			const count = Number(roles.staff) + Number(roles.buyer) + Number(roles.student);
+			if (roles.student && roles.buyer && !roles.staff) {
+				// Dua akun milik email Google yang sama → masuk keduanya sekaligus
+				await studentGoogleLogin(idToken);
+				await buyerGoogleLogin(idToken);
+				goBoth();
+				return;
+			}
 			if (count > 1) {
 				setGoogleStep({ kind: 'choose', idToken, email: who.email, name: who.name, roles });
 				return;
@@ -255,6 +268,13 @@ export default function LoginForm() {
 	const goStudent = () => {
 		const n = new URLSearchParams(window.location.search).get('next') || '';
 		window.location.assign(n.startsWith('/ruang-mahasiswa') && !n.startsWith('//') ? n : '/ruang-mahasiswa/dashboard');
+	};
+
+	/** Dua sesi aktif: ikuti tujuan semula; tanpa tujuan → Ruang Mahasiswa. */
+	const goBoth = () => {
+		refreshBuyerQueries();
+		if (nextParam && !nextParam.startsWith('/dashboard') && !nextParam.startsWith('/ruang-mahasiswa')) window.location.assign(nextParam);
+		else goStudent();
 	};
 
 	/** Masuk sebagai mahasiswa dengan Google; belum punya akun (email TI) → lanjut daftar di /ruang-mahasiswa/daftar. */
