@@ -1,3 +1,4 @@
+import { thumb } from '@/lib/thumb';
 import { ConfirmDeleteAlertDialog } from '@/components/dashboard/confirm-delete-alert-dialog';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { useCallback, useEffect, useMemo, useRef, useState, lazy, Suspense } from 'react';
@@ -99,7 +100,7 @@ function ExtraValueView({ value }: { value: unknown }) {
 				<div className="grid grid-cols-2 gap-2 mt-1">
 					{(value as { url: string; originalName?: string }[]).map((m, i) => (
 						<a key={i} href={m.url} target="_blank" rel="noopener noreferrer" className="block rounded overflow-hidden border border-border/30">
-							<img src={m.url} alt={m.originalName || `file-${i}`} className="w-full h-24 object-cover" loading="lazy" />
+							<img src={thumb(m.url, 320)} alt={m.originalName || `file-${i}`} className="w-full h-24 object-cover" loading="lazy" />
 						</a>
 					))}
 				</div>
@@ -842,7 +843,7 @@ export default function Footer() {
 								{detailCard.media.map((m, i) => (
 									<a key={i} href={m.url} target="_blank" rel="noopener noreferrer" className="block rounded-lg overflow-hidden border border-border/30">
 										{(m as any).mimeType?.startsWith('image/') ? (
-											<img src={m.url} alt={m.originalName || `media-${i}`} className="w-full h-32 object-cover" loading="lazy" />
+											<img src={thumb(m.url, 320)} alt={m.originalName || `media-${i}`} className="w-full h-32 object-cover" loading="lazy" />
 										) : (
 											<div className="w-full h-32 flex items-center justify-center text-xs text-muted-foreground px-2 text-center">
 												{m.originalName || `Lampiran ${i + 1}`}
