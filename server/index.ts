@@ -2065,10 +2065,21 @@ process.on('unhandledRejection', (reason: any) => {
 			}),
 		);
 
-		// Dashboard: redirect ke login (tanpa akses login, meta/isi dashboard tidak di-expose)
-		// Crawler & user yang share link dashboard akan diarahkan ke login; meta yang tampil = login
-		app.get(/^\/dashboard(\/.*)?$/, (_req, res) => {
-			res.redirect(302, '/login');
+		// Dashboard: tanpa cookie sesi diarahkan ke login (membawa tujuan); crawler & link yang dibagikan melihat meta login.
+		// Dengan cookie sesi, kerangka SPA dikirim agar muat ulang tetap di halaman yang sama. Kerangka tidak berisi data:
+		// sahnya sesi dan izin tetap diperiksa API dan ProtectedRoute.
+		const serveDashboardShell = serveHtmlWithMeta({
+			title: 'Dashboard | Himatif Encoder',
+			description: 'Panel pengelolaan Himatif Encoder.',
+			canonicalUrl: 'https://himatif-encoder.com/dashboard',
+			robots: 'noindex, nofollow',
+		});
+		app.get(/^\/dashboard(\/.*)?$/, (req, res, next) => {
+			res.setHeader('Cache-Control', 'no-store');
+			if (!req.cookies?.authToken) {
+				return res.redirect(302, `/login?next=${encodeURIComponent(req.path)}`);
+			}
+			return serveDashboardShell(req, res, next);
 		});
 
 		const loadActiveCommunity = async (slug: string) => {
