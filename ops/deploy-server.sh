@@ -149,6 +149,35 @@ pm2_stop_apps() {
 
 SERVICES_STOPPED=""
 
+# Halaman pemeliharaan (503) di port aplikasi selama app di-stop. Kegagalannya tidak menggagalkan deploy.
+MAINT_SCRIPT="$APP_DIR/ops/maintenance/server.cjs"
+MAINT_PORT="${HMPS_MAINT_PORT:-5000}"
+
+maintenance_start() {
+	[[ "${HMPS_MAINTENANCE_PAGE:-1}" == "1" && -f "$MAINT_SCRIPT" ]] || return 0
+	maintenance_stop
+	MAINT_PORT="$MAINT_PORT" nohup node "$MAINT_SCRIPT" </dev/null >>"$BACKUP_DIR/maintenance.log" 2>&1 &
+	sleep 1
+	if pgrep -f "$MAINT_SCRIPT" >/dev/null 2>&1; then
+		log "Halaman pemeliharaan aktif di port $MAINT_PORT"
+	else
+		log "WARNING: halaman pemeliharaan gagal start (lihat $BACKUP_DIR/maintenance.log)"
+	fi
+}
+
+# Wajib dipanggil sebelum app di-restart agar port bebas.
+maintenance_stop() {
+	pgrep -f "$MAINT_SCRIPT" >/dev/null 2>&1 || return 0
+	pkill -f "$MAINT_SCRIPT" >/dev/null 2>&1 || true
+	local i
+	for i in 1 2 3 4 5 6 7 8 9 10; do
+		pgrep -f "$MAINT_SCRIPT" >/dev/null 2>&1 || break
+		sleep 0.5
+	done
+	pkill -9 -f "$MAINT_SCRIPT" >/dev/null 2>&1 || true
+	log "Halaman pemeliharaan dimatikan"
+}
+
 # ClamAV (clamd ±1GB RSS di VPS 2GB) dimatikan permanen secara default. Alasan: tidak mendeteksi ancaman yang
 # relevan di sini (SVG/XSS/XXE bukan malware; produksi 391 file "clean", 0 infected), dan pernah memicu OOM saat
 # build. Pertahanan upload sekarang: daftar putih jenis file + magic bytes + re-encode gambar + penyapu karantina
@@ -212,6 +241,7 @@ start_heavy_services() {
 
 pm2_start_apps() {
 	start_heavy_services
+	maintenance_stop
 	if ! command -v pm2 >/dev/null 2>&1; then
 		return 1
 	fi
@@ -403,6 +433,7 @@ cleanup_start_apps() {
 		log "Install/build gagal — restore dist lama agar tidak 404/502"
 		restore_dist
 	fi
+	maintenance_stop
 	# Selalu nyalakan lagi service yang di-stop (clamd), termasuk bila build gagal
 	start_heavy_services
 	if [[ "$APPS_STOPPED" -eq 1 ]] || ! wait_healthy; then
@@ -442,9 +473,10 @@ cleanup_start_apps() {
 trap cleanup_start_apps EXIT
 
 pm2_stop_apps
+APPS_STOPPED=1
+maintenance_start
 disable_clamav_if_requested
 stop_heavy_services
-APPS_STOPPED=1
 
 npm_install_with_dev
 run_build_with_retry
