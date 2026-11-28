@@ -1,3 +1,4 @@
+import { ContentSkeleton } from '@/components/ui/content-skeleton';
 import { KaryaPublicLayout } from '@/components/karya/karya-public-layout';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@/components/ui/alert-dialog';
@@ -376,9 +377,9 @@ export default function KaryaEditorPage() {
 	if (loading || !student || (id && loadingProject)) {
 		return (
 			<KaryaPublicLayout noindex>
-				<div className="py-24 flex justify-center">
-					<Loader2 className="h-8 w-8 animate-spin text-primary" aria-label="Memuat" />
-				</div>
+				<div className="mx-auto w-full max-w-6xl px-4 py-8 sm:px-6 lg:px-8">
+<ContentSkeleton variant="list" />
+</div>
 			</KaryaPublicLayout>
 		);
 	}
