@@ -1,3 +1,4 @@
+import { useStudentGate } from '@/components/karya/student-access-gate';
 import { ContentSkeleton } from '@/components/ui/content-skeleton';
 import RichTextEditor from '@/components/dashboard/rich-text-editor';
 import { PasswordInput } from '@/components/ui/password-input';
@@ -33,7 +34,7 @@ import { cn } from '@/lib/utils';
 import { formatBytes, KARYA_STATUS_LABEL, karyaCategoriesOf, karyaCategoryLabel, type KaryaStatus } from '@shared/karya';
 import { useQuery } from '@tanstack/react-query';
 import { AlertTriangle, BellRing, Camera, Check, Copy, ExternalLink, Eye, FileUp, Loader2, LogOut, MonitorSmartphone, Pencil, Plus, Trash2 } from 'lucide-react';
-import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { useRef, useState, type FormEvent } from 'react';
 import { openNotifSettings } from '@/components/public/navbar';
 import { useLinkPushIdentity } from '@/lib/push-identity';
 import { Link, useLocation } from 'wouter';
@@ -58,9 +59,10 @@ export default function KaryaDashboardPage() {
 	const tabFromUrl = typeof window !== 'undefined' ? new URLSearchParams(window.location.search).get('tab') || 'karya' : 'karya';
 	const [tab, setTab] = useState(tabFromUrl);
 
-	useEffect(() => {
-		if (!loading && !student) navigate(`/login?next=${encodeURIComponent(KARYA_PATHS.dashboard)}`);
-	}, [loading, student, navigate]);
+	// Belum punya sesi mahasiswa: tamu ke login; pembeli mendapat layar aktivasi/penjelasan (tidak berputar ke login)
+	const gate = useStudentGate(!loading && !student, KARYA_PATHS.dashboard);
+
+	if (gate) return gate;
 
 	if (loading || !student) {
 		return (
