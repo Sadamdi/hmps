@@ -130,7 +130,7 @@ function EventBranchPill({
 	return (
 		<div
 			ref={refCb}
-			className="inline-flex origin-center will-change-transform"
+			className="inline-flex origin-center"
 			onPointerEnter={onNodePointerEnter}
 			onPointerLeave={onNodePointerLeave}
 		>
@@ -196,7 +196,7 @@ function TrackSegment({
 
 			<div
 				ref={yearRefCb}
-				className="flex flex-col items-center flex-shrink-0 mr-2 origin-center will-change-transform"
+				className="flex flex-col items-center flex-shrink-0 mr-2 origin-center"
 				onPointerEnter={onNodePointerEnter}
 				onPointerLeave={onNodePointerLeave}
 			>
@@ -261,7 +261,7 @@ function MonthColumn({
 
 			<div
 				ref={monthRefCb}
-				className="flex flex-col items-center flex-shrink-0 origin-center will-change-transform"
+				className="flex flex-col items-center flex-shrink-0 origin-center"
 				onPointerEnter={onNodePointerEnter}
 				onPointerLeave={onNodePointerLeave}
 			>
@@ -314,6 +314,11 @@ export default function EventsTree({
 	const dragPointerIdRef = useRef<number | null>(null);
 	const dragTargetRef = useRef<HTMLElement | null>(null);
 	const rafRef = useRef<number | null>(null);
+	/** Menjalankan lagi loop animasi yang berhenti karena bagian ini di luar layar */
+	const wakeRef = useRef<(() => void) | null>(null);
+	const partWidthRef = useRef(0);
+	const viewWidthRef = useRef(0);
+	const nodeStyleRef = useRef(new WeakMap<HTMLElement, string>());
 	const targetSpeedRef = useRef(BASE_SPEED_PPS);
 	const speedRef = useRef(0);
 	const offsetRef = useRef(0);
@@ -384,6 +389,9 @@ export default function EventsTree({
 				width: el.offsetWidth,
 			});
 		});
+		// Dibaca sekali per perubahan tata letak, bukan tiap frame (membaca tiap frame memaksa reflow)
+		partWidthRef.current = inner.scrollWidth / 2;
+		viewWidthRef.current = outerRef.current?.clientWidth || 0;
 		layoutDirtyRef.current = false;
 	}, []);
 
@@ -444,8 +452,9 @@ export default function EventsTree({
 		if (!outer) return;
 		const ro = new ResizeObserver(() => { layoutDirtyRef.current = true; });
 		ro.observe(outer);
+		if (innerRef.current) ro.observe(innerRef.current);
 		return () => ro.disconnect();
-	}, []);
+	}, [hasContent]);
 
 	// ── IntersectionObserver (toggle, never disconnect early) ────────
 	useEffect(() => {
@@ -457,6 +466,7 @@ export default function EventsTree({
 				if (entry.isIntersecting && !prefersReducedMotion) {
 					setTrackEntered(true);
 				}
+				if (entry.isIntersecting) wakeRef.current?.();
 			},
 			{ threshold: 0.05 },
 		);
@@ -491,13 +501,14 @@ export default function EventsTree({
 
 			if (layoutDirtyRef.current) measureLayouts();
 
-			const partWidth = inner.scrollWidth / 2;
-			if (partWidth <= 0) { rafRef.current = requestAnimationFrame(step); return; }
-
+			// Di luar layar: hentikan loop sama sekali (dibangunkan IntersectionObserver)
 			if (!isInViewRef.current && !isDraggingRef.current) {
-				rafRef.current = requestAnimationFrame(step);
+				rafRef.current = null;
 				return;
 			}
+
+			const partWidth = partWidthRef.current;
+			if (partWidth <= 0) { layoutDirtyRef.current = true; rafRef.current = requestAnimationFrame(step); return; }
 
 			if (!initDone) {
 				if (!initTimerId) {
@@ -529,31 +540,37 @@ export default function EventsTree({
 		};
 
 		function applyNodeVisibility(outerEl: HTMLDivElement, wrapped: number, _partWidth: number) {
-			const vw = outerEl.clientWidth;
+			const vw = viewWidthRef.current || outerEl.clientWidth;
 			nodeLayoutsRef.current.forEach((layout, id) => {
 				const el = registeredNodesRef.current.get(id);
 				if (!el) return;
 				const screenX = layout.left - wrapped;
 				const screenRight = screenX + layout.width;
 				const inRange = screenRight > -VIEWPORT_BUFFER_PX && screenX < vw + VIEWPORT_BUFFER_PX;
-				if (!inRange) {
-					el.style.visibility = 'hidden';
-					el.style.pointerEvents = 'none';
-					el.style.transform = 'scale(0)';
-					return;
-				}
-				el.style.visibility = 'visible';
-				el.style.pointerEvents = '';
-				const leftFactor = Math.min(1, Math.max(0, screenRight / EDGE_ZONE_PX));
-				const rightFactor = Math.min(1, Math.max(0, (vw - screenX) / EDGE_ZONE_PX));
-				el.style.transform = `scale(${Math.min(leftFactor, rightFactor)})`;
+				const scale = inRange
+					? Math.min(Math.min(1, Math.max(0, screenRight / EDGE_ZONE_PX)), Math.min(1, Math.max(0, (vw - screenX) / EDGE_ZONE_PX)))
+					: 0;
+				const state = inRange ? scale.toFixed(3) : 'off';
+				if (nodeStyleRef.current.get(el) === state) return;
+				nodeStyleRef.current.set(el, state);
+				el.style.visibility = inRange ? 'visible' : 'hidden';
+				el.style.pointerEvents = inRange ? '' : 'none';
+				el.style.transform = `scale(${scale})`;
 			});
 		}
 
+		layoutDirtyRef.current = true;
+		wakeRef.current = () => {
+			if (rafRef.current !== null) return;
+			lastTsRef.current = performance.now();
+			rafRef.current = requestAnimationFrame(step);
+		};
 		rafRef.current = requestAnimationFrame(step);
 
 		return () => {
+			wakeRef.current = null;
 			if (rafRef.current !== null) cancelAnimationFrame(rafRef.current);
+			rafRef.current = null;
 			if (initTimerId) clearTimeout(initTimerId);
 			animStartedRef.current = false;
 		};
