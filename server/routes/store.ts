@@ -2686,7 +2686,7 @@ async function findOwnedOrder(req: Request, res: Response, orderNo: string): Pro
 	}
 	const buyerId = await getBuyerId(req);
 	if (buyerId) {
-		const o = await StoreOrder.findOne({ orderNo, buyerId });
+		const o = await StoreOrder.findOne({ orderNo, buyerId: { $in: await (await import('../services/account-link')).linkedBuyerIds(buyerId) } });
 		if (o) return o;
 	}
 	const { sessionKeyHash } = await getOrCreateGuestSession(req, res);
@@ -3825,7 +3825,7 @@ router.get('/orders/:orderNo', async (req, res) => {
 		}
 		if (!order) {
 			const buyerId = await getBuyerId(req);
-			if (buyerId) order = await StoreOrder.findOne({ orderNo, buyerId }).lean();
+			if (buyerId) order = await StoreOrder.findOne({ orderNo, buyerId: { $in: await (await import('../services/account-link')).linkedBuyerIds(buyerId) } }).lean();
 		}
 		if (!order) {
 			const { sessionKeyHash } = await getOrCreateGuestSession(req, res);

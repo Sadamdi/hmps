@@ -9,6 +9,11 @@ SemVer per **unit kerja**. Detail lengkap: [release/](../release/) · Template: 
 
 _Tidak ada._
 
+## [4.81.0] - 2026-11-28
+
+### Added
+- `akun`: tombol pindah dashboard, kartu integrasi di tiga dashboard, pesanan gabungan
+
 ## [4.80.2] - 2026-11-28
 
 ### Fixed
