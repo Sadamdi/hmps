@@ -1,9 +1,5 @@
-import { AccountStepUpDialog, IntegrationPrompt } from '@/components/account/integration';
-import ForgotPassword from '@/components/auth/forgot-password';
+import { LoadingScreen } from '@/components/LoadingScreen';
 import { ScrollToTopButton } from '@/components/public/scroll-to-top-button';
-import LoginForm from '@/components/auth/login-form';
-import { DashboardShell } from '@/components/dashboard/dashboard-layout';
-import Navbar from '@/components/public/navbar';
 import ProtectedRoute from '@/components/auth/protected-route';
 import { Toaster } from '@/components/ui/toaster';
 import { AuthProvider, useAuth } from '@/lib/auth.tsx';
@@ -34,6 +30,14 @@ function StudentSpaceHome() {
 	useLegacyEffect(() => navigate(RM.karya, { replace: true }), [navigate]);
 	return null;
 }
+
+// Dipisah dari skrip utama: hanya diunduh saat dibutuhkan
+const ForgotPassword = lazy(() => import('@/components/auth/forgot-password'));
+const LoginForm = lazy(() => import('@/components/auth/login-form'));
+const DashboardShell = lazy(() => import('@/components/dashboard/dashboard-layout').then((m) => ({ default: m.DashboardShell })));
+const Navbar = lazy(() => import('@/components/public/navbar'));
+const AccountStepUpDialog = lazy(() => import('@/components/account/integration').then((m) => ({ default: m.AccountStepUpDialog })));
+const IntegrationPrompt = lazy(() => import('@/components/account/integration').then((m) => ({ default: m.IntegrationPrompt })));
 
 const NotificationPrompt = lazy(() => import('@/components/public/notification-prompt'));
 const NotificationStream = lazy(() => import('@/components/public/notification-stream'));
@@ -101,7 +105,13 @@ function IntegrationPromptGate() {
 	const { buyer } = useBuyer();
 	const { student } = useStudent();
 	// Satu sesi pun sudah mengambil data, agar tombol di menu profil langsung tersedia
-	return <IntegrationPrompt active={!!(user || buyer || student)} />;
+	if (!(user || buyer || student)) return null;
+	return (
+		<Suspense fallback={null}>
+			<AccountStepUpDialog />
+			<IntegrationPrompt active />
+		</Suspense>
+	);
 }
 
 function RedirectTo({ to }: { to: string }) {
@@ -114,6 +124,7 @@ function RedirectTo({ to }: { to: string }) {
 function DashboardArea() {
 	return (
 		<ProtectedRoute>
+			<Suspense fallback={<RouteLoadingFallback />}>
 			<DashboardShell>
 				<Switch>
 					<Route path="/dashboard" component={Dashboard} />
@@ -133,6 +144,7 @@ function DashboardArea() {
 					<Route>{() => <NotFound />}</Route>
 				</Switch>
 			</DashboardShell>
+			</Suspense>
 		</ProtectedRoute>
 	);
 }
@@ -141,24 +153,18 @@ function DashboardArea() {
 const NO_NAVBAR = /(^|\/)(login|register|forgot-password|error|dashboard)(\/|$)/;
 
 function RouteLoadingFallback() {
+	// Kunjungan pertama ke beranda: langsung layar pembuka yang sama (bukan kerangka dulu lalu layar pembuka)
+	if (window.location.pathname === '/' && sessionStorage.getItem('app-loaded') !== 'true') {
+		return <LoadingScreen assetsLoaded={false} onLoadingComplete={() => {}} />;
+	}
 	return (
 		<div data-route-loading aria-busy="true" aria-label="Memuat halaman" className="route-skeleton">
 			<div className="route-progress" aria-hidden />
-			{NO_NAVBAR.test(window.location.pathname) ? null : <Navbar activeSection="" scrollToSection={() => {}} />}
-			<div className="mx-auto w-full max-w-7xl px-4 pt-10 sm:px-6 lg:px-8">
-				<div className="skeleton-line mx-auto h-3 w-40" />
-				<div className="skeleton-line mx-auto mt-5 h-9 w-3/4 max-w-xl" />
-				<div className="skeleton-line mx-auto mt-4 h-3 w-2/3 max-w-lg" />
-				<div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-					{[0, 1, 2, 3, 4, 5].map((i) => (
-						<div key={i} className="skeleton-card" style={{ animationDelay: `${i * 70}ms` }}>
-							<div className="skeleton-line h-36 w-full rounded-xl" />
-							<div className="skeleton-line mt-4 h-4 w-3/4" />
-							<div className="skeleton-line mt-2 h-3 w-1/2" />
-						</div>
-					))}
-				</div>
-			</div>
+			{NO_NAVBAR.test(window.location.pathname) ? null : (
+				<Suspense fallback={<div className="site-header h-16 border-b bg-background" aria-hidden />}>
+					<Navbar activeSection="" scrollToSection={() => {}} />
+				</Suspense>
+			)}
 		</div>
 	);
 }
@@ -447,7 +453,6 @@ function App() {
 					<PublicNotifPrompt />
 					<PublicNotifStream />
 					<Toaster />
-					<AccountStepUpDialog />
 					<IntegrationPromptGate />
 				</AuthProvider>
 			</ThemeProvider>

@@ -1,13 +1,10 @@
 import { thumb } from '@/lib/thumb';
 import { useCallback, useEffect, useState } from 'react';
-import { DEFAULT_IMAGE_URL } from '@/constants/default-image';
 import { queryClient } from '@/lib/queryClient';
 
 const LOAD_SESSION_KEY = 'app-loaded';
-const CRITICAL_ASSETS = [
-	DEFAULT_IMAGE_URL,
-	'/attached_assets/content/1753431673566_LOGO_HMPS___Himatif__b27bdf89e7255aaa.webp',
-];
+// Hanya yang benar-benar tampil di layar pembuka (alamat sama dengan LoadingScreen)
+const CRITICAL_ASSETS = ['/thumb/320/attached_assets/content/1753431673566_LOGO_HMPS___Himatif__b27bdf89e7255aaa.webp'];
 
 function wasLoadedThisSession() {
 	if (typeof window === 'undefined') return false;
@@ -29,6 +26,15 @@ export function useAppLoading() {
 	const [isLoading, setIsLoading] = useState(() => !wasLoadedThisSession());
 	const [assetsLoaded, setAssetsLoaded] = useState(() => wasLoadedThisSession());
 	const [contentLoaded, setContentLoaded] = useState(() => wasLoadedThisSession());
+
+	const completeLoading = useCallback(() => {
+		setIsLoading(false);
+		try {
+			sessionStorage.setItem(LOAD_SESSION_KEY, 'true');
+		} catch {
+			/* storage can be unavailable */
+		}
+	}, []);
 
 	// Preload asset penting dari local assets
 	useEffect(() => {
@@ -101,21 +107,13 @@ export function useAppLoading() {
 	useEffect(() => {
 		if (assetsLoaded && contentLoaded) {
 			const completeTimer = setTimeout(() => {
-				setIsLoading(false);
+				// Sekaligus dicatat, agar refresh pada sesi yang sama tidak memunculkan layar pembuka lagi
+				completeLoading();
 			}, 100);
 
 			return () => clearTimeout(completeTimer);
 		}
-	}, [assetsLoaded, contentLoaded]);
-
-	const completeLoading = useCallback(() => {
-		setIsLoading(false);
-		try {
-			sessionStorage.setItem(LOAD_SESSION_KEY, 'true');
-		} catch {
-			/* storage can be unavailable */
-		}
-	}, []);
+	}, [assetsLoaded, contentLoaded, completeLoading]);
 
 	const forceComplete = useCallback(() => {
 		setAssetsLoaded(true);
