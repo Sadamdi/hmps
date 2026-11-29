@@ -2,6 +2,7 @@ import { LoadingScreen } from '@/components/LoadingScreen';
 import { ScrollToTopButton } from '@/components/public/scroll-to-top-button';
 import ProtectedRoute from '@/components/auth/protected-route';
 import { Toaster } from '@/components/ui/toaster';
+import SmoothScroll from '@/components/smooth-scroll';
 import { AuthProvider, useAuth } from '@/lib/auth.tsx';
 import { useBuyer } from '@/hooks/use-buyer';
 import { useStudent } from '@/hooks/use-karya';
@@ -452,6 +453,7 @@ function App() {
 					<ScrollToTopButton />
 					<PublicNotifPrompt />
 					<PublicNotifStream />
+					<SmoothScroll />
 					<Toaster />
 					<IntegrationPromptGate />
 				</AuthProvider>
