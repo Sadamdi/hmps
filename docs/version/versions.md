@@ -1,6 +1,6 @@
 # HMPS Versions
 
-**Current version:** `4.82.4`  
+**Current version:** `4.83.0`  
 **Policy:** setiap selesai satu unit kerja, bump SemVer dan tulis release note **lengkap** dari [version-template.md](./version-template.md).
 
 ## Structure
@@ -25,7 +25,8 @@ docs/version/
 
 | Version | Date | Title | Bump | Commits | Status |
 |---------|------|-------|------|---------|--------|
-| [`4.82.4`](./release/4.82.4.md) | 2026-11-29 | Byline event diambil sekali jalan (active-home lebih cepat) | PATCH | 1 | **Current** |
+| [`4.83.0`](./release/4.83.0.md) | 2026-11-29 | Cermin database lokal-cloud, daftar berita dan gambar artikel lebih ringan | MINOR | 1 | **Current** |
+| [`4.82.4`](./release/4.82.4.md) | 2026-11-29 | Byline event diambil sekali jalan (active-home lebih cepat) | PATCH | 1 |  |
 | [`4.82.3`](./release/4.82.3.md) | 2026-11-28 | Catatan serah terima performa dan diagnosa produksi | PATCH | 1 |  |
 | [`4.82.2`](./release/4.82.2.md) | 2026-11-28 | Jeda hampir 3 detik pada setiap permintaan dihilangkan | PATCH | 1 | Released |
 | [`4.82.1`](./release/4.82.1.md) | 2026-11-28 | Gambar utama beranda kembali dimuat awal | PATCH | 1 | Released |

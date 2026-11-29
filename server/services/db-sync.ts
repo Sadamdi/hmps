@@ -1,0 +1,162 @@
+/**
+ * Cermin satu arah: database lokal (utama) -> cluster cloud.
+ *
+ * Aman gagal:
+ * - tiap koleksi disalin ke koleksi sementara lalu di-rename (target lama utuh bila gagal);
+ * - koleksi yang isinya tidak berubah dilewati;
+ * - bila sumber tiba-tiba kosong atau menyusut lebih dari separuh, target TIDAK ditimpa.
+ * Tidak pernah menulis ke database sumber selain koleksi status `dbsyncstate`.
+ */
+import { createHash } from 'crypto';
+import { BSON, MongoClient, type Db } from 'mongodb';
+
+export const SYNC_STATE_COLLECTION = 'dbsyncstate';
+const STAGING_PREFIX = 'zz_sync_';
+const SKIP = new Set(['sessions', 'otpchallenges', SYNC_STATE_COLLECTION]);
+const BATCH = 500;
+
+export interface SyncTarget {
+	name: string;
+	uri: string;
+	/** Nama database tujuan untuk database sumber. */
+	dbName: (sourceDb: string) => string;
+}
+
+export interface SyncResult {
+	target: string;
+	ok: boolean;
+	copied: number;
+	skipped: number;
+	error?: string;
+}
+
+async function readCollection(db: Db, name: string) {
+	const docs = await db.collection(name).find({}).sort({ _id: 1 }).toArray();
+	const hash = createHash('sha1');
+	for (const doc of docs) hash.update(BSON.serialize(doc));
+	return { docs, hash: hash.digest('hex') };
+}
+
+async function listNames(db: Db): Promise<string[]> {
+	const cols = await db.listCollections({}, { nameOnly: true }).toArray();
+	return cols
+		.filter((c) => (c as { type?: string }).type !== 'view')
+		.map((c) => c.name)
+		.filter((n) => !SKIP.has(n) && !n.startsWith('system.') && !n.startsWith(STAGING_PREFIX))
+		.sort();
+}
+
+async function totalDocs(db: Db, names: string[]): Promise<number> {
+	let total = 0;
+	for (const n of names) total += await db.collection(n).countDocuments();
+	return total;
+}
+
+export async function copyIndexes(from: { indexes(): Promise<any[]> }, to: any) {
+	for (const index of await from.indexes()) {
+		if (index.name === '_id_') continue;
+		const { v: _v, ns: _ns, key, background: _background, ...options } = index;
+		await to.createIndex(key, options);
+	}
+}
+
+export async function replaceCollection(source: Db, target: Db, name: string, docs: any[]) {
+	const staging = `${STAGING_PREFIX}${name}`;
+	await target.collection(staging).drop().catch(() => {});
+	await target.createCollection(staging);
+	const coll = target.collection(staging);
+	for (let i = 0; i < docs.length; i += BATCH) {
+		await coll.insertMany(docs.slice(i, i + BATCH), { ordered: true });
+	}
+	const written = await coll.countDocuments();
+	if (written !== docs.length) {
+		throw new Error(`${name}: tertulis ${written} dari ${docs.length} dokumen`);
+	}
+	await copyIndexes(source.collection(name), coll);
+	await coll.rename(name, { dropTarget: true });
+}
+
+async function syncOne(
+	source: MongoClient,
+	target: SyncTarget,
+	sourceDbNames: string[],
+	stateDb: Db,
+	force: boolean,
+): Promise<SyncResult> {
+	const result: SyncResult = { target: target.name, ok: true, copied: 0, skipped: 0 };
+	const client = new MongoClient(target.uri, { serverSelectionTimeoutMS: 15000 });
+	try {
+		await client.connect();
+		for (const dbName of sourceDbNames) {
+			const src = source.db(dbName);
+			const dst = client.db(target.dbName(dbName));
+			const names = await listNames(src);
+			const sourceTotal = await totalDocs(src, names);
+			const stateId = `${target.name}:${dbName}`;
+			const state = (await stateDb
+				.collection<any>(SYNC_STATE_COLLECTION)
+				.findOne({ _id: stateId })) as any;
+			const reference: number =
+				state?.total ?? (await totalDocs(dst, await listNames(dst)));
+			if (!force && reference > 0 && sourceTotal < reference * 0.5) {
+				throw new Error(
+					`${dbName}: sumber hanya ${sourceTotal} dokumen, sebelumnya ${reference}. Sinkron dibatalkan agar cadangan tidak tertimpa.`,
+				);
+			}
+			const hashes: Record<string, string> = { ...(state?.hashes || {}) };
+			for (const name of names) {
+				const { docs, hash } = await readCollection(src, name);
+				const same =
+					hashes[name] === hash &&
+					(await dst.collection(name).countDocuments()) === docs.length;
+				if (same) {
+					result.skipped++;
+					continue;
+				}
+				await replaceCollection(src, dst, name, docs);
+				hashes[name] = hash;
+				result.copied++;
+				// Simpan per koleksi agar percobaan ulang tidak mengulang dari awal.
+				await stateDb
+					.collection<any>(SYNC_STATE_COLLECTION)
+					.updateOne({ _id: stateId }, { $set: { hashes } }, { upsert: true });
+			}
+			await stateDb
+				.collection<any>(SYNC_STATE_COLLECTION)
+				.updateOne(
+					{ _id: stateId },
+					{ $set: { hashes, total: sourceTotal, syncedAt: new Date() } },
+					{ upsert: true },
+				);
+		}
+	} catch (error) {
+		result.ok = false;
+		result.error = (error as Error).message;
+	} finally {
+		await client.close().catch(() => {});
+	}
+	return result;
+}
+
+/** Sinkronkan ke semua target. Kegagalan satu target tidak menghentikan target lain. */
+export async function syncDatabases(opts: {
+	source: MongoClient;
+	dbNames: string[];
+	targets: SyncTarget[];
+	force?: boolean;
+}): Promise<SyncResult[]> {
+	const stateDb = opts.source.db(opts.dbNames[0]);
+	const results: SyncResult[] = [];
+	for (const target of opts.targets) {
+		results.push(await syncOne(opts.source, target, opts.dbNames, stateDb, !!opts.force));
+	}
+	return results;
+}
+
+/** Nama database cermin di cluster cadangan (batas Atlas gratis 38 byte). */
+export function mirrorDbName(sourceDb: string): string {
+	const name = `mirror_${sourceDb}`;
+	if (name.length <= 38) return name;
+	const hash = createHash('md5').update(sourceDb).digest('hex').slice(0, 8);
+	return `${name.slice(0, 29)}_${hash}`;
+}

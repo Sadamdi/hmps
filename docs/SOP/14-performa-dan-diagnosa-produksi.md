@@ -62,6 +62,13 @@ Deploy: push ke `main` memicu `ops/deploy-server.sh`. Perubahan docs saja tidak 
 | Dari luar (domain publik) | 3,69 dtk | 1,70 dtk |
 | Dari dalam server (port 5000) | 3,00 dtk | 1,27 dtk |
 
+## Database lokal dan cermin ke cloud (v4.83.0)
+
+- Aktifkan sekali: `bash /var/www/hmps/ops/local-db/setup.sh` (root, situs mati sebentar).
+- Cek: `systemctl status hmps-mongod`, dan log `[DbSync]` di `pm2 logs hmps-app` (tiap 3 jam).
+- Cermin ditolak bila sumber menyusut lebih dari separuh. Periksa database lokal dulu; jangan paksa.
+- mongod lokal rusak: pulihkan `.env.sebelum-lokal-*` atau arahkan `MONGODB_URI` ke `DB_SYNC_MAIN_URI`, hapus `DB_SYNC_ENABLED`, lalu `pm2 restart hmps-app himatif-banner --update-env`. Data setelah sinkron terakhir hilang.
+
 ## 7. Pekerjaan yang masih terbuka
 
 - `/api/events/active-home` masih sekitar 1,3 detik di server. Pembacaan koleksi `events` per tahun memakan 350 sampai 640 ms per query (52 sampai 62 KB per query, deskripsi lengkap ikut terkirim), induk lalu anak berurutan. Jawabannya sekitar 330 KB. Pertimbangkan proyeksi deskripsi atau cache; keduanya perlu cek pemakaian di frontend. Penulis per item masih dipakai di daftar `/api/events`, berita, dan library.
