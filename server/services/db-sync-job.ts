@@ -1,6 +1,6 @@
 /** Penjadwalan cermin database lokal -> cloud: kunci jalan tunggal, coba ulang, peringatan email. */
 import mongoose from 'mongoose';
-import { mirrorDbName, syncDatabases, type SyncTarget } from './db-sync';
+import { HEAVY_COLLECTIONS, mirrorDbName, syncDatabases, type SyncTarget } from './db-sync';
 import { sendOpsAlertEmail } from './email';
 
 const RETRY_MS = 15 * 60 * 1000;
@@ -25,7 +25,15 @@ export function getSyncTargets(): SyncTarget[] {
 	return targets;
 }
 
-export async function runDbSyncJob(): Promise<void> {
+/** Jadwal tiap jam: data inti selalu; statistik/log tiap 6 jam; pencocokan jumlah sekali sehari. */
+export function syncOptionsForHour(hour: number) {
+	return {
+		exclude: hour % 6 === 0 ? [] : HEAVY_COLLECTIONS,
+		verify: hour === 0,
+	};
+}
+
+export async function runDbSyncJob(opts: { full?: boolean } = {}): Promise<void> {
 	if (process.env.DB_SYNC_ENABLED !== '1' || running) return;
 	if (mongoose.connection.readyState !== 1) return;
 	const targets = getSyncTargets();
@@ -47,6 +55,7 @@ export async function runDbSyncJob(): Promise<void> {
 			source: mongoose.connection.getClient() as any,
 			dbNames,
 			targets,
+			options: opts.full ? { verify: true } : syncOptionsForHour(new Date().getHours()),
 		});
 		for (const r of results) {
 			console.log(

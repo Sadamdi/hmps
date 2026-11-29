@@ -17,7 +17,7 @@ Catatan serah terima untuk AI agent dan tim lain. Kondisi per v4.82.4 (29 Novemb
 | Beranda, pertama kali di satu tab | `LoadingScreen` (bisa dilewati), lalu intro hero |
 | Refresh beranda di tab yang sama | Tanpa layar pembuka (`sessionStorage` `app-loaded`) |
 | Halaman lain, kode belum terunduh | `RouteLoadingFallback`: garis progres dan navbar |
-| Pindah halaman | View Transition (`lib/page-transitions.ts`), navbar tetap |
+| Pindah halaman | View Transition (`lib/page-transitions.ts`), navbar tunggal (`navbar-store.ts` + `NavbarHost`) tetap |
 | Dashboard | Sidebar dan header tetap, hanya isi yang memuat |
 
 - `LoadingScreen` bisa dipasang dua kali (fallback rute, lalu beranda); bilahnya dilanjutkan lewat `sharedProgress`.
@@ -68,7 +68,7 @@ Deploy: push ke `main` memicu `ops/deploy-server.sh`. Perubahan docs saja tidak 
 - Sinkron sekarang: `npx tsx ops/local-db/sync-now.mts`. Uji pulih: `npx tsx ops/local-db/restore-check.mts utama` atau `cadangan`.
 - PC: `ops\\local-db\\pc.ps1 start|stop|status`, alamat `mongodb://127.0.0.1:27017`.
 - Produksi (hanya dari server atau terowongan SSH): `ssh -p <port> -L 27018:127.0.0.1:27017 root@<server>`; sandi ada di `.env` server.
-- Cek: `systemctl status hmps-mongod`, dan log `[DbSync]` di `pm2 logs hmps-app` (tiap 3 jam).
+- Cek: `systemctl status hmps-mongod`, dan log `[DbSync]` di `pm2 logs hmps-app` (tiap jam menit ke-7; statistik/log tiap 6 jam).
 - Cermin ditolak bila sumber menyusut lebih dari separuh. Periksa database lokal dulu; jangan paksa.
 - mongod lokal rusak: pulihkan `.env.sebelum-lokal-*` atau arahkan `MONGODB_URI` ke `DB_SYNC_MAIN_URI`, hapus `DB_SYNC_ENABLED`, lalu `pm2 restart hmps-app himatif-banner --update-env`. Data setelah sinkron terakhir hilang.
 
