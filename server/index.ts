@@ -615,6 +615,7 @@ setInterval(runTempUploadCleanup, 60 * 60 * 1000);
 // ==================== MONTHLY DB BACKUP SCHEDULER ====================
 import cron from 'node-cron';
 import { runMonthlyBackup } from './services/db-backup';
+import { runDbSyncJob } from './services/db-sync-job';
 
 async function runBackupIfNeeded() {
 	if (!process.env.MONGODB_URI_BACKUP) return;
@@ -641,6 +642,9 @@ async function runBackupIfNeeded() {
 // tanggal 1 gagal (mis. cluster backup penuh) tanpa menunggu bulan depan.
 cron.schedule('0 2 1 * *', runBackupIfNeeded);
 cron.schedule('30 3 * * *', runBackupIfNeeded);
+
+// Cermin database lokal ke cloud tiap 3 jam (hanya bila DB_SYNC_ENABLED=1).
+cron.schedule('0 */3 * * *', () => void runDbSyncJob());
 
 // ==================== DAILY ORPHAN ASSET CLEANUP — DISABLED ====================
 // Dinonaktifkan: auto-cleanup bisa false-delete file yang masih valid di database.
