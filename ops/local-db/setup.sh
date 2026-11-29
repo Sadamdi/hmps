@@ -31,6 +31,9 @@ if [[ ! -x /opt/mongodb/bin/mongod ]]; then
 	rm -rf /opt/mongodb && mv "$tmp/$PKG" /opt/mongodb && rm -rf "$tmp"
 fi
 
+# Akun layanan harus bisa menjalankan biner, apa pun umask pemanggil.
+chmod -R a+rX /opt/mongodb
+
 say "2/5 Siapkan layanan (hanya 127.0.0.1, wajib login, cache 256 MB)"
 id hmpsmongo >/dev/null 2>&1 || useradd --system --no-create-home --shell /usr/sbin/nologin hmpsmongo
 mkdir -p "$DATA" /var/log/hmps-mongo
@@ -67,6 +70,7 @@ LimitNOFILE=64000
 [Install]
 WantedBy=multi-user.target
 EOF
+chmod 644 /etc/hmps-mongod.conf /etc/systemd/system/hmps-mongod.service
 systemctl daemon-reload
 systemctl enable --now hmps-mongod
 sleep 8

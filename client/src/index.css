@@ -1862,3 +1862,12 @@ html:has(.dash-content)::view-transition-new(root) { animation: none; }
 	background: hsl(var(--muted));
 	font-weight: 500;
 }
+
+/* HP/tablet: efek blur di dalam konten mahal saat digulir; latar semi-transparannya tetap ada. */
+@media (pointer: coarse) {
+	main [class*='backdrop-blur'] {
+		-webkit-backdrop-filter: none !important;
+		backdrop-filter: none !important;
+	}
+}
+
