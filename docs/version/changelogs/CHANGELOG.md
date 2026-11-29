@@ -9,6 +9,11 @@ SemVer per **unit kerja**. Detail lengkap: [release/](../release/) · Template: 
 
 _Tidak ada._
 
+## [4.86.0] - 2026-11-29
+
+### Changed
+- Akun terintegrasi tanpa OTP ulang dan logout bersama; navbar toko tidak dimuat ulang; cermin database menit 0. Detail: [release/4.86.0.md](../release/4.86.0.md).
+
 ## [4.85.0] - 2026-11-29
 
 ### Changed

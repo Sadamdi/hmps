@@ -1,4 +1,4 @@
-import { IntegrationCard } from '@/components/account/integration';
+import { IntegrationCard, openLinkedBuyer } from '@/components/account/integration';
 import { ContentSkeleton } from '@/components/ui/content-skeleton';
 import { softNavigate } from '@/lib/page-transitions';
 import AIChat from '@/components/public/ai-chat-lazy';
@@ -289,7 +289,9 @@ export default function TokoBuyerAccountPage() {
 	const [claiming, setClaiming] = useState(false);
 
 	useEffect(() => {
-		if (!loading && !buyer) navigate(loginHref(accountHref));
+		if (loading || buyer) return;
+		// Sudah masuk di akun lain yang terintegrasi → langsung dibuka, tanpa login ulang
+		void openLinkedBuyer().then((opened) => (opened ? window.location.reload() : navigate(loginHref(accountHref))));
 		// eslint-disable-next-line react-hooks/exhaustive-deps
 	}, [loading, buyer]);
 
@@ -325,6 +327,8 @@ export default function TokoBuyerAccountPage() {
 
 	const logout = async () => {
 		await buyerApi('POST', '/logout', {}).catch(() => null);
+		// Akun terintegrasi ikut keluar: muat ulang agar semua status sesi segar
+		return window.location.assign(storeHref);
 		refreshBuyerQueries();
 		navigate(storeHref);
 	};

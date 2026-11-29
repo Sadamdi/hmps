@@ -7,19 +7,21 @@
  *    juga tidak bisa menambah anggota ke grup yang berisi pengurus;
  *  - satu akun hanya berada di satu grup, tanpa penggabungan grup otomatis;
  *  - anggota yang emailnya berubah, dihapus, diblokir, atau belum terverifikasi dikeluarkan saat grup dibaca;
+ *  - kembali ke pengurus tanpa password hanya di perangkat yang pengurusnya sudah terbukti, sampai logout;
+ *  - logout salah satu akun mengeluarkan semua akun segrup di perangkat itu;
  *  - password hanya mengalir dari pengurus ke pembeli/mahasiswa beremail sama, tidak pernah sebaliknya.
  */
 import type { Request, Response } from 'express';
 import { Customer, CustomerSession } from '../../db/mongodb';
-import { authenticate, verifyPassword } from '../auth';
+import { authenticate, clearStaffTrust, endStaffSession, hasStaffTrust, setStaffTrust, verifyPassword } from '../auth';
 import { AccountLink, type LinkMember, type LinkType } from '../models/account-link';
 import { KaryaStudent, KaryaStudentSession } from '../models/karya';
 import { logSecurityEvent } from '../models/security-event';
 import { getRealClientIp } from '../lib/geoip';
 import { accountLockRemaining, recordAccountLoginFailure, resetAccountLoginFailures } from '../middleware/account-login-throttle';
-import { getBuyer } from './buyer-auth';
+import { endBuyerSession, getBuyer } from './buyer-auth';
 import { sendAccountLinkEmail } from './email';
-import { getStudent } from './karya-auth';
+import { endStudentSession, getStudent } from './karya-auth';
 import { staffScopeFromReq, storageForScope } from './unified-login';
 
 export const MAX_MEMBERS = 8;
@@ -278,11 +280,43 @@ export async function propagatePassword(sourceKey: string): Promise<void> {
 	}
 }
 
+const trustSubject = (staff: Account) => `${staff.key}|${staff.passwordHash}|${staff.raw?.tokenVersion || 0}`;
+
+/** Panggil saat pengurus (sesi sah) berpindah ke akun lain, agar bisa kembali tanpa password. */
+export function trustStaffDevice(req: Request, res: Response, staff: Account): void {
+	setStaffTrust(req, res, trustSubject(staff));
+}
+
 /**
- * Bukti untuk naik ke akun pengurus dari akun pembeli/mahasiswa. Tanpa bukti baru hanya bila sebuah sesi sumber
- * beremail sama memakai password yang persis sama dengan pengurus; selain itu wajib password pengurus atau Google.
+ * Logout dari satu jenis akun. Pengurus dan pembeli selalu keluar bersama; akun lain yang terintegrasi dengan
+ * akun yang dikeluarkan ikut keluar, akun yang tidak terintegrasi tetap masuk.
  */
-export async function proveStaffStepUp(staff: Account, sources: Account[], proof: Proof): Promise<void> {
+export async function logoutLinked(req: Request, res: Response, from: LinkType): Promise<void> {
+	const direct: LinkType[] = from === 'student' ? ['student'] : ['staff', 'buyer'];
+	const out = new Set<LinkType>(direct);
+	try {
+		const sessions = await sessionAccounts(req);
+		for (const s of sessions.filter((a) => direct.includes(a.type))) {
+			(await groupOf(s.key))?.members.forEach((m) => out.add(m.account.type));
+		}
+	} catch (e) {
+		console.warn('[account-link] logout terintegrasi gagal diperiksa:', (e as Error)?.message);
+	}
+	if (out.has('staff')) await endStaffSession(req, res);
+	if (out.has('buyer')) {
+		await getBuyer(req);
+		await endBuyerSession(req, res);
+	}
+	if (out.has('student')) await endStudentSession(req, res);
+	clearStaffTrust(res);
+}
+
+/**
+ * Bukti untuk naik ke akun pengurus dari akun pembeli/mahasiswa. Tanpa bukti baru bila perangkat sudah tepercaya atau
+ * sebuah sesi sumber beremail sama memakai password yang persis sama dengan pengurus; selain itu password atau Google.
+ */
+export async function proveStaffStepUp(req: Request, staff: Account, sources: Account[], proof: Proof): Promise<void> {
+	if (hasStaffTrust(req, trustSubject(staff))) return;
 	if (sources.some((s) => s.email === staff.email && !!staff.passwordHash && s.passwordHash === staff.passwordHash)) return;
 	const lock = String(staff.raw?.username || staff.email);
 	if (proof.idToken) {

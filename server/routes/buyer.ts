@@ -57,7 +57,7 @@ function otpErrorResponse(res: Response, e: unknown) {
 // Satu pesan untuk semua kasus "email sudah dipakai" (pembeli, pengurus, diblokir) agar email tidak bisa ditebak
 const STAFF_EMAIL_MSG = 'Email ini sudah terdaftar. Silakan masuk, atau gunakan "Lupa password" bila perlu.';
 const STAFF_PASSWORD_MSG = 'Password akun pengurus diatur lewat Dashboard pengurus > Profil (dengan OTP), bukan dari akun pembeli.';
-const GENERIC_OTP_MSG = 'Jika email terdaftar sebagai pembeli, kode OTP sudah dikirim. Akun pengurus: atur password lewat Dashboard > Profil.';
+const GENERIC_OTP_MSG = 'Jika email terdaftar sebagai pembeli, kode OTP sudah dikirim.';
 async function isStaffEmail(email: string): Promise<boolean> {
 	const { staffExistsForEmail } = await import('../services/unified-login');
 	return staffExistsForEmail(email);
@@ -272,10 +272,9 @@ router.post('/google/complete', authLimiter, async (req, res) => {
 });
 
 router.post('/logout', async (req, res) => {
-	// Satu identitas: keluar sebagai pembeli juga mengeluarkan sesi pengurus
-	await getBuyer(req);
-	await endBuyerSession(req, res);
-	await endStaffSession(req, res);
+	// Pengurus dan akun terintegrasi ikut keluar
+	const { logoutLinked } = await import('../services/account-link');
+	await logoutLinked(req, res, 'buyer');
 	res.json({ success: true });
 });
 
@@ -300,18 +299,46 @@ function staffEmailOf(req: Request): { user: any; email: string } | { error: str
 	return { user, email };
 }
 
-/** Masuk sebagai pembeli dari sesi pengurus yang sudah tertaut (tanpa OTP). Belum tertaut → 409 LINK_REQUIRED. */
+/** Akun pengurus yang sedang masuk dalam bentuk anggota integrasi. */
+async function staffAccountOf(req: Request, user: any) {
+	const { staffScopeFromReq } = await import('../services/unified-login');
+	const { loadAccount } = await import('../services/account-link');
+	return loadAccount('staff', (await staffScopeFromReq(req)) || 'main', String(user._id));
+}
+
+/** Akun pembeli dalam grup integrasi pengurus ini (utamakan email sama). */
+async function integratedBuyer(req: Request, user: any) {
+	const staff = await staffAccountOf(req, user);
+	if (!staff) return null;
+	const { groupOf } = await import('../services/account-link');
+	const buyers = ((await groupOf(staff.key))?.members || []).map((m) => m.account).filter((a) => a.type === 'buyer');
+	return (buyers.find((a) => a.email === staff.email) || buyers[0])?.raw || null;
+}
+
+/** Pengurus berpindah ke akun pembeli: ingat perangkatnya, tutup sesi pengurus. */
+async function leaveStaff(req: Request, res: Response, user: any) {
+	const staff = await staffAccountOf(req, user);
+	if (staff) (await import('../services/account-link')).trustStaffDevice(req, res, staff);
+	await endStaffSession(req, res);
+}
+
+/** Masuk sebagai pembeli dari sesi pengurus yang sudah terintegrasi/tertaut (tanpa OTP). Belum → 409 LINK_REQUIRED. */
 router.post('/from-staff', authLimiter, authenticate, async (req, res) => {
-	const info = staffEmailOf(req);
-	if ('error' in info) return fail(res, 400, info.error, 'STAFF_EMAIL_MISSING');
 	try {
+		const user: any = (req as any).user;
+		const linked = await integratedBuyer(req, user);
+		if (linked) {
+			await leaveStaff(req, res, user);
+			return completeLogin(req, res, linked, {});
+		}
+		const info = staffEmailOf(req);
+		if ('error' in info) return fail(res, 400, info.error, 'STAFF_EMAIL_MISSING');
 		const c: any = await Customer.findOne({ email: info.email, status: 'active' });
 		const scope = (await (await import('../services/unified-login')).staffScopeFromReq(req)) || 'main';
-		if (!c || c.linkedStaff?.userId !== String(info.user._id) || (c.linkedStaff?.scope || 'main') !== scope) {
+		if (!c || c.linkedStaff?.userId !== String(info.user._id) || (c.linkedStaff?.scope || 'main') !== scope || !(await isStaffBound(c))) {
 			return fail(res, 409, 'Verifikasi email dulu untuk menautkan akun pembeli.', 'LINK_REQUIRED');
 		}
-		if (!(await isStaffBound(c))) return fail(res, 409, 'Verifikasi email dulu untuk menautkan akun pembeli.', 'LINK_REQUIRED');
-		await endStaffSession(req, res);
+		await leaveStaff(req, res, info.user);
 		return completeLogin(req, res, c.toObject(), {});
 	} catch (e) {
 		console.error('[buyer/from-staff]', e);
@@ -368,7 +395,16 @@ router.post('/link-staff/verify', authLimiter, authenticate, async (req, res) =>
 			await c.save();
 			await CustomerSession.updateMany({ customerId: c._id, revokedAt: null }, { $set: { revokedAt: new Date() } });
 		}
-		await endStaffSession(req, res);
+		// Catat juga sebagai integrasi, agar pindah akun dan logout memakai satu aturan
+		try {
+			const { linkAccounts, loadAccount } = await import('../services/account-link');
+			const staff = await staffAccountOf(req, info.user);
+			const buyer = await loadAccount('buyer', '', String(c._id));
+			if (staff && buyer) await linkAccounts(req, staff, buyer);
+		} catch (e) {
+			console.warn('[buyer/link-staff] integrasi tidak dicatat:', (e as Error)?.message);
+		}
+		await leaveStaff(req, res, info.user);
 		return completeLogin(req, res, c.toObject ? c.toObject() : c, { linked: true });
 	} catch (e) {
 		otpErrorResponse(res, e);
