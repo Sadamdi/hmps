@@ -1,6 +1,6 @@
 # HMPS Versions
 
-**Current version:** `4.85.0`  
+**Current version:** `4.86.0`  
 **Policy:** setiap selesai satu unit kerja, bump SemVer dan tulis release note **lengkap** dari [version-template.md](./version-template.md).
 
 ## Structure
@@ -25,7 +25,8 @@ docs/version/
 
 | Version | Date | Title | Bump | Commits | Status |
 |---------|------|-------|------|---------|--------|
-| [`4.85.0`](./release/4.85.0.md) | 2026-11-29 | Cermin database tiap jam, navbar menetap | MINOR | 1 | **Current** |
+| [`4.86.0`](./release/4.86.0.md) | 2026-11-29 | Integrasi akun sekali sambung, logout bersama | MINOR | 1 | **Current** |
+| [`4.85.0`](./release/4.85.0.md) | 2026-11-29 | Cermin database tiap jam, navbar menetap | MINOR | 1 |  |
 | [`4.84.0`](./release/4.84.0.md) | 2026-11-29 | Database lokal aktif, scroll halus di PC, efek ringan di HP | MINOR | 1 |  |
 | [`4.83.1`](./release/4.83.1.md) | 2026-11-29 | Cermin hanya komunitas aktif | PATCH | 1 |  |
 | [`4.83.0`](./release/4.83.0.md) | 2026-11-29 | Cermin database lokal-cloud, daftar berita dan gambar artikel lebih ringan | MINOR | 1 |  |
