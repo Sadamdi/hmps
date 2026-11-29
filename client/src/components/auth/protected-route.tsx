@@ -22,7 +22,7 @@ export default function ProtectedRoute({
 
 		if (!user) {
 			// Bawa tujuan agar setelah login kembali ke halaman yang sama (situs utama).
-			setLocation(!isTenant && location.startsWith('/dashboard/') ? `/login?next=${encodeURIComponent(location)}` : '/login');
+			setLocation(!isTenant && /^\/dashboard(\/|$)/.test(location) ? `/login?next=${encodeURIComponent(location)}` : '/login');
 			return;
 		}
 
