@@ -70,7 +70,7 @@ Deploy: push ke `main` memicu `ops/deploy-server.sh`. Perubahan docs saja tidak 
 - Produksi (hanya dari server atau terowongan SSH): `ssh -p <port> -L 27018:127.0.0.1:27017 root@<server>`; sandi ada di `.env` server.
 - Cek: `systemctl status postgresql`, dan log `[DbSync]` di `pm2 logs hmps-app` (tiap jam menit ke-7; statistik/log tiap 6 jam).
 - Cermin ditolak bila sumber menyusut lebih dari separuh. Periksa database lokal dulu; jangan paksa.
-- PostgreSQL lokal rusak: pulihkan `.env.sebelum-lokal-*` atau arahkan `DATABASE_URL` ke `DB_SYNC_MAIN_URL`, hapus `DB_SYNC_ENABLED`, lalu `pm2 restart hmps-app himatif-banner --update-env`. Data setelah sinkron terakhir hilang.
+- PostgreSQL lokal rusak: pulihkan `.env.sebelum-lokal-*` (di server dipindah ke `/root/hmps-env-backup/`) atau arahkan `DATABASE_URL` ke `DB_SYNC_MAIN_URL`, hapus `DB_SYNC_ENABLED`, lalu `pm2 restart hmps-app himatif-banner --update-env`. Data setelah sinkron terakhir hilang.
 
 ## 7. Pekerjaan yang masih terbuka
 
