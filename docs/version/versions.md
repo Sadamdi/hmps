@@ -1,6 +1,6 @@
 # HMPS Versions
 
-**Current version:** `4.86.2`  
+**Current version:** `4.87.0`  
 **Policy:** setiap selesai satu unit kerja, bump SemVer dan tulis release note **lengkap** dari [version-template.md](./version-template.md).
 
 ## Structure
@@ -25,7 +25,8 @@ docs/version/
 
 | Version | Date | Title | Bump | Commits | Status |
 |---------|------|-------|------|---------|--------|
-| [`4.86.2`](./release/4.86.2.md) | 2026-11-29 | Referrer berisi "10." tidak lagi memblokir dashboard | PATCH | 1 | **Current** |
+| [`4.87.0`](./release/4.87.0.md) | 2026-11-29 | Dashboard Admin pindah otomatis, foto anggota lebih ringan | MINOR | 1 | **Current** |
+| [`4.86.2`](./release/4.86.2.md) | 2026-11-29 | Referrer berisi "10." tidak lagi memblokir dashboard | PATCH | 1 |  |
 | [`4.86.1`](./release/4.86.1.md) | 2026-11-29 | HP tidak bisa di-zoom out | PATCH | 1 |  |
 | [`4.86.0`](./release/4.86.0.md) | 2026-11-29 | Integrasi akun sekali sambung, logout bersama | MINOR | 1 |  |
 | [`4.85.0`](./release/4.85.0.md) | 2026-11-29 | Cermin database tiap jam, navbar menetap | MINOR | 1 |  |

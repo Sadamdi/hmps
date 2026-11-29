@@ -9,6 +9,11 @@ SemVer per **unit kerja**. Detail lengkap: [release/](../release/) · Template: 
 
 _Tidak ada._
 
+## [4.87.0] - 2026-11-29
+
+### Changed
+- Membuka Dashboard Admin dari akun pembeli/mahasiswa terintegrasi langsung berpindah; foto anggota memakai versi kecil. Detail: [release/4.87.0.md](../release/4.87.0.md).
+
 ## [4.86.2] - 2026-11-29
 
 ### Fixed
