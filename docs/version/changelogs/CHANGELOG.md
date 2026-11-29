@@ -9,6 +9,11 @@ SemVer per **unit kerja**. Detail lengkap: [release/](../release/) · Template: 
 
 _Tidak ada._
 
+## [4.83.0] - 2026-11-29
+
+### Added
+- Cermin database lokal ke cloud tiap 3 jam dan skrip pindah database lokal (belum aktif sampai dijalankan). `GET /api/berita?view=card`. Detail: [release/4.83.0.md](../release/4.83.0.md).
+
 ## [4.82.4] - 2026-11-29
 
 ### Changed
