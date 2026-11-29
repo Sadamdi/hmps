@@ -37,6 +37,7 @@ const ForgotPassword = lazy(() => import('@/components/auth/forgot-password'));
 const LoginForm = lazy(() => import('@/components/auth/login-form'));
 const DashboardShell = lazy(() => import('@/components/dashboard/dashboard-layout').then((m) => ({ default: m.DashboardShell })));
 const Navbar = lazy(() => import('@/components/public/navbar'));
+const NavbarHost = lazy(() => import('@/components/public/navbar').then((m) => ({ default: m.NavbarHost })));
 const AccountStepUpDialog = lazy(() => import('@/components/account/integration').then((m) => ({ default: m.AccountStepUpDialog })));
 const IntegrationPrompt = lazy(() => import('@/components/account/integration').then((m) => ({ default: m.IntegrationPrompt })));
 
@@ -449,6 +450,9 @@ function App() {
 		<QueryClientProvider client={queryClient}>
 			<ThemeProvider>
 				<AuthProvider>
+					<Suspense fallback={null}>
+						<NavbarHost />
+					</Suspense>
 					<Router />
 					<ScrollToTopButton />
 					<PublicNotifPrompt />
