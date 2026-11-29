@@ -699,6 +699,8 @@ API tetap `/api/karya/*`; shortlink tetap `/go/:slug`. Halaman dashboard/masuk/d
 ## Integrasi akun (4.79.0)
 
 ```text
+# 4.86.0: logout mana pun juga mengeluarkan akun terintegrasi; switch ke pengurus tanpa bukti di perangkat tepercaya;
+# /api/buyer/from-staff membaca grup integrasi.
 GET    /api/account/integration   # sesi aktif, grup, akun belum terintegrasi
 POST   /api/account/link          # {as: staff|buyer|student, type: buyer|student, email+password | idToken}
 POST   /api/account/unlink        # {key}

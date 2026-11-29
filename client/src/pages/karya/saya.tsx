@@ -77,8 +77,7 @@ export default function KaryaDashboardPage() {
 
 	const logout = async () => {
 		await karyaApi('POST', '/auth/logout').catch(() => null);
-		queryClient.setQueryData(['karya-me'], null);
-		navigate(KARYA_PATHS.index);
+		window.location.assign(KARYA_PATHS.index);
 	};
 
 	return (

@@ -1,3 +1,4 @@
+import { IntegrationCard } from '@/components/account/integration';
 import { BannerEditor } from '@/components/dashboard/banner-editor';
 import EmbedDomainReview, { useEmbedDomains } from '@/components/dashboard/embed-domain-review';
 import { ConfirmDeleteAlertDialog } from '@/components/dashboard/confirm-delete-alert-dialog';
@@ -2449,6 +2450,8 @@ export default function SettingsPage() {
 										});
 									}}
 								/>
+
+								<IntegrationCard as="staff" />
 
 								<TenantOwnerDeleteAccountSection />
 

@@ -413,7 +413,8 @@ router.post('/auth/from-buyer', requireEnabled, authLimiter, async (req, res) =>
 });
 
 router.post('/auth/logout', async (req, res) => {
-	await endStudentSession(req, res);
+	const { logoutLinked } = await import('../services/account-link');
+	await logoutLinked(req, res, 'student');
 	ok(res, null, 'Berhasil keluar');
 });
 
