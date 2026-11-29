@@ -3273,7 +3273,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
 	app.get('/api/berita', async (req, res) => {
 		const { page, limit, isPaginated } = getPaginationParams(req.query);
 		const tenantKey = tenantCacheKey(req);
-		const cacheKey = `berita|${tenantKey}|${isPaginated ? `p${page}l${limit}` : 'all'}`;
+		// view=card: daftar untuk kartu publik, tanpa isi artikel dan lampiran.
+		const cardView = req.query.view === 'card';
+		const cacheKey = `berita|${tenantKey}|${isPaginated ? `p${page}l${limit}` : 'all'}${cardView ? '|card' : ''}`;
 		try {
 			const storage = resolveStorage(req);
 
@@ -3289,6 +3291,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
 			);
 			await enrichBeritaWithAuthors(allBerita, req);
 			await enrichBeritaListRelations(allBerita, req);
+			if (cardView) {
+				for (const item of allBerita as any[]) {
+					delete item.content;
+					delete item.attachments;
+				}
+			}
 			let payload: unknown;
 			if (isPaginated) {
 				const total = await storage.getBeritaCount();
