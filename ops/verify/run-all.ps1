@@ -10,6 +10,7 @@ if (-not (Test-Path "$($env:MEMSERVER_FROM)/node_modules/mongodb-memory-server")
 $steps = [ordered]@{
 	'tipe'              = { npm run check }
 	'hierarki role'     = { npx tsx ops/verify/verify-role-hierarchy.mts }
+	'anti-spoofing'     = { npx tsx ops/verify/verify-anti-spoofing.mts }
 	'cermin database'   = { npx tsx ops/verify/verify-db-sync.mts }
 	'integrasi akun'    = { npx tsx ops/verify/verify-account-integration.mts }
 	'build'             = { npm run build }
