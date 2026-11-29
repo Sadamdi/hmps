@@ -15,6 +15,8 @@ interface MediaDisplayProps {
 	type?: 'image' | 'video' | 'auto';
 	/** Mengganti tinggi bawaan area iframe/video/gambar (sebelumnya h-64). */
 	mediaFrameClassName?: string;
+	/** Lebar tampil gambar (atribut sizes); bila diisi, browser memilih versi 320 atau 640. */
+	sizes?: string;
 }
 
 interface MediaFile {
@@ -142,6 +144,7 @@ export default function MediaDisplay({
 	fallback,
 	type = 'auto',
 	mediaFrameClassName,
+	sizes,
 }: MediaDisplayProps) {
 	const frameCn = mediaFrameClassName ?? DEFAULT_MEDIA_FRAME;
 	// Simple single image display for organization members (only for non-GDrive URLs)
@@ -149,6 +152,8 @@ export default function MediaDisplay({
 		return (
 			<img decoding="async" loading="lazy"
 				src={thumb(src, 640)}
+				srcSet={sizes && thumb(src, 320) !== src ? [320, 640].map((w) => `${thumb(src, w as 320 | 640).replace(/ /g, '%20')} ${w}w`).join(', ') : undefined}
+				sizes={sizes}
 				alt={alt}
 				className={className}
 				onError={(e) => {
