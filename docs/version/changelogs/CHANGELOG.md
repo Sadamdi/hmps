@@ -9,6 +9,11 @@ SemVer per **unit kerja**. Detail lengkap: [release/](../release/) · Template: 
 
 _Tidak ada._
 
+## [4.83.1] - 2026-11-29
+
+### Fixed
+- Cermin database hanya komunitas aktif. Detail: [release/4.83.1.md](../release/4.83.1.md).
+
 ## [4.83.0] - 2026-11-29
 
 ### Added

@@ -38,7 +38,7 @@ export async function runDbSyncJob(): Promise<void> {
 	const startedAt = Date.now();
 	try {
 		const { Community } = await import('../../db/models');
-		const communities = (await Community.find({}, 'dbName').lean()) as any[];
+		const communities = (await Community.find({ status: 'active' }, 'dbName').lean()) as any[];
 		const dbNames = [
 			odm.connection.name,
 			...communities.map((c) => String(c.dbName || '')).filter(Boolean),
