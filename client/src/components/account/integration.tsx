@@ -65,6 +65,19 @@ export function useIntegration(enabled = true) {
 }
 const refresh = () => queryClient.invalidateQueries({ queryKey: ['account-integration'] });
 
+/** Buka diam-diam akun pembeli yang terintegrasi dengan sesi yang sedang aktif. true = berhasil. */
+export async function openLinkedBuyer(): Promise<boolean> {
+	try {
+		const data: Integration = await accountApi('integration');
+		const peer = data.groups.flatMap((g) => g.members).find((m) => m.type === 'buyer' && !m.current);
+		if (!peer) return false;
+		await accountApi('switch', { key: peer.key });
+		return true;
+	} catch {
+		return false;
+	}
+}
+
 /** Pindah ke akun terintegrasi lalu buka dashboard-nya. Admin yang perlu verifikasi → dialog. */
 async function openAccount(account: LinkedAccount, proof: { password?: string; idToken?: string } = {}) {
 	await accountApi('switch', { key: account.key, ...proof });
@@ -223,9 +236,7 @@ export function IntegrationCard({ as, className }: { as: AccountType; className?
 					<p className="text-sm text-muted-foreground">Belum ada akun yang diintegrasikan.</p>
 				)}
 
-				{!canAdd ? (
-					<p className="text-xs text-muted-foreground">Menambah akun ke integrasi ini dilakukan dari Dashboard Admin.</p>
-				) : adding ? (
+				{!canAdd ? null : adding ? (
 					<form onSubmit={submit} className="space-y-3 rounded-lg border border-border p-3">
 						<div className="flex gap-2" role="radiogroup" aria-label="Jenis akun">
 							{(['buyer', 'student'] as const).map((t) => (

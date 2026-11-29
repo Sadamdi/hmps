@@ -1,4 +1,4 @@
-import { LinkedAccountItems } from '@/components/account/integration';
+import { LinkedAccountItems, useIntegration } from '@/components/account/integration';
 import { useStudent } from '@/hooks/use-karya';
 import { useState } from 'react';
 import { Link } from 'wouter';
@@ -22,6 +22,10 @@ export function BuyerNavMenu({ variant }: { variant: 'desktop' | 'icon' }) {
 	const { accountHref } = useStorePaths();
 	const { toast } = useToast();
 	const [busy, setBusy] = useState(false);
+	// Yang sudah terintegrasi tampil di daftar "Akun terintegrasi"; jangan dobel
+	const linkedTypes = useIntegration(!!buyer)?.groups.find((g) => g.members.some((m) => m.type === 'buyer' && m.current))?.members.map((m) => m.type) || [];
+	const hasLinkedStaff = linkedTypes.includes('staff');
+	const hasLinkedStudent = linkedTypes.includes('student');
 	if (!buyer) return null;
 	const firstName = (buyer.name || buyer.email || '').split(/[\s@]/)[0] || 'Akun';
 
@@ -85,7 +89,7 @@ export function BuyerNavMenu({ variant }: { variant: 'desktop' | 'icon' }) {
 						Akun & pesanan saya
 					</Link>
 				</DropdownMenuItem>
-				{student ? (
+				{student && !hasLinkedStudent ? (
 					<DropdownMenuItem asChild>
 						<Link href="/ruang-mahasiswa/dashboard" className="cursor-pointer">
 							<GraduationCap className="mr-2 h-4 w-4" />
@@ -93,7 +97,7 @@ export function BuyerNavMenu({ variant }: { variant: 'desktop' | 'icon' }) {
 						</Link>
 					</DropdownMenuItem>
 				) : null}
-				{(buyer.alsoStaff || !!staffUser) && (
+				{(buyer.alsoStaff || !!staffUser) && !hasLinkedStaff && (
 					<DropdownMenuItem onClick={toStaff} disabled={busy} className="cursor-pointer">
 						<ShieldCheck className="mr-2 h-4 w-4" />
 						Masuk sebagai pengurus
