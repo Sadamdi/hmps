@@ -42,7 +42,8 @@ HEALTH_URL="${HMPS_HEALTH_URL:-http://127.0.0.1:5000/}"
 # Service systemd berat yang ikut di-stop selama build (VPS 2GB, container OpenVZ tidak bisa swap).
 # clamd ±1GB RSS → tanpa di-stop, vite build memicu OOM & server hang (27 Sep 2026).
 # JANGAN masukkan ssh, cloudflared (jalur masuk situs), nginx, pm2-root, atau akses remote.
-STOP_SERVICES="${HMPS_STOP_SERVICES:-clamav-daemon}"
+# hmps-mongod (database lokal) ikut dimatikan saat build karena app memang sedang mati; dinyalakan lagi sebelum app.
+STOP_SERVICES="${HMPS_STOP_SERVICES:-clamav-daemon hmps-mongod}"
 CLAMD_SOCKET="${CLAMAV_SOCKET:-/var/run/clamav/clamd.ctl}"
 CLAMD_READY_TIMEOUT="${HMPS_CLAMD_READY_TIMEOUT:-180}"
 

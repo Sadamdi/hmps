@@ -146,7 +146,7 @@ export default function AllBerita() {
 		try {
 			setLoading(true);
 			setError(null);
-			const response = await fetch('/api/berita');
+			const response = await fetch('/api/berita?view=card');
 			if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
 			const data = await response.json();
 			setBeritaList(data);

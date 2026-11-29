@@ -216,7 +216,8 @@ export default function About() {
 	});
 
 	const { data: beritaItems } = useQuery<BeritaItem[]>({
-		queryKey: ['/api/berita'],
+		queryKey: ['/api/berita', 'card-all'],
+		queryFn: async () => (await fetch('/api/berita?view=card')).json(),
 	});
 
 	const hasAboutVideo =
