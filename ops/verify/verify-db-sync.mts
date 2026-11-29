@@ -61,11 +61,25 @@ t('data target lama tetap utuh', (await count(main, 'app', 'berita')) === 1201);
 r = await run();
 t('percobaan berikutnya berhasil', r.every((x) => x.ok) && (await count(main, 'app', 'berita')) === 1202);
 
+// Putaran per jam: koleksi berat dilewati, data inti tetap tersalin.
+await db.collection('page_visits').insertOne({ p: 1 });
+await run();
+await db.collection('page_visits').insertOne({ p: 2 });
+await db.collection('berita').insertOne({ i: 20000 });
+r = await syncDatabases({ source: src, dbNames: ['app'], targets, options: { exclude: ['page_visits'] } });
+t('koleksi berat dilewati', r.every((x) => x.ok) && (await count(main, 'app', 'page_visits')) === 1);
+t('data inti tetap tersalin', (await count(main, 'app', 'berita')) === 1203);
+r = await run();
+t('putaran lengkap menyusulkan koleksi berat', (await count(main, 'app', 'page_visits')) === 2);
+await main.db('app').collection('berita').deleteOne({ i: 20000 });
+r = await syncDatabases({ source: src, dbNames: ['app'], targets, options: { verify: true } });
+t('verifikasi harian memperbaiki cloud yang berubah', (await count(main, 'app', 'berita')) === 1203);
+
 await db.collection('berita').deleteMany({});
 await db.collection('users').deleteMany({});
 r = await run();
 t('sumber mendadak kosong: sinkron ditolak', r.every((x) => !x.ok), r[0].error?.slice(0, 90));
-t('cloud tetap utuh', (await count(main, 'app', 'berita')) === 1202 && (await count(backup, 'mirror_app', 'users')) === 20);
+t('cloud tetap utuh', (await count(main, 'app', 'berita')) === 1203 && (await count(backup, 'mirror_app', 'users')) === 20);
 t('tidak ada koleksi sementara tertinggal', !(await main.db('app').listCollections().toArray()).some((c) => c.name.startsWith('zz_sync_')));
 
 console.log(`total=${pass + fail} pass=${pass} fail=${fail}`);

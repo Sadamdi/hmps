@@ -15,6 +15,16 @@ const STAGING_PREFIX = 'zz_sync_';
 const SKIP = new Set(['sessions', 'otpchallenges', SYNC_STATE_COLLECTION]);
 const BATCH = 500;
 
+/** Koleksi statistik/log: besar dan selalu berubah, cukup disalin beberapa jam sekali. */
+export const HEAVY_COLLECTIONS = ['page_visits', 'visitor_stats', 'security_events', 'systemerrors', 'activities'];
+
+export interface SyncOptions {
+	/** Koleksi yang tidak disalin pada putaran ini (salinan di target dibiarkan). */
+	exclude?: string[];
+	/** Cocokkan jumlah dokumen di target juga untuk koleksi yang tidak berubah (lebih lambat). */
+	verify?: boolean;
+}
+
 export interface SyncTarget {
 	name: string;
 	uri: string;
@@ -82,7 +92,9 @@ async function syncOne(
 	sourceDbNames: string[],
 	stateDb: Db,
 	force: boolean,
+	options: SyncOptions,
 ): Promise<SyncResult> {
+	const excluded = new Set(options.exclude || []);
 	const result: SyncResult = { target: target.name, ok: true, copied: 0, skipped: 0 };
 	const client = new MongoClient(target.uri, { serverSelectionTimeoutMS: 15000 });
 	try {
@@ -105,10 +117,15 @@ async function syncOne(
 			}
 			const hashes: Record<string, string> = { ...(state?.hashes || {}) };
 			for (const name of names) {
+				// Belum pernah tersalin → tetap disalin walau masuk daftar lewati.
+				if (excluded.has(name) && hashes[name]) {
+					result.skipped++;
+					continue;
+				}
 				const { docs, hash } = await readCollection(src, name);
 				const same =
 					hashes[name] === hash &&
-					(await dst.collection(name).countDocuments()) === docs.length;
+					(!options.verify || (await dst.collection(name).countDocuments()) === docs.length);
 				if (same) {
 					result.skipped++;
 					continue;
@@ -144,11 +161,12 @@ export async function syncDatabases(opts: {
 	dbNames: string[];
 	targets: SyncTarget[];
 	force?: boolean;
+	options?: SyncOptions;
 }): Promise<SyncResult[]> {
 	const stateDb = opts.source.db(opts.dbNames[0]);
 	const results: SyncResult[] = [];
 	for (const target of opts.targets) {
-		results.push(await syncOne(opts.source, target, opts.dbNames, stateDb, !!opts.force));
+		results.push(await syncOne(opts.source, target, opts.dbNames, stateDb, !!opts.force, opts.options || {}));
 	}
 	return results;
 }
