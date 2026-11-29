@@ -14,7 +14,7 @@ Dokumentasi modul middleware keamanan runtime HMPS yang melindungi API, upload, 
 
 | Module | Source | Role |
 |--------|--------|------|
-| Anti-spoofing | `server/middleware/anti-spoofing-protection.ts` | Validasi header/origin/ip policy; toggle `antiSpoofingProtectionEnabled` (+ `allEnabled`) |
+| Anti-spoofing | `server/middleware/anti-spoofing-protection.ts` | Validasi header/origin/ip policy; toggle `antiSpoofingProtectionEnabled` (+ `allEnabled`); Referer same-origin selalu lolos, pola jaringan internal hanya diperiksa pada hostname |
 | API protection | `server/middleware/api-protection.ts` | Proteksi akses API runtime; toggle `apiProtectionEnabled` |
 | API rate limit | `server/middleware/api-protection.ts` | Global API rate limit; toggle `apiRateLimitEnabled` |
 | DDoS protection | `server/middleware/ddos-protection.ts` | Rate/traffic protection; toggle `ddosProtectionEnabled` |
