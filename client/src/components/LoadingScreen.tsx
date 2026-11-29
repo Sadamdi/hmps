@@ -93,7 +93,7 @@ export function LoadingScreen({
 
 	return (
 		<div
-			className={`fixed inset-0 z-50 flex items-center justify-center transition-all ease-out ${
+			className={`fixed inset-0 z-50 flex items-center justify-center overflow-hidden transition-all ease-out ${
 				isComplete ? 'opacity-0 pointer-events-none' : 'opacity-100'
 			} ${isExiting ? 'scale-[1.015]' : 'scale-100'}`}
 			style={{

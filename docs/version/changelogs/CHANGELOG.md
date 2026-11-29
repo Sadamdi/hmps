@@ -9,6 +9,11 @@ SemVer per **unit kerja**. Detail lengkap: [release/](../release/) · Template: 
 
 _Tidak ada._
 
+## [4.86.1] - 2026-11-29
+
+### Fixed
+- Halaman di HP tidak bisa di-zoom out sampai melebar. Detail: [release/4.86.1.md](../release/4.86.1.md).
+
 ## [4.86.0] - 2026-11-29
 
 ### Changed
