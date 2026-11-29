@@ -111,6 +111,7 @@ import {
 	uploadProdiOrganizationStructureImage,
 	uploadTempOnboarding,
 } from './upload';
+import { enrichEventTreesWithAuthors } from './services/event-authors';
 import { getPublisherDisplayName } from './user-display';
 import rateLimit from 'express-rate-limit';
 import { lookupGeo, getRealClientIp } from './lib/geoip';
@@ -919,23 +920,7 @@ async function enrichEventTreeWithAuthors(
 	item: any,
 	req: Request,
 ): Promise<void> {
-	if (!item) return;
-	const id = String(item._id || item.id);
-	const originalAuthorId = item.createdBy ? String(item.createdBy) : undefined;
-	const authors = await getEffectiveAuthorsByAuthorId(
-		req,
-		'events',
-		id,
-		originalAuthorId,
-	);
-	item.authorsDisplay = authors.join(' + ');
-	item.authors = authors;
-
-	if (Array.isArray(item.children) && item.children.length > 0) {
-		for (const child of item.children) {
-			await enrichEventTreeWithAuthors(child, req);
-		}
-	}
+	await enrichEventTreesWithAuthors([item], resolveModels(req));
 }
 
 const DIVISION_LABEL_MAX = 200;
@@ -10204,22 +10189,16 @@ export async function registerRoutes(app: Express): Promise<Server> {
 		try {
 			const data = await resolveStorage(req).getEventsForHome();
 			if (!data) return res.json({ year: null, events: [] });
-			// Enrich byline multi-owner untuk event cards.
+			// Enrich byline multi-owner untuk event cards (satu batch untuk semua node).
 			try {
-				if (Array.isArray((data as any).events)) {
-					for (const ev of (data as any).events) {
-						await enrichEventTreeWithAuthors(ev, req);
+				const home = data as any;
+				const roots: any[] = Array.isArray(home.events) ? [...home.events] : [];
+				if (Array.isArray(home.years)) {
+					for (const y of home.years) {
+						if (Array.isArray(y.events)) roots.push(...y.events);
 					}
 				}
-				if (Array.isArray((data as any).years)) {
-					for (const y of (data as any).years) {
-						if (Array.isArray(y.events)) {
-							for (const ev of y.events) {
-								await enrichEventTreeWithAuthors(ev, req);
-							}
-						}
-					}
-				}
+				await enrichEventTreesWithAuthors(roots, resolveModels(req));
 			} catch (e) {
 				console.warn('Failed to enrich event authors:', e);
 			}
