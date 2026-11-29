@@ -125,6 +125,10 @@ export function useStudentGate(needed: boolean, next: string): ReactNode {
 		else if (access.state === 'ready' && !tried.current) {
 			tried.current = true;
 			void activate(false);
+		} else if (access.linked && !tried.current) {
+			// Akun Karya sudah terintegrasi → buka langsung
+			tried.current = true;
+			void openLinked();
 		}
 	}, [needed, access, next, navigate]);
 
