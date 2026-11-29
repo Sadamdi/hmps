@@ -64,7 +64,10 @@ Deploy: push ke `main` memicu `ops/deploy-server.sh`. Perubahan docs saja tidak 
 
 ## Database lokal dan cermin ke cloud (v4.83.0)
 
-- Aktifkan sekali: `bash /var/www/hmps/ops/local-db/setup.sh` (root, situs mati sebentar).
+- **Sudah aktif sejak 29 November 2026.** `setup.sh` hanya untuk server baru (situs mati sekitar 6 menit).
+- Sinkron sekarang: `npx tsx ops/local-db/sync-now.mts`. Uji pulih: `npx tsx ops/local-db/restore-check.mts utama` atau `cadangan`.
+- PC: `ops\\local-db\\pc.ps1 start|stop|status`, alamat `mongodb://127.0.0.1:27017`.
+- Produksi (hanya dari server atau terowongan SSH): `ssh -p <port> -L 27018:127.0.0.1:27017 root@<server>`; sandi ada di `.env` server.
 - Cek: `systemctl status hmps-mongod`, dan log `[DbSync]` di `pm2 logs hmps-app` (tiap 3 jam).
 - Cermin ditolak bila sumber menyusut lebih dari separuh. Periksa database lokal dulu; jangan paksa.
 - mongod lokal rusak: pulihkan `.env.sebelum-lokal-*` atau arahkan `MONGODB_URI` ke `DB_SYNC_MAIN_URI`, hapus `DB_SYNC_ENABLED`, lalu `pm2 restart hmps-app himatif-banner --update-env`. Data setelah sinkron terakhir hilang.
