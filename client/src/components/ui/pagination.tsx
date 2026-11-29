@@ -64,7 +64,7 @@ export function Pagination({
 	const visiblePages = getVisiblePages();
 
 	return (
-		<div className={`flex items-center justify-center space-x-2 ${className}`}>
+		<div className={`flex flex-wrap items-center justify-center gap-1 sm:gap-2 ${className}`}>
 			<Button
 				variant="outline"
 				size="sm"
@@ -73,17 +73,17 @@ export function Pagination({
 				className={`pagination-button flex items-center ${
 					isAnimating ? 'opacity-50' : ''
 				}`}>
-				<ChevronLeft className="h-4 w-4 mr-1" />
-				Previous
+				<ChevronLeft className="h-4 w-4 sm:mr-1" />
+				<span className="sr-only sm:not-sr-only">Previous</span>
 			</Button>
 
-			<div className="flex items-center space-x-1">
+			<div className="flex flex-wrap items-center justify-center gap-1">
 				{visiblePages.map((page, index) => {
 					if (page === '...') {
 						return (
 							<span
 								key={`dots-${index}`}
-								className="px-3 py-2 text-sm text-gray-500">
+								className="px-1 py-2 text-sm text-gray-500 sm:px-3">
 								...
 							</span>
 						);
@@ -98,7 +98,7 @@ export function Pagination({
 							size="sm"
 							onClick={() => handlePageChange(pageNumber)}
 							disabled={isAnimating}
-							className={`pagination-button min-w-[40px] ${
+							className={`pagination-button min-w-9 px-2 sm:min-w-[40px] ${
 								isActive
 									? 'bg-primary text-primary-foreground shadow-lg'
 									: 'hover:bg-primary/10'
@@ -117,8 +117,8 @@ export function Pagination({
 				className={`pagination-button flex items-center ${
 					isAnimating ? 'opacity-50' : ''
 				}`}>
-				Next
-				<ChevronRight className="h-4 w-4 ml-1" />
+				<span className="sr-only sm:not-sr-only">Next</span>
+				<ChevronRight className="h-4 w-4 sm:ml-1" />
 			</Button>
 		</div>
 	);
