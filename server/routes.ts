@@ -1865,7 +1865,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 		const { resolveLinkedStaff } = await import('./services/unified-login');
 		const linked = await resolveLinkedStaff(buyer);
 		if (!linked) {
-			return res.status(403).json({ success: false, message: 'Akun pembeli ini tidak tertaut ke akun pengurus. Tautkan dulu dari akun pengurus (menu Akun pembeli).', error: { code: 'NOT_LINKED' } });
+			return res.status(403).json({ success: false, message: 'Dashboard itu tidak tersedia untuk akun ini.', error: { code: 'NOT_LINKED' } });
 		}
 		const lt = linked.scope;
 		// Satu identitas aktif: switch ke pengurus MENUTUP sesi pembeli (hanya bila login pengurus berhasil, status 200)
@@ -1956,16 +1956,23 @@ export async function registerRoutes(app: Express): Promise<Server> {
 		if (target.type === 'buyer') {
 			const { startBuyerSession } = await import('./services/buyer-auth');
 			// Pengurus dan pembeli = satu identitas aktif
-			if (sources.some((s) => s.type === 'staff')) await (await import('./auth')).endStaffSession(req, res);
+			const staff = sources.find((s) => s.type === 'staff');
+			if (staff) {
+				svc.trustStaffDevice(req, res, staff);
+				await (await import('./auth')).endStaffSession(req, res);
+			}
 			await startBuyerSession(req, res, target.raw);
 			return res.json(done);
 		}
 		if (target.type === 'student') {
 			const { startStudentSession } = await import('./services/karya-auth');
 			await startStudentSession(req, res, target.raw);
+			const staff = sources.find((s) => s.type === 'staff');
+			if (staff) svc.trustStaffDevice(req, res, staff);
 			return res.json(done);
 		}
-		await svc.proveStaffStepUp(target, sources, proof.data);
+		await svc.proveStaffStepUp(req, target, sources, proof.data);
+		svc.trustStaffDevice(req, res, target);
 		const { Session, Community } = await import('../db/mongodb');
 		let dbName: string | undefined;
 		let storage: any = mongoStorage;
@@ -2033,12 +2040,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
 	});
 
 	app.post('/api/auth/logout', async (req, res) => {
-		// Satu identitas: keluar sebagai pengurus juga mengeluarkan sesi pembeli
-		const { endStaffSession } = await import('./auth');
-		const { endBuyerSession, getBuyer } = await import('./services/buyer-auth');
-		await endStaffSession(req, res);
-		await getBuyer(req);
-		await endBuyerSession(req, res);
+		const { logoutLinked } = await import('./services/account-link');
+		await logoutLinked(req, res, 'staff');
 		res.json({ message: 'Logged out successfully' });
 	});
 

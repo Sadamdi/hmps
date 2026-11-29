@@ -12,7 +12,7 @@ import NotFound from '@/pages/not-found';
 import { QueryClientProvider } from '@tanstack/react-query';
 import { useQuery } from '@tanstack/react-query';
 import AOS from '@/lib/reveal';
-import { initPageTransitions } from '@/lib/page-transitions';
+import { initPageTransitions, addSpaRoot } from '@/lib/page-transitions';
 import { lazy, Suspense, useEffect, useMemo } from 'react';
 import { Route, Switch, useLocation, type RouteComponentProps } from 'wouter';
 import { useEffect as useLegacyEffect } from 'react';
@@ -197,6 +197,7 @@ function Router() {
 		// segmen pertama yang tidak dikenal dianggap slug komunitas → 404 saat reload.
 	});
 	const storeBasePath = normalizeStorePath(storeNavSettings?.navbarPath);
+	addSpaRoot(storeBasePath);
 	const staticPrefixes = [
 		'/berita',
 		'/login',
