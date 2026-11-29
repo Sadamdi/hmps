@@ -13,6 +13,16 @@ import { useQuery } from '@tanstack/react-query';
 import { ExternalLink, Loader2, RefreshCw, ShieldX } from 'lucide-react';
 import { apiRequest } from '@/lib/queryClient';
 import MediaDisplay from '../MediaDisplay';
+import { thumb } from '@/lib/thumb';
+
+/** Gambar di dalam artikel: pakai versi kecil dan muat saat mendekati layar. */
+function optimizeContentImages(html: string): string {
+	return html.replace(/<img\b[^>]*>/gi, (tag) => {
+		let out = tag.replace(/(\ssrc=")([^"]+)(")/i, (_m, a, src, b) => `${a}${thumb(src as string, 960)}${b}`);
+		if (!/\sloading=/i.test(out)) out = out.replace(/<img/i, '<img loading="lazy" decoding="async"');
+		return out;
+	});
+}
 
 type Segment =
 	| { kind: 'html'; html: string }
@@ -343,7 +353,7 @@ export default function RichHtmlWithEmbeds({
 		return (
 			<div
 				className={proseClass}
-				dangerouslySetInnerHTML={{ __html: safeHtml(segments[0].html) }}
+				dangerouslySetInnerHTML={{ __html: optimizeContentImages(String(safeHtml(segments[0].html))) }}
 			/>
 		);
 	}
@@ -391,7 +401,7 @@ export default function RichHtmlWithEmbeds({
 					return (
 						<div
 							key={i}
-							dangerouslySetInnerHTML={{ __html: safeHtml(seg.html) }}
+							dangerouslySetInnerHTML={{ __html: optimizeContentImages(String(safeHtml(seg.html))) }}
 						/>
 					);
 				}
