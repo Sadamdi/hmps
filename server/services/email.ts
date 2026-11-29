@@ -212,3 +212,8 @@ export async function sendBugReplyEmail(params: { to: string; reporterName: stri
 	});
 	await getTransporter().sendMail({ from: FROM(), to: params.to, subject, html, text });
 }
+
+/** Peringatan operasional (teks biasa) untuk pemilik, mis. sinkron database gagal berulang. */
+export async function sendOpsAlertEmail(params: { to: string; subject: string; text: string }): Promise<void> {
+	await getTransporter().sendMail({ from: FROM(), to: params.to, subject: params.subject, text: params.text });
+}
