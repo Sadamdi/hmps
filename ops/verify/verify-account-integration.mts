@@ -164,6 +164,22 @@ try {
 	t('tidak terintegrasi: logout mahasiswa tidak mengeluarkan pembeli', (await c.active()) === 'buyer', await c.active());
 	r = await c.call('/api/auth/switch-to-staff', {});
 	t('pesan penolakan tidak membocorkan status tautan', r.status === 403 && !/taut|pengurus/i.test(r.json?.message || ''), r);
+	await cooldown();
+	// Pembeli biasa tanpa akses admin
+	const d = device();
+	await d.call('/api/buyer/login', { email: 'beli@uji.test', password });
+	r = await d.call('/api/auth/me');
+	t('pembeli biasa tidak punya sesi admin', r.status === 401, r.status);
+	r = await d.call('/api/account/switch', { key: `staff:main:${staff._id}`, password });
+	t('pembeli yang tidak terintegrasi tidak bisa naik ke admin walau tahu kuncinya', r.status === 404, r);
+	r = await d.call('/api/karya/auth/access');
+	t('pembeli email biasa di Ruang Mahasiswa: diberi penjelasan', r.json?.data?.state === 'not_uin', r.json?.data);
+	r = await d.call('/api/account/link', { as: 'buyer', type: 'student', email: 'mhs@uji.test', password });
+	t('pembeli menyambung akun mahasiswa sendiri', r.status === 200, r);
+	r = await d.call('/api/karya/auth/access');
+	t('Ruang Mahasiswa menawarkan akun terintegrasi (dibuka otomatis)', !!r.json?.data?.linked?.key, r.json?.data);
+	r = await d.call('/api/account/switch', { key: r.json?.data?.linked?.key });
+	t('pindah ke mahasiswa tanpa password', r.status === 200 && (await d.active()) === 'buyer,student', await d.active());
 } catch (e) {
 	t('uji berjalan sampai selesai', false, String(e));
 	console.log(log.slice(-3000));
