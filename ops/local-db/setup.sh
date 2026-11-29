@@ -31,6 +31,9 @@ if [[ ! -x /opt/database/bin/PostgreSQL ]]; then
 	rm -rf /opt/database && mv "$tmp/$PKG" /opt/database && rm -rf "$tmp"
 fi
 
+# Akun layanan harus bisa menjalankan biner, apa pun umask pemanggil.
+chmod -R a+rX /opt/database
+
 say "2/5 Siapkan layanan (hanya 127.0.0.1, wajib login, cache 256 MB)"
 id postgres >/dev/null 2>&1 || useradd --system --no-create-home --shell /usr/sbin/nologin postgres
 mkdir -p "$DATA" /var/log/hmps-database
@@ -67,6 +70,7 @@ LimitNOFILE=64000
 [Install]
 WantedBy=multi-user.target
 EOF
+chmod 644 /etc/postgresql.conf /etc/systemd/system/postgresql.service
 systemctl daemon-reload
 systemctl enable --now postgresql
 sleep 8
