@@ -29,6 +29,12 @@ function fallbackFade() {
 /** Awalan halaman situs utama yang aman dipindah tanpa muat ulang (komunitas lain tetap muat ulang penuh). */
 const SPA_ROOTS = ['', 'berita', 'profil', 'kelembagaan', 'prodi', 'events', 'library', 'youtube', 'instagram', 'toko', 'ruang-mahasiswa', 'communities', 'verifikasi', 'daftar'];
 
+/** Alamat toko bisa diubah dari pengaturan (mis. /EncoderStore); daftarkan agar ikut tanpa muat ulang. */
+export function addSpaRoot(path: string) {
+	const root = path.split('/')[1] || '';
+	if (root && !SPA_ROOTS.includes(root)) SPA_ROOTS.push(root);
+}
+
 function isSoftTarget(u: URL): boolean {
 	if (u.origin !== window.location.origin || /\.[a-z0-9]{2,5}$/i.test(u.pathname)) return false;
 	const to = u.pathname.split('/')[1] || '';

@@ -112,7 +112,7 @@ Cookie pengurus (`authToken`) dan pembeli (`buyerToken`) tetap terpisah dan bole
 
 ### Tautan pengurus↔pembeli (4.48.0)
 
-- Penautan pertama: pengurus login → "Akun pembeli" → OTP 6 digit ke **email pengurus** (`/link-staff/otp` + `/verify`) → akun pembeli dibuat/diambil, `Customer.linkedStaff = {scope, userId}`, hash password pengurus disalin. Selanjutnya `/from-staff` tanpa OTP.
+- Penautan pertama: pengurus login → "Akun pembeli" → OTP 6 digit ke **email pengurus** (`/link-staff/otp` + `/verify`) → akun pembeli dibuat/diambil, `Customer.linkedStaff = {scope, userId}`, hash password pengurus disalin. Selanjutnya `/from-staff` tanpa OTP. Sejak 4.86.0, akun yang sudah diintegrasikan (grup `account_links`) juga langsung masuk tanpa OTP, dan logout berlaku untuk seluruh akun terintegrasi.
 - Tautan **sah hanya bila** User itu masih ada dan emailnya = email akun pembeli (`resolveLinkedStaff`). Email diganti lewat jalur apa pun → akses pengurus untuk email lama hilang otomatis, tautan dibersihkan, akun pembeli tetap hidup (riwayat utuh) dan menjadi akun biasa (lupa password pembeli aktif lagi).
 - `/switch-to-staff` wajib tautan sah. Sinkron password pengurus→pembeli hanya untuk pengurus tertaut (id + konteks).
 - Satu akun pembeli = satu pengurus; pengurus lain ber-email sama harus menunggu tautan lama putus.

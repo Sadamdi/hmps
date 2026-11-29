@@ -51,6 +51,35 @@ export function buildClearCookieOptions() {
 }
 
 /**
+ * Perangkat tepercaya untuk kembali ke Dashboard Admin tanpa password: cookie ditandatangani, terikat akun,
+ * password, versi token, dan browser. Diterbitkan hanya setelah pengurus terbukti di perangkat itu; hilang saat logout.
+ */
+const STAFF_TRUST_COOKIE = 'hmps_staff_trust';
+const STAFF_TRUST_MS = 7 * 24 * 60 * 60 * 1000;
+const trustDigest = (req: Request, subject: string) =>
+	crypto.createHash('sha256').update(`${subject}|${String(req.headers['user-agent'] || '')}`).digest('hex');
+
+export function setStaffTrust(req: Request, res: Response, subject: string): void {
+	const token = jwt.sign({ d: trustDigest(req, subject) }, `${JWT_SECRET_KEY}:staff-trust`, { algorithm: 'HS256', expiresIn: STAFF_TRUST_MS / 1000 });
+	res.cookie(STAFF_TRUST_COOKIE, token, { ...buildAuthCookieOptions(), maxAge: STAFF_TRUST_MS });
+}
+
+export function hasStaffTrust(req: Request, subject: string): boolean {
+	const token = req.cookies?.[STAFF_TRUST_COOKIE];
+	if (!token || typeof token !== 'string') return false;
+	try {
+		const p: any = jwt.verify(token, `${JWT_SECRET_KEY}:staff-trust`, { algorithms: ['HS256'] });
+		return p?.d === trustDigest(req, subject);
+	} catch {
+		return false;
+	}
+}
+
+export function clearStaffTrust(res: Response): void {
+	res.clearCookie(STAFF_TRUST_COOKIE, buildClearCookieOptions());
+}
+
+/**
  * Akhiri sesi pengurus: cabut catatan sesi (token curian jadi tidak berlaku) dan hapus cookie.
  * Dipakai logout pengurus maupun logout pembeli (satu identitas: keluar di satu sisi = keluar di keduanya).
  */

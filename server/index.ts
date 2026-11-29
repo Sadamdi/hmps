@@ -644,7 +644,7 @@ cron.schedule('0 2 1 * *', runBackupIfNeeded);
 cron.schedule('30 3 * * *', runBackupIfNeeded);
 
 // Cermin database lokal ke cloud tiap jam (hanya bila DB_SYNC_ENABLED=1).
-cron.schedule('7 * * * *', () => void runDbSyncJob());
+cron.schedule('0 * * * *', () => void runDbSyncJob());
 
 // ==================== DAILY ORPHAN ASSET CLEANUP — DISABLED ====================
 // Dinonaktifkan: auto-cleanup bisa false-delete file yang masih valid di database.
@@ -2201,7 +2201,7 @@ process.on('unhandledRejection', (reason: any) => {
 	// ALWAYS serve the app on port 5000
 	// this serves both the API and the client.
 	// It is the only port that is not firewalled.
-	const port = 5000;
+	const port = Number(process.env.HMPS_TEST_PORT) || 5000; // HMPS_TEST_PORT hanya untuk skrip uji
 	const listenOptions: { port: number; host: string; reusePort?: boolean } = {
 		port,
 		host: '0.0.0.0',
