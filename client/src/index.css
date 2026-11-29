@@ -4,7 +4,8 @@
 
 /* Prevent horizontal overflow without breaking position: sticky (clip doesn't create a scroll container) */
 html,
-body {
+body,
+#root {
 	overflow-x: clip;
 }
 
