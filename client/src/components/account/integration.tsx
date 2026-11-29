@@ -65,6 +65,29 @@ export function useIntegration(enabled = true) {
 }
 const refresh = () => queryClient.invalidateQueries({ queryKey: ['account-integration'] });
 
+/**
+ * Pembeli/mahasiswa yang membuka Dashboard Admin: pindah ke akun pengurus terintegrasi. Perangkat yang belum
+ * tepercaya memunculkan dialog verifikasi. false = tidak ada akun pengurus terintegrasi.
+ */
+export async function openLinkedStaff(next: string): Promise<boolean> {
+	let peer: LinkedAccount | undefined;
+	try {
+		const data: Integration = await accountApi('integration');
+		peer = data.groups.flatMap((g) => g.members).find((m) => m.type === 'staff' && !m.current);
+		if (!peer) return false;
+		await accountApi('switch', { key: peer.key });
+		setActiveRole('staff');
+		window.location.assign(peer.scope && peer.scope !== 'main' ? dashboardPath(peer) : next);
+		return true;
+	} catch (e: any) {
+		if (!peer || e?.code !== 'STEP_UP_REQUIRED') return false;
+		// Dialog dipasang malas setelah sesi pembeli terbaca; beri waktu sebentar
+		const account = peer;
+		window.setTimeout(() => window.dispatchEvent(new CustomEvent(STEP_UP_EVENT, { detail: account })), 800);
+		return true;
+	}
+}
+
 /** Buka diam-diam akun pembeli yang terintegrasi dengan sesi yang sedang aktif. true = berhasil. */
 export async function openLinkedBuyer(): Promise<boolean> {
 	try {
