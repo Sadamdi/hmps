@@ -51,13 +51,11 @@ import { FaInstagram, FaYoutube } from 'react-icons/fa';
 import { useSocialFeed } from '@/components/public/social-feed-sections';
 import { scrollToSection as smoothScrollToSection } from '@/lib/scroll-to-section';
 import { DEFAULT_INSTAGRAM_URL, DEFAULT_YOUTUBE_URL } from '@shared/social-feed';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
+import { getNavbarProps, removeNavbarSlot, setNavbarSlot, subscribeNavbar, type NavbarProps } from './navbar-store';
 import { Link, useLocation } from 'wouter';
 
-interface NavbarProps {
-	activeSection: string;
-	scrollToSection: (id: string) => void;
-}
+
 
 import {
 	DEFAULT_HOME_CONFIG,
@@ -250,7 +248,30 @@ function urlBase64ToUint8Array(base64String: string): Uint8Array {
 	return arr;
 }
 
-export default function Navbar({
+/** Dipakai halaman. Situs utama: daftarkan prop ke navbar tunggal. Komunitas: render di tempat (butuh konteks tenant). */
+export default function Navbar(props: NavbarProps) {
+	const { isTenant } = useTenant();
+	const idRef = useRef<symbol>();
+	if (!idRef.current) idRef.current = Symbol('navbar');
+
+	useLayoutEffect(() => {
+		if (!isTenant) setNavbarSlot(idRef.current!, props);
+	});
+	useLayoutEffect(() => {
+		const id = idRef.current!;
+		return () => removeNavbarSlot(id);
+	}, [isTenant]);
+
+	return isTenant ? <NavbarView {...props} /> : null;
+}
+
+/** Dipasang sekali di App, di luar halaman. */
+export function NavbarHost() {
+	const props = useSyncExternalStore(subscribeNavbar, getNavbarProps);
+	return props ? <NavbarView {...props} /> : null;
+}
+
+function NavbarView({
 	activeSection,
 	scrollToSection,
 }: NavbarProps) {
