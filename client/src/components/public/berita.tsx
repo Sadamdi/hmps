@@ -58,6 +58,25 @@ interface PaginatedResponse<T> {
 	};
 }
 
+/** Isi artikel baru diambil saat jendela "Cepat lihat" dibuka. */
+function BeritaFullContent({ id }: { id: string }) {
+	const { data, isLoading, isError } = useQuery<{ content?: string }>({
+		queryKey: ['/api/berita', 'detail', id],
+		queryFn: async () => (await apiRequest('GET', `/api/berita/${id}`)).json(),
+		staleTime: 5 * 60 * 1000,
+	});
+	if (isLoading) return <Skeleton className="h-40 w-full" />;
+	if (isError || !data?.content) {
+		return <p className="text-sm text-muted-foreground">Isi lengkap ada di halaman berita.</p>;
+	}
+	return (
+		<RichHtmlWithEmbeds
+			content={data.content}
+			className="prose prose-sm sm:prose-base max-w-none dark:prose-invert text-foreground"
+		/>
+	);
+}
+
 export default function BeritaList() {
 	useAosRefreshOnMount();
 	const { siteName } = usePublicBrand();
@@ -71,9 +90,9 @@ export default function BeritaList() {
 		isFetching,
 		refetch,
 	} = useQuery<BeritaItem[]>({
-		queryKey: ['/api/berita'],
+		queryKey: ['/api/berita', 'card-home'],
 		queryFn: async () => {
-			const response = await apiRequest('GET', '/api/berita?page=1&limit=12');
+			const response = await apiRequest('GET', '/api/berita?page=1&limit=12&view=card');
 			const payload = (await response.json()) as
 				| BeritaItem[]
 				| PaginatedResponse<BeritaItem>;
@@ -287,12 +306,7 @@ export default function BeritaList() {
 																{item.excerpt}
 															</p>
 														) : null}
-														{item.content ? (
-															<RichHtmlWithEmbeds
-																content={item.content}
-																className="prose prose-sm sm:prose-base max-w-none dark:prose-invert text-foreground"
-															/>
-														) : null}
+														<BeritaFullContent id={String(item._id)} />
 														<div className="pt-2 pb-1">
 															<Link href={href}>
 																<Button className="w-full sm:w-auto min-h-11">
