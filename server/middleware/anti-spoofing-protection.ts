@@ -206,24 +206,15 @@ function isSuspiciousUserAgent(userAgent: string): boolean {
 }
 
 // ==================== REFERRER SPOOFING DETECTION ====================
+// Diuji terhadap seluruh string referrer
 const SUSPICIOUS_REFERRERS = [
 	// Invalid or malformed URLs
 	/^https?:\/\/$/i,
 	/^https?:\/\/\.$/i,
 	/^https?:\/\/\.\.$/i,
 
-	// Localhost in production
-	/localhost/i,
-	/127\.0\.0\.1/i,
-	/0\.0\.0\.0/i,
-
-	// Internal network
-	/192\.168\./i,
-	/10\./i,
-	/172\.(1[6-9]|2[0-9]|3[0-1])\./i,
-
 	// Data URLs
-	/data:/i,
+	/^\s*data:/i,
 
 	// JavaScript URLs
 	/javascript:/i,
@@ -232,21 +223,60 @@ const SUSPICIOUS_REFERRERS = [
 	/^.{500,}$/,
 ];
 
-// Function to validate referrer
-function isSuspiciousReferrer(referrer: string): boolean {
+// Diuji HANYA terhadap hostname hasil new URL(), bukan path/query
+const INTERNAL_HOSTNAMES = [
+	// Localhost in production
+	/(^|\.)localhost\.?$/,
+	/^127\.0\.0\.1$/,
+	/^0\.0\.0\.0$/,
+
+	// Internal network (alamat IPv4 utuh, jadi domain seperti 10.example.com lolos)
+	/^192\.168\.\d+\.\d+$/,
+	/^10\.\d+\.\d+\.\d+$/,
+	/^172\.(1[6-9]|2[0-9]|3[0-1])\.\d+\.\d+$/,
+];
+
+function parseUrl(value: string): URL | null {
+	try {
+		return new URL(value);
+	} catch {
+		return null;
+	}
+}
+
+// Function to validate referrer. `requestHost` = header Host dari request.
+export function isSuspiciousReferrer(
+	referrer: string,
+	requestHost = ''
+): boolean {
 	if (!referrer || referrer.trim().length === 0) {
 		return false; // Empty referrer is OK
 	}
 
-	// Allow local development frontend (localhost:5000) so it isn't flagged
-	// as suspicious when accessing private routes like /login.
-	if (
-		referrer.includes('http://localhost:5000') ||
-		referrer.includes('https://localhost:5000') ||
-		referrer.includes('http://127.0.0.1:5000') ||
-		referrer.includes('https://127.0.0.1:5000')
-	) {
-		return false;
+	const url = parseUrl(referrer);
+
+	if (url && (url.protocol === 'http:' || url.protocol === 'https:')) {
+		// Same-origin: halaman kita sendiri, apa pun isi path-nya.
+		// Host dinormalkan lewat URL agar huruf besar dan port bawaan setara.
+		if (
+			requestHost &&
+			parseUrl(`${url.protocol}//${requestHost}`)?.host === url.host
+		) {
+			return false;
+		}
+
+		// Allow local development frontend (localhost:5000) so it isn't flagged
+		// as suspicious when accessing private routes like /login.
+		const isLocalDev =
+			(url.hostname === 'localhost' || url.hostname === '127.0.0.1') &&
+			url.port === '5000';
+
+		if (
+			!isLocalDev &&
+			INTERNAL_HOSTNAMES.some((pattern) => pattern.test(url.hostname))
+		) {
+			return true;
+		}
 	}
 
 	for (const pattern of SUSPICIOUS_REFERRERS) {
@@ -402,6 +432,7 @@ export const antiSpoofingProtectionMiddleware = async (
 		const trustedClientIP = getTrustedClientIp(req);
 		const userAgent = req.get('User-Agent') || '';
 		const referrer = req.get('Referer') || '';
+		const requestHost = req.get('Host') || '';
 		const xForwardedFor = req.get('X-Forwarded-For') || '';
 		const xRealIP = req.get('X-Real-IP') || '';
 		const xForwardedProto = req.get('X-Forwarded-Proto') || '';
@@ -430,7 +461,10 @@ export const antiSpoofingProtectionMiddleware = async (
 		// tapi tetap log untuk monitoring
 		if (isPublicContent) {
 			// Log aktivitas mencurigakan tapi tetap izinkan akses
-			if (isSuspiciousUserAgent(userAgent) || isSuspiciousReferrer(referrer)) {
+			if (
+				isSuspiciousUserAgent(userAgent) ||
+				isSuspiciousReferrer(referrer, requestHost)
+			) {
 				console.log(
 					`⚠️ Suspicious Activity on Public Content (ALLOWED): ${userAgent} from IP ${clientIP} to ${req.path}`
 				);
@@ -485,7 +519,7 @@ export const antiSpoofingProtectionMiddleware = async (
 			}
 
 			// ==================== REFERRER SPOOFING DETECTION ====================
-			if (!spoofingDetected && isSuspiciousReferrer(referrer)) {
+			if (!spoofingDetected && isSuspiciousReferrer(referrer, requestHost)) {
 				spoofingDetected = true;
 				spoofingReason = `Suspicious Referrer: ${referrer}`;
 			}
