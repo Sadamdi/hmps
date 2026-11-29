@@ -55,6 +55,7 @@ const MemberNode = ({ data }: { data: { member: OrgMember } }) => {
 						src={member.imageUrl}
 						alt={member.name}
 						className="w-full h-full object-cover"
+						sizes="80px"
 						type="image"
 					/>
 				) : (
@@ -839,6 +840,7 @@ export default function Structure() {
 															src={member.imageUrl}
 															alt={member.name}
 															className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-110"
+															sizes="(min-width: 768px) 270px, (min-width: 640px) 45vw, 90vw"
 															type="image"
 														/>
 													) : (
