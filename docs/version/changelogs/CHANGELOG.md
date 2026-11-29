@@ -9,6 +9,11 @@ SemVer per **unit kerja**. Detail lengkap: [release/](../release/) · Template: 
 
 _Tidak ada._
 
+## [4.85.0] - 2026-11-29
+
+### Changed
+- Cermin database tiap jam; navbar tidak dimuat ulang saat pindah halaman. Detail: [release/4.85.0.md](../release/4.85.0.md).
+
 ## [4.84.0] - 2026-11-29
 
 ### Added
