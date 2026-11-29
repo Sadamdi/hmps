@@ -1,6 +1,6 @@
 # SOP 14 — Performa, Alur Muat, dan Diagnosa Produksi
 
-Catatan serah terima untuk AI agent dan tim lain. Kondisi per v4.82.2 (29 November 2026).
+Catatan serah terima untuk AI agent dan tim lain. Kondisi per v4.82.4 (29 November 2026).
 
 ## 1. Aturan yang tidak boleh dilanggar
 
@@ -55,8 +55,15 @@ Deploy: push ke `main` memicu `ops/deploy-server.sh`. Perubahan docs saja tidak 
 | HP gambar utama tampil | 4,7 dtk | 7,2 dtk | 3,0 dtk |
 | Respons aplikasi | tidak diukur | lebih dari 3 dtk (diukur setelah rilis) | sekitar 0,4 dtk |
 
+`/api/events/active-home` (waktu sampai byte pertama, median):
+
+| Titik ukur | Sebelum 4.82.4 | 4.82.4 |
+|------------|----------------|--------|
+| Dari luar (domain publik) | 3,69 dtk | 1,70 dtk |
+| Dari dalam server (port 5000) | 3,00 dtk | 1,27 dtk |
+
 ## 7. Pekerjaan yang masih terbuka
 
-- `/api/events/active-home` masih sekitar 3,4 detik. Dugaan (belum dibuktikan): `enrichEventTreeWithAuthors` di `server/routes.ts` dijalankan berurutan untuk setiap event.
+- `/api/events/active-home` masih sekitar 1,3 detik di server. Pembacaan koleksi `events` per tahun memakan 350 sampai 640 ms per query (52 sampai 62 KB per query, deskripsi lengkap ikut terkirim), induk lalu anak berurutan. Jawabannya sekitar 330 KB. Pertimbangkan proyeksi deskripsi atau cache; keduanya perlu cek pemakaian di frontend. Penulis per item masih dipakai di daftar `/api/events`, berita, dan library.
 - `socialFeedCache` dan `socialFeedLogs` tersimpan di dokumen `settings`, sehingga setiap `storage.getSettings()` ikut berat. Pertimbangkan dipisah atau diproyeksikan.
 - Belum diuji dengan akun asli: layar Karya TI untuk pengurus di produksi, daftar dan integrasi dengan Google.
