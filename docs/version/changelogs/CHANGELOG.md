@@ -9,6 +9,11 @@ SemVer per **unit kerja**. Detail lengkap: [release/](../release/) · Template: 
 
 _Tidak ada._
 
+## [4.82.4] - 2026-11-29
+
+### Changed
+- `GET /api/events/active-home` lebih cepat: penulis event diambil dengan satu query `PostSharing` dan satu query `User`. Detail: [release/4.82.4.md](../release/4.82.4.md).
+
 ## [4.82.3] - 2026-11-28
 
 ### Added
