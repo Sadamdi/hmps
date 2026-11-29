@@ -1,3 +1,4 @@
+import { openLinkedStaff } from '@/components/account/integration';
 import { GoogleSignInButton } from '@/components/auth/google-sign-in-button';
 import { UnifiedGoogleDialog, buyerGoogleLogin, identifyGoogle, passwordTargets, studentGoogleLogin, studentPasswordLogin, type GoogleStep } from '@/components/auth/unified-google';
 import { buyerApi, refreshBuyerQueries, useStorePaths } from '@/hooks/use-buyer';
@@ -123,6 +124,12 @@ export default function LoginForm() {
 		// Hanya tujuan di dalam dashboard yang diterima dari ?next=.
 		navigate(/^\/dashboard(\/[\w-]+)?$/.test(nextParam) ? nextParam : '/dashboard');
 	}, [sessionUser, navigate, isTenant, nextParam]);
+
+	// Tujuan Dashboard Admin tanpa sesi pengurus, tetapi sudah masuk di akun terintegrasi → langsung pindah
+	useEffect(() => {
+		if (isLoading || user || isTenant || !/^\/dashboard(\/[\w-]+)?$/.test(nextParam)) return;
+		void openLinkedStaff(nextParam);
+	}, [isLoading, user, isTenant, nextParam]);
 
 	// Countdown timer untuk rate limit
 	useEffect(() => {
