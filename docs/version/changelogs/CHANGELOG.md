@@ -9,6 +9,11 @@ SemVer per **unit kerja**. Detail lengkap: [release/](../release/) · Template: 
 
 _Tidak ada._
 
+## [4.86.2] - 2026-11-29
+
+### Fixed
+- Anti-spoofing tidak lagi memblokir referrer same-origin atau path berisi pola mirip alamat internal. Detail: [release/4.86.2.md](../release/4.86.2.md).
+
 ## [4.86.1] - 2026-11-29
 
 ### Fixed
