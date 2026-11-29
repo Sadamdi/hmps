@@ -643,8 +643,8 @@ async function runBackupIfNeeded() {
 cron.schedule('0 2 1 * *', runBackupIfNeeded);
 cron.schedule('30 3 * * *', runBackupIfNeeded);
 
-// Cermin database lokal ke cloud tiap 3 jam (hanya bila DB_SYNC_ENABLED=1).
-cron.schedule('0 */3 * * *', () => void runDbSyncJob());
+// Cermin database lokal ke cloud tiap jam (hanya bila DB_SYNC_ENABLED=1).
+cron.schedule('7 * * * *', () => void runDbSyncJob());
 
 // ==================== DAILY ORPHAN ASSET CLEANUP — DISABLED ====================
 // Dinonaktifkan: auto-cleanup bisa false-delete file yang masih valid di database.
