@@ -47,7 +47,7 @@ export default function ProtectedRoute({
 		return (
 			<div className="min-h-screen flex flex-col items-center justify-center">
 				<Loader2 className="h-12 w-12 animate-spin text-primary mb-4" />
-				<p className="text-lg">Loading...</p>
+				<p className="text-lg">Memuat...</p>
 			</div>
 		);
 	}

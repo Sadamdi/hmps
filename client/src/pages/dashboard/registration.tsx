@@ -450,7 +450,7 @@ export default function DashboardRegistration() {
 															<Copy className="h-4 w-4" />
 														</button>
 														{getStatusBadge(displayStatus)}
-														<span className="px-2 py-0.5 rounded-full text-xs font-medium bg-purple-100 text-purple-700 dark:bg-purple-900/40 dark:text-purple-300">
+														<span className="px-2 py-0.5 rounded-full text-xs font-medium bg-teal-100 text-teal-700 dark:bg-teal-900/40 dark:text-teal-300">
 															{code.type}
 														</span>
 													</div>
@@ -620,7 +620,7 @@ export default function DashboardRegistration() {
 			<Dialog open={!!editCommunity} onOpenChange={(open) => { if (!open) setEditCommunity(null); }}>
 				<DialogContent>
 					<DialogHeader>
-						<DialogTitle>Edit Komunitas</DialogTitle>
+						<DialogTitle>Ubah komunitas</DialogTitle>
 						<DialogDescription>Perbarui informasi komunitas {editCommunity?.name}</DialogDescription>
 					</DialogHeader>
 					<div className="space-y-4 py-2">
@@ -731,7 +731,7 @@ export default function DashboardRegistration() {
 			<Dialog open={!!editingCode} onOpenChange={(open) => { if (!open) setEditingCode(null); }}>
 				<DialogContent>
 					<DialogHeader>
-						<DialogTitle>Edit kode registrasi</DialogTitle>
+						<DialogTitle>Ubah kode registrasi</DialogTitle>
 						<DialogDescription>
 							Ubah kode (manual atau acak), tambah kuota pemakaian, perpanjang masa berlaku, atau catatan.
 						</DialogDescription>

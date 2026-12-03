@@ -77,6 +77,35 @@ interface NavbarSettings {
 	mobileNavBubbleEnabled?: boolean;
 }
 
+/** Navbar terakhir yang dilihat: dipakai sebagai tampilan awal agar menu tidak berganti saat data baru tiba. */
+const NAV_CACHE_PREFIX = 'hmps-nav-settings:';
+
+function readNavCache(key: string): NavbarSettings | undefined {
+	try {
+		const raw = localStorage.getItem(NAV_CACHE_PREFIX + key);
+		return raw ? (JSON.parse(raw) as NavbarSettings) : undefined;
+	} catch {
+		return undefined;
+	}
+}
+
+function writeNavCache(key: string, s: NavbarSettings) {
+	try {
+		const slim: NavbarSettings = {
+			navbarBrand: s.navbarBrand,
+			logoUrl: s.logoUrl,
+			siteName: s.siteName,
+			homeConfig: s.homeConfig,
+			aboutPageTrackRecord: s.aboutPageTrackRecord?.length ? [1] : [],
+			aboutPageLambang: s.aboutPageLambang?.length ? [1] : [],
+			mobileNavBubbleEnabled: s.mobileNavBubbleEnabled,
+		};
+		localStorage.setItem(NAV_CACHE_PREFIX + key, JSON.stringify(slim));
+	} catch {
+		/* penyimpanan penuh atau diblokir */
+	}
+}
+
 type NavItem = {
 	id: string;
 	label: string;
@@ -488,7 +517,11 @@ function NavbarView({
 		staleTime: 0,
 		refetchOnWindowFocus: true,
 		refetchOnMount: true,
+		placeholderData: () => readNavCache(tenantSlug || 'main'),
 	});
+	useEffect(() => {
+		if (settings) writeNavCache(tenantSlug || 'main', settings);
+	}, [settings, tenantSlug]);
 
 	const storeSettingsUrl = useApiUrl('/store/public/settings');
 	const { data: storeNavSettings } = useQuery<{

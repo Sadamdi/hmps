@@ -64,7 +64,7 @@ export default function ContentPerformance() {
 							</div>
 							<div className="bg-muted/30 rounded p-3">
 								<div className="flex items-center gap-2 mb-1">
-									<BookOpen className="h-4 w-4 text-purple-500" />
+									<BookOpen className="h-4 w-4 text-teal-500" />
 									<span className="text-xs text-muted-foreground">Library</span>
 								</div>
 								<p className="text-2xl font-bold">

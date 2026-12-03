@@ -295,7 +295,7 @@ export default function UsersPage() {
 				<div className="flex items-center justify-center h-64">
 					<div className="flex items-center space-x-2">
 						<Loader2 className="h-6 w-6 animate-spin" />
-						<span>Loading permissions...</span>
+						<span>Memuat izin...</span>
 					</div>
 				</div>
 			</DashboardLayout>
@@ -327,7 +327,7 @@ export default function UsersPage() {
 				description="Membuat user baru mengirim username, nama, email unik, password, dan role. Server menolak username duplikat dan membatasi edit/hapus berdasarkan hierarki role.">
 				<ul className="list-disc list-inside space-y-1.5 text-sm">
 					<li>
-						<strong>Langkah create</strong>: <strong>Add User</strong> → isi <strong>username</strong> (unik, tanpa spasi) → <strong>full name</strong> → <strong>email</strong> → <strong>password</strong> + konfirmasi → pilih <strong>role</strong> → simpan.
+						<strong>Langkah create</strong>: <strong>Tambah pengguna</strong> → isi <strong>username</strong> (unik, tanpa spasi) → <strong>full name</strong> → <strong>email</strong> → <strong>password</strong> + konfirmasi → pilih <strong>role</strong> → simpan.
 					</li>
 					<li>
 						<strong>Contoh valid</strong>: username <code className="text-xs bg-muted px-1 rounded">divisi_pr</code>; email <code className="text-xs bg-muted px-1 rounded">pr@organisasi.ac.id</code>; password kuat minimal 8 karakter dengan huruf+angka; role sesuai tugas (mis. operator konten).
@@ -385,8 +385,8 @@ export default function UsersPage() {
 			) : filteredUsers.length === 0 ? (
 				<Card>
 					<CardContent className="p-8 text-center">
-						<p className="text-muted-foreground mb-4">No users found.</p>
-						{canCreate && <Button onClick={handleAddUser}>Add User</Button>}
+						<p className="text-muted-foreground mb-4">Belum ada pengguna.</p>
+						{canCreate && <Button onClick={handleAddUser}>Tambah pengguna</Button>}
 					</CardContent>
 				</Card>
 			) : (

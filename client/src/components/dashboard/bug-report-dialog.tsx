@@ -379,7 +379,7 @@ export default function BugReportDialog({ open, onOpenChange }: BugReportDialogP
 								!previewFile.textContent && (
 								<div className="flex flex-col items-center gap-4 py-8 text-muted-foreground">
 									<FileText className="h-16 w-16" />
-									<p>Preview tidak tersedia untuk tipe file ini</p>
+									<p>Pratinjau tidak tersedia untuk tipe file ini</p>
 								</div>
 							)}
 
