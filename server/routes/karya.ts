@@ -683,6 +683,8 @@ const profileSchema = z.object({
 	/** README profil HTML (dari editor) atau Markdown (unggah .md) */
 	profileReadme: z.string().max(80000).optional(),
 	profileReadmeMarkdown: z.string().max(60000).optional(),
+	/** Username GitHub untuk sinkron otomatis README; '' mematikan */
+	profileReadmeSync: z.string().max(39).regex(/^[A-Za-z0-9-]*$/).optional(),
 });
 
 router.patch('/me/profile', requireEnabled, authenticateStudent, writeLimiter, async (req, res) => {
@@ -716,6 +718,9 @@ router.patch('/me/profile', requireEnabled, authenticateStudent, writeLimiter, a
 	if (d.profilePublic !== undefined) set.profilePublic = d.profilePublic;
 	if (d.profileReadmeMarkdown !== undefined) set.profileReadme = sanitizeCmsHtml(await markdownToHtml(d.profileReadmeMarkdown, { keepBadges: true }), 60000);
 	else if (d.profileReadme !== undefined) set.profileReadme = sanitizeCmsHtml(d.profileReadme, 60000);
+	if (d.profileReadmeSync !== undefined) set.profileReadmeSync = d.profileReadmeSync;
+	// Unggah .md = isi manual → sinkron GitHub dimatikan
+	if (d.profileReadmeMarkdown !== undefined) set.profileReadmeSync = '';
 	if (set.profileReadme) preAnalyzeEmbedsInHtml(String(set.profileReadme));
 	if (d.avatarUrl !== undefined) {
 		const url = cleanHttpsUrl(d.avatarUrl);
@@ -883,7 +888,8 @@ router.post('/me/profile/import-github', requireEnabled, authenticateStudent, re
 		if (!r.ok) return fail(res, 429, 'GitHub sedang membatasi akses. Coba lagi nanti.', 'REPO_RATE_LIMITED');
 		const g: any = await r.json();
 		const login = String(g.login || raw);
-		const readme = await fetchReadmeInsights(`https://github.com/${login}/${login}`, { keepBadges: true }).catch(() => null);
+		// Tombol impor selalu ambil versi terbaru (tanpa cache)
+		const readme = await fetchReadmeInsights(`https://github.com/${login}/${login}`, { keepBadges: true, maxAgeMs: 0 }).catch(() => null);
 		const blog = cleanHttpsUrl(/^https?:\/\//.test(String(g.blog || '')) ? String(g.blog).replace(/^http:/, 'https:') : g.blog ? `https://${g.blog}` : '');
 		ok(res, {
 			username: String(g.login || raw),
@@ -1737,7 +1743,7 @@ router.get('/me/profile/preview', requireEnabled, authenticateStudent, async (re
 	const me = await getStudent(req);
 	const rows = await KaryaProject.find({ studentId: me._id, ...PUBLIC_PROJECT_BASE }).sort({ featured: -1, publishedAt: -1 }).lean();
 	res.set('X-Robots-Tag', 'noindex');
-	ok(res, { student: publicStudent(me), projects: await toCards(rows), preview: true, visible: profileVisible(me) });
+	ok(res, { student: { ...publicStudent(me), profileReadme: await syncedReadme(me) }, projects: await toCards(rows), preview: true, visible: profileVisible(me) });
 });
 
 function publicStudent(s: any): KaryaStudentPublic {
@@ -1754,6 +1760,24 @@ function publicStudent(s: any): KaryaStudentPublic {
 		profileVisible: profileVisible(s),
 		profileReadme: s.profileReadme || '',
 	};
+}
+
+/**
+ * README profil yang disinkronkan dari GitHub (repo <user>/<user>): diambil ulang maks tiap 10 menit,
+ * salinan di DB ikut diperbarui. Gagal/kosong → pakai salinan tersimpan.
+ */
+async function syncedReadme(s: any): Promise<string> {
+	const stored = String(s.profileReadme || '');
+	const login = String(s.profileReadmeSync || '');
+	if (!/^[A-Za-z0-9-]{1,39}$/.test(login)) return stored;
+	const r = await fetchReadmeInsights(`https://github.com/${login}/${login}`, { keepBadges: true, maxAgeMs: 10 * 60_000 }).catch(() => null);
+	if (!r?.descriptionHtml) return stored;
+	const html = sanitizeCmsHtml(r.descriptionHtml, 60000);
+	if (html && html !== stored) {
+		KaryaStudent.updateOne({ _id: s._id }, { $set: { profileReadme: html } }).catch(() => {});
+		preAnalyzeEmbedsInHtml(html);
+	}
+	return html || stored;
 }
 
 /** Profil boleh dilihat publik: aktif, tidak disuspend, email terverifikasi, profil diset publik. Tidak perlu punya karya. */
@@ -1837,7 +1861,7 @@ router.get('/public/students/:username', requireEnabled, publicLimiter, async (r
 		.lean();
 	const link: any = await KaryaShortlink.findOne({ studentId: s._id, status: 'active' }).sort({ createdAt: 1 }).lean();
 	ok(res, {
-		student: { ...publicStudent(s), shortlink: link ? `/go/${link.slug}` : undefined },
+		student: { ...publicStudent(s), profileReadme: await syncedReadme(s), shortlink: link ? `/go/${link.slug}` : undefined },
 		projects: (await toCards(rows)).map((c, i) => ({ ...c, asContributor: String(rows[i].studentId) !== String(s._id) })),
 		redirectTo: found.redirectTo,
 		indexable: rows.length > 0 || profileFilled(s),
