@@ -7,7 +7,7 @@ import {
 import { ChevronDown, Lightbulb } from 'lucide-react';
 import { useEffect, useState } from 'react';
 
-type HintVariant = 'blue' | 'amber' | 'green' | 'purple' | 'rose' | 'default';
+type HintVariant = 'blue' | 'amber' | 'green' | 'teal' | 'rose' | 'default';
 
 const STORAGE_PREFIX = 'dashboard-hint:';
 
@@ -65,14 +65,14 @@ const variantStyles: Record<
 			'text-green-700 dark:text-green-400 border-green-300 dark:border-green-800',
 		triggerHover: 'hover:bg-green-100/70 dark:hover:bg-green-900/40',
 	},
-	purple: {
-		border: 'border-purple-200 dark:border-purple-900',
-		bg: 'bg-purple-50/50 dark:bg-purple-950/30',
-		icon: 'text-purple-600 dark:text-purple-400',
-		title: 'text-purple-800 dark:text-purple-300',
+	teal: {
+		border: 'border-teal-200 dark:border-teal-900',
+		bg: 'bg-teal-50/50 dark:bg-teal-950/30',
+		icon: 'text-teal-600 dark:text-teal-400',
+		title: 'text-teal-800 dark:text-teal-300',
 		trigger:
-			'text-purple-700 dark:text-purple-400 border-purple-300 dark:border-purple-800',
-		triggerHover: 'hover:bg-purple-100/70 dark:hover:bg-purple-900/40',
+			'text-teal-700 dark:text-teal-400 border-teal-300 dark:border-teal-800',
+		triggerHover: 'hover:bg-teal-100/70 dark:hover:bg-teal-900/40',
 	},
 	rose: {
 		border: 'border-rose-200 dark:border-rose-900',

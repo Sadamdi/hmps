@@ -166,7 +166,7 @@ export default function PerformanceMonitor() {
                 Improvement
                 <span className="text-red-600 ml-2">●</span> Poor
               </div>
-              <div>Refresh page to update metrics</div>
+              <div>Muat ulang halaman untuk memperbarui metrik</div>
             </div>
           </div>
         </div>

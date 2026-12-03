@@ -71,7 +71,7 @@ const NOTIF_TYPE_META: Record<
 	},
 	feedback_reply: {
 		label: 'Feedback',
-		color: 'text-purple-600 bg-purple-100 dark:bg-purple-950',
+		color: 'text-teal-600 bg-teal-100 dark:bg-teal-950',
 		Icon: MessageSquareReply,
 	},
 	sharing_invite: {
@@ -314,13 +314,13 @@ export default function Header({ title, onMobileMenuToggle }: HeaderProps) {
 			case 'sharing':
 				return 'text-teal-300 bg-teal-500/15';
 			case 'organization':
-				return 'text-violet-300 bg-violet-500/15';
+				return 'text-sky-300 bg-sky-500/15';
 			case 'content':
 				return 'text-amber-300 bg-amber-500/15';
 			case 'settings':
 				return 'text-slate-300 bg-slate-500/15';
 			case 'user':
-				return 'text-indigo-300 bg-indigo-500/15';
+				return 'text-cyan-300 bg-cyan-500/15';
 			default:
 				return 'text-slate-300 bg-slate-500/15';
 		}

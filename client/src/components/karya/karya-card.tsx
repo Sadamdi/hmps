@@ -71,7 +71,7 @@ export function KaryaCard({ item, className }: { item: Card; className?: string 
 						</Badge>
 					))}
 					{item.asContributor ? (
-						<Badge className="bg-violet-500 text-white hover:bg-violet-500">Kontributor</Badge>
+						<Badge className="bg-sky-500 text-white hover:bg-sky-500">Kontributor</Badge>
 					) : null}
 					{item.featured ? (
 						<Badge className="bg-amber-400 text-slate-900 hover:bg-amber-400">

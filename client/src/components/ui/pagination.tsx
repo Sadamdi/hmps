@@ -74,7 +74,7 @@ export function Pagination({
 					isAnimating ? 'opacity-50' : ''
 				}`}>
 				<ChevronLeft className="h-4 w-4 sm:mr-1" />
-				<span className="sr-only sm:not-sr-only">Previous</span>
+				<span className="sr-only sm:not-sr-only">Sebelumnya</span>
 			</Button>
 
 			<div className="flex flex-wrap items-center justify-center gap-1">
@@ -117,7 +117,7 @@ export function Pagination({
 				className={`pagination-button flex items-center ${
 					isAnimating ? 'opacity-50' : ''
 				}`}>
-				<span className="sr-only sm:not-sr-only">Next</span>
+				<span className="sr-only sm:not-sr-only">Berikutnya</span>
 				<ChevronRight className="h-4 w-4 sm:ml-1" />
 			</Button>
 		</div>

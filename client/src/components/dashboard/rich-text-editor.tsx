@@ -632,15 +632,15 @@ export default function RichTextEditor({
 									});
 								}
 							}}
-							className="px-2 py-1 bg-green-500 text-white text-xs rounded hover:bg-green-600">
-							🔧 Fix Dialogs
+							className="px-2 py-1 border border-border bg-background text-foreground text-xs rounded hover:bg-muted">
+							Perbaiki dialog
 						</button>
 					</div>
-					<strong>💡 Shortcuts:</strong>
+					<strong>Pintasan:</strong>
 					<span className="ml-2">
-						<kbd>Ctrl+B</kbd> Bold •<kbd>Ctrl+I</kbd> Italic •<kbd>Ctrl+U</kbd>{' '}
-						Underline •<kbd>-</kbd>+<kbd>Space</kbd> Bullet List •<kbd>1.</kbd>+
-						<kbd>Space</kbd> Numbered List
+						<kbd>Ctrl+B</kbd> Tebal •<kbd>Ctrl+I</kbd> Miring •<kbd>Ctrl+U</kbd>{" "}
+						Garis bawah •<kbd>-</kbd>+<kbd>Spasi</kbd> Daftar poin •<kbd>1.</kbd>+
+						<kbd>Spasi</kbd> Daftar nomor
 					</span>
 				</div>
 			)}
