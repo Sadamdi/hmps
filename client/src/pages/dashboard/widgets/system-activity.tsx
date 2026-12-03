@@ -215,7 +215,7 @@ export default function SystemActivity() {
 							<div>
 								<div className="flex items-center justify-between mb-2">
 									<div className="flex items-center gap-1.5 text-xs font-medium">
-										<FolderTree className="h-3 w-3 text-violet-500" />
+										<FolderTree className="h-3 w-3 text-sky-500" />
 										<span>Storage Activity</span>
 									</div>
 									<div className="text-xs">

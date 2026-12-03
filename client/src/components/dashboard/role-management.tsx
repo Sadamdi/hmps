@@ -670,7 +670,7 @@ export default function RoleManagement({ userRole }: RoleManagementProps) {
 			<div className="flex items-center justify-center p-8">
 				<div className="text-center">
 					<div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600 mx-auto"></div>
-					<p className="mt-2 text-muted-foreground">Loading roles...</p>
+					<p className="mt-2 text-muted-foreground">Memuat role...</p>
 				</div>
 			</div>
 		);
@@ -883,8 +883,8 @@ export default function RoleManagement({ userRole }: RoleManagementProps) {
 				onOpenChange={setIsEditDialogOpen}>
 				<DialogContent className="max-w-2xl max-h-[80vh] overflow-y-auto">
 					<DialogHeader>
-						<DialogTitle>Edit Role</DialogTitle>
-						<DialogDescription>Edit role dan permissions</DialogDescription>
+						<DialogTitle>Ubah role</DialogTitle>
+						<DialogDescription>Ubah role dan izinnya</DialogDescription>
 					</DialogHeader>
 					{editingRole && (
 						<div className="space-y-4">
@@ -962,7 +962,7 @@ export default function RoleManagement({ userRole }: RoleManagementProps) {
 							onClick={() => setIsEditDialogOpen(false)}>
 							Batal
 						</Button>
-						<Button onClick={handleUpdateRole}>Update Role</Button>
+						<Button onClick={handleUpdateRole}>Simpan role</Button>
 					</DialogFooter>
 				</DialogContent>
 			</Dialog>

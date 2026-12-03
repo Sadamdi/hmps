@@ -388,7 +388,7 @@ export default function OrganizationEditor({
 						<Button
 							variant="outline"
 							onClick={() => setCropModalOpen(false)}>
-							Cancel
+							Batal
 						</Button>
 						<Button onClick={handleCropDone}>Crop</Button>
 					</div>
@@ -652,7 +652,7 @@ export default function OrganizationEditor({
 						<Button
 							variant="outline"
 							onClick={onClose}>
-							Cancel
+							Batal
 						</Button>
 						<Button
 							onClick={handleSave}

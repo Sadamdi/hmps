@@ -90,7 +90,7 @@ export default function OrganizationStructure() {
 	const structure = organizeMembers();
 
 	if (isLoading) {
-		return <div>Loading...</div>;
+		return <div>Memuat...</div>;
 	}
 
 	const sortedDivisions = [

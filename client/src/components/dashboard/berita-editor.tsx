@@ -489,7 +489,7 @@ export default function BeritaEditor({
 				'/api/upload/content-image',
 				formData
 			);
-			const data = await response.json(); // 🔥 PERBAIKAN: Parse JSON response
+			const data = await response.json(); 
 
 			return data;
 		},
@@ -822,7 +822,7 @@ export default function BeritaEditor({
 			});
 		} else {
 			toast({
-				title: 'No image found',
+				title: 'Gambar tidak ditemukan',
 				description: 'Place cursor on a line with an image to move it',
 				variant: 'destructive',
 			});
@@ -1065,7 +1065,7 @@ export default function BeritaEditor({
 								variant="outline"
 								onClick={addTag}
 								disabled={!newTag.trim()}>
-								Add
+								Tambah
 							</Button>
 						</div>
 
@@ -1250,8 +1250,8 @@ export default function BeritaEditor({
 					value={activeTab}
 					onValueChange={setActiveTab}>
 					<TabsList>
-						<TabsTrigger value="edit">Edit</TabsTrigger>
-						<TabsTrigger value="preview">Preview</TabsTrigger>
+						<TabsTrigger value="edit">Tulis</TabsTrigger>
+						<TabsTrigger value="preview">Pratinjau</TabsTrigger>
 					</TabsList>
 					<TabsContent
 						value="edit"
@@ -1284,8 +1284,7 @@ export default function BeritaEditor({
 								/>
 
 								<div className="text-xs text-gray-500 ml-4">
-									💡 Use TinyMCE toolbar above for formatting. This Image button
-									inserts at cursor position.
+									Format teks lewat toolbar di atas. Tombol gambar ini menyisipkan gambar di posisi kursor.
 								</div>
 							</div>
 						</div>
@@ -1606,7 +1605,7 @@ export default function BeritaEditor({
 			<Button
 				variant="outline"
 				onClick={onCancel}>
-				Cancel
+				Batal
 			</Button>
 			<Button
 				onClick={handleSave}

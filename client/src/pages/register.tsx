@@ -1224,7 +1224,7 @@ export default function RegisterPage() {
 										) : (
 											<Upload className="h-3.5 w-3.5 mr-1" />
 										)}
-										Upload Logo
+										Unggah logo
 									</Button>
 								)}
 							</div>

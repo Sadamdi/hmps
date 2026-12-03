@@ -9,6 +9,11 @@ SemVer per **unit kerja**. Detail lengkap: [release/](../release/) · Template: 
 
 _Tidak ada._
 
+## [4.88.0] - 2026-12-03
+
+### Changed
+- Hero beranda tampil lebih cepat, navbar tidak berganti saat dibuka, aksen biru-cyan seragam, label dashboard berbahasa Indonesia, Settings dan Prodi dipecah. Detail: [release/4.88.0.md](../release/4.88.0.md).
+
 ## [4.87.0] - 2026-11-29
 
 ### Changed
