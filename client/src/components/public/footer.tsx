@@ -888,7 +888,7 @@ export default function Footer() {
 				<div className="fixed inset-0 z-[60] flex items-center justify-center p-4">
 					<div className="absolute inset-0 bg-black/60 backdrop-blur-sm" onClick={() => setEditingCard(null)} />
 					<div className="relative bg-background dark:bg-[#0c1a3a] border border-border rounded-xl shadow-2xl w-full max-w-md p-6 space-y-4">
-						<h3 className="text-lg font-semibold">Edit Feedback</h3>
+						<h3 className="text-lg font-semibold">Ubah masukan</h3>
 						<textarea value={editBody} onChange={(e) => setEditBody(e.target.value)} rows={4} className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary/50 resize-none" />
 						<div className="flex gap-2">
 							<button type="button" onClick={() => setEditingCard(null)} className="flex-1 py-2 rounded-lg border border-border text-sm font-medium hover:bg-muted/50">Batal</button>

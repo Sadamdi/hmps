@@ -312,7 +312,7 @@ function LogoKomunitasSection({ settings, canEdit }: { settings: Settings | unde
 		<Card>
 			<CardHeader>
 				<CardTitle className="flex items-center gap-2"><ImageIcon className="h-5 w-5" /> Logo Komunitas</CardTitle>
-				<CardDescription>Upload atau ganti logo komunitas kamu. Logo akan ditampilkan di navbar dan halaman publik.</CardDescription>
+				<CardDescription>Unggah atau ganti logo komunitas kamu. Logo akan ditampilkan di navbar dan halaman publik.</CardDescription>
 			</CardHeader>
 			<CardContent className="space-y-4">
 				{currentLogo ? (
@@ -950,7 +950,7 @@ export default function DashboardProfil() {
 						<TabsContent value="logo" className="space-y-4 mt-4">
 							<DashboardHintCard
 								title="Panduan tab: Logo Komunitas"
-								variant="purple"
+								variant="teal"
 								storageKey="dashboard-profil-tab-logo"
 								description="Logo khusus komunitas (tenant) untuk navbar dan halaman publik. Terpisah dari logo utama kampus; unggah file gambar melalui API pengaturan.">
 								<ul className="list-disc list-inside space-y-1.5 text-sm">
