@@ -142,7 +142,7 @@ export function ContentEnhanceButton({
 			>
 				<DialogContent className="max-h-[85vh] max-w-2xl overflow-y-auto">
 					<DialogHeader>
-						<DialogTitle>Preview Enhance AI</DialogTitle>
+						<DialogTitle>Pratinjau perbaikan AI</DialogTitle>
 						<DialogDescription>
 							Setujui atau tolak perubahan per field sebelum diterapkan ke form.
 							{meta ? ` (${meta.provider} / ${meta.model})` : ''}
