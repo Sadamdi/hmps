@@ -271,6 +271,9 @@ const SOCIAL_FIELDS: { key: string; label: string; placeholder: string }[] = [
 	{ key: 'cv', label: 'CV (link Drive/PDF)', placeholder: 'https://drive.google.com/…' },
 ];
 
+/** HTML punya isi teks/gambar (bukan cuma tag kosong) */
+const hasText = (html: string) => !!html && (!!html.replace(/<[^>]+>/g, '').replace(/&nbsp;/g, ' ').trim() || /<img[\s>]/i.test(html));
+
 function ProfileTab({ student }: { student: KaryaStudentAccount }) {
 	const { toast } = useToast();
 	const fileRef = useRef<HTMLInputElement>(null);
@@ -285,14 +288,18 @@ function ProfileTab({ student }: { student: KaryaStudentAccount }) {
 		profilePublic: student.profilePublic,
 		social: { ...(student.social as Record<string, string>) },
 		profileReadme: student.profileReadme || '',
+		/** Username GitHub sumber README yang disinkron otomatis ('' = mati) */
+		profileReadmeSync: student.profileReadmeSync || '',
 	});
+	/** README hasil impor GitHub yang menunggu konfirmasi karena README profil sudah berisi */
+	const [ghReadme, setGhReadme] = useState<{ html: string; login: string } | null>(null);
 	const mdRef = useRef<HTMLInputElement>(null);
 	/** Unggah README.md → dikonversi server ke HTML tersanitasi, lalu bisa diedit lagi di editor. */
 	const [readmeFile, setReadmeFile] = useState<File | null>(null);
 	/** README profil sudah berisi → konfirmasi dulu sebelum unggahan .md menimpanya */
 	const pickReadme = (f: File | undefined) => {
 		if (!f) return;
-		if (form.profileReadme && form.profileReadme.replace(/<[^>]+>/g, '').trim()) setReadmeFile(f);
+		if (hasText(form.profileReadme)) setReadmeFile(f);
 		else uploadReadme(f);
 	};
 	const uploadReadme = async (f: File | undefined) => {
@@ -301,7 +308,7 @@ function ProfileTab({ student }: { student: KaryaStudentAccount }) {
 		try {
 			const md = await f.text();
 			const r = await karyaApi<{ student: KaryaStudentAccount }>('PATCH', '/me/profile', { profileReadmeMarkdown: md });
-			setForm((x) => ({ ...x, profileReadme: r.student.profileReadme || '' }));
+			setForm((x) => ({ ...x, profileReadme: r.student.profileReadme || '', profileReadmeSync: '' }));
 			refreshStudent();
 			toast({ title: 'README profil diunggah', description: 'Silakan edit lalu Simpan profil bila perlu.' });
 		} catch (e) {
@@ -341,9 +348,11 @@ function ProfileTab({ student }: { student: KaryaStudentAccount }) {
 				name: f.name || g.name,
 				bio: f.bio || g.bio,
 				headline: f.headline || (g.bio ? g.bio.split(/[.\n]/)[0].slice(0, 120) : ''),
-				profileReadme: f.profileReadme || g.profileReadmeHtml || '',
+				// README kosong → langsung isi + sinkron otomatis; sudah berisi → tanya dulu (dialog timpa)
+				...(!hasText(f.profileReadme) && g.profileReadmeHtml ? { profileReadme: g.profileReadmeHtml, profileReadmeSync: g.username } : {}),
 				social: { ...f.social, github: g.githubUrl, ...(g.website && !f.social.website ? { website: g.website } : {}) },
 			}));
+			if (g.profileReadmeHtml && hasText(form.profileReadme)) setGhReadme({ html: g.profileReadmeHtml, login: g.username });
 			if (g.avatarUrl && !student.avatarUrl) {
 				await karyaApi('PATCH', '/me/profile', { avatarUrl: g.avatarUrl });
 				refreshStudent();
@@ -453,8 +462,37 @@ function ProfileTab({ student }: { student: KaryaStudentAccount }) {
 							</Button>
 						</div>
 						<p className="text-xs text-muted-foreground">Tampil di profil publik di bawah bio, seperti README di github.com/username. "Impor dari GitHub" mengambil isi dari repo <code>username/username</code> bila tersedia. Gambar &amp; statistik (mis. github-readme-stats) dari domain https apa pun ikut tampil.</p>
+						<div className="flex items-start gap-3 rounded-md bg-muted/50 p-2.5">
+							<Switch
+								id="readme-sync"
+								checked={!!form.profileReadmeSync}
+								disabled={!form.profileReadmeSync && !ghUser.trim()}
+								onCheckedChange={(on) => setForm((x) => ({ ...x, profileReadmeSync: on ? ghUser.trim().replace(/[^A-Za-z0-9-]/g, '') : '' }))}
+							/>
+							<label htmlFor="readme-sync" className="text-xs leading-relaxed">
+								<span className="font-semibold">Sinkron otomatis dari GitHub</span>
+								{form.profileReadmeSync ? <> (repo <code>{form.profileReadmeSync}/{form.profileReadmeSync}</code>)</> : null}
+								<span className="block text-muted-foreground">
+									{form.profileReadmeSync
+										? 'Aktif: perubahan README di GitHub ikut tampil di profil publik (paling lambat ±10 menit). Editan manual di bawah akan tertimpa. Tekan "Simpan profil" setelah mengubah.'
+										: 'Mati: profil memakai isi editor di bawah. Isi username GitHub di atas untuk mengaktifkan.'}
+								</span>
+							</label>
+						</div>
 						<RichTextEditor value={form.profileReadme} onChange={(v) => setForm((x) => ({ ...x, profileReadme: v }))} height={420} placeholder="Tentang aku, tech stack, statistik GitHub…" uploadEndpoint="/api/karya/me/content-image" />
 						</div>
+						<AlertDialog open={!!ghReadme} onOpenChange={(o) => { if (!o) setGhReadme(null); }}>
+							<AlertDialogContent>
+								<AlertDialogHeader>
+									<AlertDialogTitle>Timpa README dengan versi GitHub?</AlertDialogTitle>
+									<AlertDialogDescription>README profil Anda sudah berisi. Versi terbaru dari repo {ghReadme?.login}/{ghReadme?.login} akan menggantikan seluruh isinya, dan sinkron otomatis diaktifkan. Data lain dari GitHub tetap sudah dimasukkan.</AlertDialogDescription>
+								</AlertDialogHeader>
+								<AlertDialogFooter>
+									<AlertDialogCancel>Biarkan isi sekarang</AlertDialogCancel>
+									<AlertDialogAction onClick={() => { const g = ghReadme; setGhReadme(null); if (g) { setForm((x) => ({ ...x, profileReadme: g.html, profileReadmeSync: g.login })); toast({ title: 'README diganti versi GitHub', description: 'Tekan "Simpan profil" untuk menyimpan.' }); } }}>Timpa dengan GitHub</AlertDialogAction>
+								</AlertDialogFooter>
+							</AlertDialogContent>
+						</AlertDialog>
 						<AlertDialog open={!!readmeFile} onOpenChange={(o) => { if (!o) { setReadmeFile(null); if (mdRef.current) mdRef.current.value = ''; } }}>
 							<AlertDialogContent>
 								<AlertDialogHeader>
