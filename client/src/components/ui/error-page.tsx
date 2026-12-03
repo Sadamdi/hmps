@@ -285,9 +285,9 @@ export function ErrorPage({ error, onRetry }: ErrorPageProps) {
 
 					{/* Help Text dengan styling yang lebih menarik */}
 					{error.help && (
-						<div className="bg-gradient-to-r from-blue-50 to-blue-100 border-2 border-blue-300 rounded-xl p-4 shadow-lg">
-							<p className="text-blue-800 text-sm font-medium">
-								💡 {error.help}
+						<div className="bg-primary/5 border border-primary/20 rounded-lg p-4">
+							<p className="text-foreground text-sm">
+								{error.help}
 							</p>
 						</div>
 					)}

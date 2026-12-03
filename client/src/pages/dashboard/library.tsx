@@ -292,7 +292,7 @@ export default function DashboardLibrary() {
 				<div className="flex items-center justify-center h-64">
 					<div className="flex items-center space-x-2">
 						<Loader2 className="h-6 w-6 animate-spin" />
-						<span>Loading permissions...</span>
+						<span>Memuat izin...</span>
 					</div>
 				</div>
 			</DashboardLayout>
@@ -314,7 +314,7 @@ export default function DashboardLibrary() {
 				{!requestOnly && hasSpecificPermission('library.create') && (
 					<Button onClick={handleNewItem}>
 						<Plus className="h-4 w-4 mr-2" />
-						Upload Media
+						Unggah media
 					</Button>
 				)}
 			</div>
@@ -329,7 +329,7 @@ export default function DashboardLibrary() {
 						<strong>Google Drive</strong>: tempel link <strong>file</strong> tunggal (foto atau video), atau tambah beberapa baris untuk banyak file, atau tempel link <strong>folder</strong> — sistem mengambil foto/video di dalamnya. Jika Anda menempel folder, mode <strong>folder embed</strong> bisa menampilkan folder sebagai pratinjau di situs. Set berbagi ke <strong>Siapa pun yang punya link</strong>.
 					</li>
 					<li>
-						<strong>Langkah create</strong>: <strong>Upload Media</strong> → judul → (opsional) deskripsi &amp; editor lengkap → tautan Drive → simpan (terbit atau draf).
+						<strong>Langkah create</strong>: <strong>Unggah media</strong> → judul → (opsional) deskripsi &amp; editor lengkap → tautan Drive → simpan (terbit atau draf).
 					</li>
 					<li>
 						<strong>Contoh valid</strong>: Judul <code className="text-xs bg-muted px-1 rounded">Dokumentasi Wisuda 2026</code>; deskripsi singkat satu kalimat; deskripsi lengkap paragraf; link Google Drive berbagi <strong>Anyone with the link / siapa pun yang punya link</strong> (bukan private).
@@ -440,11 +440,11 @@ export default function DashboardLibrary() {
 						<Card>
 							<CardContent className="p-8 text-center">
 								<p className="text-gray-500 mb-4">
-									No media items found.
+									Belum ada media.
 								</p>
 								{hasSpecificPermission('library.create') && (
 									<Button onClick={handleNewItem}>
-										Upload Media
+										Unggah media
 									</Button>
 								)}
 							</CardContent>

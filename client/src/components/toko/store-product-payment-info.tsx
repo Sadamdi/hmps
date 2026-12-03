@@ -22,9 +22,9 @@ export function StoreProductPaymentInfo({
 	const showPo = !!product.isPreOrder;
 	if (!showPo && !info.channels.length) return null;
 	return (
-		<div className="mt-4 rounded-lg border border-violet-500/30 bg-violet-500/5 p-3 space-y-1.5 text-sm">
+		<div className="mt-4 rounded-lg border border-sky-500/30 bg-sky-500/5 p-3 space-y-1.5 text-sm">
 			{showPo && (
-				<p className="flex items-start gap-1.5 font-medium text-violet-700 dark:text-violet-300">
+				<p className="flex items-start gap-1.5 font-medium text-sky-700 dark:text-sky-300">
 					<PackageCheck className="h-4 w-4 mt-0.5 shrink-0" />
 					<span>
 						Pre-order
