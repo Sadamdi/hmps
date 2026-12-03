@@ -2017,7 +2017,7 @@ export default function FeedbackPage() {
 									<CardContent className="py-12 text-center text-muted-foreground">
 										{(sysData?.total ?? 0) > 0
 											? 'Tidak ada hasil untuk filter saat ini. Reset filter untuk melihat semua.'
-											: 'Belum ada bug otomatis tercatat. 🎉'}
+											: 'Belum ada bug otomatis tercatat.'}
 									</CardContent>
 								</Card>
 							) : (
@@ -2072,9 +2072,9 @@ export default function FeedbackPage() {
 												{isExpanded && (
 													<CardContent className="space-y-4 pt-0">
 														{/* Analisis AI */}
-														<div className="rounded-md border border-violet-200 dark:border-violet-900 bg-violet-50/60 dark:bg-violet-950/20 p-3 space-y-2">
+														<div className="rounded-md border border-sky-200 dark:border-sky-900 bg-sky-50/60 dark:bg-sky-950/20 p-3 space-y-2">
 															<div className="flex items-center justify-between gap-2">
-																<Label className="text-xs font-semibold text-violet-700 dark:text-violet-300 flex items-center gap-1">
+																<Label className="text-xs font-semibold text-sky-700 dark:text-sky-300 flex items-center gap-1">
 																	<Sparkles className="h-3.5 w-3.5" /> Analisis AI
 																</Label>
 																<Button
@@ -2243,7 +2243,7 @@ export default function FeedbackPage() {
 												</tr>
 												<tr>
 													<td className="py-2.5 pr-4 font-medium whitespace-nowrap">Dropdown</td>
-													<td className="py-2.5 pr-4 text-muted-foreground">Select satu pilihan</td>
+													<td className="py-2.5 pr-4 text-muted-foreground">Pilihan tunggal</td>
 													<td className="py-2.5 text-muted-foreground">Isi tiap opsi di baris sendiri di pengaturan (tombol tambah opsi).</td>
 												</tr>
 												<tr>
