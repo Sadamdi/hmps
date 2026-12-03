@@ -25,7 +25,7 @@ const THREAT_COLORS = {
 	high: { bg: 'bg-red-100 text-red-700', icon: ShieldAlert, color: '#ef4444' },
 };
 
-const TYPE_COLORS = ['#3b82f6', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6', '#ec4899', '#6366f1'];
+const TYPE_COLORS = ['#3b82f6', '#10b981', '#f59e0b', '#ef4444', '#06b6d4', '#ec4899', '#0ea5e9'];
 
 export default function SecurityMonitor() {
 	const { days } = useOverviewRange();
@@ -120,7 +120,7 @@ export default function SecurityMonitor() {
 								<div className="h-[56px] w-full">
 								<ResponsiveContainer width="100%" height="100%">
 									<BarChart data={timeline}>
-										<Bar dataKey="count" fill="#6366f1" radius={2} />
+										<Bar dataKey="count" fill="#0ea5e9" radius={2} />
 										<Tooltip />
 										<XAxis dataKey="hour" hide />
 										<YAxis hide />

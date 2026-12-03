@@ -373,7 +373,7 @@ function DivisionEditor({
 		<div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
 			<div className="bg-background border border-border rounded-lg p-6 w-full max-w-2xl max-h-[90vh] overflow-y-auto">
 				<div className="flex justify-between items-center mb-6">
-					<h2 className="text-xl font-semibold">Edit Division</h2>
+					<h2 className="text-xl font-semibold">Ubah divisi</h2>
 					<Button variant="ghost" size="sm" onClick={onClose}>
 						<X className="h-4 w-4" />
 					</Button>
@@ -451,9 +451,9 @@ function DivisionEditor({
 					</div>
 					<div className="flex justify-end gap-2 pt-4">
 						<Button type="button" variant="outline" onClick={onClose}>
-							Cancel
+							Batal
 						</Button>
-						<Button type="submit">Save Changes</Button>
+						<Button type="submit">Simpan perubahan</Button>
 					</div>
 				</form>
 			</div>

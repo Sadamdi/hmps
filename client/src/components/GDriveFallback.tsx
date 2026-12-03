@@ -19,7 +19,7 @@ export function GDriveFallback({
 		switch (type) {
 			case 'banner':
 				return (
-					<div className={`bg-gradient-to-r from-blue-500 to-purple-600 ${className}`}>
+					<div className={`bg-gradient-to-r from-blue-600 to-cyan-500 ${className}`}>
 						<div className="flex items-center justify-center h-full">
 							<div className="text-center text-white">
 								<div className="text-4xl mb-2">🏢</div>
@@ -83,7 +83,7 @@ export function GDriveLoading({
 		switch (type) {
 			case 'banner':
 				return (
-					<div className={`bg-gradient-to-r from-blue-200 to-purple-200 animate-pulse ${className}`}>
+					<div className={`bg-gradient-to-r from-sky-100 to-cyan-100 animate-pulse ${className}`}>
 						<div className="flex items-center justify-center h-full">
 							<div className="text-center text-blue-600">
 								<div className="text-2xl mb-2">⏳</div>
@@ -111,7 +111,7 @@ export function GDriveLoading({
 						<div className="flex items-center justify-center h-full">
 							<div className="text-center text-gray-500">
 								<div className="text-xl mb-1">⏳</div>
-								<div className="text-xs">Loading...</div>
+								<div className="text-xs">Memuat...</div>
 							</div>
 						</div>
 					</div>
