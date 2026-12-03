@@ -409,7 +409,7 @@ export function UserManagement({
 							</div>
 						</div>
 						<div className="space-y-2">
-							<Label htmlFor="confirmPassword">Confirm Password</Label>
+							<Label htmlFor="confirmPassword">Konfirmasi password</Label>
 							<div className="relative">
 								<Input
 									id="confirmPassword"

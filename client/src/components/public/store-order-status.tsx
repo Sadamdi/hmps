@@ -30,10 +30,10 @@ const STATUS_MAP: Record<StatusKey, StatusMeta> = {
 	},
 	preorder: {
 		label: 'Pre-order diproses',
-		bg: 'bg-violet-500/15',
-		text: 'text-violet-600 dark:text-violet-400',
-		border: 'border-violet-500/30',
-		dot: 'bg-violet-500',
+		bg: 'bg-sky-500/15',
+		text: 'text-sky-600 dark:text-sky-400',
+		border: 'border-sky-500/30',
+		dot: 'bg-sky-500',
 		pulse: true,
 	},
 	shipped: {

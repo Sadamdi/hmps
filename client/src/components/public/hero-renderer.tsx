@@ -632,7 +632,7 @@ export function HeroMobileSlideshow({
 								<div className="text-xs text-white/80">Berita</div>
 							</div>
 							<div className="text-center p-3 bg-slate-950/35 backdrop-blur-sm rounded-lg shadow-lg border border-blue-300/30">
-								<div className="text-xl font-bold text-indigo-200 mb-1">
+								<div className="text-xl font-bold text-sky-200 mb-1">
 									{stats.libraryItems ?? 0}+
 								</div>
 								<div className="text-xs text-white/80">Media</div>

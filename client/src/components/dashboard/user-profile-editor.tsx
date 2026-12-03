@@ -313,7 +313,7 @@ export function UserProfileEditor({ user, onUpdate }: UserProfileEditorProps) {
 						<User className="h-5 w-5" />
 						Profile Information
 					</CardTitle>
-					<CardDescription>Update your account information</CardDescription>
+					<CardDescription>Ubah informasi akun Anda</CardDescription>
 				</CardHeader>
 				<CardContent className="space-y-4">
 					<div className="space-y-2">
@@ -711,7 +711,7 @@ export function PermissionOverridesSection({
 			<Card>
 				<CardContent className="p-6 flex items-center justify-center">
 					<Loader2 className="h-5 w-5 animate-spin mr-2" />
-					<span>Loading permission overrides...</span>
+					<span>Memuat izin khusus...</span>
 				</CardContent>
 			</Card>
 		);

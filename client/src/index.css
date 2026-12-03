@@ -749,7 +749,7 @@ html:has(.dash-content)::view-transition-new(root) { animation: none; }
 		--muted: 210 20% 96%; /* #f3f4f6 very light gray */
 		--muted-foreground: 215 25% 45%; /* slate-500 */
 
-		--accent: 239 84% 67%; /* indigo-500 #6366f1 */
+		--accent: 192 82% 31%; /* cyan-700 #0e7490 */
 		--accent-foreground: 0 0% 100%;
 
 		--destructive: 0 84.2% 60.2%;
@@ -762,7 +762,7 @@ html:has(.dash-content)::view-transition-new(root) { animation: none; }
 		--radius: 0.5rem;
 
 		--chart-1: 221 83% 53%;
-		--chart-2: 239 84% 67%;
+		--chart-2: 192 82% 31%;
 		--chart-3: 173 80% 40%;
 		--chart-4: 45 93% 58%;
 		--chart-5: 0 84% 60%;
@@ -816,7 +816,7 @@ html:has(.dash-content)::view-transition-new(root) { animation: none; }
 			#eef2ff,
 			#ede9fe
 		);
-		--orb-color-1: rgba(99, 102, 241, 0.1);
+		--orb-color-1: rgba(37, 99, 235, 0.1);
 		--orb-color-2: rgba(56, 189, 248, 0.08);
 		/* Back fog — tipis, menyebar ke full height */
 		--gradient-hero-fog: linear-gradient(
@@ -866,7 +866,7 @@ html:has(.dash-content)::view-transition-new(root) { animation: none; }
 		--muted: 234 38% 15%; /* slightly lighter navy */
 		--muted-foreground: 220 20% 68%;
 
-		--accent: 245 58% 63%; /* indigo-400 #818cf8 */
+		--accent: 187 85% 53%; /* cyan-400 #22d3ee */
 		--accent-foreground: 230 62% 7%;
 
 		--destructive: 0 62.8% 30.6%;
@@ -925,7 +925,7 @@ html:has(.dash-content)::view-transition-new(root) { animation: none; }
 			#0f2353,
 			#0d1f4a
 		);
-		--orb-color-1: rgba(99, 102, 241, 0.15);
+		--orb-color-1: rgba(37, 99, 235, 0.15);
 		--orb-color-2: rgba(56, 189, 248, 0.1);
 		/* Back fog — tipis, full height */
 		--gradient-hero-fog: linear-gradient(
@@ -962,7 +962,7 @@ html:has(.dash-content)::view-transition-new(root) { animation: none; }
 		@apply font-sans antialiased bg-background text-foreground;
 		background-image: radial-gradient(
 			circle at top,
-			rgba(99, 102, 241, 0.08),
+			rgba(37, 99, 235, 0.08),
 			transparent 45%
 		);
 	}
