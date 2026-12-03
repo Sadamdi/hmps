@@ -25,6 +25,8 @@ export interface KaryaStudentAccount {
 	/** false = belum menyelesaikan onboarding username */
 	usernameSet?: boolean;
 	profileReadme?: string;
+	/** Username GitHub yang README-nya disinkronkan otomatis ('' = mati) */
+	profileReadmeSync?: string;
 	warnings?: KaryaWarning[];
 	id: string;
 	email: string;
