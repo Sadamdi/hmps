@@ -21,7 +21,7 @@ import {
 const STATUS_BADGE: Record<string, string> = {
 	pending: 'bg-amber-500/15 text-amber-600 dark:text-amber-400',
 	confirmed: 'bg-blue-500/15 text-blue-600 dark:text-blue-400',
-	preorder: 'bg-violet-500/15 text-violet-600 dark:text-violet-400',
+	preorder: 'bg-sky-500/15 text-sky-600 dark:text-sky-400',
 	paid: 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400',
 	shipped: 'bg-cyan-500/15 text-cyan-600 dark:text-cyan-400',
 	completed: 'bg-green-600/15 text-green-700 dark:text-green-400',

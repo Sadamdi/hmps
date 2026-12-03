@@ -23,7 +23,7 @@ import { Loader2, TrendingUp, TrendingDown, Eye, Users } from 'lucide-react';
 import { overviewCardClass, overviewInnerCardClass } from './widget-styles';
 import { useOverviewRange } from './overview-range-context';
 
-const CHART_COLORS = ['#3b82f6', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6', '#ec4899'];
+const CHART_COLORS = ['#3b82f6', '#10b981', '#f59e0b', '#ef4444', '#06b6d4', '#ec4899'];
 
 function formatNumber(n: number): string {
 	if (n >= 1_000_000) return `${(n / 1_000_000).toFixed(1)}M`;

@@ -241,7 +241,7 @@ export default function Dashboard() {
 	const getActivityColor = (type: Activity['type']) => {
 		switch (type) {
 			case 'berita':
-				return 'text-violet-300 bg-violet-500/15';
+				return 'text-sky-300 bg-sky-500/15';
 			case 'library':
 				return 'text-cyan-300 bg-cyan-500/15';
 			case 'organization':
@@ -278,7 +278,7 @@ export default function Dashboard() {
 				<div className="flex items-center justify-center h-64">
 					<div className="flex items-center space-x-2">
 						<Loader2 className="h-6 w-6 animate-spin" />
-						<span>Loading permissions...</span>
+						<span>Memuat izin...</span>
 					</div>
 				</div>
 			</DashboardLayout>
@@ -535,7 +535,7 @@ export default function Dashboard() {
 											d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"
 										/>
 									</svg>
-									<p className="font-medium text-sm">Upload Media</p>
+									<p className="font-medium text-sm">Unggah media</p>
 								</button>
 							)}
 

@@ -26,7 +26,7 @@ export function LocalBannerFull({
 			<>{fallback}</>
 		) : (
 			<div
-				className={`bg-gradient-to-r from-blue-500 to-purple-600 ${className}`}>
+				className={`bg-gradient-to-r from-blue-600 to-cyan-500 ${className}`}>
 				<div className="flex items-center justify-center h-full text-white">
 					<span>Banner</span>
 				</div>
