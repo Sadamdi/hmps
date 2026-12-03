@@ -115,7 +115,7 @@ export default function ProfilFilosofiSection() {
 				</div>
 			</div>
 
-			<div className="absolute bottom-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-indigo-500/35 to-transparent" />
+			<div className="absolute bottom-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-cyan-500/35 to-transparent" />
 		</section>
 	);
 }

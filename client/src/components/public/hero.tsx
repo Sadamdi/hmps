@@ -109,6 +109,16 @@ export default function Hero({
 	onIntroSettled,
 }: HeroProps) {
 	const { isTenant } = useTenant();
+	// Hanya satu versi (desktop atau HP) yang dibangun: judul tidak tercatat dua kali dan gambar versi lain tidak diunduh
+	const [isDesktop, setIsDesktop] = useState(() =>
+		typeof window === 'undefined' ? true : window.matchMedia('(min-width: 1024px)').matches,
+	);
+	useEffect(() => {
+		const mq = window.matchMedia('(min-width: 1024px)');
+		const sync = () => setIsDesktop(mq.matches);
+		mq.addEventListener('change', sync);
+		return () => mq.removeEventListener('change', sync);
+	}, []);
 	// Datang lewat transisi halaman: tampilkan hero langsung, tanpa intro bertahap (agar tidak sempat kosong).
 	const [arrivedInApp] = useState(
 		() => typeof document !== 'undefined' && document.documentElement.hasAttribute('data-vt'),
@@ -519,7 +529,7 @@ export default function Hero({
 			setShowText(true);
 			setTextMoveUp(true);
 			onIntroSettled?.();
-		}, 2500);
+		}, 1200);
 		return () => clearTimeout(t);
 	}, [showText, showBanner, showPerson, onIntroSettled]);
 
@@ -529,7 +539,8 @@ export default function Hero({
 			className="relative w-full overflow-hidden"
 			ref={heroRef}>
 			{/* Desktop Version - JavaScript Parallax */}
-			<div className="hidden lg:block relative w-full h-[200vh]">
+			{isDesktop && (
+			<div className="relative w-full h-[200vh]">
 				{/* Fixed Banner inside Hero */}
 				<div
 					ref={bannerRef}
@@ -629,9 +640,11 @@ export default function Hero({
 					/>
 				</div>
 			</div>
+			)}
 
 			{/* Mobile Version */}
-			<div className="lg:hidden relative w-full h-screen overflow-hidden">
+			{!isDesktop && (
+			<div className="relative w-full h-svh overflow-hidden">
 				<HeroMobileSlideshow
 					slotOrder={slotOrder}
 					banners={versionedBanners}
@@ -647,6 +660,7 @@ export default function Hero({
 					fallbackSrc={tenantOrMainFallback}
 				/>
 			</div>
+			)}
 		</div>
 	);
 }
