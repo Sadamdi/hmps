@@ -70,6 +70,7 @@ export function ownStudent(s: any) {
 		headline: s.headline || '',
 		bio: s.bio || '',
 		profileReadme: s.profileReadme || '',
+		profileReadmeSync: s.profileReadmeSync || '',
 		warnings: (s.warnings || []).slice(-20).map(warningOut),
 		avatarUrl: s.avatarUrl || '',
 		skills: s.skills || [],
