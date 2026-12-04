@@ -541,8 +541,8 @@ POST   /api/karya/auth/delete/otp                # mahasiswa
 POST   /api/karya/auth/delete                    # {challengeId, code} → hapus akun + karya + file + shortlink
 
 # Profil & karya milik sendiri (mahasiswa)
-PATCH  /api/karya/me/profile                     # name, username, headline, bio, skills[], social{github,gitlab,linkedin,instagram,website,cv}, profilePublic, avatarUrl (hanya avatars.githubusercontent.com / *.googleusercontent.com)
-POST   /api/karya/me/profile/import-github       # {username} → name, bio, website, avatarUrl, githubUrl, profileReadmeHtml (README repo username/username) — tidak menyimpan otomatis
+PATCH  /api/karya/me/profile                     # name, username, headline, bio, skills[], social{github,gitlab,linkedin,instagram,website,cv}, profilePublic, avatarUrl (hanya avatars.githubusercontent.com / *.googleusercontent.com), profileReadme | profileReadmeMarkdown, profileReadmeSync (username GitHub untuk sinkron README otomatis; '' = mati; unggah .md mematikannya)
+POST   /api/karya/me/profile/import-github       # {username} → name, bio, website, avatarUrl, githubUrl, profileReadmeHtml (README repo username/username, selalu diambil ulang tanpa cache) — tidak menyimpan otomatis
 POST   /api/karya/me/warnings/:id/ack            # tandai peringatan pengurus (akun/karya) sudah dibaca
 GET    /api/karya/me/username-available?u=       # {username, valid, available} — onboarding username
 POST   /api/karya/me/profile/import              # {source: link/username GitHub|GitLab|Bitbucket, provider?} → profil + suggestedUsername/suggestedAvailable (tidak menyimpan)

@@ -341,7 +341,8 @@ export const sanitizeInput = (req: any, res: any, next: any) => {
 				req.body[key] = req.body[key]
 					.replace(/<script\b[^<]*(?:(?!<\/script>)<[^<]*)*<\/script>/gi, '')
 					.replace(/javascript:/gi, '')
-					.replace(/on\w+\s*=/gi, '');
+					// Hanya atribut event (didahului spasi/kutip/slash), bukan teks seperti "font=" di URL README
+					.replace(/([\s"'\/])on[a-z]+\s*=/gi, '$1');
 			}
 		});
 	}
@@ -353,7 +354,7 @@ export const sanitizeInput = (req: any, res: any, next: any) => {
 				req.query[key] = req.query[key]
 					.replace(/<script\b[^<]*(?:(?!<\/script>)<[^<]*)*<\/script>/gi, '')
 					.replace(/javascript:/gi, '')
-					.replace(/on\w+\s*=/gi, '');
+					.replace(/([\s"'\/])on[a-z]+\s*=/gi, '$1');
 			}
 		});
 	}

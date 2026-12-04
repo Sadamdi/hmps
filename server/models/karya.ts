@@ -52,6 +52,8 @@ const studentSchema = new Schema(
 		bio: { type: String, default: '' },
 		/** README profil (HTML tersanitasi) — gaya profil GitHub; bisa diimpor dari repo <user>/<user> atau unggah .md */
 		profileReadme: { type: String, default: '' },
+		/** Username GitHub sumber README yang disinkronkan otomatis ('' = tidak sinkron, isi dari editor/unggahan) */
+		profileReadmeSync: { type: String, default: '' },
 		warnings: { type: [warningSchema], default: [] },
 		avatarUrl: { type: String, default: '' },
 		avatarSize: { type: Number, default: 0 },

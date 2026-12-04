@@ -9,6 +9,11 @@ SemVer per **unit kerja**. Detail lengkap: [release/](../release/) · Template: 
 
 _Tidak ada._
 
+## [4.88.1] - 2026-12-04
+
+### Fixed
+- README profil Karya: sinkron otomatis dari GitHub, impor GitHub menawarkan timpa, header `<picture>` relatif dan URL berisi `font=` tidak rusak lagi. Detail: [release/4.88.1.md](../release/4.88.1.md).
+
 ## [4.88.0] - 2026-12-03
 
 ### Changed
