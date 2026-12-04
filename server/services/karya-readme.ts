@@ -115,6 +115,19 @@ export async function markdownToHtml(md: string, opts: { rawBase?: string; blobB
 			const u = rawBase ? resolveUrl(src, rawBase, blobBase) : /^https:\/\//i.test(src) ? src : '';
 			return u && anyHttpsImage(u) ? `${pre}${q}${u}${q}` : `${pre}${q}${q}`;
 		})
+		// srcset (<picture><source> / <img>) relatif → URL raw, agar header tema terang/gelap tampil
+		.replace(/(<(?:source|img)[^>]*\ssrcset=)(["'])([^"']+)\2/gi, (_a, pre, q, set) => {
+			const parts = String(set)
+				.split(',')
+				.map((p) => {
+					const [src, ...desc] = p.trim().split(/\s+/);
+					const u = rawBase ? resolveUrl(src, rawBase, blobBase) : /^https:\/\//i.test(src) ? src : '';
+					return u && anyHttpsImage(u) ? [u, ...desc].join(' ') : '';
+				})
+				.filter(Boolean);
+			return `${pre}${q}${parts.join(', ')}${q}`;
+		})
+		.replace(/<source[^>]*\ssrcset=(["'])\1[^>]*>(?:<\/source>)?/gi, '')
 		.replace(/<img[^>]*\ssrc=(["'])\1[^>]*>/gi, '')
 		.replace(/(<a[^>]*\shref=)(["'])([^"']+)\2/gi, (_a, pre, q, href) => {
 			if (/^(https?:|mailto:|#)/i.test(href)) return `${pre}${q}${href}${q}`;
@@ -123,12 +136,13 @@ export async function markdownToHtml(md: string, opts: { rawBase?: string; blobB
 		});
 }
 
-export async function fetchReadmeInsights(repoUrl: string, opts: { keepBadges?: boolean } = {}): Promise<ReadmeInsights> {
+/** maxAgeMs: umur cache yang masih diterima (default 30 menit; 0 = selalu ambil ulang, mis. tombol impor). */
+export async function fetchReadmeInsights(repoUrl: string, opts: { keepBadges?: boolean; maxAgeMs?: number } = {}): Promise<ReadmeInsights> {
 	const p = parseRepoUrl(repoUrl);
 	if (!p || p.host === 'bitbucket') return EMPTY;
 	const key = `${p.host}/${p.owner}/${p.name}/${opts.keepBadges ? 'b' : ''}`.toLowerCase();
 	const hit = cache.get(key);
-	if (hit && Date.now() - hit.at < 30 * 60_000) return hit.data;
+	if (hit && Date.now() - hit.at < (opts.maxAgeMs ?? 30 * 60_000)) return hit.data;
 
 	const o = encodeURIComponent(p.owner);
 	const n = encodeURIComponent(p.name);
