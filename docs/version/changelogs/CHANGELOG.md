@@ -9,6 +9,11 @@ SemVer per **unit kerja**. Detail lengkap: [release/](../release/) · Template: 
 
 _Tidak ada._
 
+## [4.88.2] - 2026-12-15
+
+### Security
+- Pembaruan library: Vite 7.3.8 (celah dev server GHSA-p4f5-76q4-ffq7), mongoose 9.13.5 + mongodb 7.9.1, multer 2.5.0, ws, DOMPurify, react-router-dom, cross-spawn, websocket-driver. Dev server hanya mendengarkan 127.0.0.1. `npm audit`: 4 critical → 0. Detail: [release/4.88.2.md](../release/4.88.2.md).
+
 ## [4.88.1] - 2026-12-04
 
 ### Fixed

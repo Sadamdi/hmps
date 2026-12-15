@@ -41,9 +41,9 @@ const modelCache = new Map<string, TenantModels>();
 
 function getOrCreateModel(conn: Connection, name: string, schema: mongoose.Schema, collection?: string): Model<any> {
 	try {
-		return conn.model(name);
+		return conn.model(name) as unknown as Model<any>;
 	} catch {
-		return collection ? conn.model(name, schema, collection) : conn.model(name, schema);
+		return (collection ? conn.model(name, schema, collection) : conn.model(name, schema)) as unknown as Model<any>;
 	}
 }
 
