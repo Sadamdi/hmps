@@ -2202,9 +2202,12 @@ process.on('unhandledRejection', (reason: any) => {
 	// this serves both the API and the client.
 	// It is the only port that is not firewalled.
 	const port = Number(process.env.HMPS_TEST_PORT) || 5000; // HMPS_TEST_PORT hanya untuk skrip uji
+	// Mode development menjalankan dev server Vite di dalam Express ini. Jangan buka ke jaringan
+	// (celah dev server Vite, GHSA-p4f5-76q4-ffq7): hanya localhost, kecuali HMPS_HOST diset sengaja.
+	const isDevServer = app.get('env') === 'development';
 	const listenOptions: { port: number; host: string; reusePort?: boolean } = {
 		port,
-		host: '0.0.0.0',
+		host: process.env.HMPS_HOST || (isDevServer ? '127.0.0.1' : '0.0.0.0'),
 	};
 	// `reusePort` tidak didukung di Windows (akan memicu ENOTSUP)
 	if (process.platform !== 'win32') {

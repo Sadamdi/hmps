@@ -110,7 +110,7 @@ export async function logActivity(
 // Helper function to get recent activities
 export async function getRecentActivities(limit = 10, type?: string) {
 	try {
-		const query = type ? { type } : {};
+		const query: { type?: IActivity['type'] } = type ? { type: type as IActivity['type'] } : {};
 		const activities = await Activity.find(query)
 			.sort({ timestamp: -1 })
 			.limit(limit)
