@@ -35,6 +35,8 @@ VPS ~2 GB RAM, **container OpenVZ**: `swapon` ditolak (`Operation not permitted`
 
 **Dist stale (4.16.4+):** bila build gagal, trap restore dist lama → site tetap jalan tapi bundle lama. Auto-deploy **retry tiap 30s** sampai `.deploy-built-head` = HEAD. Update watcher: `bash ops/install-auto-deploy.sh` (salin `ops/auto-deploy.js` → `/root/auto-deploy.js`).
 
+**Naik versi Node produksi (4.88.3):** pasang berdampingan (`nvm install <ver> --reinstall-packages-from=<lama>`), uji `require` modul native (`sharp`, `canvas`) dari `/var/www/hmps`, lalu `nvm alias default <ver>`, ganti `v24.x.y` di `ops/deploy-server.sh`, `ops/auto-deploy.js`, `ops/install-auto-deploy.sh`, `/root/auto-deploy.js`, dan `/etc/systemd/system/pm2-root.service` (+ `systemctl daemon-reload`). **PM2 memakai Node milik daemon-nya**, bukan `PATH` proses: mengubah `PATH` + `pm2 restart --update-env` TIDAK cukup. Jalankan `pm2 save`, lalu `pm2 update` dengan PM2 dari Node baru; jika daftar proses kosong sesudahnya, `pm2 resurrect`. Perkirakan situs 502 sekitar 2 menit. Cadangkan unit systemd, `auto-deploy.js`, dan `dump.pm2` dulu; versi Node lama dibiarkan terpasang untuk rollback.
+
 **Wajib vite di `dependencies` + `--include=dev`:** `dist/index.js` dan `server/vite.ts` meng-import `vite`. Sejak 4.15.1 `vite`/`esbuild` ada di `dependencies`, tapi `NODE_ENV=production` dari PM2 tetap bisa memangkas bin lama. Script deploy meng-`unset NODE_ENV`, cek `node_modules/.bin/vite` **executable**, force-install vite jika bin hilang, dan FATAL sebelum build. Auto-deploy child env: `NODE_ENV=development` + `NPM_CONFIG_PRODUCTION=false`.
 
 Auto-deploy **tidak** menyimpan secret; pakai `/var/www/hmps/.env` + credential git server. Script `*.sh` harus **LF**.
