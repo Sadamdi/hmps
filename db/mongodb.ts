@@ -1227,12 +1227,12 @@ const prodiContentSchema = new mongoose.Schema(
 	{ timestamps: true },
 );
 
-prodiContentSchema.pre('save', async function (next) {
+// Mongoose 9: hook async tanpa parameter next
+prodiContentSchema.pre('save', async function () {
 	if (this.isNew) {
 		const Model = this.constructor as any;
 		await Model.deleteMany({ _id: { $ne: this._id } });
 	}
-	next();
 });
 
 // Model Feedback — dynamic destinations/types configured per tenant

@@ -121,7 +121,7 @@ export async function logLoginAttempt(event: {
 			success: event.success,
 			timestamp: new Date(),
 			reason: event.reason,
-			userId: event.userId || null,
+			userId: (event.userId || null) as Types.ObjectId | undefined,
 			scope: event.scope || 'staff',
 		});
 	} catch (e) {
