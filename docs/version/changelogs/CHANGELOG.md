@@ -9,6 +9,14 @@ SemVer per **unit kerja**. Detail lengkap: [release/](../release/) · Template: 
 
 _Tidak ada._
 
+## [4.88.3] - 2026-12-15
+
+### Security
+- Node produksi 24.22.1 → 24.24.0 (rilis keamanan Node.js Desember 2026), nginx 1.24.0-2ubuntu7.23, cloudflared 2026.12.0.
+
+### Changed
+- Skrip ops (`deploy-server.sh`, `auto-deploy.js`, `install-auto-deploy.sh`) memakai Node 24.24.0; SOP deployment memuat langkah naik versi Node.
+
 ## [4.88.2] - 2026-12-15
 
 ### Security

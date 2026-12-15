@@ -1,6 +1,6 @@
 # HMPS Versions
 
-**Current version:** `4.88.2`  
+**Current version:** `4.88.3`  
 **Policy:** setiap selesai satu unit kerja, bump SemVer dan tulis release note **lengkap** dari [version-template.md](./version-template.md).
 
 ## Structure
@@ -25,7 +25,8 @@ docs/version/
 
 | Version | Date | Title | Bump | Commits | Status |
 |---------|------|-------|------|---------|--------|
-| [`4.88.2`](./release/4.88.2.md) | 2026-12-15 | Pembaruan keamanan library (Vite, mongoose 9, multer 2, ws, DOMPurify) | PATCH | 1 | **Current** |
+| [`4.88.3`](./release/4.88.3.md) | 2026-12-15 | Node produksi 24.24.0, nginx dan cloudflared diperbarui | PATCH | 1 | **Current** |
+| [`4.88.2`](./release/4.88.2.md) | 2026-12-15 | Pembaruan keamanan library (Vite, mongoose 9, multer 2, ws, DOMPurify) | PATCH | 1 |  |
 | [`4.88.1`](./release/4.88.1.md) | 2026-12-04 | README profil sinkron dari GitHub, impor bisa menimpa | PATCH | 1 |  |
 | [`4.88.0`](./release/4.88.0.md) | 2026-12-03 | Penyelarasan tampilan frontend | MINOR | 1 |  |
 | [`4.87.0`](./release/4.87.0.md) | 2026-11-29 | Dashboard Admin pindah otomatis, foto anggota lebih ringan | MINOR | 1 |  |
