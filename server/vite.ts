@@ -110,6 +110,7 @@ export function serveStatic(app: Express) {
 		if (p.startsWith('/uploads/') || p.startsWith('/api/') || p.startsWith('/attached_assets/') || p.startsWith('/assets/')) {
 			return res.status(404).type('text/plain').send('Not Found');
 		}
-		res.sendFile(path.resolve(distPath, 'index.html'));
+		// Lewat res.send agar seoHtmlMiddleware bisa melengkapi isi, canonical, dan status 404.
+		res.type('html').send(fs.readFileSync(path.resolve(distPath, 'index.html'), 'utf-8'));
 	});
 }

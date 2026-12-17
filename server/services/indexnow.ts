@@ -60,7 +60,9 @@ function isLikelyPublicContentPath(pathname: string): boolean {
 		p.startsWith('/berita/') ||
 		p.startsWith('/events/') ||
 		p.startsWith('/library/') ||
-		p.startsWith('/toko/')
+		p.startsWith('/toko/') ||
+		p === '/ruang-mahasiswa/karya' ||
+		p.startsWith('/ruang-mahasiswa/karya/')
 	) {
 		return true;
 	}
