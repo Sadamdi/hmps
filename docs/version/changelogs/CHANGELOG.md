@@ -9,6 +9,10 @@ SemVer per **unit kerja**. Detail lengkap: [release/](../release/) · Template: 
 
 _Tidak ada._
 
+## [4.89.0] - 2026-12-18
+
+- SEO: isi dan link internal di HTML server, canonical per halaman, 404 asli, redirect http ke https, IndexNow untuk karya.
+
 ## [4.88.3] - 2026-12-15
 
 ### Security
