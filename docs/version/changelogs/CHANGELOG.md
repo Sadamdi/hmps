@@ -9,6 +9,10 @@ SemVer per **unit kerja**. Detail lengkap: [release/](../release/) · Template: 
 
 _Tidak ada._
 
+## [4.90.0] - 2026-12-18
+
+- SEO untuk semua halaman publik (profil, kelembagaan, prodi, dosen, mata kuliah, lab, komunitas), sitemap diperluas, IndexNow otomatis tiap jam.
+
 ## [4.89.0] - 2026-12-18
 
 - SEO: isi dan link internal di HTML server, canonical per halaman, 404 asli, redirect http ke https, IndexNow untuk karya.
