@@ -11,6 +11,7 @@ type PageSeo = {
 	notFound?: boolean;
 	title?: string;
 	description?: string;
+	image?: string;
 	h1?: string;
 	text?: string;
 	sections?: { heading: string; links: Link[] }[];
@@ -74,7 +75,82 @@ type Index = {
 	products: (Link & { slug: string; description: string })[];
 	storeBase: string;
 	communities: Set<string>;
+	communityLinks: Link[];
+	profilText: string;
+	kelembagaanText: string;
+	prodiText: string;
+	lecturers: (Link & { slug: string; text: string; image: string })[];
+	subjects: (Link & { slug: string; text: string })[];
+	labs: (Link & { key: string; text: string })[];
 };
+
+const lastSegment = (url: unknown) =>
+	(String(url || '').replace(/\/+$/, '').split('/').pop() || '').toLowerCase().trim();
+
+function prodiPages(doc: any) {
+	const c = doc?.content || {};
+	const lecturers = new Map<string, Index['lecturers'][number]>();
+	const people = [
+		...(c.lecturers?.headAndSecretary || []),
+		...(c.lecturers?.groups || []).flatMap((g: any) => g.lecturers || []),
+		...(c.lecturers?.staff || []),
+		...(c.profile?.managements || []).flatMap((m: any) => m.members || []),
+	];
+	for (const person of people) {
+		const slug = lastSegment(person.profileUrl);
+		if (!slug || !person.name || lecturers.has(slug)) continue;
+		lecturers.set(slug, {
+			slug,
+			href: `/prodi/dosen/${slug}`,
+			label: String(person.name),
+			image: String(person.photoUrl || ''),
+			text: [person.position, person.knowledgeGroup, person.education].filter(Boolean).join('\n'),
+		});
+	}
+	const subjects = new Map<string, Index['subjects'][number]>();
+	for (const cur of [c.curriculum, ...(doc?.curriculumByYear || [])]) {
+		const all = [...(cur?.semesters || []).flatMap((s: any) => s.subjects || []), ...(cur?.optionalSubjects || [])];
+		for (const sub of all) {
+			const slug = lastSegment(sub.rpsUrl);
+			if (!slug || !/^[a-z0-9-]+$/.test(slug) || !sub.name || subjects.has(slug)) continue;
+			subjects.set(slug, {
+				slug,
+				href: `/prodi/curriculum/${slug}`,
+				label: String(sub.name),
+				text: [sub.code && `Kode: ${sub.code}`, sub.sks && `${sub.sks} SKS`].filter(Boolean).join('\n'),
+			});
+		}
+	}
+	const labs = (['teaching', 'research'] as const).flatMap((type) =>
+		(c.laboratories?.[type] || []).map((lab: any, i: number) => ({
+			key: `${type}/${i}`,
+			href: `/prodi/laboratorium/${type}/${i}`,
+			label: String(lab.name || 'Laboratorium'),
+			text: seoPlainText(lab.description, 5000),
+		})),
+	);
+	const profile = c.profile || {};
+	return {
+		lecturers: Array.from(lecturers.values()),
+		subjects: Array.from(subjects.values()),
+		labs,
+		prodiText: [
+			seoPlainText(profile.history, 6000),
+			profile.vision && `Visi: ${seoPlainText(profile.vision, 2000)}`,
+			...(profile.mission || []).map((m: string) => `Misi: ${seoPlainText(m, 1000)}`),
+		].filter(Boolean).join('\n'),
+	};
+}
+
+/** Halaman publik yang tidak berasal dari koleksi konten, untuk sitemap. */
+export async function extraSitemapPaths(): Promise<string[]> {
+	const idx = await loadIndex();
+	return [
+		'/events/all',
+		...idx.years.filter((y) => idx.events.some((e) => e.year === y)).map((y) => `/events/${y}`),
+		...[...idx.lecturers, ...idx.subjects, ...idx.labs].map((l) => l.href),
+	];
+}
 
 let cache: Index | null = null;
 let loading: Promise<Index> | null = null;
@@ -86,7 +162,7 @@ async function loadIndex(): Promise<Index> {
 		const db = await import('../../db/mongodb');
 		const { karyaSitemapEntries } = await import('../routes/karya');
 		const pub = { published: true };
-		const [berita, yearDocs, events, libs, karya, products, store, comms] = await Promise.all([
+		const [berita, yearDocs, events, libs, karya, products, store, comms, settings, prodiDoc, members] = await Promise.all([
 			db.Berita.find(pub).select('slug title').sort({ createdAt: -1 }).lean(),
 			db.EventYear.find({}).select('_id year').lean(),
 			db.Event.find(pub).select('title yearId description').sort({ startDate: -1 }).lean(),
@@ -94,8 +170,14 @@ async function loadIndex(): Promise<Index> {
 			karyaSitemapEntries(),
 			db.StoreProduct.find(pub).select('slug name shortDescription descriptionHtml').lean(),
 			db.StoreSettings.findOne({ key: 'default' }).select('navbarPath').lean(),
-			db.Community.find({ status: 'active' }).select('slug').lean(),
+			db.Community.find({ status: 'active' }).select('slug name').lean(),
+			db.Settings.findOne().select('aboutUs visionMission aboutPageIntro').lean(),
+			db.ProdiContent.findOne().select('content curriculumByYear').lean(),
+			db.Organization.find({}).select('name position period').lean(),
 		]);
+		const periods = (members as any[]).map((m) => String(m.period || '')).sort();
+		const current = periods[periods.length - 1];
+		const st: any = settings || {};
 		const yearMap = new Map((yearDocs as any[]).map((y) => [String(y._id), Number(y.year)]));
 		const rawBase = String((store as any)?.navbarPath || '/toko').trim().replace(/\/+$/, '');
 		const storeBase = rawBase.startsWith('/') && rawBase.length > 1 ? rawBase : '/toko';
@@ -131,6 +213,16 @@ async function loadIndex(): Promise<Index> {
 			})),
 			storeBase,
 			communities: new Set((comms as any[]).map((c) => String(c.slug).toLowerCase())),
+			communityLinks: (comms as any[]).map((c) => ({ href: `/${c.slug}`, label: String(c.name || c.slug) })),
+			profilText: seoPlainText(`${st.aboutUs || ''}\n${st.aboutPageIntro || ''}`, 12_000),
+			kelembagaanText: [
+				seoPlainText(st.visionMission, 8000),
+				current ? `Pengurus periode ${current}` : '',
+				...(members as any[])
+					.filter((m) => String(m.period || '') === current && m.name)
+					.map((m) => `${m.name}${m.position ? ` — ${m.position}` : ''}`),
+			].filter(Boolean).join('\n'),
+			...prodiPages(prodiDoc),
 		};
 		return cache;
 	})().finally(() => {
@@ -155,6 +247,61 @@ async function resolvePage(segs: string[]): Promise<PageSeo> {
 				{ heading: 'Karya mahasiswa', links: idx.karya.slice(0, 20) },
 			],
 		};
+	}
+
+	if (a === 'profil' && n === 1) return { h1: 'Profil HIMATIF Encoder', text: idx.profilText };
+	if (a === 'kelembagaan' && n === 1) return { h1: 'Kelembagaan HIMATIF Encoder', text: idx.kelembagaanText };
+	if (a === 'youtube' && n === 1) return { h1: 'YouTube Himatif Encoder', text: 'Video kegiatan dan dokumentasi resmi Himatif Encoder.' };
+	if (a === 'instagram' && n === 1) return { h1: 'Instagram Himatif Encoder', text: 'Postingan dan reels resmi Himatif Encoder.' };
+	if (a === 'communities' && n === 1) return { h1: 'Komunitas Teknik Informatika UIN Malang', sections: [{ heading: 'Komunitas', links: idx.communityLinks }] };
+
+	if (a === 'prodi') {
+		if (n === 1) {
+			return {
+				h1: 'Program Studi Teknik Informatika UIN Malang',
+				text: idx.prodiText,
+				sections: [
+					{ heading: 'Dosen dan staf', links: idx.lecturers },
+					{ heading: 'Mata kuliah', links: idx.subjects },
+					{ heading: 'Laboratorium', links: idx.labs },
+				],
+			};
+		}
+		if (b === 'dosen' && n === 3) {
+			const d = idx.lecturers.find((x) => x.slug === c.toLowerCase());
+			if (!d) return idx.lecturers.length ? { notFound: true } : {};
+			return {
+				title: `${d.label} | Teknik Informatika UIN Malang`,
+				description: [`${d.label}, Teknik Informatika UIN Maulana Malik Ibrahim Malang.`, d.text.replace(/\n/g, ' · ')].filter(Boolean).join(' ').slice(0, 200),
+				image: d.image,
+				h1: d.label,
+				text: d.text,
+				sections: [{ heading: 'Dosen dan staf lainnya', links: idx.lecturers.filter((x) => x.slug !== d.slug) }],
+			};
+		}
+		if (b === 'curriculum' && n === 3) {
+			const s = idx.subjects.find((x) => x.slug === c.toLowerCase());
+			if (!s) return {};
+			return {
+				title: `${s.label} | Kurikulum Teknik Informatika UIN Malang`,
+				description: `Mata kuliah ${s.label} di Program Studi Teknik Informatika UIN Maulana Malik Ibrahim Malang.`,
+				h1: s.label,
+				text: s.text,
+				sections: [{ heading: 'Mata kuliah lainnya', links: idx.subjects.filter((x) => x.slug !== s.slug).slice(0, 30) }],
+			};
+		}
+		if (b === 'laboratorium' && n === 4) {
+			const lab = idx.labs.find((x) => x.key === `${c}/${segs[3]}`);
+			if (!lab) return {};
+			return {
+				title: `${lab.label} | Laboratorium Teknik Informatika UIN Malang`,
+				description: (lab.text || `${lab.label}, laboratorium Teknik Informatika UIN Malang.`).replace(/\s+/g, ' ').slice(0, 200),
+				h1: lab.label,
+				text: lab.text,
+				sections: [{ heading: 'Laboratorium lainnya', links: idx.labs.filter((x) => x.key !== lab.key) }],
+			};
+		}
+		return {};
 	}
 
 	if (a === 'berita') {
@@ -277,7 +424,22 @@ async function resolvePage(segs: string[]): Promise<PageSeo> {
 	}
 
 	if (isReservedTenantSlug(a)) return {};
-	return idx.communities.has(a.toLowerCase()) ? {} : { notFound: true };
+	if (!idx.communities.has(a.toLowerCase())) return { notFound: true };
+	const comm = idx.communityLinks.find((l) => l.href.toLowerCase() === `/${a.toLowerCase()}`);
+	if (!comm || n > 2 || (n === 2 && !['profil', 'kelembagaan', 'berita', 'events', 'library'].includes(b))) return {};
+	return {
+		h1: comm.label,
+		text: `${comm.label}, komunitas mahasiswa Teknik Informatika UIN Maulana Malik Ibrahim Malang.`,
+		sections: [{
+			heading: 'Halaman',
+			links: [
+				{ href: comm.href, label: 'Beranda' },
+				{ href: `${comm.href}/profil`, label: 'Profil' },
+				{ href: `${comm.href}/kelembagaan`, label: 'Kelembagaan' },
+				{ href: `${comm.href}/berita`, label: 'Berita' },
+			],
+		}],
+	};
 }
 
 const DEFAULT_CANONICAL = /<link\s+rel="canonical"\s+href="https:\/\/himatif-encoder\.com\/?"\s*\/?>/;
@@ -307,6 +469,13 @@ export function applyPageSeo(html: string, pathname: string, page: PageSeo): str
 		out = out
 			.replace(/<meta\s[^>]*name="description"[^>]*>/, () => `<meta name="description" content="${esc(page.description)}" />`)
 			.replace(/<meta\s[^>]*property="og:description"[^>]*>/, () => `<meta property="og:description" content="${esc(page.description)}" />`);
+	}
+	if (page.image && /^(https:\/\/|\/(?!\/))/.test(page.image)) {
+		const abs = page.image.startsWith('/') ? `${SITE_ORIGIN}${page.image}` : page.image;
+		out = out
+			.replace(/<meta\s[^>]*property="og:image:(width|height)"[^>]*>\s*/g, '')
+			.replace(/<meta\s[^>]*property="og:image"[^>]*>/, () => `<meta property="og:image" content="${esc(abs)}" />`)
+			.replace(/<meta\s[^>]*property="twitter:image"[^>]*>/, () => `<meta property="twitter:image" content="${esc(abs)}" />`);
 	}
 	if (page.h1) {
 		const list = (links: Link[]) =>
