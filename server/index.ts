@@ -513,8 +513,21 @@ app.get('/sitemap.xml', async (_req, res) => {
 			console.log('karya sitemap skipped:', karyaErr?.message);
 		}
 
+		let extraUrls: SitemapUrlEntry[] = [];
+		try {
+			const { extraSitemapPaths } = await import('./services/seo-html');
+			extraUrls = (await extraSitemapPaths()).map((p) => ({
+				loc: `${host}${p}`,
+				changefreq: 'monthly',
+				priority: '0.6',
+			}));
+		} catch (extraErr: any) {
+			console.log('extra sitemap skipped:', extraErr?.message);
+		}
+
 		const urls = [
 			...baseUrls,
+			...extraUrls,
 			...karyaUrls,
 			...beritaUrls,
 			...eventUrls,
@@ -2229,6 +2242,9 @@ process.on('unhandledRejection', (reason: any) => {
 
 	server.listen(listenOptions, () => {
 		log(`🛡️ Secure server running on port ${port}`);
+		import('./services/indexnow')
+			.then(({ startIndexNowWatcher }) => startIndexNowWatcher(port))
+			.catch((err) => console.warn('   ⚠️ IndexNow watcher tidak aktif:', err.message));
 
 		// Sekali jalan: akun lama berpemilik email kampus TI dilengkapi pasangan Store/Karya-nya
 		import('./services/account-provision')

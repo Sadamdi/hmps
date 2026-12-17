@@ -1,4 +1,6 @@
 import crypto from 'crypto';
+import fs from 'fs';
+import path from 'path';
 
 type IndexNowSource = 'berita' | 'event' | 'library';
 
@@ -179,4 +181,68 @@ export async function pingIndexNowHubPages(): Promise<void> {
 export function suggestIndexNowKey(seed?: string): string {
 	const s = String(seed || process.env.HOSTNAME || 'himatif-encoder');
 	return crypto.createHash('sha256').update(s).digest('hex').slice(0, 32);
+}
+
+// ── Pemantau perubahan: apa pun sumber editnya (dashboard, sinkron prodi, karya), URL publik yang
+// baru atau isinya berubah dikirim ke IndexNow. Sidik = isi HTML server tiap halaman di sitemap.
+
+const WATCH_STATE = path.resolve(process.cwd(), '.cache', 'indexnow-pages.json');
+
+async function scanAndPing(port: number): Promise<void> {
+	const local = `http://127.0.0.1:${port}`;
+	const host = getHost().replace(/\/+$/, '');
+	const init = () => ({
+		headers: { 'User-Agent': 'Mozilla/5.0 (compatible; HimatifIndexNow/1.0)', Accept: 'text/html,application/xml' },
+		redirect: 'manual' as const,
+		signal: AbortSignal.timeout(30_000),
+	});
+	const sm = await fetch(`${local}/sitemap.xml`, init());
+	if (!sm.ok) return;
+	const locs = Array.from((await sm.text()).matchAll(/<loc>([^<]+)<\/loc>/g), (m) => m[1].replace(/&amp;/g, '&'));
+	// Sitemap minimal (database mati): jangan sentuh catatan.
+	if (locs.length < 20) return;
+
+	let seen: Record<string, string> = {};
+	try {
+		seen = JSON.parse(fs.readFileSync(WATCH_STATE, 'utf-8'));
+	} catch {
+		/* pertama kali: semua URL dikirim sekali */
+	}
+	const next: Record<string, string> = {};
+	const changed: string[] = [];
+	for (const loc of locs) {
+		if (!loc.startsWith(host)) continue;
+		try {
+			const res = await fetch(local + loc.slice(host.length), init());
+			if (res.status !== 200) throw new Error(String(res.status));
+			const html = await res.text();
+			const root = html.split('<div id="root">')[1] || '';
+			const title = html.match(/<title>([\s\S]*?)<\/title>/)?.[1] || '';
+			const hash = crypto.createHash('sha1').update(title + root.replace(/\/assets\/[^"' ]+/g, '')).digest('hex');
+			next[loc] = hash;
+			if (seen[loc] !== hash) changed.push(loc);
+		} catch {
+			if (seen[loc]) next[loc] = seen[loc];
+		}
+		await new Promise((r) => setTimeout(r, 400));
+	}
+	if (changed.length) await postIndexNow(changed);
+	fs.mkdirSync(path.dirname(WATCH_STATE), { recursive: true });
+	fs.writeFileSync(WATCH_STATE, JSON.stringify(next));
+}
+
+export function startIndexNowWatcher(port: number): void {
+	if (process.env.NODE_ENV !== 'production' || process.env.HMPS_TEST_PORT || !isIndexNowEnabled()) return;
+	let running = false;
+	const tick = () => {
+		if (running) return;
+		running = true;
+		scanAndPing(port)
+			.catch((err) => console.warn('[indexnow] pemantau:', err?.message || err))
+			.finally(() => {
+				running = false;
+			});
+	};
+	setTimeout(tick, 3 * 60_000).unref();
+	setInterval(tick, 60 * 60_000).unref();
 }
