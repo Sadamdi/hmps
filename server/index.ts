@@ -3,6 +3,7 @@ import { thumbnailHandler } from './services/thumbnails';
 // terlambat untuk modul yang membaca env saat load (mis. JWT_SECRET di server/auth.ts).
 import 'dotenv/config';
 import { legacyStudentSpacePath } from '../shared/student-space-paths';
+import { seoHtmlMiddleware } from './services/seo-html';
 
 import { classifyError } from './lib/http-error';
 import express, { NextFunction, type Request, Response } from 'express';
@@ -51,6 +52,17 @@ const app = express();
 
 // Trust proxy untuk membaca X-Forwarded-For dengan benar
 app.set('trust proxy', true);
+
+// Cloudflare meneruskan skema asli pengunjung di cf-visitor: http:// dialihkan permanen ke https://.
+app.use((req, res, next) => {
+	if (
+		(req.method === 'GET' || req.method === 'HEAD') &&
+		/"scheme"\s*:\s*"http"/.test(String(req.headers['cf-visitor'] || ''))
+	) {
+		return res.redirect(301, `https://himatif-encoder.com${req.originalUrl.startsWith('/') ? req.originalUrl : '/'}`);
+	}
+	next();
+});
 
 // Batasi request bersamaan per worker — tolak 503 sebelum middleware/DB (lindungi Mongo)
 app.use(loadSheddingMiddleware);
@@ -1039,6 +1051,8 @@ process.on('unhandledRejection', (reason: any) => {
 	} else {
 		console.log('📦 Setting up static files (production mode)');
 
+		app.use(seoHtmlMiddleware);
+
 		const defaultOgImage =
 			'https://himatif-encoder.com/attached_assets/content/1753431673566_LOGO_HMPS___Himatif__b27bdf89e7255aaa.webp';
 		const esc = (s: string) =>
@@ -1357,7 +1371,7 @@ process.on('unhandledRejection', (reason: any) => {
 
 				let beritaItem: any = null;
 				try {
-					beritaItem = await Berita.findOne({ slug: slugOrId })
+					beritaItem = await Berita.findOne({ slug: slugOrId, published: true })
 						.select('title excerpt image author createdAt updatedAt slug _id')
 						.lean();
 				} catch (dbErr) {
@@ -1625,18 +1639,17 @@ process.on('unhandledRejection', (reason: any) => {
 						ogImageAlt: String(eventDoc.title || title),
 						jsonLd: {
 							'@context': 'https://schema.org',
-							'@type': 'Event',
+							// Bukan 'Event': Google mewajibkan location, sedangkan data event tidak menyimpannya.
+							'@type': 'WebPage',
 							name: String(eventDoc.title || ''),
 							description,
-							startDate: eventDoc.startDate,
-							endDate: eventDoc.endDate,
 							image: {
 								'@type': 'ImageObject',
 								url: ogImage,
 								caption: String(eventDoc.title || ''),
 							},
 							url: canonicalUrl,
-							organizer: {
+							publisher: {
 								'@type': 'Organization',
 								name: 'Himatif Encoder TI UIN Malang',
 								url: 'https://himatif-encoder.com',

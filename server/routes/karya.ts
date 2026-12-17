@@ -2068,6 +2068,9 @@ const reviewSchema = z.object({
 
 /** Karya pertama kali tayang → broadcast "karya baru" (topik karyaNew). */
 async function notifyKaryaPublished(p: any) {
+	void import('../services/indexnow')
+		.then((m) => m.pingIndexNowPaths([`/ruang-mahasiswa/karya/${p.slug}`, '/ruang-mahasiswa/karya']))
+		.catch((err) => console.warn('[karya] IndexNow gagal:', (err as Error)?.message));
 	try {
 		const s: any = await KaryaStudent.findById(p.studentId).select('name').lean();
 		const { broadcastNotification } = await import('../services/notification-orchestrator');
