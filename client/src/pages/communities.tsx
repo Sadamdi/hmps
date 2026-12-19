@@ -1,3 +1,4 @@
+import { MAIN_PAGE_SEO } from '@shared/seo-titles';
 import { PageBreadcrumb } from '@/components/public/page-breadcrumb';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { useQuery } from '@tanstack/react-query';
@@ -11,7 +12,7 @@ export default function AllCommunitiesPage() {
 	});
 
 	useEffect(() => {
-		document.title = 'Komunitas | Himatif Encoder';
+		document.title = MAIN_PAGE_SEO.communities.title;
 	}, []);
 
 	return (

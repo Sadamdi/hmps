@@ -4,6 +4,7 @@
  * React mengganti isi #root saat mount; bila JS gagal, isi ini tampil setelah 5 detik.
  */
 import type { NextFunction, Request, Response } from 'express';
+import { MAIN_PAGE_SEO } from '@shared/seo-titles';
 import { isReservedTenantSlug, SITE_ORIGIN } from '@shared/tenant-paths';
 
 type Link = { href: string; label: string };
@@ -256,15 +257,16 @@ async function resolvePage(segs: string[]): Promise<PageSeo> {
 		};
 	}
 
-	if (a === 'profil' && n === 1) return { h1: 'Profil HIMATIF Encoder', text: idx.profilText };
-	if (a === 'kelembagaan' && n === 1) return { h1: 'Kelembagaan HIMATIF Encoder', text: idx.kelembagaanText };
+	if (a === 'profil' && n === 1) return { ...MAIN_PAGE_SEO.profil, h1: 'Profil HIMATIF Encoder', text: idx.profilText };
+	if (a === 'kelembagaan' && n === 1) return { ...MAIN_PAGE_SEO.kelembagaan, h1: 'Kelembagaan HIMATIF Encoder', text: idx.kelembagaanText };
 	if (a === 'youtube' && n === 1) return { h1: 'YouTube Himatif Encoder', text: 'Video kegiatan dan dokumentasi resmi Himatif Encoder.' };
 	if (a === 'instagram' && n === 1) return { h1: 'Instagram Himatif Encoder', text: 'Postingan dan reels resmi Himatif Encoder.' };
-	if (a === 'communities' && n === 1) return { h1: 'Komunitas Teknik Informatika UIN Malang', sections: [{ heading: 'Komunitas', links: idx.communityLinks }] };
+	if (a === 'communities' && n === 1) return { ...MAIN_PAGE_SEO.communities, h1: 'Komunitas Teknik Informatika UIN Malang', sections: [{ heading: 'Komunitas', links: idx.communityLinks }] };
 
 	if (a === 'prodi') {
 		if (n === 1) {
 			return {
+				...MAIN_PAGE_SEO.prodi,
 				h1: 'Program Studi Teknik Informatika UIN Malang',
 				text: idx.prodiText,
 				sections: [
@@ -312,7 +314,7 @@ async function resolvePage(segs: string[]): Promise<PageSeo> {
 	}
 
 	if (a === 'berita') {
-		if (n === 1) return { h1: 'Berita Himatif Encoder', sections: [{ heading: 'Semua berita', links: idx.berita }] };
+		if (n === 1) return { ...MAIN_PAGE_SEO.berita, h1: 'Berita Himatif Encoder', sections: [{ heading: 'Semua berita', links: idx.berita }] };
 		if (n === 2) {
 			const { Berita } = await import('../../db/mongodb');
 			const item: any = await Berita.findOne({ slug: b, published: true }).select('title excerpt content author').lean();
@@ -329,6 +331,7 @@ async function resolvePage(segs: string[]): Promise<PageSeo> {
 	if (a === 'events') {
 		if (n === 1) {
 			return {
+				...MAIN_PAGE_SEO.events,
 				h1: 'Event Himatif Encoder',
 				sections: [
 					{ heading: 'Per tahun', links: idx.years.map((y) => ({ href: `/events/${y}`, label: `Event ${y}` })) },
@@ -363,7 +366,7 @@ async function resolvePage(segs: string[]): Promise<PageSeo> {
 	}
 
 	if (a === 'library') {
-		if (n === 1) return { h1: 'Galeri kegiatan Himatif Encoder', sections: [{ heading: 'Galeri', links: idx.library }] };
+		if (n === 1) return { ...MAIN_PAGE_SEO.library, h1: 'Galeri kegiatan Himatif Encoder', sections: [{ heading: 'Galeri', links: idx.library }] };
 		if (n === 2) {
 			const it = idx.library.find((l) => l.slug === b || l.id === b);
 			if (!it) return { notFound: true };
@@ -420,7 +423,7 @@ async function resolvePage(segs: string[]): Promise<PageSeo> {
 	}
 
 	if (a === 'toko' || `/${a}`.toLowerCase() === idx.storeBase.toLowerCase()) {
-		if (n === 1) return { h1: 'Merchandise Himatif Encoder', sections: [{ heading: 'Produk', links: idx.products }] };
+		if (n === 1) return { ...MAIN_PAGE_SEO.toko, h1: 'Merchandise Himatif Encoder', sections: [{ heading: 'Produk', links: idx.products }] };
 		if (n === 2) {
 			if (['cart', 'orders', 'masuk', 'daftar', 'akun'].includes(b)) return {};
 			const p = idx.products.find((x) => x.slug === b);
