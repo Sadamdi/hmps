@@ -27,7 +27,7 @@ export default function DosenDetailPage() {
 
 	useEffect(() => {
 		if (person) {
-			document.title = `${person.name} | Prodi S1 Teknik Informatika`;
+			document.title = `${person.name} | Teknik Informatika UIN Malang`;
 		}
 	}, [person]);
 
