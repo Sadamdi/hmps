@@ -212,7 +212,7 @@ export default function Home() {
 				brand.siteDescription ||
 					(brand.isTenant
 						? brand.siteName
-						: 'Himatif Encoder adalah Himpunan Mahasiswa Teknik Informatika UIN Maulana Malik Ibrahim Malang. Wadah pengembangan akademik, organisasi, kepemimpinan mahasiswa TI, dan kegiatan teknologi di Fakultas Sains dan Teknologi UIN Malang.'),
+						: 'Himatif Encoder, himpunan mahasiswa Teknik Informatika UIN Malang: karya, berita, dan event seputar pemrograman, web, mobile, AI, data science, jaringan komputer, dan keamanan siber.'),
 			);
 		}
 	}, [brand]);
