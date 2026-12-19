@@ -22,7 +22,7 @@ export default function LaboratoriumDetailPage() {
 
 	useEffect(() => {
 		if (lab) {
-			document.title = `${lab.name} | Laboratorium ${typeLabel}`;
+			document.title = `${lab.name} | Laboratorium ${typeLabel} Teknik Informatika UIN Malang`;
 		}
 	}, [lab, typeLabel]);
 
