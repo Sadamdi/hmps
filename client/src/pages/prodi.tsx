@@ -1,3 +1,4 @@
+import { MAIN_PAGE_SEO } from '@shared/seo-titles';
 import { softNavigate } from '@/lib/page-transitions';
 import {
 	HubResourceSection,
@@ -210,12 +211,12 @@ export default function ProdiPage() {
 	});
 
 	useEffect(() => {
-		document.title = 'Prodi S1 Teknik Informatika | Himatif Encoder';
+		document.title = MAIN_PAGE_SEO.prodi.title;
 		const meta = document.querySelector('meta[name="description"]');
 		if (meta) {
 			meta.setAttribute(
 				'content',
-				'Program Studi S1 Teknik Informatika UIN Maulana Malik Ibrahim Malang — Profil, Dosen, Kurikulum, dan Laboratorium.',
+				MAIN_PAGE_SEO.prodi.description,
 			);
 		}
 	}, []);
