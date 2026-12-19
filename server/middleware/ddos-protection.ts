@@ -3,7 +3,7 @@ import { NextFunction, Request, Response } from 'express';
 import { isTrustedHost, isTrustedOrigin } from '../config/trusted-network';
 import { getTrustedClientIp } from '../lib/client-ip';
 import { getMiddlewareSettings } from '../models/middleware-settings';
-
+import { isSearchEnginePublicRead } from './search-bot-api';
 function envInt(name: string, fallback: number): number {
 	const v = parseInt(process.env[name] || '', 10);
 	return Number.isFinite(v) && v > 0 ? v : fallback;
@@ -711,7 +711,8 @@ export const ddosProtectionMiddleware = async (
 			return next();
 		}
 
-		if (isBot) {
+		// Mesin pencari boleh membaca data publik; batas tier dan koneksi di bawah tetap berlaku.
+		if (isBot && !isSearchEnginePublicRead(method, path, userAgent)) {
 			console.log(`🚫 Bot/Crawler detected: ${userAgent} from IP ${clientIP}`);
 			return sendBeautifulError(
 				res,

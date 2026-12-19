@@ -9,6 +9,10 @@ SemVer per **unit kerja**. Detail lengkap: [release/](../release/) · Template: 
 
 _Tidak ada._
 
+## [4.90.1] - 2026-12-19
+
+- SEO: Googlebot/Bingbot boleh membaca API publik (tidak lagi 403), beranda memuat bidang dan lokasi.
+
 ## [4.90.0] - 2026-12-18
 
 - SEO untuk semua halaman publik (profil, kelembagaan, prodi, dosen, mata kuliah, lab, komunitas), sitemap diperluas, IndexNow otomatis tiap jam.
