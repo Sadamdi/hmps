@@ -95,7 +95,7 @@ export default function CurriculumSubjectPage() {
 
 	useEffect(() => {
 		if (hasContent) {
-			document.title = `${displayName} | Kurikulum | Prodi S1 Teknik Informatika`;
+			document.title = `${displayName} | Kurikulum Teknik Informatika UIN Malang`;
 		}
 	}, [hasContent, displayName]);
 
