@@ -9,6 +9,10 @@ SemVer per **unit kerja**. Detail lengkap: [release/](../release/) · Template: 
 
 _Tidak ada._
 
+## [4.90.2] - 2026-12-19
+
+- SEO: judul halaman utama menyebut Teknik Informatika UIN Malang.
+
 ## [4.90.1] - 2026-12-19
 
 - SEO: Googlebot/Bingbot boleh membaca API publik (tidak lagi 403), beranda memuat bidang dan lokasi.

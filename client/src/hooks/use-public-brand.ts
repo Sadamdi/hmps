@@ -1,3 +1,4 @@
+import { MAIN_PAGE_SEO } from '@shared/seo-titles';
 import { useTenant } from '@/lib/tenant-context';
 import { prefixPublicPath, publicAbsoluteUrl, SITE_ORIGIN } from '@shared/tenant-paths';
 import { useQuery } from '@tanstack/react-query';
@@ -60,7 +61,8 @@ export function usePublicBrand(settingsOverride?: PublicBrandSettings | null) {
 				}
 				return MAIN_TITLE;
 			}
-			return `${page} | ${siteName}`;
+			const main = !isTenant && MAIN_PAGE_SEO[page.toLowerCase() as keyof typeof MAIN_PAGE_SEO];
+			return main ? main.title : `${page} | ${siteName}`;
 		},
 		[isTenant, siteName, siteTagline],
 	);
