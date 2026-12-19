@@ -240,8 +240,15 @@ async function resolvePage(segs: string[]): Promise<PageSeo> {
 	if (n === 0) {
 		return {
 			h1: 'Himatif Encoder — Himpunan Mahasiswa Teknik Informatika UIN Malang',
-			text: 'Website resmi Himatif Encoder: berita, event, galeri kegiatan, dan karya mahasiswa Teknik Informatika UIN Maulana Malik Ibrahim Malang.',
+			text: [
+				'Website resmi Himatif Encoder: berita, event, galeri kegiatan, dan karya mahasiswa Teknik Informatika (Informatika) UIN Maulana Malik Ibrahim Malang.',
+				'Bidang yang digeluti mahasiswa: pemrograman dan rekayasa perangkat lunak, pengembangan web dan mobile, kecerdasan buatan, data science, jaringan komputer, keamanan siber, robotika, multimedia, dan cloud computing.',
+				'Sekretariat: Fakultas Sains dan Teknologi UIN Malang, Jl. Gajayana No. 50, Kota Malang, Jawa Timur, Indonesia.',
+				'Student association of the Informatics Engineering (Computer Science) department, UIN Maulana Malik Ibrahim Malang, East Java, Indonesia.',
+			].join('\n'),
 			sections: [
+				{ heading: 'Komunitas minat', links: idx.communityLinks },
+				{ heading: 'Laboratorium', links: idx.labs },
 				{ heading: 'Berita terbaru', links: idx.berita.slice(0, 20) },
 				{ heading: 'Event', links: idx.events.slice(0, 20) },
 				{ heading: 'Karya mahasiswa', links: idx.karya.slice(0, 20) },
