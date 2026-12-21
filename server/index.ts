@@ -281,6 +281,7 @@ app.get('/sitemap.xml', async (_req, res) => {
 		let eventUrls: SitemapUrlEntry[] = [];
 		let libraryUrls: SitemapUrlEntry[] = [];
 		let tokoUrls: SitemapUrlEntry[] = [];
+		const storeBase: string = MAIN_STORE_PATH;
 
 		try {
 			const { connectDB } = await import('../db/mongodb');
@@ -410,7 +411,7 @@ app.get('/sitemap.xml', async (_req, res) => {
 								}),
 							);
 							return {
-								loc: `${host}/toko/${slug}`,
+								loc: `${host}${storeBase}/${slug}`,
 								lastmod: lastmodOf(p),
 								changefreq: 'weekly',
 								priority: '0.6',
@@ -526,7 +527,7 @@ app.get('/sitemap.xml', async (_req, res) => {
 		}
 
 		const urls = [
-			...baseUrls,
+			...baseUrls.map((u) => (u.loc === `${host}/toko` ? { ...u, loc: `${host}${storeBase}` } : u)),
 			...extraUrls,
 			...karyaUrls,
 			...beritaUrls,
@@ -641,6 +642,7 @@ setInterval(runTempUploadCleanup, 60 * 60 * 1000);
 import cron from 'node-cron';
 import { runMonthlyBackup } from './services/db-backup';
 import { runDbSyncJob } from './services/db-sync-job';
+import { MAIN_STORE_PATH } from '@shared/store-path';
 
 async function runBackupIfNeeded() {
 	if (!process.env.MONGODB_URI_BACKUP) return;
@@ -1848,9 +1850,8 @@ process.on('unhandledRejection', (reason: any) => {
 		const getStoreBase = async () => {
 			if (storeMetaCache && Date.now() - storeMetaCache.at < 60_000) return storeMetaCache;
 			const { StoreSettings } = await import('../db/mongodb');
-			const st: any = await StoreSettings.findOne({ key: 'default' }).select('navbarPath navbarLabel').lean();
-			const raw = String(st?.navbarPath || '/toko').trim().replace(/\/+$/, '');
-			const base = raw.startsWith('/') && raw.length > 1 ? raw : '/toko';
+			const st: any = await StoreSettings.findOne({ key: 'default' }).select('navbarLabel').lean();
+			const base = MAIN_STORE_PATH;
 			storeMetaCache = { at: Date.now(), base, label: String(st?.navbarLabel || 'Toko') };
 			return storeMetaCache;
 		};
