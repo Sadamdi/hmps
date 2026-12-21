@@ -3,8 +3,7 @@
  * yang harus dipanggil (produk toko, berita, event, galeri, prodi, struktur organisasi). Murni petunjuk (tanpa data
  * rahasia); isi data tetap diambil lewat tool yang dibatasi server.
  */
-import { StoreSettings as MainStoreSettings } from '../../db/mongodb';
-import { getTenantModels } from '../../db/tenant';
+import { MAIN_STORE_PATH, TENANT_STORE_PATH } from '@shared/store-path';
 
 function stripPrefix(path: string, tenantSlug?: string | null): string {
 	let p = String(path || '').split('?')[0].split('#')[0];
@@ -18,18 +17,8 @@ export async function buildPublicPageHints(path: string | undefined, opts: { ten
 	if (p === '/dashboard' || p.startsWith('/dashboard/')) return [];
 	const hints: string[] = [];
 
-	// Path toko bisa diubah admin (navbarPath), mis. /toko atau /EncoderStore
-	let storePath = '/toko';
-	try {
-		const Settings: any = opts.tenantDbName ? (getTenantModels(opts.tenantDbName) as any).StoreSettings : MainStoreSettings;
-		const s: any = await Settings.findOne({}).select('navbarPath').lean();
-		const raw = String(s?.navbarPath || '/toko').trim();
-		let sp = raw.startsWith('/') ? raw : `/${raw}`;
-		while (sp.length > 1 && sp.endsWith('/')) sp = sp.slice(0, -1);
-		storePath = sp || '/toko';
-	} catch {
-		/* pakai /toko */
-	}
+	// Alamat toko tetap: web utama /EncoderStore, komunitas /toko
+	const storePath = opts.tenantDbName ? TENANT_STORE_PATH : MAIN_STORE_PATH;
 
 	if (p === storePath || p.startsWith(`${storePath}/`)) {
 		const seg = p.slice(storePath.length).replace(/^\//, '').split('/')[0] || '';
