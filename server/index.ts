@@ -1086,6 +1086,8 @@ process.on('unhandledRejection', (reason: any) => {
 				.replace(/^-+|-+$/g, '')
 				.substring(0, 80);
 
+		// Panduan calon mahasiswa sempat tayang di /kuliah-teknik-informatika-uin-malang (4.92.0); kini di bawah /prodi
+		app.get('/kuliah-teknik-informatika-uin-malang', (_req, res) => res.redirect(301, '/prodi/kuliah-teknik-informatika-uin-malang'));
 		// ==================== RUANG MAHASISWA: alamat lama → baru (301) ====================
 		// /karya, /karya/:slug, /karya/tag/:t, /karya/mahasiswa/:u, /karya/saya/*, /karya/masuk|daftar, /mahasiswa*
 		// dipindah ke /ruang-mahasiswa/* (4.71.0). Query string dipertahankan; link Google & lama tidak putus.

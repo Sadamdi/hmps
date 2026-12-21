@@ -263,7 +263,7 @@ async function resolvePage(segs: string[]): Promise<PageSeo> {
 		};
 	}
 
-	if (a === PRODI_GUIDE_PATH.slice(1) && n === 1) {
+	if (a === 'prodi' && b === PRODI_GUIDE_PATH.split('/')[2] && n === 2) {
 		const g = buildProdiGuide(idx.prodiContent, idx.communityLinks.map((l) => ({ slug: l.href.slice(1), name: l.label })));
 		return {
 			title: 'Kuliah di Teknik Informatika UIN Malang: Panduan Calon Mahasiswa | Himatif Encoder',
