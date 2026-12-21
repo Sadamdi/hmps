@@ -9,6 +9,10 @@ SemVer per **unit kerja**. Detail lengkap: [release/](../release/) · Template: 
 
 _Tidak ada._
 
+## [4.92.1] - 2026-12-21
+
+- Panduan calon mahasiswa pindah ke `/prodi/kuliah-teknik-informatika-uin-malang` (seragam dengan halaman prodi lain); alamat lama 301 ke alamat baru. Detail: [release/4.92.1.md](../release/4.92.1.md).
+
 ## [4.92.0] - 2026-12-21
 
 - Halaman panduan calon mahasiswa /kuliah-teknik-informatika-uin-malang (data dari prodi, masuk sitemap).
