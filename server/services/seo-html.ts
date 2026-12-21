@@ -4,6 +4,7 @@
  * React mengganti isi #root saat mount; bila JS gagal, isi ini tampil setelah 5 detik.
  */
 import type { NextFunction, Request, Response } from 'express';
+import { buildProdiGuide, PRODI_GUIDE_PATH } from '@shared/prodi-guide';
 import { MAIN_PAGE_SEO } from '@shared/seo-titles';
 import { MAIN_STORE_PATH } from '@shared/store-path';
 import { isReservedTenantSlug, SITE_ORIGIN } from '@shared/tenant-paths';
@@ -17,6 +18,7 @@ type PageSeo = {
 	h1?: string;
 	text?: string;
 	sections?: { heading: string; links: Link[] }[];
+	body?: { heading: string; paras: string[]; items?: string[]; links: (Link & { external?: boolean })[] }[];
 };
 
 const esc = (s: unknown) =>
@@ -63,6 +65,7 @@ const MAIN_LINKS: Link[] = [
 	{ href: '/profil', label: 'Profil' },
 	{ href: '/kelembagaan', label: 'Kelembagaan' },
 	{ href: '/prodi', label: 'Prodi Teknik Informatika' },
+	{ href: PRODI_GUIDE_PATH, label: 'Kuliah di Teknik Informatika UIN Malang' },
 	{ href: '/communities', label: 'Komunitas' },
 ];
 
@@ -78,6 +81,7 @@ type Index = {
 	storeBase: string;
 	communities: Set<string>;
 	communityLinks: Link[];
+	prodiContent: any;
 	profilText: string;
 	kelembagaanText: string;
 	prodiText: string;
@@ -150,6 +154,7 @@ export async function extraSitemapPaths(): Promise<string[]> {
 	return [
 		'/events/all',
 		...idx.years.filter((y) => idx.events.some((e) => e.year === y)).map((y) => `/events/${y}`),
+		PRODI_GUIDE_PATH,
 		...[...idx.lecturers, ...idx.subjects, ...idx.labs].map((l) => l.href),
 	];
 }
@@ -223,6 +228,7 @@ async function loadIndex(): Promise<Index> {
 					.filter((m) => String(m.period || '') === current && m.name)
 					.map((m) => `${m.name}${m.position ? ` — ${m.position}` : ''}`),
 			].filter(Boolean).join('\n'),
+			prodiContent: (prodiDoc as any)?.content || {},
 			...prodiPages(prodiDoc),
 		};
 		return cache;
@@ -257,6 +263,16 @@ async function resolvePage(segs: string[]): Promise<PageSeo> {
 		};
 	}
 
+	if (a === PRODI_GUIDE_PATH.slice(1) && n === 1) {
+		const g = buildProdiGuide(idx.prodiContent, idx.communityLinks.map((l) => ({ slug: l.href.slice(1), name: l.label })));
+		return {
+			title: 'Kuliah di Teknik Informatika UIN Malang: Panduan Calon Mahasiswa | Himatif Encoder',
+			description: g.description,
+			h1: g.h1,
+			text: g.intro,
+			body: g.blocks,
+		};
+	}
 	if (a === 'profil' && n === 1) return { ...MAIN_PAGE_SEO.profil, h1: 'Profil HIMATIF Encoder', text: idx.profilText };
 	if (a === 'kelembagaan' && n === 1) return { ...MAIN_PAGE_SEO.kelembagaan, h1: 'Kelembagaan HIMATIF Encoder', text: idx.kelembagaanText };
 	if (a === 'youtube' && n === 1) return { h1: 'YouTube Himatif Encoder', text: 'Video kegiatan dan dokumentasi resmi Himatif Encoder.' };
@@ -500,10 +516,13 @@ export function applyPageSeo(html: string, pathname: string, page: PageSeo): str
 			.filter((s) => s.links.length)
 			.map((s) => `<h2>${esc(s.heading)}</h2>${list(s.links)}`)
 			.join('');
+		const body = (page.body || [])
+			.map((b) => `<h2>${esc(b.heading)}</h2>${b.paras.map((t) => `<p>${esc(t)}</p>`).join('')}${b.items?.length ? `<ul>${b.items.map((t) => `<li>${esc(t)}</li>`).join('')}</ul>` : ''}${list(b.links)}`)
+			.join('');
 		const block =
 			'<div id="root"><div style="opacity:0;animation:ssr-seo 0s 5s forwards;max-width:46rem;margin:0 auto;padding:2rem 1rem">' +
 			'<style>@keyframes ssr-seo{to{opacity:1}}</style>' +
-			`<h1>${esc(page.h1)}</h1>${paras}${sections}<nav>${list(MAIN_LINKS)}</nav></div></div>`;
+			`<h1>${esc(page.h1)}</h1>${paras}${body}${sections}<nav>${list(MAIN_LINKS)}</nav></div></div>`;
 		out = out.replace('<div id="root"></div>', () => block);
 	}
 	return out;
