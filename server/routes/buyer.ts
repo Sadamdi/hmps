@@ -18,6 +18,7 @@ import { accountLockRemaining, recordAccountLoginFailure, resetAccountLoginFailu
 import { createPublicRateLimiter } from '../middleware/public-rate-limit';
 import { createLoginLimiter } from '../security';
 import { createOtpChallenge, verifyOtpChallenge, OtpError, RateLimitError } from '../services/otp';
+import { MAIN_STORE_PATH, TENANT_STORE_PATH } from '@shared/store-path';
 import {
 	authenticateBuyer,
 	BUYER_EMAIL_RE,
@@ -522,13 +523,13 @@ type StoreCtx = { label: string; basePath: string; storePath: string; StoreOrder
 async function allStores(): Promise<StoreCtx[]> {
 	const out: StoreCtx[] = [];
 	const mainSettings: any = await StoreSettings.findOne({}).select('navbarLabel navbarPath').lean();
-	out.push({ label: mainSettings?.navbarLabel || 'Encoder Store', basePath: '', storePath: mainSettings?.navbarPath || '/toko', StoreOrder });
+	out.push({ label: mainSettings?.navbarLabel || 'Encoder Store', basePath: '', storePath: MAIN_STORE_PATH, StoreOrder });
 	const communities: any[] = await Community.find({ status: 'active' }).select('slug name dbName').lean();
 	for (const cm of communities) {
 		try {
 			const m = getTenantModels(cm.dbName);
 			const st: any = await m.StoreSettings.findOne({}).select('navbarLabel navbarPath').lean();
-			out.push({ label: st?.navbarLabel ? `${st.navbarLabel} · ${cm.name}` : `Toko ${cm.name}`, basePath: `/${cm.slug}`, storePath: st?.navbarPath || '/toko', StoreOrder: m.StoreOrder });
+			out.push({ label: st?.navbarLabel ? `${st.navbarLabel} · ${cm.name}` : `Toko ${cm.name}`, basePath: `/${cm.slug}`, storePath: TENANT_STORE_PATH, StoreOrder: m.StoreOrder });
 		} catch {
 			/* toko komunitas tanpa DB valid dilewati */
 		}
