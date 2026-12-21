@@ -9,6 +9,10 @@ SemVer per **unit kerja**. Detail lengkap: [release/](../release/) · Template: 
 
 _Tidak ada._
 
+## [4.91.0] - 2026-12-21
+
+- Alamat toko web utama tetap /EncoderStore (pengaturan path dihapus); sitemap sesuai canonical.
+
 ## [4.90.2] - 2026-12-19
 
 - SEO: judul halaman utama menyebut Teknik Informatika UIN Malang.

@@ -137,6 +137,7 @@ import {
 
 import { randomBytes } from 'node:crypto';
 import { isCommonWeakPassword } from './lib/weak-passwords';
+import { MAIN_STORE_PATH } from '@shared/store-path';
 /** Password acak 14 karakter (tanpa karakter mirip: 0/O, 1/l/I). */
 function generateStrongPassword(): string {
 	const alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789';
@@ -12129,11 +12130,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 			}
 			// Path toko custom (mis. /EncoderStore) juga route situs utama
 			try {
-				const StoreSettingsModel: any = (await import('mongoose')).default.models.StoreSettings;
-				const st: any = StoreSettingsModel
-					? await StoreSettingsModel.findOne({ key: 'default' }).select('navbarPath').lean()
-					: null;
-				const storeSeg = String(st?.navbarPath || '/toko').replace(/^\/+/, '').split('/')[0].toLowerCase();
+				const storeSeg = MAIN_STORE_PATH.slice(1).toLowerCase();
 				if (storeSeg && storeSeg === slug.toLowerCase()) {
 					return res.status(400).json({ message: 'URL slug ini sudah digunakan oleh toko' });
 				}

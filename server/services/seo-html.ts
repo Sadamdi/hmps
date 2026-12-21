@@ -5,6 +5,7 @@
  */
 import type { NextFunction, Request, Response } from 'express';
 import { MAIN_PAGE_SEO } from '@shared/seo-titles';
+import { MAIN_STORE_PATH } from '@shared/store-path';
 import { isReservedTenantSlug, SITE_ORIGIN } from '@shared/tenant-paths';
 
 type Link = { href: string; label: string };
@@ -170,7 +171,7 @@ async function loadIndex(): Promise<Index> {
 			db.Library.find(pub).select('title description fullDescription').sort({ createdAt: -1 }).lean(),
 			karyaSitemapEntries(),
 			db.StoreProduct.find(pub).select('slug name shortDescription descriptionHtml').lean(),
-			db.StoreSettings.findOne({ key: 'default' }).select('navbarPath').lean(),
+			Promise.resolve(null),
 			db.Community.find({ status: 'active' }).select('slug name').lean(),
 			db.Settings.findOne().select('aboutUs visionMission aboutPageIntro').lean(),
 			db.ProdiContent.findOne().select('content curriculumByYear').lean(),
@@ -180,8 +181,7 @@ async function loadIndex(): Promise<Index> {
 		const current = periods[periods.length - 1];
 		const st: any = settings || {};
 		const yearMap = new Map((yearDocs as any[]).map((y) => [String(y._id), Number(y.year)]));
-		const rawBase = String((store as any)?.navbarPath || '/toko').trim().replace(/\/+$/, '');
-		const storeBase = rawBase.startsWith('/') && rawBase.length > 1 ? rawBase : '/toko';
+		const storeBase = MAIN_STORE_PATH;
 		const slugLabel = (loc: string) => decodeURIComponent(loc.split('/').pop() || '').replace(/-/g, ' ');
 		cache = {
 			at: Date.now(),

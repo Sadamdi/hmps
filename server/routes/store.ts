@@ -94,6 +94,7 @@ import {
 } from '../upload';
 import { fetchShippingCost, type ShippingCourierOption } from '../services/shipping-api-co-id';
 import { regionalFetch } from '../services/regional-api-co-id';
+import { MAIN_STORE_PATH, TENANT_STORE_PATH } from '@shared/store-path';
 
 const router = Router();
 
@@ -495,6 +496,8 @@ async function ensureSettings(req: Request) {
 		});
 		doc = await StoreSettings.findOne({ key: 'default' }).lean();
 	}
+	// Alamat toko tetap; nilai tersimpan di database diabaikan.
+	if (doc) (doc as any).navbarPath = (req as any).tenantModels ? TENANT_STORE_PATH : MAIN_STORE_PATH;
 	return doc;
 }
 
@@ -1026,7 +1029,7 @@ router.get('/public/settings', async (req, res) => {
 		const ship = normalizeStoreShippingInDoc(s);
 		res.json({
 			navbarLabel: s.navbarLabel || 'Toko',
-			navbarPath: s.navbarPath || '/toko',
+			navbarPath: s.navbarPath,
 			taxPercent: typeof s.taxPercent === 'number' ? s.taxPercent : 0,
 			taxEnabled: !!s.taxEnabled,
 			whatsappContactName: s.whatsappContactName || '',
@@ -1686,7 +1689,6 @@ router.put('/admin/settings', authenticate, requireTokoManage, async (req, res) 
 		};
 		const allowed = [
 			'navbarLabel',
-			'navbarPath',
 			'whatsappPhone',
 			'whatsappContactName',
 			'defaultBuyMessageTemplate',
@@ -1732,35 +1734,6 @@ router.put('/admin/settings', authenticate, requireTokoManage, async (req, res) 
 			update.whatsappContactName = admins[0]?.name || '';
 			delete body.whatsappPhone;
 			delete body.whatsappContactName;
-		}
-		if (body.navbarPath !== undefined) {
-			// Path toko = segmen pertama URL situs utama; jangan bentrok dengan route sistem/komunitas
-			const p = normalizeStorePath(body.navbarPath);
-			const seg = p.slice(1);
-			if (!/^[A-Za-z0-9_-]{2,40}$/.test(seg)) {
-				return res.status(400).json({
-					message: 'Path toko harus satu segmen (huruf, angka, - atau _), mis. /toko',
-					error: { code: 'STORE_PATH_INVALID' },
-				});
-			}
-			const { isReservedTenantSlug } = await import('@shared/tenant-paths');
-			if (seg.toLowerCase() !== 'toko' && isReservedTenantSlug(seg.toLowerCase())) {
-				return res.status(400).json({
-					message: `Path /${seg} sudah dipakai halaman sistem`,
-					error: { code: 'STORE_PATH_RESERVED' },
-				});
-			}
-			const { Community } = await import('../../db/mongodb');
-			const clash = await Community.findOne({
-				slug: new RegExp(`^${seg.replace(/[-]/g, '\\-')}$`, 'i'),
-			}).lean();
-			if (clash) {
-				return res.status(400).json({
-					message: `Path /${seg} sudah dipakai komunitas`,
-					error: { code: 'STORE_PATH_TAKEN' },
-				});
-			}
-			body.navbarPath = p;
 		}
 		for (const k of allowed) {
 			if (body[k] !== undefined) {
