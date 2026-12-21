@@ -1,3 +1,4 @@
+import { PRODI_GUIDE_PATH } from '@shared/prodi-guide';
 import { LoadingScreen } from '@/components/LoadingScreen';
 import { ScrollToTopButton } from '@/components/public/scroll-to-top-button';
 import ProtectedRoute from '@/components/auth/protected-route';
@@ -51,6 +52,7 @@ const BeritaDetail = lazy(() => import('@/pages/berita/[id]'));
 const ProfilPage = lazy(() => import('@/pages/profil'));
 const KelembagaanPage = lazy(() => import('@/pages/kelembagaan'));
 const ProdiPage = lazy(() => import('@/pages/prodi'));
+const ProdiGuidePage = lazy(() => import('@/pages/kuliah-teknik-informatika'));
 const DosenDetailPage = lazy(() => import('@/pages/prodi/dosen/[slug]'));
 const CurriculumSubjectPage = lazy(() => import('@/pages/prodi/curriculum/[slug]'));
 const LabDetailPage = lazy(() => import('@/pages/prodi/laboratorium/[type]/[index]'));
@@ -207,6 +209,7 @@ function Router() {
 		'/profil',
 		'/kelembagaan',
 		'/prodi',
+		'/kuliah-teknik-informatika-uin-malang',
 		'/events',
 		'/library',
 		'/youtube',
@@ -275,6 +278,7 @@ function Router() {
 				path="/prodi"
 				component={ProdiPage}
 			/>
+			<Route path={PRODI_GUIDE_PATH} component={ProdiGuidePage} />
 			<Route path="/prodi/dosen/:slug" component={DosenDetailPage} />
 			<Route path="/prodi/curriculum/:slug" component={CurriculumSubjectPage} />
 			<Route path="/prodi/laboratorium/:type/:index" component={LabDetailPage} />
