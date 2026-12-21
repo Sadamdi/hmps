@@ -1,3 +1,4 @@
+import { PRODI_GUIDE_PATH } from '@shared/prodi-guide';
 import { MAIN_PAGE_SEO } from '@shared/seo-titles';
 import { softNavigate } from '@/lib/page-transitions';
 import {
@@ -281,6 +282,9 @@ export default function ProdiPage() {
 					<p className="text-base text-muted-foreground max-w-xl mx-auto">
 						UIN Maulana Malik Ibrahim Malang — Akreditasi Unggul
 					</p>
+					<Link href={PRODI_GUIDE_PATH} className="mt-3 inline-block text-sm font-medium text-primary hover:underline">
+						Panduan untuk calon mahasiswa →
+					</Link>
 					<div className="mx-auto mt-5 w-32 h-px bg-gradient-to-r from-transparent via-primary/60 to-transparent" />
 				</div>
 				<div className="absolute bottom-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-cyan-500/35 to-transparent" />

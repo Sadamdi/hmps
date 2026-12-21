@@ -9,6 +9,10 @@ SemVer per **unit kerja**. Detail lengkap: [release/](../release/) · Template: 
 
 _Tidak ada._
 
+## [4.92.0] - 2026-12-21
+
+- Halaman panduan calon mahasiswa /kuliah-teknik-informatika-uin-malang (data dari prodi, masuk sitemap).
+
 ## [4.91.0] - 2026-12-21
 
 - Alamat toko web utama tetap /EncoderStore (pengaturan path dihapus); sitemap sesuai canonical.

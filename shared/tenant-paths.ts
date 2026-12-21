@@ -16,6 +16,7 @@ export const RESERVED_FIRST_SEGMENTS: readonly string[] = [
 	'profil',
 	'kelembagaan',
 	'prodi',
+	'kuliah-teknik-informatika-uin-malang',
 	'events',
 	'library',
 	'media',
