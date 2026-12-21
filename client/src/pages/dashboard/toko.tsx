@@ -1540,18 +1540,6 @@ export default function DashboardToko() {
 												}
 											/>
 										</div>
-										<div className="space-y-2">
-											<Label>Path (mis. /toko)</Label>
-											<Input
-												value={s.navbarPath}
-												onChange={(e) =>
-													setSettingsDraft((prev: any) => ({
-														...prev,
-														navbarPath: e.target.value,
-													}))
-												}
-											/>
-										</div>
 										<div className="space-y-2 md:col-span-2">
 											<Label>Admin WhatsApp (global)</Label>
 											<p className="text-xs text-muted-foreground">
