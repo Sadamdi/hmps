@@ -27,7 +27,7 @@ function fallbackFade() {
 }
 
 /** Awalan halaman situs utama yang aman dipindah tanpa muat ulang (komunitas lain tetap muat ulang penuh). */
-const SPA_ROOTS = ['', 'berita', 'profil', 'kelembagaan', 'prodi', 'kuliah-teknik-informatika-uin-malang', 'events', 'library', 'youtube', 'instagram', 'toko', 'ruang-mahasiswa', 'communities', 'verifikasi', 'daftar'];
+const SPA_ROOTS = ['', 'berita', 'profil', 'kelembagaan', 'prodi', 'events', 'library', 'youtube', 'instagram', 'toko', 'ruang-mahasiswa', 'communities', 'verifikasi', 'daftar'];
 
 /** Alamat toko bisa diubah dari pengaturan (mis. /EncoderStore); daftarkan agar ikut tanpa muat ulang. */
 export function addSpaRoot(path: string) {

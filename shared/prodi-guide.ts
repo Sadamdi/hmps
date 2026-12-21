@@ -3,7 +3,7 @@
  * Disusun HANYA dari data prodi yang sudah ada (konten prodi + daftar komunitas); tidak ada angka atau klaim karangan.
  * Dipakai server (HTML untuk mesin pencari) dan React (halaman) agar isinya selalu sama.
  */
-export const PRODI_GUIDE_PATH = '/kuliah-teknik-informatika-uin-malang';
+export const PRODI_GUIDE_PATH = '/prodi/kuliah-teknik-informatika-uin-malang';
 
 export type GuideLink = { href: string; label: string; external?: boolean };
 export type GuideBlock = { id: string; heading: string; paras: string[]; items?: string[]; links: GuideLink[] };

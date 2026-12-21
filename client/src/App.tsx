@@ -209,7 +209,6 @@ function Router() {
 		'/profil',
 		'/kelembagaan',
 		'/prodi',
-		'/kuliah-teknik-informatika-uin-malang',
 		'/events',
 		'/library',
 		'/youtube',
