@@ -12,6 +12,27 @@ export const MODEL_IDENTITY_REPLY =
 const MODEL_NAME_RE =
 	/\b(deepseek|chat\s?gpt|gpt[-\s]?\d[\w.]*|openai|claude|anthropic|opus|sonnet|haiku|gemini|bard|glm[-\s]?\d?[\w.]*|zhipu|minimax|llama|mistral|qwen|grok|v4\s*flash|flash\s*\d{3,4})\b/i;
 
+const GENERIC_SEGMENTS = new Set(['auto', 'api', 'www', 'com', 'net', 'org', 'xyz']);
+
+/** Nama gateway/penyedia diambil dari env supaya tidak ditulis di kode. */
+function configuredProviderNames(): string[] {
+	const env = typeof process === 'undefined' ? undefined : process.env;
+	if (!env) return [];
+	const prefixes = (env.OPENAI_MODELS || '')
+		.split(',')
+		.flatMap((id) => id.trim().split('/').slice(0, -1));
+	const host = (env.OPENAI_BASE_URL || '').replace(/^https?:\/\//, '').split(/[/:]/)[0].split('.');
+	const extra = (env.AI_IDENTITY_BLOCKLIST || '').split(',');
+	return [...prefixes, ...host, ...extra]
+		.map((name) => name.trim().toLowerCase().replace(/v\d+$/, ''))
+		.filter((name) => name.length >= 4 && !GENERIC_SEGMENTS.has(name));
+}
+
+function mentionsModelName(text: string): boolean {
+	const lower = text.toLowerCase();
+	return MODEL_NAME_RE.test(text) || configuredProviderNames().some((name) => lower.includes(name));
+}
+
 const SELF_REF_RE = /\b(saya|aku|gue|i\s?am|i'?m|my\s+model)\b/i;
 const IDENTITY_VERB_RE =
 	/\b(adalah|model|berbasis|dibangun|dikembangkan|dibuat|ditenagai|menggunakan|memakai|dijalankan|powered|based|built|developed|trained|created)\b/i;
@@ -38,10 +59,10 @@ export function isModelIdentityQuestion(message: string): boolean {
 
 /** Buang kalimat yang menyebut nama model/vendor sebagai identitas diri; kosong → balasan standar. */
 export function redactModelDisclosure(text: string): string {
-	if (!text || !MODEL_NAME_RE.test(text)) return text;
+	if (!text || !mentionsModelName(text)) return text;
 	const leaks = text
 		.split(/(?<=[.!?])\s+|\n+/)
-		.filter((s) => MODEL_NAME_RE.test(s) && SELF_REF_RE.test(s) && IDENTITY_VERB_RE.test(s));
+		.filter((s) => mentionsModelName(s) && SELF_REF_RE.test(s) && IDENTITY_VERB_RE.test(s));
 	if (leaks.length === 0) return text;
 	let out = text;
 	for (const s of leaks) out = out.split(s).join('');

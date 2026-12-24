@@ -236,28 +236,16 @@ function orderOpenAiModels(): string[] {
 }
 
 /**
- * Daftar model yang TIDAK support input image/multimodal.
- *
- * Sumber utama: env `OPENAI_TEXT_ONLY_MODELS` (comma-separated) sehingga
- * owner bisa update tanpa redeploy. Nilai di bawah ini hanya sebagai
- * fallback kalau env tidak di-set — daftar ini hardcoded dari observasi
- * live 2026-09-16 (model GLM series di proxy `api.example.com` return 200
- * tapi tidak benar-benar memproses image dengan benar).
+ * Model yang TIDAK mendukung input gambar, dari env `OPENAI_TEXT_ONLY_MODELS`
+ * (comma-separated). Kosong = semua model dianggap bisa menerima gambar.
  */
-const DEFAULT_OPENAI_TEXT_ONLY_MODELS = [
-	'provider-a/glm-5.3',
-	'provider-a/glm-5.3-flash',
-	'provider-a/glm-5.2',
-	'provider-b/glm-5.2',
-];
-
 function getConfiguredOpenAiTextOnlyModels(): Set<string> {
-	const configured = (process.env.OPENAI_TEXT_ONLY_MODELS || '')
-		.split(',')
-		.map((m) => m.trim())
-		.filter(Boolean);
-	const list = configured.length > 0 ? configured : DEFAULT_OPENAI_TEXT_ONLY_MODELS;
-	return new Set(list);
+	return new Set(
+		(process.env.OPENAI_TEXT_ONLY_MODELS || '')
+			.split(',')
+			.map((m) => m.trim())
+			.filter(Boolean),
+	);
 }
 
 function getOpenAiTextOnlyModels(): Set<string> {
