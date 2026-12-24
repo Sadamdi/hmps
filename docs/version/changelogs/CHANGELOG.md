@@ -9,6 +9,10 @@ SemVer per **unit kerja**. Detail lengkap: [release/](../release/) · Template: 
 
 _Tidak ada._
 
+## [4.92.2] - 2026-12-24
+
+- Alamat lama `/artikel/...` dialihkan 301 ke `/berita/:slug` (sebelumnya 404 di Search Console). Detail: [release/4.92.2.md](../release/4.92.2.md).
+
 ## [4.92.1] - 2026-12-21
 
 - Panduan calon mahasiswa pindah ke `/prodi/kuliah-teknik-informatika-uin-malang` (seragam dengan halaman prodi lain); alamat lama 301 ke alamat baru. Detail: [release/4.92.1.md](../release/4.92.1.md).

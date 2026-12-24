@@ -1264,6 +1264,12 @@ process.on('unhandledRejection', (reason: any) => {
 			}
 		});
 
+		// Alamat lama /artikel/... masih diingat mesin pencari → 301 ke /berita/:slug
+		app.get(['/artikel', '/artikel/:slug', '/artikel/:id/:slug'], (req, res) => {
+			const slug = req.params.slug;
+			return res.redirect(301, slug ? `/berita/${encodeURIComponent(slug)}` : '/berita');
+		});
+
 		// ==================== BERITA 301 REDIRECT: old /berita/:id/:slug → /berita/:slug ====================
 		app.get('/berita/:id/:slug', async (req, res) => {
 			const qs = req.originalUrl.includes('?')
