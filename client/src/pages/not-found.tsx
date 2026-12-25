@@ -1,14 +1,19 @@
 import { PageBreadcrumb } from "@/components/public/page-breadcrumb";
 import { Card, CardContent } from "@/components/ui/card";
 import { AlertCircle } from "lucide-react";
+import { isReservedTenantSlug } from "@shared/tenant-paths";
+import { NotFoundScene } from "@/revamp/trouble";
+import { useUiConfig } from "@/revamp/use-ui-config";
 import { useEffect, useState } from "react";
 import { useLocation } from "wouter";
 
-export default function NotFound({
-  redirectTo = '/',
-}: {
-  redirectTo?: string | null;
-}) {
+export default function NotFound({ redirectTo = '/' }: { redirectTo?: string | null }) {
+  const { isNew } = useUiConfig();
+  // Tampilan baru tidak memindahkan pengunjung otomatis: alamat yang salah bisa dibaca dan diperbaiki.
+  return isNew ? <NotFoundScene community={redirectTo === null && !isReservedTenantSlug(window.location.pathname.split('/')[1])} /> : <ClassicNotFound redirectTo={redirectTo} />;
+}
+
+function ClassicNotFound({ redirectTo }: { redirectTo: string | null }) {
   const [, navigate] = useLocation();
   const [secondsLeft, setSecondsLeft] = useState(5);
 

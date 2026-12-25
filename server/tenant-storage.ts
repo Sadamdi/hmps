@@ -307,6 +307,7 @@ export function createTenantStorage(models: TenantModels) {
 
 	// ── Library aliases ──
 	const getAllLibraryItems = getAllLibrary;
+	const getPublishedLibraryItems = () => getAllLibrary({ publishedOnly: true });
 	async function getLibraryItemById(id: string | number) { return getLibraryById(id); }
 
 	// ── Roles CRUD ──
@@ -379,14 +380,13 @@ export function createTenantStorage(models: TenantModels) {
 			.lean();
 	}
 	async function getEventsCount() { return Event.countDocuments(); }
+	/** Bentuknya sama dengan situs utama: daftar datar, terbaru dulu, dengan `yearId: { _id, year }`. */
 	async function getPublishedEventsAllYears() {
-		const years = await EventYear.find().sort({ year: -1 }).lean();
-		const result: any[] = [];
-		for (const y of years as any[]) {
-			const events = await Event.find({ yearId: y._id, published: true }).sort({ startDate: -1 }).lean();
-			if (events.length > 0) result.push({ ...y, events });
-		}
-		return result;
+		return Event.find({ published: true, parentId: null })
+			.populate('yearId', 'year')
+			.populate('relatedBerita', '_id title slug')
+			.sort({ startDate: -1 })
+			.lean();
 	}
 	async function getEventsForHome() {
 		const activeYears: any[] = await EventYear.find({ isActiveOnHome: true }).sort({ year: 1 }).lean();
@@ -1295,7 +1295,7 @@ export function createTenantStorage(models: TenantModels) {
 		getAllBerita, getPublishedBerita, getBeritaById, getBeritaBySlug, getBeritaByAuthorId,
 		createBerita, updateBerita, deleteBerita, getBeritaCount, getPublishedBeritaCount,
 		// Library
-		getAllLibrary, getAllLibraryItems, getLibraryById, getLibraryItemById,
+		getAllLibrary, getAllLibraryItems, getPublishedLibraryItems, getLibraryById, getLibraryItemById,
 		createLibrary, updateLibrary, deleteLibrary, getLibraryCount,
 		getLibraryItemsCount, getLibraryItemsByAuthorId,
 		createLibraryItem, updateLibraryItem, deleteLibraryItem,

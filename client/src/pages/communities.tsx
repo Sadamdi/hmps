@@ -1,19 +1,34 @@
 import { MAIN_PAGE_SEO } from '@shared/seo-titles';
 import { PageBreadcrumb } from '@/components/public/page-breadcrumb';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { CommunitiesPage } from '@/revamp/communities';
+import { useUiConfig } from '@/revamp/use-ui-config';
 import { useQuery } from '@tanstack/react-query';
 import { Building2, ExternalLink, Loader2 } from 'lucide-react';
 import { useEffect } from 'react';
 import { Link } from 'wouter';
 
 export default function AllCommunitiesPage() {
-	const { data: communities = [], isLoading } = useQuery<any[]>({
+	const { isNew } = useUiConfig();
+	const { data: settings } = useQuery<{ enableRegistration?: boolean }>({ queryKey: ['/api/settings'], staleTime: 5 * 60 * 1000 });
+	const { data: communities = [], isLoading, isError, refetch } = useQuery<any[]>({
 		queryKey: ['/api/communities'],
 	});
 
 	useEffect(() => {
 		document.title = MAIN_PAGE_SEO.communities.title;
 	}, []);
+
+	if (isNew)
+		return (
+			<CommunitiesPage
+				items={communities}
+				loading={isLoading}
+				failed={isError}
+				onRetry={() => void refetch()}
+				canRegister={settings?.enableRegistration === true}
+			/>
+		);
 
 	return (
 		<div className="min-h-screen bg-background">

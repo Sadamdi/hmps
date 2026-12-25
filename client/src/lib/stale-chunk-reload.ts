@@ -12,6 +12,7 @@ export function isStaleChunkError(err: unknown): boolean {
 
 /** true bila reload dijalankan. */
 export function reloadForStaleChunk(): boolean {
+	if (!navigator.onLine) return false; // luring: memuat ulang malah menghilangkan halaman yang masih terbuka
 	try {
 		const last = Number(sessionStorage.getItem(KEY) || 0);
 		if (Date.now() - last < 60_000) return false; // sudah dicoba barusan → tampilkan error biasa

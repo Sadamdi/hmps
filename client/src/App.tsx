@@ -187,14 +187,22 @@ const normalizeStorePath = (raw?: string): string => {
 /** Alamat dasar toko situs utama; bisa diatur dari dashboard (mis. /EncoderStore). */
 function useStoreBasePath() {
 	const { data, isLoading } = useQuery<{ navbarPath?: string }>({
-		queryKey: ['/api/store/public/settings'],
-		queryFn: async () => {
-			// URL absolut: selalu setting toko situs utama (tidak di-rewrite ke /api/c/:slug)
-			const res = await fetch(`${window.location.origin}/api/store/public/settings`, {
-				credentials: 'include',
-			});
-			if (!res.ok) return { navbarPath: '/toko' };
-			return res.json();
+		// Kunci sendiri, bukan '/api/...': TenantProvider menghapus semua kueri '/api/' saat komunitas dibuka/ditutup.
+		// Bila data ini ikut terhapus, Router kembali ke layar muat, komunitas dibongkar, lalu terhapus lagi tanpa henti.
+		queryKey: ['situs-utama', 'store-settings'],
+		queryFn: () => {
+			const load = async () => {
+				// URL absolut: selalu setting toko situs utama (tidak di-rewrite ke /api/c/:slug)
+				const res = await fetch(`${window.location.origin}/api/store/public/settings`, {
+					credentials: 'include',
+				});
+				if (!res.ok) return { navbarPath: '/toko' };
+				return res.json();
+			};
+			// Di situs utama, halaman toko memakai data yang sama: satu permintaan untuk keduanya
+			return getTenantSlugFromPathname(window.location.pathname)
+				? load()
+				: queryClient.fetchQuery({ queryKey: ['/api/store/public/settings'], queryFn: load, staleTime: 60_000 });
 		},
 		staleTime: 60_000,
 		// Selalu diambil: path toko bisa custom (mis. /EncoderStore) dan tanpa setting ini

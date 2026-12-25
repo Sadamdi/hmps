@@ -303,8 +303,14 @@ export function NavbarHost() {
 	return props ? <NavbarView {...props} /> : null;
 }
 
+/** Halaman yang tidak menyebut bagiannya: tentukan dari alamat, supaya "Beranda" hanya menyala di beranda. */
+function sectionFromPath(path: string, basePath: string): string {
+	const rest = basePath && path.startsWith(basePath) ? path.slice(basePath.length) : path;
+	return rest.split(/[/?#]/)[1] || '';
+}
+
 function NavbarView({
-	activeSection,
+	activeSection: givenSection,
 	scrollToSection,
 }: NavbarProps) {
 	const [scrolled, setScrolled] = useState(false);
@@ -317,6 +323,7 @@ function NavbarView({
 	const { theme, toggleTheme } = useTheme();
 	const { isTenant, basePath, slug: tenantSlug } = useTenant();
 	const bp = isTenant ? basePath : '';
+	const activeSection = givenSection || sectionFromPath(location, bp);
 	const userTenantSlug = (user as any)?.tenantSlug as string | undefined;
 	const needsAbsoluteDash = userTenantSlug
 		? !isTenant || basePath !== `/${userTenantSlug}`

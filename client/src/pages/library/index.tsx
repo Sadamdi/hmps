@@ -109,7 +109,7 @@ export default function LibraryPage() {
 				stats={stats}
 				compact={{
 					title: 'Galeri',
-					line: stats ? `${libraryItems.length} koleksi foto dan video kegiatan Himpunan` : undefined,
+					line: stats ? `${libraryItems.length} koleksi foto dan video kegiatan ${bp ? 'komunitas' : 'Himpunan'}` : undefined,
 				}}
 			/>
 			<main className="flex-1 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-12 sm:pb-16">

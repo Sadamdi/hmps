@@ -9,6 +9,11 @@ SemVer per **unit kerja**. Detail lengkap: [release/](../release/) · Template: 
 
 _Tidak ada._
 
+## [4.98.0] - 2026-12-26
+
+- Perbaikan situs komunitas di kedua tampilan: pindah halaman tidak lagi macet, tautan toko benar, Event dan Galeri terbuka.
+- Tampilan baru (masih di balik sakelar): situs komunitas, daftar komunitas, 404, luring, galat, dan pemeliharaan. Detail: [release/4.98.0.md](../release/4.98.0.md).
+
 ## [4.97.0] - 2026-12-26
 
 - Tampilan baru (masih di balik sakelar): dashboard pengurus dengan daftar pekerjaan yang menunggu, menu berkelompok, dan bilah bawah di HP.

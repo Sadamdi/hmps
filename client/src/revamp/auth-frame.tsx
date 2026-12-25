@@ -37,7 +37,7 @@ export function AuthFrame({
 	children: ReactNode;
 }) {
 	const { config } = useUiConfig();
-	const { siteName, logoUrl } = usePublicBrand();
+	const { siteName, logoUrl, basePath } = usePublicBrand();
 	const [secret, setSecret] = useState(false);
 	const mood = MOOD[done ? 'cheer' : secret ? 'hide' : failed ? 'puzzled' : 'hello'];
 	const showEnco = config.mascot.enabled;
@@ -53,7 +53,7 @@ export function AuthFrame({
 				<div className="ui-auth-art">
 					<div className="ui-auth-pane">
 					{full ? (
-						<a href="/" className="ui-auth-home">
+						<a href={basePath || '/'} className="ui-auth-home">
 							{logoUrl ? <img src={logoUrl} alt="" width={32} height={32} /> : null}
 							<span>{siteName}</span>
 						</a>

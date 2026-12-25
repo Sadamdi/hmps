@@ -1,4 +1,5 @@
 import { lazy, Suspense, useLayoutEffect } from 'react';
+import { OfflineBar } from './offline-bar';
 import { rememberUi } from './ui-hint';
 import { useUiConfig } from './use-ui-config';
 
@@ -16,9 +17,12 @@ export function UiMode() {
 		rememberUi(isNew);
 	}, [isNew, isLoading]);
 	return isNew ? (
-		<Suspense fallback={null}>
-			<Styles />
-			<Mascot config={config.mascot} />
-		</Suspense>
+		<>
+			<OfflineBar />
+			<Suspense fallback={null}>
+				<Styles />
+				<Mascot config={config.mascot} />
+			</Suspense>
+		</>
 	) : null;
 }

@@ -11,6 +11,8 @@ import {
 	XCircle,
 	Zap,
 } from 'lucide-react';
+import { ErrorScene } from '@/revamp/error-scene';
+import { hasUiHint } from '@/revamp/ui-hint';
 import { useEffect, useState } from 'react';
 import { useLocation } from 'wouter';
 import { Badge } from './badge';
@@ -41,7 +43,11 @@ interface ErrorPageProps {
 	onRetry?: () => void;
 }
 
-export function ErrorPage({ error, onRetry }: ErrorPageProps) {
+export function ErrorPage(props: ErrorPageProps) {
+	return hasUiHint() ? <ErrorScene code={props.error.code} retryAfter={props.error.details?.retryAfter} onRetry={props.onRetry} /> : <ClassicErrorPage {...props} />;
+}
+
+function ClassicErrorPage({ error, onRetry }: ErrorPageProps) {
 	const [, navigate] = useLocation();
 	const [timeLeft, setTimeLeft] = useState<number>(
 		error.details?.retryAfter || 0

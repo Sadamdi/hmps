@@ -1,4 +1,5 @@
 import { thumb } from '@/lib/thumb';
+import { CommunityHero } from '@/revamp/community-hero';
 import { DEFAULT_IMAGE_URL } from '@/constants/default-image';
 import { useTenant } from '@/lib/tenant-context';
 import { useUiConfig } from '@/revamp/use-ui-config';
@@ -111,7 +112,7 @@ export default function Hero({
 	onIntroSettled,
 }: HeroProps) {
 	const { isTenant } = useTenant();
-	const { config: uiConfig } = useUiConfig();
+	const { config: uiConfig, isNew } = useUiConfig();
 	const heroOptions = uiConfig.hero;
 	const textBox = heroTextBoxPosition(heroOptions);
 	// Dibaca dari dalam handler scroll tanpa memasangnya ulang
@@ -218,6 +219,17 @@ export default function Hero({
 		}
 		return DEFAULT_SLOT_ORDER;
 	}, [settings?.homeImageBannerSlots]);
+
+	// Komunitas yang belum mengunggah foto beranda: tampilkan nama dan logonya, bukan gambar cadangan
+	const noPhotos =
+		isNew &&
+		isTenant &&
+		!isPreview &&
+		homeImagesFetched &&
+		![homeImages?.bennerfull, homeImages?.orang, homeImages?.desktopBackground, ...Object.values(homeImages?.banners || {}), ...Object.values(homeImages?.people || {})].some(Boolean);
+	useEffect(() => {
+		if (noPhotos) onIntroSettled?.();
+	}, [noPhotos, onIntroSettled]);
 
 	const desktopMode = homeImages?.desktopMode || 'bennerfull';
 	const desktopBannerSource = homeImages?.desktopBannerSource || 'classic';
@@ -534,6 +546,8 @@ export default function Hero({
 		}, 1200);
 		return () => clearTimeout(t);
 	}, [showText, showBanner, showPerson, onIntroSettled]);
+
+	if (noPhotos) return <CommunityHero name={settings?.siteName} tagline={settings?.siteTagline} description={settings?.siteDescription} logoUrl={settings?.logoUrl} />;
 
 	return (
 		<div

@@ -1,5 +1,10 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { Button } from '@/components/ui/button';
+import { usePublicBrand } from '@/hooks/use-public-brand';
 import { cn } from '@/lib/utils';
+import { CampusSkyline } from '@/revamp/campus';
+import encoStill from '@/revamp/mascot/still.webp';
+import { useUiConfig } from '@/revamp/use-ui-config';
 
 const GAME_W = 520;
 const GAME_H = 200;
@@ -79,7 +84,9 @@ function syncSprites(
 	if (obs) obs.style.left = `${g.obstacleX}px`;
 }
 
-function DinoRun() {
+function DinoRun({ fresh = false }: { fresh?: boolean }) {
+	const { config } = useUiConfig();
+	const [started, setStarted] = useState(!fresh);
 	const [score, setScore] = useState(0);
 	const [gameOver, setGameOver] = useState(false);
 	const [highScore, setHighScore] = useState(() => {
@@ -102,11 +109,16 @@ function DinoRun() {
 
 	const tryJump = useCallback(() => {
 		const g = game.current;
+		if (!started) {
+			setStarted(true);
+			startLoopRef.current();
+			return;
+		}
 		if (!g.running || gameOver) return;
 		if (g.dinoY <= 2) {
 			g.dinoVy = JUMP_V0;
 		}
-	}, [gameOver]);
+	}, [gameOver, started]);
 
 	const handleRestart = useCallback(() => {
 		cancelAnimationFrame(rafRef.current);
@@ -162,13 +174,14 @@ function DinoRun() {
 			rafRef.current = requestAnimationFrame(step);
 		};
 
-		startLoopRef.current();
+		if (!fresh) startLoopRef.current();
 		return () => cancelAnimationFrame(rafRef.current);
 	}, []);
 
 	useEffect(() => {
 		const onKey = (e: KeyboardEvent) => {
 			if (e.code === 'Space' || e.key === ' ') {
+				if (fresh && (e.target as Element | null)?.closest?.('button, a')) return;
 				e.preventDefault();
 				if (gameOver) return;
 				tryJump();
@@ -180,7 +193,41 @@ function DinoRun() {
 		};
 		window.addEventListener('keydown', onKey, { passive: false });
 		return () => window.removeEventListener('keydown', onKey);
-	}, [tryJump, gameOver, handleRestart]);
+	}, [tryJump, gameOver, handleRestart, fresh]);
+
+	if (fresh) {
+		return (
+			<div className="ui-runner" role="group" aria-label="Permainan lompat Enco">
+				<div className="ui-runner-stage" style={{ maxWidth: GAME_W, height: GAME_H }} onPointerDown={() => started && !gameOver && tryJump()}>
+					{config.decor.campusFooter ? (
+						<div className="ui-runner-city">
+							<CampusSkyline />
+						</div>
+					) : null}
+					<p className="ui-runner-score">
+						Skor {score}, rekor {highScore}
+					</p>
+					<div ref={dinoRef} className="ui-runner-enco" style={{ left: DINO_X, bottom: 0, width: DINO_W, height: DINO_H + 14 }}>
+						<img src={encoStill} alt="" draggable={false} />
+					</div>
+					<div ref={obstacleRef} className="ui-runner-block" style={{ left: game.current.obstacleX, width: OBS_W, height: OBS_H }} />
+					{!started || gameOver ? (
+						<div className="ui-runner-cover">
+							{gameOver ? (
+								<p role="status" className="text-lg font-bold">
+									{brokeRecordThisGame ? `Rekor baru: ${score}` : `Skor ${score}`}
+								</p>
+							) : null}
+							<Button type="button" className="ui-press h-11 rounded-[10px] px-5" onClick={gameOver ? handleRestart : tryJump}>
+								{gameOver ? 'Main lagi' : 'Mulai main'}
+							</Button>
+						</div>
+					) : null}
+				</div>
+				<p className="mt-3 text-[13px] text-muted-foreground">Tekan spasi atau ketuk layar untuk lompat.</p>
+			</div>
+		);
+	}
 
 	return (
 		<div
@@ -310,7 +357,27 @@ function DinoRun() {
 	);
 }
 
+function MaintenanceScene() {
+	const { siteName, logoUrl } = usePublicBrand();
+	return (
+		<main className="flex min-h-screen flex-col items-center justify-center bg-background px-4 py-10 text-center text-foreground">
+			<div className="mb-6 flex items-center gap-2.5 font-bold">
+				{logoUrl ? <img src={logoUrl} alt="" width={36} height={36} className="h-9 w-9 rounded-full object-contain" /> : null}
+				{siteName}
+			</div>
+			<h1 className="text-[28px] font-bold leading-tight sm:text-4xl">Situs sedang diperbarui</h1>
+			<p className="mt-2 max-w-md text-[15px] leading-6 text-muted-foreground">Kami kembali sebentar lagi. Sambil menunggu, bantu Enco melompat.</p>
+			<DinoRun fresh />
+		</main>
+	);
+}
+
 export default function MaintenanceMode() {
+	const { isNew } = useUiConfig();
+	return isNew ? <MaintenanceScene /> : <ClassicMaintenance />;
+}
+
+function ClassicMaintenance() {
 	return (
 		<div className="flex min-h-screen flex-col items-center justify-center bg-gradient-to-br from-slate-950 via-slate-900 to-slate-950 px-4 text-slate-100">
 			<div className="mb-2 inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-3 py-1 text-[11px] font-medium uppercase tracking-wider text-slate-400">

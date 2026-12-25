@@ -1,19 +1,23 @@
+import { NotFoundScene } from '@/revamp/trouble';
 import { UiMode } from '@/revamp/ui-mode';
+import { useUiConfig } from '@/revamp/use-ui-config';
 import ForgotPassword from '@/components/auth/forgot-password';
 import LoginForm from '@/components/auth/login-form';
 import ProtectedRoute from '@/components/auth/protected-route';
 import { useMainAuth } from '@/lib/auth';
 import { TenantAuthProvider } from '@/lib/tenant-auth';
 import { TenantProvider } from '@/lib/tenant-context';
+import { ErrorPage } from '@/components/ui/error-page';
 import { PageBreadcrumb } from '@/components/public/page-breadcrumb';
 import NotFound from '@/pages/not-found';
 import { useQuery } from '@tanstack/react-query';
 import type { ReactNode } from 'react';
-import { lazy, Suspense, useEffect } from 'react';
+import { lazy, Suspense, useCallback, useEffect } from 'react';
 import { DashboardShell } from '@/components/dashboard/dashboard-layout';
 import Navbar from '@/components/public/navbar';
 import { usePublicBrand } from '@/hooks/use-public-brand';
 import { Link, Route, Router, Switch, useParams } from 'wouter';
+import { useBrowserLocation } from 'wouter/use-browser-location';
 
 const Home = lazy(() => import('@/pages/index'));
 const AllBerita = lazy(() => import('@/pages/berita/index'));
@@ -128,6 +132,32 @@ function DashboardArea() {
 	);
 }
 
+/**
+ * Sebagian halaman (toko, profil) menyusun alamat lengkap `/slug/...`, sebagian lagi alamat relatif. Router komunitas selalu
+ * menambah `/slug`, jadi alamat lengkap menjadi `/slug/slug/...`. Di sini kelebihannya dibuang.
+ */
+const onePrefix = (href: string) => href.replace(/^(\/[^/?#]+)\1(?=[/?#]|$)/, '$1');
+
+const useTenantLocation: typeof useBrowserLocation = (opts) => {
+	const [path, navigate] = useBrowserLocation(opts);
+	const go = useCallback<typeof navigate>((to, o) => navigate(onePrefix(String(to)), o), [navigate]);
+	return [path, go];
+};
+
+/** Alamat yang tidak dikenal di dalam komunitas yang ada. */
+function UnknownPage() {
+	const { isNew } = useUiConfig();
+	if (isNew) return <NotFoundScene />;
+	return (
+		<div className="min-h-screen flex flex-col items-center justify-center gap-6 px-4">
+			<PageBreadcrumb items={[{ label: 'Beranda', href: '/' }, { label: 'Halaman tidak ditemukan' }]} />
+			<p className="text-muted-foreground text-center max-w-md">
+				Rute ini tidak tersedia di komunitas ini. Slug komunitas valid — periksa URL atau kembali ke beranda komunitas.
+			</p>
+		</div>
+	);
+}
+
 /** Saat halaman komunitas dimuat, navbar tetap tampil; hanya area konten yang berupa kerangka. */
 function TenantPageFallback() {
 	if (/\/(login|forgot-password|register|dashboard)(\/|$)/.test(window.location.pathname)) return <RouteLoadingFallback />;
@@ -156,7 +186,7 @@ export default function CommunityShell() {
 		return compact.endsWith('/') ? compact.slice(0, -1) : compact;
 	};
 
-	const { isLoading, isError } = useQuery({
+	const { isLoading, isError, error, refetch } = useQuery({
 		queryKey: ['community-exists', slug],
 		queryFn: async () => {
 			if (!slug) throw new Error('No slug');
@@ -166,7 +196,7 @@ export default function CommunityShell() {
 				const res = await fetch(`/api/c/${slug}/info`, { signal: ac.signal });
 				if (res.ok) return true;
 				const fallback = await fetch(`/api/c/${slug}/settings`, { signal: ac.signal });
-				if (!fallback.ok) throw new Error('Community not found');
+				if (!fallback.ok) throw new Error(String(fallback.status));
 				return true;
 			} finally {
 				window.clearTimeout(timer);
@@ -225,12 +255,26 @@ export default function CommunityShell() {
 		restPath !== '/' &&
 		!staticPrefixes.some((prefix) => restPath === prefix || restPath.startsWith(`${prefix}/`));
 
-	if (!slug || isError) return <NotFound redirectTo={null} />;
+	// Server menolak sementara atau koneksi putus: jangan sebut komunitasnya tidak ada
+	if (isError && !/^4(0[04]|10)$/.test((error as Error).message))
+		return (
+			<ErrorPage
+				error={{ code: 503, title: 'Belum bisa dimuat', message: 'Komunitas ini belum bisa dimuat. Tunggu sebentar, lalu coba lagi.', timestamp: new Date().toISOString() }}
+				onRetry={() => void refetch()}
+			/>
+		);
+	if (!slug || isError)
+		return (
+			<>
+				<UiMode />
+				<NotFound redirectTo={null} />
+			</>
+		);
 	if (isLoading || (storeSettingsLoading && isLikelyDynamicStorePath)) return <RouteLoadingFallback />;
 
 	return (
 		<TenantProvider slug={slug}>
-			<Router base={`/${slug}`}>
+			<Router base={`/${slug}`} hook={useTenantLocation} hrefs={onePrefix}>
 				<TenantAuthProvider slug={slug}>
 					<UiMode />
 					<TenantDocumentBrand />
@@ -280,18 +324,7 @@ export default function CommunityShell() {
 							<Route path="/forgot-password" component={ForgotPassword} />
 
 							<Route path="/dashboard/:page?" component={DashboardArea} />
-							<Route>
-								{() => (
-									<div className="min-h-screen flex flex-col items-center justify-center gap-6 px-4">
-										<PageBreadcrumb
-											items={[{ label: 'Beranda', href: '/' }, { label: 'Halaman tidak ditemukan' }]}
-										/>
-										<p className="text-muted-foreground text-center max-w-md">
-											Rute ini tidak tersedia di komunitas ini. Slug komunitas valid — periksa URL atau kembali ke beranda komunitas.
-										</p>
-									</div>
-								)}
-							</Route>
+							<Route component={UnknownPage} />
 						</Switch>
 					</Suspense>
 					</CrossTenantGuard>

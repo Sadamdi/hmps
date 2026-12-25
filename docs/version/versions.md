@@ -1,6 +1,6 @@
 # HMPS Versions
 
-**Current version:** `4.97.0`  
+**Current version:** `4.98.0`  
 **Policy:** setiap selesai satu unit kerja, bump SemVer dan tulis release note **lengkap** dari [version-template.md](./version-template.md).
 
 ## Structure
@@ -25,7 +25,8 @@ docs/version/
 
 | Version | Date | Title | Bump | Commits | Status |
 |---------|------|-------|------|---------|--------|
-| [`4.97.0`](./release/4.97.0.md) | 2026-12-26 | Dashboard pengurus di tampilan baru, chat toko diperbaiki | MINOR | 1 | **Current** |
+| [`4.98.0`](./release/4.98.0.md) | 2026-12-26 | Situs komunitas dan keadaan khusus, navigasi komunitas diperbaiki | MINOR | 1 | **Current** |
+| [`4.97.0`](./release/4.97.0.md) | 2026-12-26 | Dashboard pengurus di tampilan baru, chat toko diperbaiki | MINOR | 1 |  |
 | [`4.96.0`](./release/4.96.0.md) | 2026-12-26 | Karya mahasiswa dan toko di tampilan baru | MINOR | 1 |  |
 | [`4.95.0`](./release/4.95.0.md) | 2026-12-26 | Halaman baca, pencarian, dan alur akun di tampilan baru | MINOR | 1 |  |
 | [`4.94.1`](./release/4.94.1.md) | 2026-12-25 | Footer lebih pendek dengan kampus menyatu, menu header diukur | PATCH | 1 |  |

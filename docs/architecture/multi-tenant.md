@@ -79,3 +79,8 @@ sequenceDiagram
 - `server/routes.ts`
 - `server/index.ts` (SSR + sitemap)
 
+## Aturan kueri dan tautan (4.98.0)
+
+- `TenantProvider` menghapus semua kueri React Query berawalan `/api/` saat komunitas dibuka atau ditutup. Data situs utama yang dibaca di luar komunitas (mis. alamat toko di `App.tsx`) harus memakai kunci yang tidak berawalan `/api/`.
+- Router komunitas menambah `/slug` ke setiap tautan. Alamat yang sudah berawalan `/slug` dikenali dan tidak ditambah lagi (`onePrefix` di `pages/community/index.tsx`).
+- Fungsi di `tenant-storage.ts` harus mengembalikan bentuk data yang sama dengan `main-storage.ts`.
