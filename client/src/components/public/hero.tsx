@@ -547,6 +547,8 @@ export default function Hero({
 		return () => clearTimeout(t);
 	}, [showText, showBanner, showPerson, onIntroSettled]);
 
+	// Belum tahu ada foto atau tidak: sisakan tempatnya, jangan tampilkan gambar cadangan sekejap
+	if (isNew && isTenant && !isPreview && !homeImagesFetched) return <div id="home" className="min-h-[70svh]" aria-hidden="true" />;
 	if (noPhotos) return <CommunityHero name={settings?.siteName} tagline={settings?.siteTagline} description={settings?.siteDescription} logoUrl={settings?.logoUrl} />;
 
 	return (

@@ -716,6 +716,9 @@ export function HeroMobileSlideshow({
 					{mobileBannerSrcs.map((_, index) => (
 						<button
 							key={index}
+							type="button"
+							aria-label={`Foto ${index + 1} dari ${mobileBannerSrcs.length}`}
+							aria-current={index === currentIdx || undefined}
 							onClick={() => setCurrentIdx(index)}
 							className={`w-3 h-3 rounded-full transition-all duration-300 ${
 								index === currentIdx

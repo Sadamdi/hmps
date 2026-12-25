@@ -37,6 +37,8 @@ function dedupKey(r: ClientErrorReport): string {
 }
 
 function allowSend(r: ClientErrorReport): boolean {
+	// Peringatan browser yang tidak berpengaruh ke halaman; server juga mengabaikannya
+	if (/ResizeObserver loop/.test(r.message || '')) return false;
 	const now = Date.now();
 
 	if (now - windowStart > WINDOW_MS) {

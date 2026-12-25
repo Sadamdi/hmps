@@ -7,8 +7,8 @@ import type { UI_SECTION_SCHEMAS } from './ui-config-schema';
  * Setiap bagian punya izin sendiri (UI_SECTION_PERMISSION) dan disimpan terpisah,
  * jadi pengurus yang hanya boleh mengatur Kelembagaan tidak bisa menyentuh hero.
  *
- * Nilai bawaan sama dengan tampilan yang sudah berjalan: dokumen lama tanpa `uiConfig`
- * tetap tampil persis seperti sebelumnya. Validasi ada di shared/ui-config-schema.ts.
+ * Situs yang belum pernah menyimpan `uiConfig` memakai tampilan baru; tampilan lama dipilih di Settings, tab Tampilan.
+ * Validasi ada di shared/ui-config-schema.ts.
  */
 export type UiSection = keyof typeof UI_SECTION_SCHEMAS;
 export type UiConfig = { [K in UiSection]: z.output<(typeof UI_SECTION_SCHEMAS)[K]> };
@@ -24,7 +24,7 @@ export const UI_SECTION_PERMISSION: Record<UiSection, string> = {
 };
 
 export const DEFAULT_UI_CONFIG: UiConfig = {
-	display: { version: 'classic' },
+	display: { version: 'new' },
 	hero: {
 		intro: true,
 		textTop: 35,

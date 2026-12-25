@@ -9,6 +9,10 @@ SemVer per **unit kerja**. Detail lengkap: [release/](../release/) · Template: 
 
 _Tidak ada._
 
+## [4.99.0] - 2026-12-26
+
+- Tampilan baru aktif untuk semua pengunjung, pengurus, dan situs komunitas. Tampilan lama masih bisa dipilih di Settings, tab Tampilan. Detail: [release/4.99.0.md](../release/4.99.0.md).
+
 ## [4.98.0] - 2026-12-26
 
 - Perbaikan situs komunitas di kedua tampilan: pindah halaman tidak lagi macet, tautan toko benar, Event dan Galeri terbuka.

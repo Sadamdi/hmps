@@ -3,6 +3,7 @@
  * canonical ke alamat sendiri, dan status 404 untuk halaman yang tidak ada.
  * React mengganti isi #root saat mount; bila JS gagal, isi ini tampil setelah 5 detik.
  */
+import { resolveUiConfig } from '@shared/ui-config';
 import type { NextFunction, Request, Response } from 'express';
 import { buildProdiGuide, PRODI_GUIDE_PATH } from '@shared/prodi-guide';
 import { MAIN_PAGE_SEO } from '@shared/seo-titles';
@@ -191,7 +192,7 @@ async function loadIndex(): Promise<Index> {
 		const slugLabel = (loc: string) => decodeURIComponent(loc.split('/').pop() || '').replace(/-/g, ' ');
 		cache = {
 			at: Date.now(),
-			newUi: st.uiConfig?.display?.version === 'new',
+			newUi: resolveUiConfig(st.uiConfig).display.version === 'new',
 			berita: (berita as any[]).filter((b) => b.slug).map((b) => ({ href: `/berita/${b.slug}`, label: String(b.title) })),
 			years: Array.from(new Set(yearMap.values())).sort((a, b) => b - a),
 			events: (events as any[]).flatMap((e) => {

@@ -9,7 +9,9 @@ const currentKey = () => keyOf(getTenantSlugFromPathname(window.location.pathnam
 
 export function applyUiHint() {
 	try {
-		if (localStorage.getItem(currentKey()) === 'new') document.documentElement.setAttribute('data-ui', 'new');
+		const saved = localStorage.getItem(currentKey());
+		// Situs utama sudah ditandai server; situs komunitas dianggap versi baru sampai terbukti memilih yang lama
+		if (saved === 'new' || (!saved && currentKey() !== keyOf(null))) document.documentElement.setAttribute('data-ui', 'new');
 	} catch {
 		/* penyimpanan ditolak: menunggu pengaturan dari server */
 	}
@@ -18,7 +20,7 @@ export function applyUiHint() {
 export function rememberUi(isNew: boolean) {
 	try {
 		if (isNew) localStorage.setItem(currentKey(), 'new');
-		else localStorage.removeItem(currentKey());
+		else localStorage.setItem(currentKey(), 'classic');
 	} catch {
 		/* tidak apa-apa: hanya petunjuk */
 	}
