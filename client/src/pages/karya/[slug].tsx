@@ -1,3 +1,6 @@
+import { useUiConfig } from '@/revamp/use-ui-config';
+import { ShareButton } from '@/revamp/reading';
+import { plainText } from '@/lib/plain-text';
 import { ContentSkeleton } from '@/components/ui/content-skeleton';
 import { KaryaAvatar, KaryaCard, categoryLabel, useCoverUrl } from '@/components/karya/karya-card';
 import { KaryaPublicLayout } from '@/components/karya/karya-public-layout';
@@ -103,6 +106,7 @@ function AuthorBox({ p }: { p: KaryaProjectDetail }) {
 /** Tampilan detail karya — dipakai halaman publik dan pratinjau pemilik. */
 export function KaryaDetailView({ p }: { p: KaryaProjectDetail }) {
 	const [active, setActive] = useState(0);
+	const { isNew } = useUiConfig();
 	const { toast } = useToast();
 	const coverUrl = useCoverUrl(p.coverUrl, p.coverGenerated);
 
@@ -132,8 +136,26 @@ export function KaryaDetailView({ p }: { p: KaryaProjectDetail }) {
 		}
 	};
 
+	const shelf = (title: string, cards: typeof relatedAll) =>
+		cards.length ? (
+			<section className="lg:col-span-2">
+				<h2 className="mb-4 text-2xl font-bold text-foreground">{title}</h2>
+				<div className="ui-work-grid">
+					{cards.slice(0, 4).map((c) => (
+						<KaryaCard key={c.slug} item={c} />
+					))}
+				</div>
+			</section>
+		) : null;
+	const demo = otherLinks[0];
+
 	return (
-		<article className="mx-auto grid max-w-6xl grid-cols-[minmax(0,1fr)] gap-8 px-4 py-10 sm:px-6 lg:grid-cols-[minmax(0,1fr)_320px] lg:px-8">
+		<article
+			className={
+				isNew
+					? 'ui-work mx-auto grid max-w-7xl grid-cols-[minmax(0,1fr)] gap-x-12 gap-y-10 px-4 pb-14 pt-5 sm:px-6 lg:grid-cols-[minmax(0,1fr)_340px] lg:px-8'
+					: 'mx-auto grid max-w-6xl grid-cols-[minmax(0,1fr)] gap-8 px-4 py-10 sm:px-6 lg:grid-cols-[minmax(0,1fr)_320px] lg:px-8'
+			}>
 			<div className="min-w-0 space-y-6">
 				{p.preview ? (
 					<div className="rounded-xl border border-amber-500/40 bg-amber-500/10 p-3 text-sm text-foreground">
@@ -148,18 +170,31 @@ export function KaryaDetailView({ p }: { p: KaryaProjectDetail }) {
 						{p.year ? <Badge variant="outline">{p.year}</Badge> : null}
 					</div>
 					<h1 className="text-3xl font-bold tracking-tight text-foreground sm:text-4xl">{p.title}</h1>
-					{p.summary ? <p className="text-lg text-muted-foreground">{p.summary}</p> : null}
+					{p.summary ? <p className="text-lg text-muted-foreground">{isNew ? plainText(p.summary) : p.summary}</p> : null}
 					<div className="flex flex-wrap items-center gap-4 text-sm text-muted-foreground">
 						<span className="inline-flex items-center gap-1">
 							<Eye className="h-4 w-4" aria-hidden /> {p.viewCount} dilihat
 						</span>
 						{p.publishedAt ? <span>Tayang {new Date(p.publishedAt).toLocaleDateString('id-ID', { dateStyle: 'long' })}</span> : null}
-						{!p.preview ? (
+						{!p.preview && !isNew ? (
 							<button type="button" onClick={share} className="inline-flex min-h-[40px] items-center gap-1 text-primary hover:underline">
 								<Share2 className="h-4 w-4" aria-hidden /> Bagikan
 							</button>
 						) : null}
 					</div>
+					{isNew && (demo || !p.preview) ? (
+						<div className="flex flex-wrap gap-2 pt-1">
+							{demo ? (
+								<Button asChild className="ui-press h-11 max-w-full rounded-[10px] px-4">
+									<a href={demo.url} target="_blank" rel="noopener noreferrer nofollow">
+										<span className="truncate">{demo.label || 'Buka tautan'}</span>
+										<ExternalLink className="ml-2 h-4 w-4 shrink-0" />
+									</a>
+								</Button>
+							) : null}
+							{!p.preview ? <ShareButton title={p.title} /> : null}
+						</div>
+					) : null}
 				</header>
 
 				{current ? (
@@ -256,7 +291,7 @@ export function KaryaDetailView({ p }: { p: KaryaProjectDetail }) {
 					</section>
 				) : null}
 
-				{relatedAll.length ? (
+				{relatedAll.length && !isNew ? (
 					<section className="space-y-3">
 						<h2 className="text-xl font-semibold text-foreground">Karya terkait</h2>
 						<div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
@@ -341,7 +376,7 @@ export function KaryaDetailView({ p }: { p: KaryaProjectDetail }) {
 					</div>
 				) : null}
 
-				{p.moreFromAuthor.length ? (
+				{p.moreFromAuthor.length && !isNew ? (
 					<div className="space-y-3">
 						<p className="text-sm font-semibold text-foreground">Karya lain dari {p.author.name.split(' ')[0]}</p>
 						{p.moreFromAuthor.slice(0, 2).map((c) => (
@@ -350,6 +385,8 @@ export function KaryaDetailView({ p }: { p: KaryaProjectDetail }) {
 					</div>
 				) : null}
 			</aside>
+			{isNew ? shelf(`Karya lain dari ${p.author.name.split(' ')[0]}`, p.moreFromAuthor) : null}
+			{isNew ? shelf('Karya terkait', relatedAll.filter((c) => !p.moreFromAuthor.slice(0, 4).some((m) => m.slug === c.slug))) : null}
 		</article>
 	);
 }

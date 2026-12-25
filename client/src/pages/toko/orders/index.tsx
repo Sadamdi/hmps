@@ -1,3 +1,6 @@
+import { useUiConfig } from '@/revamp/use-ui-config';
+import { ChipRow, EmptyState } from '@/revamp/archive';
+import { Button } from '@/components/ui/button';
 import { ContentSkeleton } from '@/components/ui/content-skeleton';
 import { softNavigate } from '@/lib/page-transitions';
 import { orderLineVariantText } from '@shared/store-variants';
@@ -40,6 +43,7 @@ function matchFilter(status: string, filter: FilterKey): boolean {
 }
 
 export default function TokoOrdersHistoryPage() {
+	const { isNew } = useUiConfig();
 	const { basePath } = useTenant();
 	const bp = basePath || '';
 	const prefix = (path: string) => (bp ? `${bp}${path}` : path);
@@ -95,7 +99,7 @@ export default function TokoOrdersHistoryPage() {
 	return (
 		<div className="min-h-screen flex flex-col bg-background">
 			<Navbar activeSection="" scrollToSection={scrollToSection} />
-			<main className="flex-1 max-w-5xl mx-auto w-full px-4 py-8">
+			<main className={isNew ? 'ui-store mx-auto w-full max-w-7xl flex-1 px-4 pb-14 pt-5 sm:px-6 lg:px-8' : 'flex-1 max-w-5xl mx-auto w-full px-4 py-8'}>
 				<StorePublicHeaderRow
 					items={[
 						{ label: 'Beranda', href: '/' },
@@ -104,8 +108,18 @@ export default function TokoOrdersHistoryPage() {
 					]}
 				/>
 
-				<h1 className="text-2xl font-bold mb-6">Riwayat pesanan</h1>
+				<h1 className={isNew ? 'mb-4 mt-5 text-3xl font-bold sm:text-[40px] sm:leading-tight' : 'text-2xl font-bold mb-6'}>Riwayat pesanan</h1>
 
+				{isNew ? (
+					<ChipRow
+						label="Status pesanan"
+						className="mb-6"
+						chips={FILTERS.map((f) => {
+							const n = f.key ? myOrders.filter((o: any) => matchFilter(String(o.status || ''), f.key)).length : 0;
+							return { key: f.key || 'semua', label: n ? `${f.label} ${n}` : f.label, active: filter === f.key, onClick: () => setFilter(f.key) };
+						})}
+					/>
+				) : (
 				<div className="flex flex-wrap gap-2 mb-6">
 					{FILTERS.map((f) => (
 						<Badge
@@ -124,9 +138,19 @@ export default function TokoOrdersHistoryPage() {
 						</Badge>
 					))}
 				</div>
+				)}
 
 				{isLoading ? (
 					<ContentSkeleton variant="list" />
+				) : filtered.length === 0 && isNew ? (
+					<EmptyState
+						title={myOrders.length === 0 ? 'Belum ada riwayat pesanan di perangkat ini' : `Tidak ada pesanan dengan status "${FILTERS.find((x) => x.key === filter)?.label ?? filter}"`}
+						action={
+							<Button asChild variant="outline" className="h-11 rounded-[10px] px-5">
+								<Link href={prefix(storeBasePath)}>Lihat produk</Link>
+							</Button>
+						}
+					/>
 				) : filtered.length === 0 ? (
 					<div className="flex flex-col items-center justify-center py-16 text-center space-y-3">
 						<PackageSearch className="h-12 w-12 text-muted-foreground/50" />
@@ -139,7 +163,7 @@ export default function TokoOrdersHistoryPage() {
 						</p>
 					</div>
 				) : (
-					<div className="space-y-4">
+					<div className={isNew ? 'grid gap-4 lg:grid-cols-2' : 'space-y-4'}>
 						<AnimatePresence mode="popLayout">
 							{filtered.map((o: any, idx: number) => {
 								const orderCur =

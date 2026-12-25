@@ -175,18 +175,18 @@ function RouteLoadingFallback() {
 	);
 }
 
-function Router() {
-	const [location] = useLocation();
-	const pathname = location.split('?')[0].split('#')[0] || '/';
-	const normalizeStorePath = (raw?: string): string => {
-		const cleaned = String(raw || '/toko').trim();
-		if (!cleaned) return '/toko';
-		const withSlash = cleaned.startsWith('/') ? cleaned : `/${cleaned}`;
-		const compact = withSlash.replace(/\/{2,}/g, '/');
-		if (compact === '/') return '/toko';
-		return compact.endsWith('/') ? compact.slice(0, -1) : compact;
-	};
-	const { data: storeNavSettings, isLoading: storePathLoading } = useQuery<{ navbarPath?: string }>({
+const normalizeStorePath = (raw?: string): string => {
+	const cleaned = String(raw || '/toko').trim();
+	if (!cleaned) return '/toko';
+	const withSlash = cleaned.startsWith('/') ? cleaned : `/${cleaned}`;
+	const compact = withSlash.replace(/\/{2,}/g, '/');
+	if (compact === '/') return '/toko';
+	return compact.endsWith('/') ? compact.slice(0, -1) : compact;
+};
+
+/** Alamat dasar toko situs utama; bisa diatur dari dashboard (mis. /EncoderStore). */
+function useStoreBasePath() {
+	const { data, isLoading } = useQuery<{ navbarPath?: string }>({
 		queryKey: ['/api/store/public/settings'],
 		queryFn: async () => {
 			// URL absolut: selalu setting toko situs utama (tidak di-rewrite ke /api/c/:slug)
@@ -200,7 +200,13 @@ function Router() {
 		// Selalu diambil: path toko bisa custom (mis. /EncoderStore) dan tanpa setting ini
 		// segmen pertama yang tidak dikenal dianggap slug komunitas → 404 saat reload.
 	});
-	const storeBasePath = normalizeStorePath(storeNavSettings?.navbarPath);
+	return { storeBasePath: normalizeStorePath(data?.navbarPath), storePathLoading: isLoading };
+}
+
+function Router() {
+	const [location] = useLocation();
+	const pathname = location.split('?')[0].split('#')[0] || '/';
+	const { storeBasePath, storePathLoading } = useStoreBasePath();
 	addSpaRoot(storeBasePath);
 	const staticPrefixes = [
 		'/berita',
@@ -421,7 +427,10 @@ function PublicNotifStream() {
 /** Di alamat komunitas, sakelar tampilan dibaca dari pengaturan komunitas itu (lihat CommunityShell). */
 function MainUiMode() {
 	const [location] = useLocation();
-	return getTenantSlugFromPathname(location) ? null : <UiMode />;
+	const { storeBasePath } = useStoreBasePath();
+	const path = location.split(/[?#]/)[0];
+	const inStore = path === storeBasePath || path.startsWith(`${storeBasePath}/`);
+	return !inStore && getTenantSlugFromPathname(location) ? null : <UiMode />;
 }
 
 function App() {

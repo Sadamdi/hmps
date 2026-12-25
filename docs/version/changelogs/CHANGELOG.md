@@ -9,6 +9,11 @@ SemVer per **unit kerja**. Detail lengkap: [release/](../release/) · Template: 
 
 _Tidak ada._
 
+## [4.96.0] - 2026-12-26
+
+- Tampilan baru (masih di balik sakelar): karya mahasiswa, dashboard mahasiswa, editor karya bertahap, dan seluruh alur belanja.
+- Perbaikan di kedua tampilan: isi kartu tidak lagi menempel di tepi atas pada layar lebar, dan isian keranjang punya label. Detail: [release/4.96.0.md](../release/4.96.0.md).
+
 ## [4.95.0] - 2026-12-26
 
 - Tampilan baru (masih di balik sakelar): berita, event, galeri, media, prodi, pencarian di header, masuk, daftar, lupa password, dan verifikasi.

@@ -1,3 +1,6 @@
+import { useUiConfig } from '@/revamp/use-ui-config';
+import { ChipRow, EmptyState, PageHead } from '@/revamp/archive';
+import { ChevronRight } from 'lucide-react';
 import { KaryaAvatar, KaryaCard, KaryaCardSkeleton } from '@/components/karya/karya-card';
 import { KaryaPublicLayout } from '@/components/karya/karya-public-layout';
 import { PublicSectionHeader } from '@/components/public/section-header';
@@ -42,7 +45,11 @@ export default function KaryaIndexPage() {
 		...KARYA_CATEGORIES.map((c) => ({ id: c.id, label: c.label })),
 		...(usedCats || []).filter((c) => !KARYA_CATEGORIES.some((k) => k.id === c.id)).map((c) => ({ id: c.id, label: karyaCategoryLabel(c.id) })),
 	];
-	const { data, isLoading, isError } = usePublicProjects({ q: state.q, tag: state.tag, category: state.category, sort: state.sort, angkatan: state.angkatan, page: state.page, limit: PAGE_SIZE });
+	const { isNew } = useUiConfig();
+	const narrowed = !!(state.q || state.tag || state.category || state.angkatan);
+	// Tampilan baru: karya pertama berukuran dua kolom, jadi 11 karya mengisi baris penuh
+	const pageSize = isNew && !narrowed ? 11 : PAGE_SIZE;
+	const { data, isLoading, isError } = usePublicProjects({ q: state.q, tag: state.tag, category: state.category, sort: state.sort, angkatan: state.angkatan, page: state.page, limit: pageSize });
 	const studentsQ = usePublicStudents({ q: state.q, angkatan: state.angkatan, page: state.page, limit: PAGE_SIZE }, state.view === 'students');
 
 	// Simpan filter di URL agar bisa dibagikan & tombol back berfungsi
@@ -68,8 +75,10 @@ export default function KaryaIndexPage() {
 
 	const items = data?.data || [];
 	const total = data?.meta.total || 0;
-	const pages = Math.max(1, Math.ceil(total / PAGE_SIZE));
-	const hasFilter = !!(state.q || state.tag || state.category || state.angkatan);
+	const pages = Math.max(1, Math.ceil(total / pageSize));
+	const hasFilter = narrowed;
+	const crumbs = [{ label: 'Beranda', href: '/' }, { label: 'Ruang Mahasiswa', href: KARYA_PATHS.home }, { label: 'Karya' }];
+	const grid = isNew ? cn('ui-work-grid', !narrowed && 'has-lead') : 'grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4';
 	const years = useMemo(() => {
 		const y = new Date().getFullYear();
 		return Array.from({ length: 10 }, (_, i) => y - i);
@@ -84,19 +93,33 @@ export default function KaryaIndexPage() {
 	}
 
 	return (
-		<KaryaPublicLayout title="Karya Mahasiswa TI — Portofolio Mahasiswa Teknik Informatika UIN Malang | Himatif Encoder" breadcrumb={[{ label: 'Beranda', href: '/' }, { label: 'Ruang Mahasiswa', href: KARYA_PATHS.home }, { label: 'Karya' }]}>
-			<div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-				<PublicSectionHeader
-					eyebrow="Karya Mahasiswa"
+		<KaryaPublicLayout title="Karya Mahasiswa TI — Portofolio Mahasiswa Teknik Informatika UIN Malang | Himatif Encoder" breadcrumb={isNew ? undefined : crumbs}>
+			{isNew ? (
+				<PageHead
+					breadcrumb={crumbs}
 					title="Karya Mahasiswa TI"
-					description="Jelajahi proyek mahasiswa Teknik Informatika UIN Malang: web, mobile, AI, game, IoT, dan desain."
-					icon={<Code2 />}
-					actions={
-						<Button asChild className="bg-gradient-to-r from-blue-500 to-cyan-500 text-white hover:opacity-90">
+					line="Jelajahi proyek mahasiswa Teknik Informatika UIN Malang: web, mobile, AI, game, IoT, dan desain."
+					action={
+						<Button asChild className="ui-press h-11 rounded-[10px] px-4">
 							<Link href={KARYA_PATHS.dashboard}>Pajang karya Anda</Link>
 						</Button>
 					}
 				/>
+			) : null}
+			<div className={isNew ? 'mx-auto max-w-7xl px-4 pb-14 sm:px-6 lg:px-8' : 'max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12'}>
+				{isNew ? null : (
+					<PublicSectionHeader
+						eyebrow="Karya Mahasiswa"
+						title="Karya Mahasiswa TI"
+						description="Jelajahi proyek mahasiswa Teknik Informatika UIN Malang: web, mobile, AI, game, IoT, dan desain."
+						icon={<Code2 />}
+						actions={
+							<Button asChild className="bg-gradient-to-r from-blue-500 to-cyan-500 text-white hover:opacity-90">
+								<Link href={KARYA_PATHS.dashboard}>Pajang karya Anda</Link>
+							</Button>
+						}
+					/>
+				)}
 
 				{config?.tutorialYoutubeUrl || config?.tutorialGdriveUrl ? (
 					<details className="mb-6 max-w-3xl rounded-xl border border-border bg-card p-3 [&_summary::-webkit-details-marker]:hidden">
@@ -105,7 +128,7 @@ export default function KaryaIndexPage() {
 					</details>
 				) : null}
 
-				<div className="mb-4 inline-flex rounded-lg border border-border bg-card p-1" role="tablist" aria-label="Tampilan">
+				<div className={isNew ? 'ui-tabs !mb-4' : 'mb-4 inline-flex rounded-lg border border-border bg-card p-1'} role="tablist" aria-label="Tampilan">
 					{([
 						['projects', 'Karya', FolderGit2],
 						['students', 'Profil mahasiswa', Users],
@@ -115,8 +138,9 @@ export default function KaryaIndexPage() {
 							type="button"
 							role="tab"
 							aria-selected={state.view === v}
+							data-state={isNew && state.view === v ? 'active' : undefined}
 							onClick={() => setState((s) => ({ ...s, view: v, page: 1 }))}
-							className={cn('inline-flex min-h-[36px] items-center gap-1.5 rounded-md px-3 text-sm font-medium transition-colors', state.view === v ? 'bg-primary text-primary-foreground' : 'text-muted-foreground hover:text-foreground')}>
+							className={isNew ? 'items-center gap-2 px-4' : cn('inline-flex min-h-[36px] items-center gap-1.5 rounded-md px-3 text-sm font-medium transition-colors', state.view === v ? 'bg-primary text-primary-foreground' : 'text-muted-foreground hover:text-foreground')}>
 							<Icon className="h-4 w-4" aria-hidden /> {label}
 						</button>
 					))}
@@ -182,7 +206,25 @@ export default function KaryaIndexPage() {
 						setState((s) => ({ q: '', tag: '', category: '', sort: 'latest', angkatan: 0, page: 1, view: s.view }));
 					}}
 					resultText={state.view === 'projects' ? (isLoading ? 'Memuat karya...' : `${total} karya`) : undefined}>
-					{state.view === 'projects' && tags?.length ? (
+					{isNew ? (
+						state.view === 'projects' && usedCats?.length ? (
+							<ChipRow
+								label="Kategori karya"
+								chips={[
+									{ key: 'semua', label: 'Semua', active: !state.category, onClick: () => setState((s) => ({ ...s, category: '', page: 1 })) },
+									...[...usedCats]
+										.sort((a, b) => b.count - a.count)
+										.slice(0, 9)
+										.map((k) => ({
+											key: k.id,
+											label: karyaCategoryLabel(k.id),
+											active: state.category === k.id,
+											onClick: () => setState((s) => ({ ...s, category: s.category === k.id ? '' : k.id, page: 1 })),
+										})),
+								]}
+							/>
+						) : null
+					) : state.view === 'projects' && tags?.length ? (
 						<nav aria-label="Topik karya" className="archive-tabs -mx-4 overflow-x-auto px-4 sm:mx-0 sm:px-0">
 							<ul className="flex w-max gap-1 border-b border-border/70">
 								{[null, ...tags.slice(0, 8).map((t) => t.tag)].map((tag) => {
@@ -208,6 +250,7 @@ export default function KaryaIndexPage() {
 					) : null}
 				</ArchiveFilterBar>
 
+				{isNew ? <div className="h-6" /> : null}
 				{state.view === 'students' ? (
 					<StudentDirectory q={studentsQ} page={state.page} setPage={(n) => setState((s) => ({ ...s, page: n }))} />
 				) : null}
@@ -216,7 +259,7 @@ export default function KaryaIndexPage() {
 
 				{state.view === 'projects' ? (
 				<>
-				{hasFilter ? (
+				{hasFilter && !isNew ? (
 					<div className="mb-4 flex items-center gap-3 text-sm text-muted-foreground">
 						<span>{isLoading ? 'Mencari…' : `${total} karya ditemukan`}</span>
 						<button
@@ -234,18 +277,23 @@ export default function KaryaIndexPage() {
 				{isError ? (
 					<p className="py-16 text-center text-muted-foreground">Karya belum bisa dimuat. Coba lagi sebentar lagi.</p>
 				) : isLoading ? (
-					<div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-						{Array.from({ length: 8 }).map((_, i) => (
+					<div className={grid}>
+						{Array.from({ length: isNew ? 7 : 8 }).map((_, i) => (
 							<KaryaCardSkeleton key={i} />
 						))}
 					</div>
+				) : items.length === 0 && isNew ? (
+					<EmptyState
+						title={hasFilter ? 'Tidak ada karya yang cocok' : 'Belum ada karya yang tayang'}
+						text={hasFilter ? 'Coba kata kunci atau filter lain.' : 'Jadilah yang pertama memajang karya.'}
+					/>
 				) : items.length === 0 ? (
 					<div className="py-16 text-center">
 						<p className="text-lg font-semibold text-foreground">{hasFilter ? 'Tidak ada karya yang cocok' : 'Belum ada karya yang tayang'}</p>
 						<p className="mt-2 text-sm text-muted-foreground">{hasFilter ? 'Coba kata kunci atau filter lain.' : 'Jadilah yang pertama memajang karya.'}</p>
 					</div>
 				) : (
-					<div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+					<div className={grid}>
 						{items.map((p) => (
 							<KaryaCard key={p.slug} item={p} />
 						))}
@@ -303,7 +351,25 @@ function StudentCard({ s }: { s: KaryaStudentListItem }) {
 	);
 }
 
+function StudentRow({ s }: { s: KaryaStudentListItem }) {
+	const topics = (s.topTags.length ? s.topTags : s.skills).slice(0, 3).join(', ');
+	return (
+		<Link href={KARYA_PATHS.student(s.username)} className="ui-link-row group py-3">
+			<KaryaAvatar name={s.name} url={s.avatarUrl} className="h-12 w-12 shrink-0 text-sm" />
+			<span className="min-w-0 flex-1">
+				<span className="block truncate font-semibold text-foreground">{s.name}</span>
+				<span className="block truncate text-[13px] leading-5 text-muted-foreground">
+					{[s.angkatan ? `Angkatan ${s.angkatan}` : '', `${s.projectCount} karya`].filter(Boolean).join(', ')}
+				</span>
+				{topics || s.headline ? <span className="block truncate text-[13px] leading-5 text-muted-foreground">{s.headline || topics}</span> : null}
+			</span>
+			<ChevronRight aria-hidden className="h-4 w-4 shrink-0 text-muted-foreground" />
+		</Link>
+	);
+}
+
 function StudentDirectory({ q, page, setPage }: { q: ReturnType<typeof usePublicStudents>; page: number; setPage: (n: number) => void }) {
+	const { isNew } = useUiConfig();
 	const rows = q.data?.data || [];
 	const total = q.data?.meta.total || 0;
 	const pages = Math.max(1, Math.ceil(total / PAGE_SIZE));
@@ -326,11 +392,21 @@ function StudentDirectory({ q, page, setPage }: { q: ReturnType<typeof usePublic
 	return (
 		<>
 			<p className="mb-4 text-sm text-muted-foreground">{total} mahasiswa</p>
-			<div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-				{rows.map((s) => (
-					<StudentCard key={s.username} s={s} />
-				))}
-			</div>
+			{isNew ? (
+				<ul className="grid gap-x-10 sm:grid-cols-2 lg:grid-cols-3">
+					{rows.map((s) => (
+						<li key={s.username} className="border-b border-border">
+							<StudentRow s={s} />
+						</li>
+					))}
+				</ul>
+			) : (
+				<div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+					{rows.map((s) => (
+						<StudentCard key={s.username} s={s} />
+					))}
+				</div>
+			)}
 			{pages > 1 ? (
 				<nav className="mt-10 flex items-center justify-center gap-2" aria-label="Halaman profil">
 					<Button variant="outline" disabled={page <= 1} onClick={() => setPage(page - 1)}>

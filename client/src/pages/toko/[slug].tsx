@@ -1,3 +1,5 @@
+import { useUiConfig } from '@/revamp/use-ui-config';
+import { EmptyState } from '@/revamp/archive';
 import { thumb } from '@/lib/thumb';
 import { ContentSkeleton } from '@/components/ui/content-skeleton';
 import { softNavigate } from '@/lib/page-transitions';
@@ -66,6 +68,7 @@ import {
 } from '@shared/store-pricing';
 
 export default function TokoProductDetailPage() {
+	const { isNew } = useUiConfig();
 	const extractDriveFileId = (url: string): string | null => {
 		const trimmed = String(url || '').trim();
 		const byPath = trimmed.match(/\/d\/([a-zA-Z0-9_-]+)/);
@@ -517,7 +520,7 @@ export default function TokoProductDetailPage() {
 		<div className="min-h-screen flex flex-col bg-background">
 			<Navbar activeSection="" scrollToSection={scrollToSection} />
 			<main className="flex-1">
-				<div className="max-w-5xl mx-auto px-4 pt-8 pb-28 sm:pb-16 overflow-x-clip">
+				<div className={isNew ? 'ui-store ui-product-page mx-auto max-w-7xl overflow-x-clip px-4 pb-14 pt-5 sm:px-6 lg:px-8' : 'max-w-5xl mx-auto px-4 pt-8 pb-28 sm:pb-16 overflow-x-clip'}>
 					<StorePublicHeaderRow
 						items={[
 							{ label: 'Beranda', href: '/' },
@@ -531,7 +534,7 @@ export default function TokoProductDetailPage() {
 						]}
 					/>
 
-					<div className="grid grid-cols-1 md:grid-cols-2 gap-8 mt-6">
+					<div className={isNew ? 'mt-6 grid grid-cols-[minmax(0,1fr)] gap-8 md:grid-cols-2 lg:gap-14' : 'grid grid-cols-1 md:grid-cols-2 gap-8 mt-6'}>
 						<div className="space-y-4 min-w-0">
 							<div className="rounded-xl overflow-hidden border bg-muted aspect-square">
 								{activeImageSrc ? (
@@ -552,6 +555,7 @@ export default function TokoProductDetailPage() {
 													type="button"
 													size="icon"
 													variant="secondary"
+													aria-label="Foto sebelumnya"
 													className="absolute left-2 top-1/2 -translate-y-1/2 h-8 w-8"
 													onClick={() =>
 														showGalleryImage(safeGalleryIndex <= 0 ? maxGalleryIndex : safeGalleryIndex - 1)
@@ -563,6 +567,7 @@ export default function TokoProductDetailPage() {
 													type="button"
 													size="icon"
 													variant="secondary"
+													aria-label="Foto berikutnya"
 													className="absolute right-2 top-1/2 -translate-y-1/2 h-8 w-8"
 													onClick={() =>
 														showGalleryImage(safeGalleryIndex >= maxGalleryIndex ? 0 : safeGalleryIndex + 1)
@@ -645,9 +650,11 @@ export default function TokoProductDetailPage() {
 												</span>
 											)}
 										</p>
-										<p className="text-sm text-muted-foreground mt-1">
-											Harga dasar: {formatStoreMoney(view.price, cur)}
-										</p>
+										{isNew && Number(view.price) === lineTotal ? null : (
+											<p className="text-sm text-muted-foreground mt-1">
+												Harga dasar: {formatStoreMoney(view.price, cur)}
+											</p>
+										)}
 										{Array.isArray(view.priceTiers) && view.priceTiers.length > 0 && (
 											<ul className="text-sm text-muted-foreground mt-2 space-y-0.5 list-disc list-inside">
 												{[...view.priceTiers]
@@ -720,6 +727,7 @@ export default function TokoProductDetailPage() {
 													variant="outline"
 													size="icon"
 													disabled={productOutOfStock || qty <= 1}
+													aria-label="Kurangi jumlah"
 													onClick={() => setQty((q) => Math.max(1, q - 1))}>
 													<Minus className="h-4 w-4" />
 												</Button>
@@ -729,6 +737,7 @@ export default function TokoProductDetailPage() {
 													variant="outline"
 													size="icon"
 													disabled={productOutOfStock || qty >= maxBuyQty}
+													aria-label="Tambah jumlah"
 													onClick={() => setQty((q) => Math.min(maxBuyQty, q + 1))}>
 													<Plus className="h-4 w-4" />
 												</Button>
@@ -745,7 +754,7 @@ export default function TokoProductDetailPage() {
 									{STORE_CLOSED_MESSAGE}
 								</p>
 							)}
-							<div className="flex flex-wrap gap-3 mt-8">
+							<div className={isNew ? 'ui-buy mt-7' : 'flex flex-wrap gap-3 mt-8'}>
 								<Button
 									size="lg"
 									onClick={openBuyDialog}

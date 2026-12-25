@@ -1,3 +1,4 @@
+import { useUiConfig } from '@/revamp/use-ui-config';
 import { ContentSkeleton } from '@/components/ui/content-skeleton';
 import { softNavigate } from '@/lib/page-transitions';
 import AIChat from '@/components/public/ai-chat-lazy';
@@ -55,6 +56,7 @@ interface OrderData extends Omit<OrderPaymentData, 'orderNo' | 'status' | 'total
 }
 
 export default function TokoOrderInvoicePage() {
+	const { isNew } = useUiConfig();
 	const { orderNo: rawOrderNo } = useParams<{ orderNo: string }>();
 	const orderNo = decodeURIComponent(rawOrderNo || '');
 	const { basePath } = useTenant();
@@ -161,7 +163,7 @@ export default function TokoOrderInvoicePage() {
 	return (
 		<div className="min-h-screen bg-background flex flex-col">
 			<Navbar activeSection="" scrollToSection={scrollToSection} />
-			<main className="flex-1 max-w-5xl mx-auto w-full px-4 py-8">
+			<main className={isNew ? 'ui-store ui-order mx-auto w-full max-w-7xl flex-1 px-4 pb-14 pt-5 sm:px-6 lg:px-8' : 'flex-1 max-w-5xl mx-auto w-full px-4 py-8'}>
 				<StorePublicHeaderRow
 					items={[
 						{ label: 'Beranda', href: '/' },
@@ -181,11 +183,11 @@ export default function TokoOrderInvoicePage() {
 					</p>
 				)}
 				{order && (
-					<div className="space-y-6">
+					<div className={isNew ? 'mx-auto mt-6 max-w-3xl' : 'space-y-6'}>
 						<Card>
 							<CardHeader className="space-y-3">
 								<div className="flex flex-wrap items-center justify-between gap-3">
-									<CardTitle className="text-xl">Detail pesanan</CardTitle>
+									{isNew ? <h1 className="text-2xl font-bold sm:text-3xl">Detail pesanan</h1> : <CardTitle className="text-xl">Detail pesanan</CardTitle>}
 									<StoreOrderStatusBadge status={order.status} />
 								</div>
 								<p className="text-sm text-muted-foreground font-mono">{order.orderNo}</p>

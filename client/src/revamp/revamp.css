@@ -1076,3 +1076,278 @@ html[data-ui='new'] :is(.text-\[9px\], .text-\[10px\], .text-\[11px\]) {
 .ui-progress::-moz-progress-bar {
 	background: hsl(var(--primary));
 }
+
+/* Karya mahasiswa */
+.ui-badge {
+	border-radius: 8px;
+	background: hsl(var(--background) / 0.92);
+	padding: 3px 9px;
+	font-size: 12px;
+	font-weight: 700;
+	color: hsl(var(--foreground));
+}
+.ui-work-grid {
+	display: grid;
+	gap: 28px 14px;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.ui-work-grid.has-lead > :first-child {
+	grid-column: span 2;
+}
+@media (min-width: 768px) {
+	.ui-work-grid {
+		gap: 36px 20px;
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+	}
+	/* Kartu dua kolom: gambarnya setinggi gambar kartu di sebelahnya */
+	.ui-work-grid.has-lead > :first-child .ui-photo {
+		aspect-ratio: calc(16 / 10 * 2.06);
+	}
+}
+@media (min-width: 1100px) {
+	.ui-work-grid {
+		grid-template-columns: repeat(4, minmax(0, 1fr));
+	}
+}
+.ui-student-hero {
+	display: flex;
+	align-items: flex-end;
+	gap: 24px;
+	overflow: clip;
+	padding: 24px 20px;
+	background: hsl(var(--primary) / 0.1);
+}
+.ui-student-enco {
+	display: none;
+	flex: none;
+	width: auto;
+	height: 190px;
+	margin: 0 24px -28px 0;
+}
+@media (min-width: 768px) {
+	.ui-student-hero {
+		padding: 28px 32px;
+	}
+	.ui-student-enco {
+		display: block;
+	}
+}
+.ui-stat-strip {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	overflow: hidden;
+}
+.ui-stat-strip > div {
+	display: flex;
+	flex-direction: column-reverse;
+	justify-content: flex-end;
+	padding: 14px 18px;
+	box-shadow: 0 0 0 0.5px hsl(var(--border));
+}
+.ui-stat-strip dt {
+	font-size: 14px;
+	color: hsl(var(--muted-foreground));
+}
+.ui-stat-strip dd {
+	font-size: 26px;
+	font-weight: 800;
+	font-variant-numeric: tabular-nums;
+	line-height: 1.2;
+}
+@media (min-width: 768px) {
+	.ui-stat-strip {
+		grid-template-columns: repeat(4, minmax(0, 1fr));
+	}
+}
+.ui-check {
+	display: grid;
+	flex: none;
+	place-items: center;
+	width: 18px;
+	height: 18px;
+	border: 2px solid hsl(var(--muted-foreground));
+	border-radius: 5px;
+}
+.ui-check.is-done {
+	border-color: transparent;
+	background: hsl(var(--primary));
+	color: hsl(var(--primary-foreground));
+}
+.ui-steps {
+	display: grid;
+	grid-auto-columns: minmax(0, 1fr);
+	grid-auto-flow: column;
+	gap: 8px;
+}
+.ui-steps button {
+	width: 100%;
+	min-height: 44px;
+	padding-top: 10px;
+	border-top: 4px solid hsl(var(--muted));
+	font-size: 14px;
+	text-align: left;
+	color: hsl(var(--muted-foreground));
+}
+.ui-steps .is-reached {
+	border-color: hsl(var(--primary));
+}
+.ui-steps .is-current {
+	font-weight: 700;
+	color: hsl(var(--foreground));
+}
+.ui-work-editor :is(input:not([type='checkbox'], [type='file']), textarea) {
+	font-size: 16px;
+}
+.ui-work-editor :is(button.min-h-\[36px\], input.h-9, input.h-8, button.h-9, button.h-8) {
+	min-height: 44px;
+}
+@media (max-width: 767px) {
+	.ui-work-editor button.text-xs {
+		min-height: 40px;
+	}
+}
+
+/* Toko */
+.ui-store-tools {
+	display: flex;
+	gap: 6px;
+	margin-left: auto;
+}
+.ui-store-tools > :is(a, button) {
+	position: relative;
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
+	min-height: 44px;
+	padding: 0 14px;
+	border-radius: 10px;
+	background: hsl(var(--muted));
+	font-size: 15px;
+	font-weight: 600;
+}
+@media (hover: hover) and (pointer: fine) {
+	.ui-store-tools > :is(a, button):hover {
+		color: hsl(var(--primary));
+	}
+}
+@media (max-width: 639px) {
+	.ui-store-tools {
+		width: 100%;
+	}
+	.ui-store-tools > :is(a, button) {
+		flex: 1 1 0;
+		flex-direction: column;
+		justify-content: center;
+		gap: 3px;
+		min-width: 0;
+		min-height: 54px;
+		padding: 0 4px;
+		font-size: 13px;
+	}
+}
+.ui-store-count {
+	position: absolute;
+	top: -6px;
+	right: -6px;
+	min-width: 18px;
+	padding: 0 4px;
+	border-radius: 6px;
+	background: hsl(var(--primary));
+	font-size: 12px;
+	font-weight: 700;
+	line-height: 18px;
+	text-align: center;
+	color: hsl(var(--primary-foreground));
+}
+.ui-photo.is-square {
+	aspect-ratio: 1;
+}
+.ui-product {
+	position: relative;
+	display: flex;
+	flex-direction: column;
+	justify-content: space-between;
+}
+.ui-product-grid {
+	display: grid;
+	gap: 28px 14px;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+@media (min-width: 768px) {
+	.ui-product-grid {
+		gap: 36px 20px;
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+	}
+}
+@media (min-width: 1100px) {
+	.ui-product-grid {
+		grid-template-columns: repeat(4, minmax(0, 1fr));
+	}
+}
+.ui-product-page [role='radio'] {
+	min-width: 48px;
+	min-height: 44px;
+	justify-content: center;
+	border-radius: 10px;
+	font-weight: 600;
+}
+.ui-product-page [role='radio'][aria-checked='true'] {
+	background: hsl(var(--primary));
+	color: hsl(var(--primary-foreground));
+}
+.ui-cart {
+	display: grid;
+	gap: 24px;
+	grid-template-columns: minmax(0, 1fr);
+}
+.ui-cart-items > * {
+	border-width: 0 0 1px;
+	border-radius: 0;
+	background: transparent;
+	box-shadow: none;
+}
+.ui-cart-items > * > * {
+	padding: 14px 0;
+}
+@media (min-width: 1024px) {
+	.ui-cart {
+		grid-template-columns: minmax(0, 1fr) 340px;
+		gap: 40px;
+	}
+	.ui-cart-side {
+		position: sticky;
+		top: 84px;
+		align-self: start;
+	}
+}
+
+@media (max-width: 639px) {
+	.ui-store-count {
+		top: 3px;
+		right: auto;
+		left: calc(50% + 5px);
+	}
+}
+.ui-buy {
+	display: grid;
+	gap: 10px;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.ui-buy > button {
+	width: 100%;
+	min-height: 48px;
+}
+@media (max-width: 639px) {
+	.ui-buy > button:nth-child(-n + 2) {
+		grid-column: 1 / -1;
+	}
+}
+/* Kotak centang tetap kecil, area tekannya lebar */
+.ui-store [role='checkbox'] {
+	position: relative;
+}
+.ui-store [role='checkbox']::after {
+	content: '';
+	position: absolute;
+	inset: -13px;
+}

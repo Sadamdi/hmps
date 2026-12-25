@@ -1,3 +1,4 @@
+import { useUiConfig } from '@/revamp/use-ui-config';
 import { ContentSkeleton } from '@/components/ui/content-skeleton';
 import RichHtmlWithEmbeds from '@/components/public/rich-html-with-embeds';
 import { KaryaAvatar, KaryaCard } from '@/components/karya/karya-card';
@@ -67,6 +68,7 @@ export default function KaryaStudentPage() {
 
 /** Tampilan profil (dipakai halaman publik dan pratinjau pemilik). */
 export function StudentProfileView({ s, projects }: { s: KaryaStudentPublic & { shortlink?: string }; projects: KaryaProjectCard[] }) {
+	const { isNew } = useUiConfig();
 	const socials = SOCIAL.filter((x) => s.social?.[x.key]);
 	const tagCount = new Map<string, number>();
 	for (const p of projects) for (const t of p.tags || []) tagCount.set(t, (tagCount.get(t) || 0) + 1);
@@ -74,10 +76,15 @@ export function StudentProfileView({ s, projects }: { s: KaryaStudentPublic & { 
 
 	return (
 		<>
-			<div className="h-32 sm:h-40 bg-gradient-to-r from-blue-600 via-cyan-700 to-background" aria-hidden />
-			<div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 -mt-16 pb-14 grid grid-cols-[minmax(0,1fr)] gap-8 lg:grid-cols-[320px_minmax(0,1fr)]">
-				<aside className="space-y-4 self-start rounded-xl border border-border bg-card p-6 shadow-sm">
-					<KaryaAvatar name={s.name} url={s.avatarUrl} className="h-24 w-24 border-4 border-background text-2xl" />
+			{isNew ? null : <div className="h-32 sm:h-40 bg-gradient-to-r from-blue-600 via-cyan-700 to-background" aria-hidden />}
+			<div
+				className={
+					isNew
+						? 'ui-student mx-auto grid max-w-7xl grid-cols-[minmax(0,1fr)] gap-x-12 gap-y-8 px-4 pb-14 pt-6 sm:px-6 lg:grid-cols-[280px_minmax(0,1fr)] lg:px-8'
+						: 'max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 -mt-16 pb-14 grid grid-cols-[minmax(0,1fr)] gap-8 lg:grid-cols-[320px_minmax(0,1fr)]'
+				}>
+				<aside className={isNew ? 'space-y-4 self-start' : 'space-y-4 self-start rounded-xl border border-border bg-card p-6 shadow-sm'}>
+					<KaryaAvatar name={s.name} url={s.avatarUrl} className={isNew ? 'h-24 w-24 !rounded-2xl text-2xl' : 'h-24 w-24 border-4 border-background text-2xl'} />
 					<div>
 						<h1 className="text-2xl font-bold text-foreground">{s.name}</h1>
 						<p className="text-sm text-muted-foreground">Teknik Informatika UIN Malang{s.angkatan ? ` · Angkatan ${s.angkatan}` : ''}</p>
@@ -132,6 +139,7 @@ type SortKey = 'active' | 'popular' | 'latest';
  * - Portofolio: semua karya (milik sendiri + sebagai kontributor) dalam kartu, bisa dicari, difilter kategori, diurutkan.
  */
 function ProfileMain({ s, projects, topTags }: { s: KaryaStudentPublic; projects: KaryaProjectCard[]; topTags: [string, number][] }) {
+	const { isNew } = useUiConfig();
 	const [tab, setTab] = useState<'overview' | 'portfolio'>(() =>
 		typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('tab') === 'portofolio' ? 'portfolio' : 'overview',
 	);
@@ -173,8 +181,8 @@ function ProfileMain({ s, projects, topTags }: { s: KaryaStudentPublic; projects
 	);
 
 	return (
-		<section className="min-w-0 space-y-6 lg:pt-20">
-			<div className="flex flex-wrap items-center gap-1 border-b border-border" role="tablist" aria-label="Bagian profil">
+		<section className={cn('min-w-0 space-y-6', !isNew && 'lg:pt-20')}>
+			<div className={isNew ? 'ui-tabs !mb-0' : 'flex flex-wrap items-center gap-1 border-b border-border'} role="tablist" aria-label="Bagian profil">
 				{(
 					[
 						['overview', 'Ringkasan', BookOpen, null],
@@ -186,13 +194,14 @@ function ProfileMain({ s, projects, topTags }: { s: KaryaStudentPublic; projects
 						type="button"
 						role="tab"
 						aria-selected={tab === id}
+						data-state={isNew && tab === id ? 'active' : undefined}
 						onClick={() => setTabUrl(id)}
-						className={cn(
+						className={isNew ? 'items-center gap-2 px-4' : cn(
 							'-mb-px inline-flex min-h-[44px] items-center gap-1.5 border-b-2 px-3 text-sm font-medium transition-colors',
 							tab === id ? 'border-primary text-foreground' : 'border-transparent text-muted-foreground hover:text-foreground',
 						)}>
 						<Icon className="h-4 w-4" aria-hidden /> {label}
-						{n !== null ? <span className="rounded-full bg-muted px-2 text-xs">{n}</span> : null}
+						{n !== null ? <span className={isNew ? 'tabular-nums' : 'rounded-full bg-muted px-2 text-xs'}>{n}</span> : null}
 					</button>
 				))}
 			</div>
@@ -202,7 +211,7 @@ function ProfileMain({ s, projects, topTags }: { s: KaryaStudentPublic; projects
 					{topTags.length ? (
 						<div className="flex flex-wrap gap-1.5">
 							{topTags.map(([t, n]) => (
-								<Link key={t} href={KARYA_PATHS.tag(t)} className="rounded-full border border-border px-2.5 py-1 text-xs text-muted-foreground hover:border-primary hover:text-primary">
+								<Link key={t} href={KARYA_PATHS.tag(t)} className={isNew ? 'ui-chip is-small ui-press' : 'rounded-full border border-border px-2.5 py-1 text-xs text-muted-foreground hover:border-primary hover:text-primary'}>
 									#{t} <span className="opacity-70">{n}</span>
 								</Link>
 							))}

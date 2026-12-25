@@ -7,6 +7,8 @@ import { karyaCategoriesOf, karyaCategoryLabel } from '@shared/karya';
 import { karyaTagToneClass } from '@shared/karya-tags';
 import { KARYA_PATHS } from '@/hooks/use-karya';
 import { useTheme } from '@/lib/theme';
+import { plainText } from '@/lib/plain-text';
+import { useUiConfig } from '@/revamp/use-ui-config';
 
 /** URL sampul: sampul template otomatis mengikuti tema terang/gelap. */
 export function useCoverUrl(url: string, generated?: boolean): string {
@@ -43,6 +45,38 @@ export function KaryaCard({ item, className }: { item: Card; className?: string 
 	/** Gambar pratinjau repo (OG 2:1, berisi teks) jangan dipotong: tampilkan utuh di latar putih. */
 	const isRepoOg = /opengraph\.githubassets\.com|gitlab\.com\/uploads|avatar/.test(cover);
 	const cats = karyaCategoriesOf(item);
+	const { isNew } = useUiConfig();
+	if (isNew) {
+		return (
+			<Link href={KARYA_PATHS.project(item.slug)} className={cn('ui-photo-card group', className)}>
+				<span className="ui-photo is-wide">
+					{cover ? (
+						<img src={cover} alt="" loading="lazy" decoding="async" className={isRepoOg ? 'bg-white !object-contain' : item.coverGenerated ? 'object-left' : undefined} />
+					) : (
+						<span className="absolute inset-0 grid place-items-center text-muted-foreground">
+							<Code2 className="h-10 w-10" aria-hidden />
+						</span>
+					)}
+					{item.featured || item.asContributor ? (
+						<span className="absolute left-2 top-2 flex gap-1.5">
+							{item.featured ? <span className="ui-badge">Unggulan</span> : null}
+							{item.asContributor ? <span className="ui-badge">Kontributor</span> : null}
+						</span>
+					) : null}
+				</span>
+				<h3 className="mt-2.5 line-clamp-2 text-[15px] font-semibold leading-snug text-foreground sm:text-[17px]">{item.title}</h3>
+				{item.summary ? <span className="mt-1 line-clamp-2 text-sm leading-6 text-muted-foreground">{plainText(item.summary)}</span> : null}
+				<span className="mt-2 flex min-w-0 items-center gap-2 text-[13px] text-muted-foreground">
+					<KaryaAvatar name={item.author.name} url={item.author.avatarUrl} className="h-6 w-6 shrink-0 text-xs" />
+					<span className="truncate">
+						{item.author.name}
+						{item.author.angkatan ? `, ${item.author.angkatan}` : ''}
+						{item.contributorAvatars?.length ? ` +${item.contributorAvatars.length}` : ''}
+					</span>
+				</span>
+			</Link>
+		);
+	}
 	return (
 		<Link
 			href={KARYA_PATHS.project(item.slug)}

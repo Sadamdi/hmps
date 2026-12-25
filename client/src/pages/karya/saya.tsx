@@ -1,3 +1,6 @@
+import { useUiConfig } from '@/revamp/use-ui-config';
+import { EmptyState } from '@/revamp/archive';
+import { ProfileChecklist, SidePanel, StatStrip, StudentHero } from '@/revamp/student-home';
 import { IntegrationCard } from '@/components/account/integration';
 import { useStudentGate } from '@/components/karya/student-access-gate';
 import { ContentSkeleton } from '@/components/ui/content-skeleton';
@@ -56,6 +59,8 @@ export function StatusBadge({ status, visibility }: { status: KaryaStatus; visib
 export default function KaryaDashboardPage() {
 	const [, navigate] = useLocation();
 	const { student, loading } = useStudent();
+	const { isNew } = useUiConfig();
+	const { data: heroStats } = useMyStats();
 	useLinkPushIdentity(student?.id ? `student:${student.id}` : null);
 	const tabFromUrl = typeof window !== 'undefined' ? new URLSearchParams(window.location.search).get('tab') || 'karya' : 'karya';
 	const [tab, setTab] = useState(tabFromUrl);
@@ -89,7 +94,20 @@ export default function KaryaDashboardPage() {
 				{ label: 'Ruang Mahasiswa', href: KARYA_PATHS.home },
 				{ label: 'Dashboard' },
 			]}>
-			<div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
+			<div className={isNew ? 'ui-student-home mx-auto max-w-7xl space-y-6 px-4 pb-14 pt-4 sm:px-6 lg:px-8' : 'max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6'}>
+				{isNew ? (
+					<StudentHero
+						student={student}
+						cheer={(heroStats?.counts?.approved ?? 0) > 0}
+						line={
+							(heroStats?.counts?.approved ?? 0) > 0
+								? `${heroStats?.counts?.approved} karya tayang dan sudah dilihat ${(heroStats?.totalViews ?? 0).toLocaleString('id-ID')} kali.`
+								: 'Pajang karya pertama Anda. Cukup tempel link repo atau video.'
+						}
+						onNotifications={openNotifSettings}
+						onLogout={logout}
+					/>
+				) : (
 				<div className="flex flex-wrap items-center justify-between gap-4">
 					<div className="flex items-center gap-3 min-w-0">
 						<KaryaAvatar name={student.name} url={student.avatarUrl} className="h-12 w-12 text-sm" />
@@ -117,24 +135,27 @@ export default function KaryaDashboardPage() {
 						</Button>
 					</div>
 				</div>
+				)}
 
 				<ActivationBanner student={student} />
 				<WarningsBanner student={student} />
 				{student.emailVerified ? <UsernameOnboarding student={student} /> : null}
 
+				{isNew ? null : (
 				<details className="group mb-6 rounded-xl border border-border bg-card p-4 [&_summary::-webkit-details-marker]:hidden" open={!student.usernameSet}>
 					<summary className="cursor-pointer select-none text-sm font-medium text-primary">Lihat video tutorial Karya TI</summary>
 					<KaryaTutorialVideo className="mt-3" />
 				</details>
+				)}
 				<Tabs value={tab} onValueChange={setTab}>
-					<TabsList className="flex h-auto w-full flex-wrap justify-start gap-1">
+					<TabsList className={isNew ? 'ui-tabs !mb-0' : 'flex h-auto w-full flex-wrap justify-start gap-1'}>
 						<TabsTrigger value="karya">Karya saya</TabsTrigger>
 						<TabsTrigger value="profil">Profil</TabsTrigger>
 						<TabsTrigger value="shortlink">Shortlink</TabsTrigger>
 						<TabsTrigger value="akun">Akun &amp; keamanan</TabsTrigger>
 					</TabsList>
 					<TabsContent value="karya" className="mt-6">
-						<ProjectsTab student={student} />
+						<ProjectsTab student={student} onProfile={() => setTab('profil')} />
 						<MyContributions />
 					</TabsContent>
 					<TabsContent value="profil" className="mt-6">
@@ -153,7 +174,8 @@ export default function KaryaDashboardPage() {
 	);
 }
 
-function ProjectsTab({ student }: { student: KaryaStudentAccount }) {
+function ProjectsTab({ student, onProfile }: { student: KaryaStudentAccount; onProfile: () => void }) {
+	const { isNew } = useUiConfig();
 	const { data: projects, isLoading } = useMyProjects();
 	const { data: stats } = useMyStats();
 	const { data: config } = useKaryaConfig();
@@ -175,19 +197,94 @@ function ProjectsTab({ student }: { student: KaryaStudentAccount }) {
 		setToDelete(null);
 	};
 
+	const statItems = [
+		{ label: 'Karya tayang', value: stats?.counts?.approved ?? 0 },
+		{ label: 'Menunggu review', value: stats?.counts?.pending ?? 0 },
+		{ label: 'Total dilihat', value: stats?.totalViews ?? 0 },
+		{ label: 'Klik shortlink', value: stats?.shortlinkClicks ?? 0 },
+	];
+	const list = (
+		<>
+			{isLoading ? (
+				<div className="flex justify-center py-12">
+					<Loader2 className="h-6 w-6 animate-spin text-primary" />
+				</div>
+			) : !projects?.length ? (
+				<Card>
+					<CardContent className="py-12 text-center">
+						<p className="font-semibold text-foreground">Belum ada karya</p>
+						<p className="mt-1 text-sm text-muted-foreground">Mulai dari link repo GitHub atau video YouTube proyek Anda.</p>
+						<Button asChild className="mt-4">
+							<Link href={KARYA_PATHS.newProject}>Tambah karya pertama</Link>
+						</Button>
+					</CardContent>
+				</Card>
+			) : (
+				<div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
+					{projects.map((p) => (
+						<MyProjectCard key={p.id} p={p} onDelete={() => setToDelete(p)} />
+					))}
+				</div>
+			)}
+		</>
+	);
+	const confirmDelete = (
+		<AlertDialog open={!!toDelete} onOpenChange={(o) => !o && setToDelete(null)}>
+			<AlertDialogContent>
+				<AlertDialogHeader>
+					<AlertDialogTitle>Hapus karya ini?</AlertDialogTitle>
+					<AlertDialogDescription>"{toDelete?.title}" dan semua file unggahannya dihapus permanen. Link publiknya akan berhenti berfungsi.</AlertDialogDescription>
+				</AlertDialogHeader>
+				<AlertDialogFooter>
+					<AlertDialogCancel>Batal</AlertDialogCancel>
+					<AlertDialogAction onClick={del} className="bg-destructive text-destructive-foreground hover:bg-destructive/90">
+						Hapus
+					</AlertDialogAction>
+				</AlertDialogFooter>
+			</AlertDialogContent>
+		</AlertDialog>
+	);
+
+	if (isNew) {
+		return (
+			<div className="grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[minmax(0,1fr)_300px]">
+				<div className="min-w-0 space-y-6">
+					{projects?.length ? <StatStrip items={statItems} /> : null}
+					<h2 className="sr-only">Karya saya</h2>
+					{!isLoading && !projects?.length ? (
+						<EmptyState title="Belum ada karya" text="Mulai dari link repo GitHub atau video YouTube proyek Anda." />
+					) : (
+						list
+					)}
+				</div>
+				<aside className="min-w-0 space-y-4">
+					<ProfileChecklist student={student} onOpen={onProfile} />
+					<SidePanel title="Penyimpanan">
+						<Progress value={Math.min(100, (used / quota) * 100)} aria-label="Pemakaian kuota" />
+						<p className="mt-2 text-sm text-foreground">
+							{formatBytes(used)} dari {formatBytes(quota)}
+						</p>
+						<p className="mt-1 text-[13px] leading-5 text-muted-foreground">Link YouTube dan Google Drive tidak memakan kuota.</p>
+					</SidePanel>
+					{config?.tutorialYoutubeUrl || config?.tutorialGdriveUrl ? (
+						<SidePanel title="Video tutorial Karya TI">
+							<KaryaTutorialVideo />
+						</SidePanel>
+					) : null}
+				</aside>
+				{confirmDelete}
+			</div>
+		);
+	}
+
 	return (
 		<div className="space-y-6">
 			<div className="grid gap-3 grid-cols-2 lg:grid-cols-4">
-				{[
-					{ k: 'Karya tayang', v: stats?.counts?.approved ?? 0 },
-					{ k: 'Menunggu review', v: stats?.counts?.pending ?? 0 },
-					{ k: 'Total dilihat', v: stats?.totalViews ?? 0 },
-					{ k: 'Klik shortlink', v: stats?.shortlinkClicks ?? 0 },
-				].map((s) => (
-					<Card key={s.k}>
+				{statItems.map((s) => (
+					<Card key={s.label}>
 						<CardContent className="p-4">
-							<p className="text-sm text-muted-foreground">{s.k}</p>
-							<p className="mt-1 text-2xl font-bold text-foreground">{s.v}</p>
+							<p className="text-sm text-muted-foreground">{s.label}</p>
+							<p className="mt-1 text-2xl font-bold text-foreground">{s.value}</p>
 						</CardContent>
 					</Card>
 				))}
@@ -221,42 +318,9 @@ function ProjectsTab({ student }: { student: KaryaStudentAccount }) {
 				</Button>
 			</div>
 
-			{isLoading ? (
-				<div className="flex justify-center py-12">
-					<Loader2 className="h-6 w-6 animate-spin text-primary" />
-				</div>
-			) : !projects?.length ? (
-				<Card>
-					<CardContent className="py-12 text-center">
-						<p className="font-semibold text-foreground">Belum ada karya</p>
-						<p className="mt-1 text-sm text-muted-foreground">Mulai dari link repo GitHub atau video YouTube proyek Anda.</p>
-						<Button asChild className="mt-4">
-							<Link href={KARYA_PATHS.newProject}>Tambah karya pertama</Link>
-						</Button>
-					</CardContent>
-				</Card>
-			) : (
-				<div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
-					{projects.map((p) => (
-						<MyProjectCard key={p.id} p={p} onDelete={() => setToDelete(p)} />
-					))}
-				</div>
-			)}
+			{list}
 
-			<AlertDialog open={!!toDelete} onOpenChange={(o) => !o && setToDelete(null)}>
-				<AlertDialogContent>
-					<AlertDialogHeader>
-						<AlertDialogTitle>Hapus karya ini?</AlertDialogTitle>
-						<AlertDialogDescription>"{toDelete?.title}" dan semua file unggahannya dihapus permanen. Link publiknya akan berhenti berfungsi.</AlertDialogDescription>
-					</AlertDialogHeader>
-					<AlertDialogFooter>
-						<AlertDialogCancel>Batal</AlertDialogCancel>
-						<AlertDialogAction onClick={del} className="bg-destructive text-destructive-foreground hover:bg-destructive/90">
-							Hapus
-						</AlertDialogAction>
-					</AlertDialogFooter>
-				</AlertDialogContent>
-			</AlertDialog>
+			{confirmDelete}
 		</div>
 	);
 }
@@ -749,12 +813,14 @@ function MyProjectCard({ p, onDelete }: { p: KaryaOwnProject; onDelete: () => vo
 		<Card className="group flex flex-col overflow-hidden transition-shadow hover:shadow-lg">
 			<Link href={href} className="relative block aspect-[16/9] overflow-hidden bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
 				{cover ? (
-					<img src={cover} alt="" loading="lazy" className={cn('h-full w-full transition-transform duration-300 group-hover:scale-[1.03]', isRepoOg ? 'bg-white object-contain p-2' : 'object-cover')} />
+					<img src={cover} alt="" loading="lazy" className={cn('h-full w-full transition-transform duration-300 group-hover:scale-[1.03]', isRepoOg ? 'bg-white object-contain p-2' : 'object-cover', p.coverGenerated && 'object-left')} />
 				) : (
 					<div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-primary/15 via-background to-accent/15 text-sm text-muted-foreground">Belum ada sampul</div>
 				)}
 				<div className="absolute left-2.5 top-2.5 flex flex-wrap gap-1.5">
-					<StatusBadge status={p.status} visibility={p.visibility} />
+					<span className="inline-flex rounded-full bg-card">
+						<StatusBadge status={p.status} visibility={p.visibility} />
+					</span>
 					{p.featured ? <Badge className="bg-amber-400 text-slate-900 hover:bg-amber-400">Unggulan</Badge> : null}
 				</div>
 			</Link>
@@ -895,7 +961,7 @@ function AccountTab({ student, onDeleted }: { student: KaryaStudentAccount; onDe
 	};
 
 	return (
-		<div className="grid gap-6 lg:grid-cols-2">
+		<div className="grid items-start gap-6 lg:grid-cols-2">
 			<Card>
 				<CardHeader>
 					<CardTitle>Password</CardTitle>

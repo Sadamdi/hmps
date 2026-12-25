@@ -1,3 +1,5 @@
+import { useUiConfig } from '@/revamp/use-ui-config';
+import { ArchiveTools, ChipRow, EmptyState } from '@/revamp/archive';
 import { thumb } from '@/lib/thumb';
 import { ContentSkeleton } from '@/components/ui/content-skeleton';
 import { softNavigate } from '@/lib/page-transitions';
@@ -95,6 +97,7 @@ export default function TokoIndexPage() {
 
 	const defaultCur = normalizeStoreCurrency((storeSettings as { defaultCurrency?: string })?.defaultCurrency);
 
+	const { isNew } = useUiConfig();
 	const [q, setQ] = useState('');
 	/** '' = semua, '__none' = tanpa kategori, else slug kategori */
 	const [categoryFilter, setCategoryFilter] = useState('');
@@ -109,14 +112,14 @@ export default function TokoIndexPage() {
 
 	const productsListUrl = useMemo(() => {
 		const params = new URLSearchParams();
-		params.set('limit', '9');
+		params.set('limit', isNew ? '12' : '9');
 		params.set('page', String(page));
 		if (q.trim()) params.set('q', q.trim());
 		if (categoryFilter === '__none') params.set('category', '__none');
 		else if (categoryFilter && categoryFilter !== '__bundle') params.set('category', categoryFilter);
 		if (favOnly) params.set('ids', favoriteIds.join(',') || 'none');
 		return `${productsUrl}?${params.toString()}`;
-	}, [productsUrl, q, categoryFilter, page, favOnly, favoriteIds]);
+	}, [productsUrl, q, categoryFilter, page, favOnly, favoriteIds, isNew]);
 
 	const { data: productsPayload, isLoading: loadingProducts } = useQuery<PublicProductsPage>({
 		queryKey: [productsListUrl],
@@ -192,16 +195,66 @@ export default function TokoIndexPage() {
 	const sortedBlocks = [...blocks].sort((a: any, b: any) => (a.order ?? 0) - (b.order ?? 0));
 
 	const storeLabel = storeSettings?.navbarLabel || 'Toko';
+	const hero = sortedBlocks.find((b: any) => b.type === 'hero' && b.visible !== false)?.props;
+	const bundles = visibleBundles.length > 0 && !loadingSettings && (
+			<section className="space-y-3">
+				<div className="flex items-center gap-2">
+					{isNew ? null : <Package className="h-5 w-5 text-primary" />}
+					<h2 className={isNew ? 'text-2xl font-bold' : 'text-lg font-semibold'}>{isNew ? 'Paket hemat' : 'Bundling'}</h2>
+				</div>
+				<div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+					{visibleBundles.map((b: any) => {
+						const bPr = computeDiscountedBundleSubtotal(
+							String(b._id),
+							Number(b.bundlePrice) || 0,
+							1,
+							publicCampaigns,
+						);
+						return (
+							<StoreBundleCard
+								key={b._id}
+								bundle={b}
+								price={bPr.lineSubtotal}
+								compareAt={bPr.compareSubtotal}
+								currency={defaultCur}
+								adding={addBundleMutation.isPending && addBundleMutation.variables?.bundleId === String(b._id)}
+								onAdd={(el, selections, done) => addBundleMutation.mutate({ bundleId: String(b._id), fromEl: el, selections }, { onSuccess: done })}
+							/>
+						);
+					})}
+				</div>
+			</section>
+		);
 
 	return (
 		<div className="min-h-screen flex flex-col bg-background">
 			<Navbar activeSection="" scrollToSection={scrollToSection} />
 			<main className="flex-1">
-				<div className="max-w-7xl mx-auto px-4 pt-8 pb-16 space-y-10">
+				<div className={isNew ? 'ui-store mx-auto max-w-7xl space-y-7 px-4 pb-14 pt-5 sm:px-6 lg:px-8' : 'max-w-7xl mx-auto px-4 pt-8 pb-16 space-y-10'}>
 					<StorePublicHeaderRow
 						items={[{ label: 'Beranda', href: '/' }, { label: storeLabel }]}
 					/>
 
+					{isNew ? (
+						<div className="space-y-4">
+							<div>
+								<h1 className="text-3xl font-bold text-foreground sm:text-[40px] sm:leading-tight">{storeLabel}</h1>
+								{hero?.subtitle ? <p className="mt-1.5 text-[15px] text-muted-foreground">{hero.subtitle}</p> : null}
+							</div>
+							<ArchiveTools searchValue={q} onSearchChange={setQ} searchPlaceholder="Cari produk...">
+								<ChipRow
+									label="Kategori"
+									chips={[
+										{ key: 'semua', label: 'Semua', active: !categoryFilter && !favOnly, onClick: () => { setCategoryFilter(''); setFavOnly(false); } },
+										...categories.map((k) => ({ key: k._id, label: k.name, active: categoryFilter === k.slug, onClick: () => setCategoryFilter(categoryFilter === k.slug ? '' : k.slug) })),
+										...(bundleList.length ? [{ key: 'bundel', label: 'Paket hemat', active: categoryFilter === '__bundle', onClick: () => setCategoryFilter(categoryFilter === '__bundle' ? '' : '__bundle') }] : []),
+										{ key: 'favorit', label: `Favorit${favoriteIds.length ? ` ${favoriteIds.length}` : ''}`, active: favOnly, onClick: () => setFavOnly((v) => !v) },
+									]}
+								/>
+							</ArchiveTools>
+						</div>
+					) : (
+						<>
 					<div className="flex flex-col sm:flex-row gap-4 justify-between items-start sm:items-center">
 						<div>
 							<h1 className="text-3xl font-bold tracking-tight">{storeLabel}</h1>
@@ -294,36 +347,10 @@ export default function TokoIndexPage() {
 							</div>
 						</div>
 					)}
-
-					{visibleBundles.length > 0 && !loadingSettings && (
-						<section className="space-y-3">
-							<div className="flex items-center gap-2">
-								<Package className="h-5 w-5 text-primary" />
-								<h2 className="text-lg font-semibold">Bundling</h2>
-							</div>
-							<div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-								{visibleBundles.map((b: any) => {
-									const bPr = computeDiscountedBundleSubtotal(
-										String(b._id),
-										Number(b.bundlePrice) || 0,
-										1,
-										publicCampaigns,
-									);
-									return (
-										<StoreBundleCard
-											key={b._id}
-											bundle={b}
-											price={bPr.lineSubtotal}
-											compareAt={bPr.compareSubtotal}
-											currency={defaultCur}
-											adding={addBundleMutation.isPending && addBundleMutation.variables?.bundleId === String(b._id)}
-											onAdd={(el, selections, done) => addBundleMutation.mutate({ bundleId: String(b._id), fromEl: el, selections }, { onSuccess: done })}
-										/>
-									);
-								})}
-							</div>
-						</section>
+						</>
 					)}
+
+					{isNew ? null : bundles}
 
 					{loadingSettings ? (
 						<ContentSkeleton />
@@ -331,6 +358,8 @@ export default function TokoIndexPage() {
 						sortedBlocks.map((block: any) => {
 							if (block.visible === false) return null;
 							if (block.type === 'hero') {
+								// Tampilan baru: judul halaman sudah memakai nama toko dan subjudul blok ini
+								if (isNew && ['', 'Toko', storeLabel].includes(String(block.props?.title || '').trim())) return null;
 								return (
 									<section
 										key={block.id}
@@ -351,7 +380,9 @@ export default function TokoIndexPage() {
 											<ContentSkeleton />
 										) : (
 											<>
-											{products.length === 0 && (
+											{products.length === 0 && isNew ? (
+												<EmptyState title={favOnly ? 'Belum ada produk favorit' : 'Produk tidak ditemukan'} text={favOnly ? 'Tekan ikon hati pada produk untuk menyimpannya.' : 'Coba kata kunci atau kategori lain.'} />
+											) : products.length === 0 && (
 												<p className="py-12 text-center text-muted-foreground">
 													{favOnly
 														? 'Belum ada produk favorit. Tekan ikon ❤ pada produk untuk menyimpannya.'
@@ -374,7 +405,7 @@ export default function TokoIndexPage() {
 													))}
 												</div>
 											)}
-											<div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+											<div className={isNew ? 'ui-product-grid' : 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6'}>
 												{products.map((p: any) => {
 													const pr = computeDiscountedSubtotal(p, 1, publicCampaigns);
 													return (
@@ -428,6 +459,7 @@ export default function TokoIndexPage() {
 							return null;
 						})
 					)}
+					{isNew ? bundles : null}
 				</div>
 			</main>
 			{quickView.node}

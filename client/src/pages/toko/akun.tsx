@@ -1,3 +1,4 @@
+import { useUiConfig } from '@/revamp/use-ui-config';
 import { IntegrationCard, openLinkedBuyer } from '@/components/account/integration';
 import { ContentSkeleton } from '@/components/ui/content-skeleton';
 import { softNavigate } from '@/lib/page-transitions';
@@ -278,6 +279,7 @@ function ProfileTab({ onDeleted, onLogout }: { onDeleted: () => void; onLogout: 
 }
 
 export default function TokoBuyerAccountPage() {
+	const { isNew } = useUiConfig();
 	const { basePath } = useTenant();
 	const [, navigate] = useLocation();
 	const { toast } = useToast();
@@ -354,7 +356,7 @@ export default function TokoBuyerAccountPage() {
 	return (
 		<div className="min-h-screen flex flex-col bg-background">
 			<Navbar activeSection="" scrollToSection={scrollToSection} />
-			<main className="flex-1 max-w-5xl mx-auto w-full px-4 py-8">
+			<main className={isNew ? 'ui-store mx-auto w-full max-w-7xl flex-1 px-4 pb-14 pt-5 sm:px-6 lg:px-8' : 'flex-1 max-w-5xl mx-auto w-full px-4 py-8'}>
 				<StorePublicHeaderRow items={[{ label: 'Beranda', href: '/' }, { label: storeLabel, href: storeHref }, { label: 'Akun saya' }]} />
 				{loading || !buyer ? (
 					<ContentSkeleton variant="list" />
@@ -362,7 +364,7 @@ export default function TokoBuyerAccountPage() {
 					<>
 						<div className="flex flex-wrap items-center justify-between gap-3 mb-6">
 							<div className="min-w-0">
-								<h1 className="text-2xl font-bold break-words">Halo, {buyer.name || buyer.email.split('@')[0]}</h1>
+								<h1 className={isNew ? 'mt-5 break-words text-3xl font-bold sm:text-[40px] sm:leading-tight' : 'text-2xl font-bold break-words'}>Halo, {buyer.name || buyer.email.split('@')[0]}</h1>
 								<p className="text-sm text-muted-foreground break-all">{buyer.email}</p>
 								<p className="text-xs text-muted-foreground">
 									Pengurus Himatif?{' '}
@@ -384,7 +386,7 @@ export default function TokoBuyerAccountPage() {
 						</div>
 
 						<Tabs defaultValue="ringkasan">
-							<TabsList className="flex-wrap h-auto">
+							<TabsList className={isNew ? 'ui-tabs !mb-0' : 'flex-wrap h-auto'}>
 								<TabsTrigger value="ringkasan">Ringkasan</TabsTrigger>
 								<TabsTrigger value="pesanan">Pesanan saya</TabsTrigger>
 								<TabsTrigger value="alamat">Alamat</TabsTrigger>

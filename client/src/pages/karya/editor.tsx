@@ -1,3 +1,5 @@
+import { useUiConfig } from '@/revamp/use-ui-config';
+import { StepBar, StepNav } from '@/revamp/steps';
 import { useStudentGate } from '@/components/karya/student-access-gate';
 import { ContentSkeleton } from '@/components/ui/content-skeleton';
 import { KaryaPublicLayout } from '@/components/karya/karya-public-layout';
@@ -86,6 +88,15 @@ export default function KaryaEditorPage() {
 	const [mediaTab, setMediaTab] = useState<MediaTab>('link');
 	const [busy, setBusy] = useState<'' | 'repo' | 'save' | 'upload'>('');
 	const [error, setError] = useState('');
+	const { isNew } = useUiConfig();
+	// Karya lama sudah punya sumber, jadi langsung ke rincian
+	const [step, setStep] = useState(id ? 1 : 0);
+	const goStep = (i: number) => {
+		setStep(i);
+		setError('');
+		window.scrollTo({ top: 0 });
+	};
+	const at = (i: number) => (isNew && step !== i ? 'hidden' : undefined);
 	const fileRef = useRef<HTMLInputElement>(null);
 
 	// Belum punya sesi mahasiswa: tamu ke login; pembeli mendapat layar aktivasi/penjelasan (tidak berputar ke login)
@@ -293,6 +304,7 @@ export default function KaryaEditorPage() {
 	const save = async (action: 'draft' | 'submit', stay = false): Promise<KaryaOwnProject | null> => {
 		if (title.trim().length < 3) {
 			setError('Judul minimal 3 karakter');
+			setStep(1);
 			return null;
 		}
 		setError('');
@@ -407,7 +419,12 @@ export default function KaryaEditorPage() {
 				{ label: 'Karya', href: `${KARYA_PATHS.dashboard}?tab=karya` },
 				{ label: project ? 'Edit' : 'Baru' },
 			]}>
-			<div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[minmax(0,1fr)_340px] items-start">
+			<div
+				className={
+					isNew
+						? 'ui-work-editor mx-auto grid max-w-3xl grid-cols-[minmax(0,1fr)] gap-5 px-4 pb-14 pt-4 sm:px-6'
+						: 'max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[minmax(0,1fr)_340px] items-start'
+				}>
 				<div className="min-w-0 space-y-5">
 					<div className="flex flex-wrap items-center gap-3">
 						<Button asChild variant="ghost" size="sm">
@@ -418,6 +435,7 @@ export default function KaryaEditorPage() {
 						<h1 className="text-2xl font-bold text-foreground">{project ? 'Edit karya' : 'Karya baru'}</h1>
 						{project ? <StatusBadge status={project.status} visibility={project.visibility} /> : null}
 					</div>
+					{isNew ? <StepBar steps={['Sumber', 'Rincian', 'Media', 'Terbitkan']} current={step} onPick={goStep} /> : null}
 
 					{project?.reviewNote && (project.status === 'revision' || project.status === 'hidden') ? (
 						<Alert>
@@ -427,10 +445,10 @@ export default function KaryaEditorPage() {
 						</Alert>
 					) : null}
 
-					<Card>
+					<Card className={at(0)}>
 						<CardHeader>
 							<CardTitle className="flex items-center gap-2 text-base">
-								<Github className="h-5 w-5" /> 1. Mulai dari repo atau link <span className="text-xs font-normal text-muted-foreground">(opsional, paling cepat)</span>
+								<Github className="h-5 w-5" /> {isNew ? null : '1. '}Mulai dari repo atau link <span className="text-xs font-normal text-muted-foreground">(opsional, paling cepat)</span>
 							</CardTitle>
 							<CardDescription className="space-y-2">
 								<span className="flex flex-wrap gap-3" aria-label="Platform yang didukung">
@@ -547,9 +565,9 @@ export default function KaryaEditorPage() {
 						</CardContent>
 					</Card>
 
-					<Card>
+					<Card className={at(1)}>
 						<CardHeader>
-							<CardTitle className="text-base">2. Detail karya</CardTitle>
+							<CardTitle className="text-base">{isNew ? 'Rincian karya' : '2. Detail karya'}</CardTitle>
 							<CardDescription>Wajib: <strong>Judul</strong> dan <strong>Kategori</strong>. Karya publik juga wajib punya minimal satu isi: ringkasan, deskripsi, media, repo, atau link. Lainnya opsional.</CardDescription>
 						</CardHeader>
 						<CardContent className="space-y-4">
@@ -747,9 +765,9 @@ export default function KaryaEditorPage() {
 						</CardContent>
 					</Card>
 
-					<Card>
+					<Card className={at(2)}>
 						<CardHeader>
-							<CardTitle className="text-base">3. Media <span className="text-xs font-normal text-muted-foreground">(opsional)</span></CardTitle>
+							<CardTitle className="text-base">{isNew ? null : '3. '}Media <span className="text-xs font-normal text-muted-foreground">(opsional)</span></CardTitle>
 							<CardDescription>Disarankan link YouTube / Google Drive: video tetap lancar dan tidak memakan kuota.</CardDescription>
 						</CardHeader>
 						<CardContent className="space-y-4">
@@ -867,7 +885,7 @@ export default function KaryaEditorPage() {
 						</CardContent>
 					</Card>
 
-					<Card>
+					<Card className={at(2)}>
 						<CardHeader>
 							<CardTitle className="text-base">Tim & kontributor (opsional)</CardTitle>
 							<CardDescription>Anggota tim yang ikut membuat karya ini. Pemilik karya tercantum dengan sendirinya.</CardDescription>
@@ -883,9 +901,9 @@ export default function KaryaEditorPage() {
 						</CardContent>
 					</Card>
 
-					<Card>
+					<Card className={at(2)}>
 						<CardHeader>
-							<CardTitle className="text-base">4. Proyek terkait (opsional)</CardTitle>
+							<CardTitle className="text-base">{isNew ? null : '4. '}Proyek terkait (opsional)</CardTitle>
 							<CardDescription>Hubungkan ke karya lain di situs ini (slug karya) atau repo/website luar.</CardDescription>
 						</CardHeader>
 						<CardContent className="space-y-3">
@@ -907,9 +925,18 @@ export default function KaryaEditorPage() {
 							</div>
 						</CardContent>
 					</Card>
+					{isNew && step < 3 ? (
+						<StepNav current={step} onPick={goStep} error={error}>
+							{project?.status !== 'approved' && title.trim() ? (
+								<Button type="button" variant="ghost" className="ui-press h-12 rounded-[10px]" disabled={!!busy} onClick={() => save('draft')}>
+									Simpan draf
+								</Button>
+							) : null}
+						</StepNav>
+					) : null}
 				</div>
 
-				<aside className="space-y-4 lg:sticky lg:top-24">
+				<aside className={cn('space-y-4', isNew ? at(3) : 'lg:sticky lg:top-24')}>
 					<CoverPreview project={project} repos={repoPreview} links={links} />
 					<Card>
 						<CardHeader>
@@ -969,6 +996,11 @@ export default function KaryaEditorPage() {
 					) : (
 						<p className="text-xs text-muted-foreground">Karya ini sedang tayang. Untuk menurunkannya, pilih Privat lalu simpan.</p>
 					)}
+					{isNew ? (
+						<Button type="button" variant="ghost" className="h-11 w-full rounded-[10px]" onClick={() => goStep(2)}>
+							Kembali
+						</Button>
+					) : null}
 				</aside>
 			</div>
 			<AlertDialog open={!!replaceAsk} onOpenChange={(o) => !o && setReplaceAsk(null)}>

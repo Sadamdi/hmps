@@ -1,3 +1,4 @@
+import { useUiConfig } from '@/revamp/use-ui-config';
 import { useStudentGate } from '@/components/karya/student-access-gate';
 import { KaryaPublicLayout } from '@/components/karya/karya-public-layout';
 import { Button } from '@/components/ui/button';
@@ -8,6 +9,7 @@ import { StudentProfileView } from './mahasiswa/[username]';
 
 /** Pratinjau profil sendiri persis seperti tampilan publik (walau masih privat / belum aktivasi). noindex. */
 export default function KaryaProfilePreviewPage() {
+	const { isNew } = useUiConfig();
 		const { student, loading } = useStudent();
 	const { data, isLoading } = useProfilePreview(!!student);
 
@@ -24,7 +26,7 @@ export default function KaryaProfilePreviewPage() {
 				</div>
 			) : (
 				<>
-					<div className="mx-auto max-w-6xl px-4 pt-6 sm:px-6 lg:px-8">
+					<div className={`mx-auto px-4 pt-6 sm:px-6 lg:px-8 ${isNew ? 'max-w-7xl' : 'max-w-6xl'}`}>
 						<div className="flex flex-wrap items-center gap-3 rounded-xl border border-amber-500/40 bg-amber-500/10 p-3 text-sm text-foreground">
 							<span className="flex-1">
 								<strong>Pratinjau.</strong> Tampilan profil Anda bagi pengunjung.{' '}

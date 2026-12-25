@@ -149,3 +149,8 @@ Recommended response untuk endpoint baru tetap mengikuti SOP API:
 - Client-side payload may include transformed fields not visible from backend static scan.
 
 
+
+## Tampilan baru (4.96.0)
+
+- Aktif lewat `settings.uiConfig.display.version`; endpoint dan alamat toko tidak berubah.
+- Katalog memuat 12 produk per halaman; blok hero yang judulnya sama dengan nama toko tidak diulang, subjudulnya tampil di bawah judul halaman.

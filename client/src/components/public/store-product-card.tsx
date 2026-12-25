@@ -1,3 +1,7 @@
+import { useUiConfig } from '@/revamp/use-ui-config';
+import { thumb } from '@/lib/thumb';
+import { fallbackImage } from '@/revamp/archive';
+import { DEFAULT_IMAGE_URL } from '@/constants/default-image';
 import MediaDisplay from '@/components/MediaDisplay';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
@@ -57,6 +61,43 @@ export function StoreProductCard({
 		typeof displayAmount === 'number'
 			? displayAmount
 			: Number(product.price) || 0;
+	const { isNew } = useUiConfig();
+	if (isNew) {
+		const currency = effectiveProductCurrency(product, defaultCurrency);
+		return (
+			<article className="ui-product">
+				<Link href={detailHref} className="ui-photo-card group">
+					<span className="ui-photo is-square">
+						<img src={thumb(product.thumbnail || DEFAULT_IMAGE_URL, 640)} alt="" loading="lazy" decoding="async" onError={fallbackImage} />
+						{outOfStock || product.isPreOrder ? <span className="ui-badge absolute left-2 top-2">{outOfStock ? 'Habis' : 'Pre-order'}</span> : null}
+					</span>
+					<h3 className="mt-2.5 line-clamp-2 text-[15px] font-semibold leading-snug text-foreground sm:text-[17px]">{product.name}</h3>
+				</Link>
+				<StoreFavoriteButton productId={String(product._id)} className="absolute right-2 top-2 z-10" />
+				<div className="mt-1 flex items-end justify-between gap-2">
+					<div className="min-w-0">
+						{promoLabels.length ? <p className="truncate text-[13px] font-semibold text-primary">{promoLabels[0]}</p> : null}
+						<p className="flex flex-wrap items-baseline gap-x-2 tabular-nums">
+							<span className="font-bold text-primary sm:text-lg">{formatStoreMoney(priceMain, currency)}</span>
+							{showPromo ? <span className="text-[13px] text-muted-foreground line-through">{formatStoreMoney(compareAtAmount, currency)}</span> : null}
+						</p>
+					</div>
+					{onQuickAdd || onOpenQuickView ? (
+						<Button
+							type="button"
+							size="icon"
+							variant="secondary"
+							className="ui-press h-11 w-11 shrink-0 rounded-[10px]"
+							disabled={outOfStock || quickAddDisabled}
+							aria-label={needsChoice ? `Pilih varian ${product.name}` : `Tambah ${product.name} ke keranjang`}
+							onClick={(e) => (needsChoice && onOpenQuickView ? onOpenQuickView(product) : onQuickAdd?.(String(product._id), e.currentTarget))}>
+							<ShoppingCart className="h-[18px] w-[18px]" />
+						</Button>
+					) : null}
+				</div>
+			</article>
+		);
+	}
 	return (
 		<Card
 			className="h-full overflow-hidden hover:border-primary/40 transition-colors group"

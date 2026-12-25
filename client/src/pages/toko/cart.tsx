@@ -1,3 +1,5 @@
+import { useUiConfig } from '@/revamp/use-ui-config';
+import { EmptyState } from '@/revamp/archive';
 import { thumb } from '@/lib/thumb';
 import { ContentSkeleton } from '@/components/ui/content-skeleton';
 import { softNavigate } from '@/lib/page-transitions';
@@ -54,6 +56,7 @@ function buildCheckoutItemsFromCart(items: any[]) {
 
 
 export default function TokoCartPage() {
+	const { isNew } = useUiConfig();
 	const { toast } = useToast();
 	const queryClient = useQueryClient();
 	const [location, navigate] = useLocation();
@@ -340,10 +343,146 @@ export default function TokoCartPage() {
 		fetchQuote();
 	}, [fetchQuote]);
 
+	const lines = cart?.items?.map((it: any) => {
+		const line =
+			typeof it.lineSubtotal === 'number'
+				? it.lineSubtotal
+				: (Number(it.price) || 0) * (Number(it.qty) || 1);
+		const unit = typeof it.unitPrice === 'number' ? it.unitPrice : Number(it.price) || 0;
+		const cur = it.currency || cartCurrency;
+		const maxQ = it.stockAvailable != null ? it.stockAvailable : 999999;
+		const lkey = lineKeyOfCartItem(it);
+		const checked = selectedByKey[lkey] !== false;
+		return (
+			<Card key={lkey} className={it.unavailable ? 'opacity-70' : undefined}>
+				<CardContent className="p-4 flex flex-col sm:flex-row justify-between gap-4">
+					<div className="flex gap-3 flex-1 min-w-0">
+						<div className="pt-0.5">
+							<Checkbox
+								checked={checked && !it.unavailable}
+								disabled={!!it.unavailable}
+								onCheckedChange={(v) =>
+									setSelectedByKey((prev) => ({
+										...prev,
+										[lkey]: v === true,
+									}))
+								}
+								aria-label={`Pilih ${it.name}`}
+							/>
+						</div>
+						{it.thumbnail ? (
+							<img src={thumb(it.thumbnail, 320)} alt="" loading="lazy" className="h-16 w-16 shrink-0 rounded-md object-cover bg-muted" onError={(e) => { e.currentTarget.style.display = 'none'; }} />
+						) : null}
+						<div className="flex-1 min-w-0">
+						<div className="font-medium break-words">
+							{it.lineKind === 'bundle' || it.bundleId ? (
+								<span className="text-xs rounded bg-primary/10 text-primary px-1.5 py-0.5 mr-1">
+									Bundel
+								</span>
+							) : null}
+							<span className={it.unavailable ? 'line-through text-muted-foreground' : undefined}>{it.name}</span>
+							{it.variantLabel && (
+								<span className="ml-1 text-sm font-normal text-muted-foreground">({it.variantLabel})</span>
+							)}
+						</div>
+						{Array.isArray(it.components) && it.components.length > 0 && (
+							<ul className="mt-1 text-xs text-muted-foreground list-disc list-inside">
+								{it.components.map((c: any, ci: number) => (
+									<li key={ci}>
+										{c.qty * it.qty}× {c.name}
+										{c.variantLabel ? ` (${c.variantLabel})` : ''}
+									</li>
+								))}
+							</ul>
+						)}
+						{it.unavailable ? (
+							<p className="mt-1 inline-block rounded bg-destructive/10 px-2 py-0.5 text-xs font-medium text-destructive">
+								{UNAVAILABLE_TEXT[it.unavailable] || 'Tidak tersedia'}
+							</p>
+						) : (
+							<>
+								<div className="text-sm text-muted-foreground mt-1">
+									{formatStoreMoney(unit, cur)} × {it.qty}
+								</div>
+								<div className="font-semibold text-primary mt-1">
+									{formatStoreMoney(line, cur)}
+								</div>
+							</>
+						)}
+						</div>
+					</div>
+					<div className="flex items-center gap-2 shrink-0">
+						{!it.unavailable && (
+						<div className="flex items-center gap-1 border rounded-md p-1">
+							<Button
+								variant="ghost"
+								size="icon"
+								className="h-8 w-8"
+								aria-label={`Kurangi ${it.name}`}
+												onClick={() => setItemQty(it, it.qty - 1)}>
+								<Minus className="h-4 w-4" />
+							</Button>
+							<span className="w-8 text-center text-sm tabular-nums">{it.qty}</span>
+							<Button
+								variant="ghost"
+								size="icon"
+								className="h-8 w-8"
+								disabled={it.qty >= maxQ}
+								aria-label={`Tambah ${it.name}`}
+												onClick={() => setItemQty(it, it.qty + 1)}>
+								<Plus className="h-4 w-4" />
+							</Button>
+						</div>
+						)}
+						<Button variant="ghost" size="icon" aria-label={`Hapus ${it.name}`} onClick={() => onRemove(it)}>
+							<Trash2 className="h-4 w-4 text-destructive" />
+						</Button>
+					</div>
+				</CardContent>
+			</Card>
+		);
+	});
+	const summary = (
+		<Card>
+			<CardHeader>
+				<CardTitle className="text-lg">Ringkasan</CardTitle>
+			</CardHeader>
+			<CardContent className="space-y-2 text-sm">
+				<p className="text-xs text-muted-foreground mb-2">
+					Ringkasan untuk baris yang dicentang saja.
+				</p>
+				<div className="flex justify-between">
+					<span>Subtotal</span>
+					<span>{formatStoreMoney(selectedSummary.subtotal, cartCurrency)}</span>
+				</div>
+				{selectedSummary.taxEnabled && (
+					<div className="flex justify-between">
+						<span>Pajak ({selectedSummary.taxPercent}%)</span>
+						<span>{formatStoreMoney(selectedSummary.tax, cartCurrency)}</span>
+					</div>
+				)}
+				{fulfillment === 'delivery' && storeSettings?.shipping?.enabled && (
+					<div className="flex justify-between text-muted-foreground">
+						<span>Ongkos kirim (estimasi)</span>
+						<span>
+							{quotedShipping
+								? formatStoreMoney(quotedShipping.cost, cartCurrency)
+								: '—'}
+						</span>
+					</div>
+				)}
+				<div className="flex justify-between font-bold text-base pt-2 border-t">
+					<span>Total</span>
+					<span>{formatStoreMoney(selectedSummary.total, cartCurrency)}</span>
+				</div>
+			</CardContent>
+		</Card>
+	);
+
 	return (
 		<div className="min-h-screen flex flex-col bg-background">
 			<Navbar activeSection="" scrollToSection={scrollToSection} />
-			<main className="flex-1 max-w-5xl mx-auto px-4 py-8 w-full">
+			<main className={isNew ? 'ui-store mx-auto w-full max-w-7xl flex-1 px-4 pb-14 pt-5 sm:px-6 lg:px-8' : 'flex-1 max-w-5xl mx-auto px-4 py-8 w-full'}>
 				<StorePublicHeaderRow
 					items={[
 						{ label: 'Beranda', href: '/' },
@@ -352,14 +491,24 @@ export default function TokoCartPage() {
 					]}
 				/>
 
-				<h1 className="text-2xl font-bold mb-6">Keranjang</h1>
+				<h1 className={isNew ? 'mb-5 mt-5 text-3xl font-bold sm:text-[40px] sm:leading-tight' : 'text-2xl font-bold mb-6'}>Keranjang</h1>
 
 				{isLoading ? (
 					<ContentSkeleton variant="list" />
+				) : !cart?.items?.length && isNew ? (
+					<EmptyState
+						title="Keranjang kosong"
+						action={
+							<Button asChild className="h-11 rounded-[10px] px-5">
+								<Link href={prefix(storeBasePath)}>Lihat produk</Link>
+							</Button>
+						}
+					/>
 				) : !cart?.items?.length ? (
 					<p className="text-muted-foreground">Keranjang kosong.</p>
 				) : (
-					<div className="space-y-6">
+					<div className={isNew ? 'ui-cart' : undefined}>
+					<div className="min-w-0 space-y-6">
 						<div className="flex items-center gap-2 text-sm">
 							<Checkbox
 								id="cart-select-all"
@@ -370,138 +519,9 @@ export default function TokoCartPage() {
 								Pilih semua untuk checkout
 							</label>
 						</div>
-						{cart.items.map((it: any) => {
-							const line =
-								typeof it.lineSubtotal === 'number'
-									? it.lineSubtotal
-									: (Number(it.price) || 0) * (Number(it.qty) || 1);
-							const unit = typeof it.unitPrice === 'number' ? it.unitPrice : Number(it.price) || 0;
-							const cur = it.currency || cartCurrency;
-							const maxQ = it.stockAvailable != null ? it.stockAvailable : 999999;
-							const lkey = lineKeyOfCartItem(it);
-							const checked = selectedByKey[lkey] !== false;
-							return (
-								<Card key={lkey} className={it.unavailable ? 'opacity-70' : undefined}>
-									<CardContent className="p-4 flex flex-col sm:flex-row justify-between gap-4">
-										<div className="flex gap-3 flex-1 min-w-0">
-											<div className="pt-0.5">
-												<Checkbox
-													checked={checked && !it.unavailable}
-													disabled={!!it.unavailable}
-													onCheckedChange={(v) =>
-														setSelectedByKey((prev) => ({
-															...prev,
-															[lkey]: v === true,
-														}))
-													}
-													aria-label={`Pilih ${it.name}`}
-												/>
-											</div>
-											{it.thumbnail ? (
-												<img src={thumb(it.thumbnail, 320)} alt="" loading="lazy" className="h-16 w-16 shrink-0 rounded-md object-cover bg-muted" onError={(e) => { e.currentTarget.style.display = 'none'; }} />
-											) : null}
-											<div className="flex-1 min-w-0">
-											<div className="font-medium break-words">
-												{it.lineKind === 'bundle' || it.bundleId ? (
-													<span className="text-xs rounded bg-primary/10 text-primary px-1.5 py-0.5 mr-1">
-														Bundel
-													</span>
-												) : null}
-												<span className={it.unavailable ? 'line-through text-muted-foreground' : undefined}>{it.name}</span>
-												{it.variantLabel && (
-													<span className="ml-1 text-sm font-normal text-muted-foreground">({it.variantLabel})</span>
-												)}
-											</div>
-											{Array.isArray(it.components) && it.components.length > 0 && (
-												<ul className="mt-1 text-xs text-muted-foreground list-disc list-inside">
-													{it.components.map((c: any, ci: number) => (
-														<li key={ci}>
-															{c.qty * it.qty}× {c.name}
-															{c.variantLabel ? ` (${c.variantLabel})` : ''}
-														</li>
-													))}
-												</ul>
-											)}
-											{it.unavailable ? (
-												<p className="mt-1 inline-block rounded bg-destructive/10 px-2 py-0.5 text-xs font-medium text-destructive">
-													{UNAVAILABLE_TEXT[it.unavailable] || 'Tidak tersedia'}
-												</p>
-											) : (
-												<>
-													<div className="text-sm text-muted-foreground mt-1">
-														{formatStoreMoney(unit, cur)} × {it.qty}
-													</div>
-													<div className="font-semibold text-primary mt-1">
-														{formatStoreMoney(line, cur)}
-													</div>
-												</>
-											)}
-											</div>
-										</div>
-										<div className="flex items-center gap-2 shrink-0">
-											{!it.unavailable && (
-											<div className="flex items-center gap-1 border rounded-md p-1">
-												<Button
-													variant="ghost"
-													size="icon"
-													className="h-8 w-8"
-													onClick={() => setItemQty(it, it.qty - 1)}>
-													<Minus className="h-4 w-4" />
-												</Button>
-												<span className="w-8 text-center text-sm tabular-nums">{it.qty}</span>
-												<Button
-													variant="ghost"
-													size="icon"
-													className="h-8 w-8"
-													disabled={it.qty >= maxQ}
-													onClick={() => setItemQty(it, it.qty + 1)}>
-													<Plus className="h-4 w-4" />
-												</Button>
-											</div>
-											)}
-											<Button variant="ghost" size="icon" onClick={() => onRemove(it)}>
-												<Trash2 className="h-4 w-4 text-destructive" />
-											</Button>
-										</div>
-									</CardContent>
-								</Card>
-							);
-						})}
+						{isNew ? <div className="ui-cart-items">{lines}</div> : lines}
 
-						<Card>
-							<CardHeader>
-								<CardTitle className="text-lg">Ringkasan</CardTitle>
-							</CardHeader>
-							<CardContent className="space-y-2 text-sm">
-								<p className="text-xs text-muted-foreground mb-2">
-									Ringkasan untuk baris yang dicentang saja.
-								</p>
-								<div className="flex justify-between">
-									<span>Subtotal</span>
-									<span>{formatStoreMoney(selectedSummary.subtotal, cartCurrency)}</span>
-								</div>
-								{selectedSummary.taxEnabled && (
-									<div className="flex justify-between">
-										<span>Pajak ({selectedSummary.taxPercent}%)</span>
-										<span>{formatStoreMoney(selectedSummary.tax, cartCurrency)}</span>
-									</div>
-								)}
-								{fulfillment === 'delivery' && storeSettings?.shipping?.enabled && (
-									<div className="flex justify-between text-muted-foreground">
-										<span>Ongkos kirim (estimasi)</span>
-										<span>
-											{quotedShipping
-												? formatStoreMoney(quotedShipping.cost, cartCurrency)
-												: '—'}
-										</span>
-									</div>
-								)}
-								<div className="flex justify-between font-bold text-base pt-2 border-t">
-									<span>Total</span>
-									<span>{formatStoreMoney(selectedSummary.total, cartCurrency)}</span>
-								</div>
-							</CardContent>
-						</Card>
+						{isNew ? <div className="lg:hidden">{summary}</div> : summary}
 
 						<Card>
 							<CardHeader>
@@ -510,12 +530,12 @@ export default function TokoCartPage() {
 							<CardContent className="space-y-4">
 								<StoreBuyerPrompt onPrefill={prefillFromBuyer} />
 								<div className="space-y-2">
-									<Label>Nama</Label>
-									<Input value={name} onChange={(e) => setName(e.target.value)} />
+									<Label htmlFor="cart-name">Nama</Label>
+									<Input id="cart-name" autoComplete="name" value={name} onChange={(e) => setName(e.target.value)} />
 								</div>
 								<div className="space-y-2">
-									<Label>Nomor WhatsApp</Label>
-									<Input value={phone} onChange={(e) => setPhone(e.target.value)} />
+									<Label htmlFor="cart-phone">Nomor WhatsApp</Label>
+									<Input id="cart-phone" type="tel" inputMode="tel" autoComplete="tel" value={phone} onChange={(e) => setPhone(e.target.value)} />
 								</div>
 								<StoreEmailField value={email} onChange={setEmail} enabled={!!storeSettings?.emailNotify} />
 								<div className="space-y-2">
@@ -536,8 +556,8 @@ export default function TokoCartPage() {
 								</div>
 								{fulfillment === 'delivery' && (
 									<div className="space-y-2">
-										<Label>Alamat lengkap</Label>
-										<Textarea value={address} onChange={(e) => setAddress(e.target.value)} rows={3} />
+										<Label htmlFor="cart-address">Alamat lengkap</Label>
+										<Textarea id="cart-address" value={address} onChange={(e) => setAddress(e.target.value)} rows={3} />
 										{(signedBuyer?.addresses?.length || 0) > 0 && (
 											<div className="flex flex-wrap gap-1.5">
 												{signedBuyer!.addresses.map((a) => (
@@ -552,8 +572,9 @@ export default function TokoCartPage() {
 								)}
 								{fulfillment === 'delivery' && storeSettings?.shipping?.enabled && (
 									<div className="space-y-2">
-										<Label>Kode kelurahan tujuan (10 digit)</Label>
+										<Label htmlFor="cart-village">Kode kelurahan tujuan (10 digit)</Label>
 										<Input
+											id="cart-village"
 											inputMode="numeric"
 											placeholder="Dari peta wilayah Indonesia / admin toko"
 											value={destVillage}
@@ -686,6 +707,8 @@ export default function TokoCartPage() {
 								</CardContent>
 							</Card>
 						)}
+					</div>
+					{isNew ? <aside className="ui-cart-side hidden lg:block">{summary}</aside> : null}
 					</div>
 				)}
 			</main>

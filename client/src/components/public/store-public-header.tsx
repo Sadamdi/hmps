@@ -1,3 +1,4 @@
+import { useUiConfig } from '@/revamp/use-ui-config';
 import { PageBreadcrumb, type BreadcrumbItem } from '@/components/public/page-breadcrumb';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -61,6 +62,7 @@ export function StorePublicHeaderRow({ items, className }: Props) {
 		return rows.reduce((s, it) => s + Math.max(0, Math.floor(Number(it.qty) || 0)), 0);
 	}, [cart]);
 
+	const { isNew } = useUiConfig();
 	const [chatOpen, setChatOpen] = useState(false);
 	// Badge balasan admin yang belum dibaca (cek tiap 30 dtk)
 	const { data: myChat } = useMyStoreChat({ poll: 30000 });
@@ -71,6 +73,44 @@ export function StorePublicHeaderRow({ items, className }: Props) {
 	const loginHref = prefix(`${storeBasePath}/masuk`);
 	const ordersHref = prefix(`${storeBasePath}/orders`);
 	const cartHref = prefix(`${storeBasePath}/cart`);
+
+	if (isNew) {
+		const tools = [
+			{ key: 'akun', label: buyer ? buyer.name?.split(' ')[0] || 'Akun' : 'Masuk', name: buyer ? 'Akun saya' : 'Masuk akun pembeli', icon: buyer ? UserRound : LogIn, href: buyer ? accountHref : loginHref, count: 0 },
+			{ key: 'chat', label: 'Chat', name: 'Chat', icon: MessageCircle, href: '', count: chatUnread },
+			{ key: 'riwayat', label: 'Riwayat', name: 'Riwayat pesanan', icon: History, href: ordersHref, count: 0 },
+			{ key: 'keranjang', label: 'Keranjang', name: 'Keranjang', icon: ShoppingCart, href: cartHref, count: cartQty },
+		];
+		return (
+			<div className={cn('flex flex-wrap items-center justify-between gap-x-6 gap-y-3', className)}>
+				<PageBreadcrumb items={items} className="mb-0 min-w-0" />
+				<nav aria-label="Belanja" className="ui-store-tools">
+					{tools.map(({ key, label, name, icon: Icon, href, count }) => {
+						const inner = (
+							<>
+								<span className="relative" id={key === 'keranjang' ? 'store-cart-anchor' : undefined}>
+									<Icon aria-hidden className="h-[18px] w-[18px]" />
+								</span>
+								<span className="max-w-[7rem] truncate">{label}</span>
+								{count > 0 ? <span className="ui-store-count">{count > 99 ? '99+' : count}</span> : null}
+							</>
+						);
+						const title = count > 0 ? `${name}, ${count}` : name;
+						return href ? (
+							<Link key={key} href={href} aria-label={title}>
+								{inner}
+							</Link>
+						) : (
+							<button key={key} type="button" aria-label={title} onClick={() => setChatOpen(true)}>
+								{inner}
+							</button>
+						);
+					})}
+				</nav>
+				<StoreChatPanel open={chatOpen} onOpenChange={setChatOpen} waAdmins={storeSettings?.waAdmins} />
+			</div>
+		);
+	}
 
 	return (
 		<div

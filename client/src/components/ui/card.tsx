@@ -2,6 +2,20 @@ import * as React from "react"
 
 import { cn } from "@/lib/utils"
 
+/**
+ * Jarak bawaan kartu. Sisi yang sudah diatur pemakai lewat className dilewati, karena varian `sm:` bawaan
+ * akan mengalahkan kelas tanpa awalan (mis. `p-4`) di layar lebar.
+ */
+function cardPadding(className: string | undefined, top: string) {
+  const has = (side: string) => new RegExp(`(^|\\s)${side}-`).test(className ?? "")
+  if (has("p")) return ""
+  return cn(
+    !has("px") && "px-5 sm:px-6",
+    !has("py") && !has("pb") && "pb-5 sm:pb-6",
+    !has("py") && !has("pt") && top
+  )
+}
+
 const Card = React.forwardRef<
   HTMLDivElement,
   React.HTMLAttributes<HTMLDivElement>
@@ -25,7 +39,7 @@ const CardHeader = React.forwardRef<
 >(({ className, ...props }, ref) => (
   <div
     ref={ref}
-    className={cn("flex flex-col space-y-1.5 p-5 sm:p-6", className)}
+    className={cn("flex flex-col space-y-1.5", cardPadding(className, "pt-5 sm:pt-6"), className)}
     {...props}
   />
 ))
@@ -62,7 +76,7 @@ const CardContent = React.forwardRef<
   HTMLDivElement,
   React.HTMLAttributes<HTMLDivElement>
 >(({ className, ...props }, ref) => (
-  <div ref={ref} className={cn("p-5 pt-0 sm:p-6 sm:pt-0", className)} {...props} />
+  <div ref={ref} className={cn(cardPadding(className, "pt-0"), className)} {...props} />
 ))
 CardContent.displayName = "CardContent"
 
@@ -72,7 +86,7 @@ const CardFooter = React.forwardRef<
 >(({ className, ...props }, ref) => (
   <div
     ref={ref}
-    className={cn("flex items-center p-5 pt-0 sm:p-6 sm:pt-0", className)}
+    className={cn("flex items-center", cardPadding(className, "pt-0"), className)}
     {...props}
   />
 ))

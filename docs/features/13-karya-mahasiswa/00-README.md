@@ -231,3 +231,8 @@ Lihat [`docs/api/endpoints.md` § Karya Mahasiswa TI](../../api/endpoints.md) da
 - Naik ke admin dari pembeli/mahasiswa: langsung hanya bila email dan hash password sama dengan pengurus; selain itu password pengurus atau Google.
 - Reset password pembeli/mahasiswa tidak pernah mengubah password pengurus.
 - Tampilan (4.81.0): `components/account/integration.tsx`; tombol dashboard di menu profil, kartu di tiga dashboard, pesanan pembeli terintegrasi tampil gabung.
+
+## Tampilan baru (4.96.0)
+
+- Aktif lewat `settings.uiConfig.display.version`; tampilan lama tetap bawaan dan memakai data serta endpoint yang sama.
+- Bagian dashboard mahasiswa: `client/src/revamp/student-home.tsx`; langkah editor: `client/src/revamp/steps.tsx`.

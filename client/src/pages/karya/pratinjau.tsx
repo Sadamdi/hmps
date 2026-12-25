@@ -1,3 +1,4 @@
+import { useUiConfig } from '@/revamp/use-ui-config';
 import { useStudentGate } from '@/components/karya/student-access-gate';
 import { ContentSkeleton } from '@/components/ui/content-skeleton';
 import { KaryaPublicLayout } from '@/components/karya/karya-public-layout';
@@ -9,6 +10,7 @@ import { KaryaDetailView } from './[slug]';
 /** Pratinjau karya sendiri (privat / menunggu review) dengan tampilan sama seperti publik. Hanya pemilik, noindex. */
 export default function KaryaPreviewPage() {
 	const { id = '' } = useParams<{ id: string }>();
+	const { isNew } = useUiConfig();
 		const { student, loading } = useStudent();
 	const { data: p, isLoading } = useProjectPreview(student ? id : '');
 
@@ -35,7 +37,7 @@ export default function KaryaPreviewPage() {
 				<div className="py-24 text-center text-muted-foreground">Karya tidak ditemukan.</div>
 			) : (
 				<>
-					<div className="mx-auto flex max-w-6xl flex-wrap gap-2 px-4 pt-6 sm:px-6 lg:px-8">
+					<div className={`mx-auto flex flex-wrap gap-2 px-4 pt-6 sm:px-6 lg:px-8 ${isNew ? 'max-w-7xl' : 'max-w-6xl'}`}>
 						<Button asChild variant="outline" size="sm">
 							<Link href={KARYA_PATHS.editProject(id)}>Kembali ke editor</Link>
 						</Button>
