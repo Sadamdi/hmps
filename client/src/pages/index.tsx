@@ -64,7 +64,7 @@ interface Settings {
 	};
 }
 
-const Structure = lazy(() => import('@/components/public/structure'));
+const Structure = lazy(() => import('@/components/public/structure-switch'));
 const EventsTree = lazy(() => import('@/components/public/events-tree'));
 const ProfilTentangKamiSection = lazy(() => import('@/components/public/home-sections/profil-tentang-kami'));
 const ProfilSejarahSection = lazy(() => import('@/components/public/home-sections/profil-sejarah'));
@@ -422,7 +422,7 @@ export default function Home() {
 									<div className="h-8 w-8 rounded-full border-2 border-primary border-t-transparent animate-spin" />
 								</div>
 							}>
-							<Structure />
+							<Structure home />
 						</Suspense>
 					);
 			case 'prodi':

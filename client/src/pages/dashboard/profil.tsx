@@ -23,6 +23,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Textarea } from '@/components/ui/textarea';
 import { usePermissionGuardAny } from '@/hooks/use-permission-guard';
 import { usePermissionRefresh } from '@/hooks/use-permission-refresh';
+import { ProfileDisplayEditor } from '@/revamp/editors';
 import { useToast } from '@/hooks/use-toast';
 import { ActivityTemplates, logActivity } from '@/lib/activity-logger';
 import { useAuth } from '@/lib/auth';
@@ -455,7 +456,6 @@ export default function DashboardProfil() {
 		}
 
 		updateMutation.mutate({
-			...settings,
 			aboutUs,
 			aboutVideoUrl: aboutVideoUrl.trim(),
 			aboutVideoGdriveUrl: aboutVideoGdriveUrl.trim(),
@@ -659,6 +659,7 @@ export default function DashboardProfil() {
 						<TabsTrigger value="filosofi">Filosofi</TabsTrigger>
 						{isTenant && <TabsTrigger value="logo">Logo Komunitas</TabsTrigger>}
 						{!isTenant && <TabsTrigger value="hero-warna">Hero &amp; Warna</TabsTrigger>}
+						<TabsTrigger value="tampilan">Tampilan</TabsTrigger>
 					</TabsList>
 
 						{/* Tab Tentang Kami */}
@@ -856,6 +857,10 @@ export default function DashboardProfil() {
 						</TabsContent>
 
 						{/* Tab Filosofi */}
+						<TabsContent value="tampilan" className="mt-4">
+							<ProfileDisplayEditor />
+						</TabsContent>
+
 						<TabsContent value="filosofi" className="space-y-4 mt-4">
 							<DashboardHintCard
 								title="Panduan tab: Filosofi Lambang"

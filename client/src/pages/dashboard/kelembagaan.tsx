@@ -19,6 +19,7 @@ import { apiRequest } from '@/lib/queryClient';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { ArrowLeft, ExternalLink, FileEdit, Loader2 } from 'lucide-react';
 import { buildSimpleEncoPageData } from '@shared/dashboard-enco-context';
+import { StructureDisplayEditor } from '@/revamp/editors';
 import { useEffect, useMemo, useRef, useState } from 'react';
 
 interface Settings {
@@ -115,7 +116,7 @@ export default function DashboardKelembagaan() {
 	});
 
 	const handleSave = () => {
-		updateMutation.mutate({ ...settings, visionMission });
+		updateMutation.mutate({ visionMission });
 	};
 
 	const kelembagaanPageDataForEnco = useMemo(() => {
@@ -233,9 +234,10 @@ export default function DashboardKelembagaan() {
 					<div className="text-center p-8 text-muted-foreground">Memuat data...</div>
 				) : (
 					<Tabs value={selectedTab} onValueChange={(v) => { setSelectedTab(v); isEditingRef.current = false; setIsEditing(false); }}>
-						<TabsList className="grid h-auto w-full grid-cols-2 p-1 sm:w-auto">
+						<TabsList className="grid h-auto w-full grid-cols-3 p-1 sm:w-auto">
 							<TabsTrigger value="visi-misi" className="min-h-10 px-3 text-xs sm:text-sm">Visi &amp; Misi</TabsTrigger>
 							<TabsTrigger value="struktur" className="min-h-10 px-3 text-xs sm:text-sm">Struktur Organisasi</TabsTrigger>
+							<TabsTrigger value="tampilan" className="min-h-10 px-3 text-xs sm:text-sm">Tampilan</TabsTrigger>
 						</TabsList>
 
 						{/* Tab Visi & Misi */}
@@ -308,6 +310,10 @@ export default function DashboardKelembagaan() {
 					{/* Tab Struktur Organisasi */}
 					<TabsContent value="struktur" className="space-y-4 mt-4">
 						<OrganizationStructureEditor />
+					</TabsContent>
+
+					<TabsContent value="tampilan" className="mt-4">
+						<StructureDisplayEditor />
 					</TabsContent>
 					</Tabs>
 				)}

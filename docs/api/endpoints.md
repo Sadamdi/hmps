@@ -176,6 +176,7 @@ POST   /api/organization/periods
 DELETE /api/organization/periods/:period
 GET    /api/organization/positions
 GET    /api/organization/positions/:period
+GET    /api/organization/divisions/:period
 POST   /api/organization/positions
 POST   /api/organization/positions/copy
 POST   /api/organization/structure/copy
@@ -214,6 +215,7 @@ GET    /api/info              # { slug, name, isTenant } — via /api/c/:slug/in
 GET    /api/settings
 PUT    /api/settings
 PUT    /api/settings/home-config
+PUT    /api/settings/ui/:section
 PUT    /api/settings/home-image-slots
 POST   /api/settings/reset
 GET    /api/settings/middleware   # mainOnly + owner only (+ middleware.manage)

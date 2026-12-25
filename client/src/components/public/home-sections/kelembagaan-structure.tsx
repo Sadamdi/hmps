@@ -1,5 +1,5 @@
-import Structure from '@/components/public/structure';
+import Structure from '@/components/public/structure-switch';
 
 export default function KelembagaanStructureSection() {
-	return <Structure />;
+	return <Structure home />;
 }

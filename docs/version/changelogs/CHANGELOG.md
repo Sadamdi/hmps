@@ -9,6 +9,12 @@ SemVer per **unit kerja**. Detail lengkap: [release/](../release/) · Template: 
 
 _Tidak ada._
 
+## [4.93.0] - 2026-12-25
+
+- Tampilan baru di balik sakelar (bawaan mati): warna baru di semua halaman, Struktur Organisasi dan Profil disusun ulang.
+- Bentuk kepengurusan, halaman Profil, dan hero diatur dari dashboard; izin diperiksa per bagian di server.
+- Perbaikan: pemegang `kelembagaan.edit` dan `profil.edit` (Ketua, Wakil, BPH) kini bisa menyimpan Visi & Misi dan Profil. Detail: [release/4.93.0.md](../release/4.93.0.md).
+
 ## [4.92.2] - 2026-12-24
 
 - Alamat lama `/artikel/...` dialihkan 301 ke `/berita/:slug` (sebelumnya 404 di Search Console). Detail: [release/4.92.2.md](../release/4.92.2.md).

@@ -412,6 +412,8 @@ const settingsSchema = new odm.Schema({
 		},
 		showDashboardLink: { type: Boolean, default: true },
 	},
+	/** Pengaturan tampilan per bagian (bentuk & validasi: shared/ui-config.ts) */
+	uiConfig: { type: odm.Schema.Types.Mixed, default: undefined },
 	// Halaman lengkap Tentang Kami (sejarah, track record, lambang)
 	aboutPageIntro: {
 		type: String,

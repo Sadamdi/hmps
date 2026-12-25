@@ -163,6 +163,8 @@ export interface Settings {
 	feedbackFormConfig?: FeedbackFormConfig;
 	homeImageBannerSlots?: HomeImageBannerSlot[];
 	homeConfig?: HomeConfig;
+	/** Pengaturan tampilan; baca lewat resolveUiConfig (shared/ui-config.ts) */
+	uiConfig?: unknown;
 	// Halaman lengkap Tentang Kami
 	aboutPageIntro?: string;
 	aboutPageTrackRecord?: AboutPageTrackRecordItem[];

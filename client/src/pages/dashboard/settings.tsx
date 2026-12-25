@@ -123,6 +123,8 @@ import {
 import { useOtpLinkPrefill } from '@/lib/otp-link-prefill';
 
 const HomeImagesTab = lazy(() => import('./settings-beranda').then((m) => ({ default: m.HomeImagesTab })));
+const VersionEditor = lazy(() => import('@/revamp/editors').then((m) => ({ default: m.VersionEditor })));
+const HeroDisplayEditor = lazy(() => import('@/revamp/editors').then((m) => ({ default: m.HeroDisplayEditor })));
 const HomeConfigTab = lazy(() => import('./settings-beranda').then((m) => ({ default: m.HomeConfigTab })));
 const tabFallback = <div className="flex h-40 items-center justify-center text-sm text-muted-foreground">Memuat...</div>;
 
@@ -1138,6 +1140,9 @@ export default function SettingsPage() {
 					)}
 					{(canViewHomeConfig || canEditHomeConfig) && (
 						<TabsTrigger value="home-config">Beranda</TabsTrigger>
+					)}
+					{(canViewHomeConfig || canEditHomeConfig) && (
+						<TabsTrigger value="tampilan">Tampilan</TabsTrigger>
 					)}
 					{canViewSocialFeed && (
 						<TabsTrigger value="social-feed">Media Sosial Beranda</TabsTrigger>
@@ -2158,6 +2163,17 @@ export default function SettingsPage() {
 							<Suspense fallback={tabFallback}><HomeConfigTab canEdit={canEditHomeConfig} isTenant={isTenant} /></Suspense>
 						</TabsContent>
 
+						{(canViewHomeConfig || canEditHomeConfig) && (
+							<TabsContent value="tampilan">
+								<Suspense fallback={tabFallback}>
+									<div className="space-y-4">
+										<VersionEditor />
+										<HeroDisplayEditor />
+									</div>
+								</Suspense>
+							</TabsContent>
+						)}
+
 						{canViewSocialFeed && (
 							<TabsContent value="social-feed">
 								<SocialFeedSettingsPanel />
@@ -2670,6 +2686,7 @@ export default function SettingsPage() {
 				activeTab !== 'middleware' &&
 				activeTab !== 'home-images' &&
 				activeTab !== 'home-config' &&
+				activeTab !== 'tampilan' &&
 				activeTab !== 'appearance' &&
 				canEditSettings) ||
 			(activeTab === 'appearance' &&

@@ -1,3 +1,4 @@
+import { UiMode } from '@/revamp/ui-mode';
 import ForgotPassword from '@/components/auth/forgot-password';
 import LoginForm from '@/components/auth/login-form';
 import ProtectedRoute from '@/components/auth/protected-route';
@@ -231,6 +232,7 @@ export default function CommunityShell() {
 		<TenantProvider slug={slug}>
 			<Router base={`/${slug}`}>
 				<TenantAuthProvider slug={slug}>
+					<UiMode />
 					<TenantDocumentBrand />
 					<CrossTenantGuard slug={slug}>
 					<Suspense fallback={null}>

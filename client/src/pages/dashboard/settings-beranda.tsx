@@ -1,3 +1,4 @@
+import { useUiConfig } from '@/revamp/use-ui-config';
 import { IntegrationCard } from '@/components/account/integration';
 import { BannerEditor } from '@/components/dashboard/banner-editor';
 import EmbedDomainReview, { useEmbedDomains } from '@/components/dashboard/embed-domain-review';
@@ -44,6 +45,7 @@ import { Textarea } from '@/components/ui/textarea';
 import {
 	HeroBannerContent,
 	HeroDesktopText,
+	heroTextBoxPosition,
 	HeroMobileSlideshow,
 	HeroPersonContent,
 	HeroPreviewCtx,
@@ -1251,6 +1253,8 @@ function HeroPreview({
 	updatedAt?: string;
 }) {
 	const brand = navbarBrand || siteName || 'HMTI';
+	const heroOptions = useUiConfig().config.hero;
+	const textBox = heroTextBoxPosition(heroOptions);
 	const vs = homeImageVersionSuffix(updatedAt);
 	const vBennerfull = bennerfullSrc ? bennerfullSrc + vs : bennerfullSrc;
 	const vOrang = orangSrc ? orangSrc + vs : orangSrc;
@@ -1345,20 +1349,23 @@ function HeroPreview({
 							<div
 								className="absolute z-[5] text-center bg-white/90 dark:bg-card/80 border border-slate-200/80 dark:border-border/70 backdrop-blur-sm px-8 py-8 rounded-xl shadow-[0_16px_48px_rgba(0,0,0,0.18)] dark:shadow-[0_16px_48px_rgba(0,0,0,0.45)]"
 								style={{
-									left: '50%',
-									top: '35%',
-									transform: 'translate(-50%, -50%)',
+									left: textBox.left,
+									top: `${heroOptions.textTop}%`,
+									transform: `translate(${textBox.shiftX}, -50%)`,
 									minWidth: '340px',
 								}}>
 								<HeroDesktopText
 									siteName={siteName}
 									siteTagline={siteTagline}
 									siteDescription={siteDescription}
+									options={heroOptions}
 								/>
 							</div>
-							<div className="absolute bottom-12 left-1/2 -translate-x-1/2 z-[5]">
-								<HeroScrollIndicator />
-							</div>
+							{heroOptions.showScrollHint ? (
+								<div className="absolute bottom-12 left-1/2 -translate-x-1/2 z-[5]">
+									<HeroScrollIndicator />
+								</div>
+							) : null}
 							<div className="absolute inset-0 z-[10] pointer-events-none">
 								<div
 									style={{
@@ -1409,6 +1416,7 @@ function HeroPreview({
 						siteDescription={siteDescription}
 						logoUrl={logoUrl}
 						stats={{ organizationMembers: 500, berita: 50, libraryItems: 100 }}
+						options={heroOptions}
 					/>
 				</div>
 			</HeroPreviewCtx.Provider>

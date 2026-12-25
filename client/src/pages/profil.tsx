@@ -12,9 +12,12 @@ import type {
 } from '@shared/schema';
 import { parseGoogleDriveFileId, parseYouTubeVideoId } from '@/lib/youtube-embed';
 import { useQuery } from '@tanstack/react-query';
-import { useEffect, useLayoutEffect, useState } from 'react';
+import { lazy, Suspense, useEffect, useLayoutEffect, useState } from 'react';
+import { useUiConfig } from '@/revamp/use-ui-config';
 import { useTenant } from '@/lib/tenant-context';
 import { usePublicBrand } from '@/hooks/use-public-brand';
+
+const RevampProfile = lazy(() => import('@/revamp/profile'));
 
 interface Settings {
 	aboutUs?: string;
@@ -27,6 +30,7 @@ interface Settings {
 export default function ProfilPage() {
 	const { isTenant, basePath } = useTenant();
 	const bp = basePath || '';
+	const { isNew } = useUiConfig();
 	const [introExpanded, setIntroExpanded] = useState(false);
 
 	const scrollToSection = (sectionId: string) => {
@@ -149,6 +153,12 @@ export default function ProfilPage() {
 				<div className="absolute bottom-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-cyan-500/35 to-transparent" />
 			</header>
 
+			{isNew ? (
+				<Suspense fallback={<div className="min-h-screen" aria-busy="true" />}>
+					<RevampProfile settings={settings || {}} />
+				</Suspense>
+			) : (
+				<>
 			{/* ===== TENTANG KAMI (intro/aboutUs) ===== */}
 			{(intro || hasAboutVideo) && (
 				<section
@@ -471,6 +481,9 @@ export default function ProfilPage() {
 
 					<div className="absolute bottom-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-cyan-500/35 to-transparent" />
 				</section>
+			)}
+
+				</>
 			)}
 
 			<Footer />

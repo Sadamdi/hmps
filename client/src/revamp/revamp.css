@@ -1,0 +1,283 @@
+/* Tampilan baru. Semua aturan berada di bawah html[data-ui='new'] atau kelas .ui-*,
+   jadi tampilan lama tidak berubah selama sakelar belum dinyalakan. */
+html[data-ui='new'] {
+	--ui-ease: cubic-bezier(0.23, 1, 0.32, 1);
+	--background: 216 60% 98%;
+	--foreground: 222 47% 11%;
+	--card: 0 0% 100%;
+	--card-foreground: 222 47% 11%;
+	--popover: 0 0% 100%;
+	--popover-foreground: 222 47% 11%;
+	--primary: 224 76% 48%;
+	--primary-foreground: 0 0% 100%;
+	--secondary: 215 46% 95%;
+	--secondary-foreground: 222 47% 20%;
+	--muted: 215 46% 95%;
+	--muted-foreground: 217 21% 40%;
+	--border: 214 32% 87%;
+	--input: 214 28% 78%;
+	--ring: 224 76% 48%;
+	--radius: 0.625rem;
+	--section-tint: rgba(226, 235, 254, 0.4);
+}
+html[data-ui='new'].dark {
+	--background: 230 62% 7%;
+	--foreground: 213 32% 95%;
+	--card: 232 52% 12%;
+	--card-foreground: 213 32% 95%;
+	--popover: 232 48% 14%;
+	--popover-foreground: 213 32% 95%;
+	--primary: 199 89% 62%;
+	--primary-foreground: 230 62% 7%;
+	--secondary: 232 43% 17%;
+	--secondary-foreground: 213 32% 95%;
+	--muted: 232 43% 17%;
+	--muted-foreground: 219 23% 71%;
+	--border: 230 34% 24%;
+	--input: 230 28% 36%;
+	--ring: 199 89% 62%;
+	--section-tint: rgba(15, 20, 48, 0.55);
+}
+html[data-ui='new'] body {
+	font-family: 'Figtree', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+}
+html[data-ui='new'] :is(h1, h2, h3) {
+	letter-spacing: -0.015em;
+	text-wrap: balance;
+}
+html[data-ui='new'] :is(button, a[href], summary, [role='tab'], label[for]):not(:disabled) {
+	cursor: pointer;
+}
+
+.ui-card {
+	background: hsl(var(--card));
+	color: hsl(var(--card-foreground));
+	border: 1px solid hsl(var(--border));
+	border-radius: 14px;
+}
+.ui-press {
+	transition: transform 160ms cubic-bezier(0.23, 1, 0.32, 1), background-color 160ms ease, color 160ms ease;
+}
+.ui-press:active {
+	transform: scale(0.97);
+}
+
+.ui-org-grid {
+	display: grid;
+	gap: 12px;
+	grid-template-columns: repeat(var(--cols-m, 2), minmax(0, 1fr));
+}
+@media (min-width: 640px) {
+	.ui-org-grid {
+		gap: 20px;
+		grid-template-columns: repeat(min(3, var(--cols, 4)), minmax(0, 1fr));
+	}
+}
+@media (min-width: 1024px) {
+	.ui-org-grid {
+		grid-template-columns: repeat(var(--cols, 4), minmax(0, 1fr));
+	}
+}
+
+.ui-chips {
+	display: flex;
+	gap: 8px;
+	overflow-x: auto;
+	margin-inline: -16px;
+	padding: 4px 16px;
+	scrollbar-width: none;
+}
+.ui-chips::-webkit-scrollbar {
+	display: none;
+}
+@media (min-width: 640px) {
+	.ui-chips {
+		flex-wrap: wrap;
+		margin-inline: 0;
+		padding-inline: 0;
+	}
+}
+.ui-chip {
+	display: inline-flex;
+	flex: none;
+	align-items: center;
+	gap: 8px;
+	min-height: 44px;
+	padding: 0 16px;
+	border-radius: 10px;
+	background: hsl(var(--muted));
+	color: hsl(var(--muted-foreground));
+	font-size: 15px;
+	font-weight: 600;
+}
+.ui-chip.is-active {
+	background: hsl(var(--primary));
+	color: hsl(var(--primary-foreground));
+}
+
+/* Bagan: garis penghubung digambar dengan pseudo-elemen, tidak ada pustaka tambahan */
+.ui-tree {
+	--gap: 32px;
+	--line: hsl(var(--input));
+}
+.ui-tree-row {
+	position: relative;
+	display: grid;
+	gap: 12px;
+	justify-content: center;
+	grid-template-columns: repeat(var(--n-m), minmax(0, 1fr));
+}
+.ui-tree-row + .ui-tree-row {
+	margin-top: var(--gap);
+}
+.ui-tree-row + .ui-tree-row::before {
+	content: '';
+	position: absolute;
+	left: 50%;
+	top: calc(var(--gap) * -1);
+	width: 2px;
+	height: var(--gap);
+	margin-left: -1px;
+	background: var(--line);
+}
+@media (min-width: 1024px) {
+	.ui-tree {
+		--gap: 48px;
+	}
+	.ui-tree-row {
+		--col: 20px;
+		gap: var(--col);
+		grid-template-columns: repeat(var(--n), minmax(0, 260px));
+	}
+	.ui-tree-divisions {
+		--col: 14px;
+		grid-template-columns: repeat(var(--n), minmax(0, 1fr));
+	}
+	.ui-tree-row + .ui-tree-row::before {
+		height: calc(var(--gap) / 2);
+	}
+	.ui-tree-row + .ui-tree-row > li {
+		position: relative;
+	}
+	.ui-tree-row + .ui-tree-row > li::before,
+	.ui-tree-row + .ui-tree-row > li:not(:last-child)::after {
+		content: '';
+		position: absolute;
+		background: var(--line);
+	}
+	.ui-tree-row + .ui-tree-row > li::before {
+		left: calc(50% - 1px);
+		top: calc(var(--gap) / -2);
+		width: 2px;
+		height: calc(var(--gap) / 2);
+	}
+	.ui-tree-row + .ui-tree-row > li:not(:last-child)::after {
+		left: 50%;
+		top: calc(var(--gap) / -2);
+		width: calc(100% + var(--col));
+		height: 2px;
+	}
+}
+
+@media (prefers-reduced-motion: no-preference) {
+	.ui-rise {
+		animation: ui-rise 320ms cubic-bezier(0.23, 1, 0.32, 1) both;
+		animation-delay: calc(var(--i, 0) * 35ms);
+	}
+}
+@keyframes ui-rise {
+	from {
+		opacity: 0;
+		transform: translateY(10px);
+	}
+}
+@media (prefers-reduced-motion: reduce) {
+	.ui-press:active {
+		transform: none;
+	}
+}
+
+/* Profil: tanda divisi dan garis waktu */
+.ui-tag {
+	display: inline-flex;
+	align-items: center;
+	min-height: 28px;
+	padding: 2px 10px;
+	border-radius: 6px;
+	border: 1px solid hsl(var(--border));
+	color: hsl(var(--muted-foreground));
+	font-size: 14px;
+	font-weight: 600;
+}
+.ui-tag.is-new {
+	border-color: transparent;
+	background: hsl(var(--primary) / 0.14);
+	color: hsl(var(--primary));
+}
+.ui-history {
+	display: grid;
+	gap: 14px;
+}
+@media (min-width: 640px) {
+	.ui-history:not(.is-timeline) {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+}
+.ui-history.is-timeline {
+	position: relative;
+	padding-left: 24px;
+}
+.ui-history.is-timeline::before {
+	content: '';
+	position: absolute;
+	left: 5px;
+	top: 20px;
+	bottom: 20px;
+	width: 2px;
+	background: hsl(var(--input));
+}
+.ui-history.is-timeline > li {
+	position: relative;
+}
+.ui-history.is-timeline > li::before {
+	content: '';
+	position: absolute;
+	left: -24px;
+	top: 26px;
+	width: 12px;
+	height: 12px;
+	border-radius: 50%;
+	background: hsl(var(--primary));
+	box-shadow: 0 0 0 4px hsl(var(--background));
+}
+@media (min-width: 900px) {
+	.ui-history.is-timeline {
+		grid-template-columns: 1fr 1fr;
+		column-gap: 72px;
+		row-gap: 0;
+		padding-left: 0;
+	}
+	.ui-history.is-timeline::before {
+		left: calc(50% - 1px);
+	}
+	.ui-history.is-timeline > li:nth-child(odd) {
+		grid-column: 1;
+	}
+	.ui-history.is-timeline > li:nth-child(even) {
+		grid-column: 2;
+	}
+	/* Kartu kanan turun sedikit agar urutan tahun terbaca berselang-seling */
+	.ui-history.is-timeline > li:nth-child(even) {
+		margin-top: 64px;
+	}
+	.ui-history.is-timeline > li:nth-child(odd):not(:first-child) {
+		margin-top: -28px;
+	}
+	.ui-history.is-timeline > li:nth-child(odd)::before {
+		left: auto;
+		right: -42px;
+	}
+	.ui-history.is-timeline > li:nth-child(even)::before {
+		left: -42px;
+	}
+}

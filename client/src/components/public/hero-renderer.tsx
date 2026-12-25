@@ -1,5 +1,8 @@
 import { DEFAULT_IMAGE_URL } from '@/constants/default-image';
-import { createContext, useContext, useEffect, useMemo, useState } from 'react';
+import { useTenant } from '@/lib/tenant-context';
+import { prefixPublicPath } from '@shared/tenant-paths';
+import { DEFAULT_UI_CONFIG, type UiConfig } from '@shared/ui-config';
+import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 
 const DEFAULT_BANNERS: Record<string, string> = {
 	ketua: DEFAULT_IMAGE_URL,
@@ -443,38 +446,91 @@ export function HeroPersonContent({
 	);
 }
 
+export type HeroOptions = UiConfig['hero'];
+
+/** Tombol hero: `#bagian` menggulir di beranda, alamat lain membuka halaman. */
+function HeroAction({
+	href,
+	className,
+	onScrollTo,
+	children,
+}: {
+	href: string;
+	className: string;
+	onScrollTo?: (id: string) => void;
+	children: ReactNode;
+}) {
+	const { basePath } = useTenant();
+	if (href.startsWith('#')) {
+		return (
+			<button
+				type="button"
+				onClick={() => onScrollTo?.(href.slice(1))}
+				className={className}>
+				{children}
+			</button>
+		);
+	}
+	return (
+		<a
+			href={href.startsWith('/') ? prefixPublicPath(basePath || '', href) : href}
+			className={`inline-block text-center ${className}`}>
+			{children}
+		</a>
+	);
+}
+
+/** Kotak teks desktop: posisi mengikuti pengaturan hero (dipakai situs dan pratinjau dashboard). */
+export function heroTextBoxPosition(options: HeroOptions): { left: string; shiftX: string } {
+	if (options.textAlign === 'left') return { left: '6%', shiftX: '0%' };
+	if (options.textAlign === 'right') return { left: '94%', shiftX: '-100%' };
+	return { left: '50%', shiftX: '-50%' };
+}
+
 export function HeroDesktopText({
 	siteName,
 	siteTagline,
 	siteDescription,
 	onScrollTo,
+	options = DEFAULT_UI_CONFIG.hero,
 }: Pick<HeroRenderData, 'siteName' | 'siteTagline' | 'siteDescription'> & {
 	onScrollTo?: (id: string) => void;
+	options?: HeroOptions;
 }) {
+	const buttons = options.buttons.filter((b) => b.visible);
 	return (
 		<>
 			<div className="mx-auto mb-5 h-px w-20 bg-gradient-to-r from-transparent via-primary/60 to-transparent" />
 			<h1 className="text-5xl font-bold mb-3 text-foreground drop-shadow-lg">
 				{siteName}
 			</h1>
-			<h2 className="text-2xl mb-2 text-foreground/80 font-medium drop-shadow-md">
-				{siteTagline}
-			</h2>
-			<p className="text-base text-muted-foreground max-w-xs mx-auto leading-relaxed">
-				{siteDescription}
-			</p>
-			<div className="flex items-center justify-center gap-3 mt-6">
-				<button
-					onClick={() => onScrollTo?.('about')}
-					className="relative overflow-hidden px-5 py-2 bg-gradient-to-r from-amber-500 to-amber-400 text-slate-950 rounded-full font-semibold text-sm shadow-[0_4px_16px_rgba(245,158,11,0.35)] hover:shadow-[0_4px_22px_rgba(245,158,11,0.55)] hover:scale-105 transition-all duration-250">
-					<span className="relative z-10">Tentang Kami</span>
-				</button>
-				<button
-					onClick={() => onScrollTo?.('berita')}
-					className="px-5 py-2 border border-blue-400/60 dark:border-cyan-300/50 text-blue-600 dark:text-cyan-200 rounded-full font-medium text-sm hover:bg-blue-50 dark:hover:bg-cyan-400/10 hover:border-blue-500 dark:hover:border-cyan-300/80 hover:scale-105 transition-all duration-250">
-					Lihat Berita
-				</button>
-			</div>
+			{options.showTagline ? (
+				<h2 className="text-2xl mb-2 text-foreground/80 font-medium drop-shadow-md">
+					{siteTagline}
+				</h2>
+			) : null}
+			{options.showDescription ? (
+				<p className="text-base text-muted-foreground max-w-xs mx-auto leading-relaxed">
+					{siteDescription}
+				</p>
+			) : null}
+			{buttons.length ? (
+				<div className="flex items-center justify-center gap-3 mt-6">
+					{buttons.map((b, i) => (
+						<HeroAction
+							key={`${b.href}-${i}`}
+							href={b.href}
+							onScrollTo={onScrollTo}
+							className={
+								i === 0
+									? 'relative overflow-hidden px-5 py-2 bg-gradient-to-r from-amber-500 to-amber-400 text-slate-950 rounded-full font-semibold text-sm shadow-[0_4px_16px_rgba(245,158,11,0.35)] hover:shadow-[0_4px_22px_rgba(245,158,11,0.55)] hover:scale-105 transition-all duration-250'
+									: 'px-5 py-2 border border-blue-400/60 dark:border-cyan-300/50 text-blue-600 dark:text-cyan-200 rounded-full font-medium text-sm hover:bg-blue-50 dark:hover:bg-cyan-400/10 hover:border-blue-500 dark:hover:border-cyan-300/80 hover:scale-105 transition-all duration-250'
+							}>
+							{b.label}
+						</HeroAction>
+					))}
+				</div>
+			) : null}
 			<div className="mx-auto mt-5 h-px w-20 bg-gradient-to-r from-transparent via-primary/60 to-transparent" />
 		</>
 	);
@@ -510,6 +566,7 @@ export function HeroMobileSlideshow({
 	onScrollTo,
 	stats,
 	fallbackSrc = DEFAULT_IMAGE_URL,
+	options = DEFAULT_UI_CONFIG.hero,
 }: Pick<
 	HeroRenderData,
 	| 'slotOrder'
@@ -526,8 +583,11 @@ export function HeroMobileSlideshow({
 		libraryItems?: number;
 	};
 	fallbackSrc?: string;
+	options?: HeroOptions;
 }) {
 	const [currentIdx, setCurrentIdx] = useState(0);
+	const buttons = options.buttons.filter((b) => b.visible);
+	const slideMs = options.slideSeconds * 1000;
 
 	const mobileBannerSrcs = useMemo(() => {
 		return slotOrder
@@ -540,9 +600,9 @@ export function HeroMobileSlideshow({
 		const interval = setInterval(() => {
 			if (typeof document !== 'undefined' && document.hidden) return;
 			setCurrentIdx((prev) => (prev + 1) % mobileBannerSrcs.length);
-		}, 3000);
+		}, slideMs);
 		return () => clearInterval(interval);
-	}, [mobileBannerSrcs.length]);
+	}, [mobileBannerSrcs.length, slideMs]);
 
 	useEffect(() => {
 		setCurrentIdx(0);
@@ -599,25 +659,34 @@ export function HeroMobileSlideshow({
 							{siteName || 'HIMATIF ENCODER'}
 						</span>
 					</h1>
-					<h2 className="text-lg sm:text-xl mb-4 font-medium text-white/90 drop-shadow-lg">
-						{siteTagline || 'Himpunan Mahasiswa Teknik Informatika'}
-					</h2>
-					<p className="text-sm sm:text-base mb-8 leading-relaxed text-white/80 drop-shadow-lg">
-						{siteDescription || ''}
-					</p>
-					<div className="flex flex-col gap-3 mb-8">
-						<button
-							onClick={() => onScrollTo?.('about')}
-							className="bg-gradient-to-r from-blue-500 to-blue-600 text-slate-950 px-6 py-3 rounded-full font-semibold shadow-lg hover:shadow-xl transform hover:scale-105 transition-all duration-300">
-							Tentang Kami
-						</button>
-						<button
-							onClick={() => onScrollTo?.('berita')}
-							className="border-2 border-blue-200/70 text-blue-100 hover:bg-blue-100 hover:text-slate-900 px-6 py-3 rounded-full font-medium shadow-lg hover:shadow-xl transform hover:scale-105 transition-all duration-300">
-							Berita Terbaru
-						</button>
-					</div>
-					{stats && (
+					{options.showTagline ? (
+						<h2 className="text-lg sm:text-xl mb-4 font-medium text-white/90 drop-shadow-lg">
+							{siteTagline || 'Himpunan Mahasiswa Teknik Informatika'}
+						</h2>
+					) : null}
+					{options.showDescription ? (
+						<p className="text-sm sm:text-base mb-8 leading-relaxed text-white/80 drop-shadow-lg">
+							{siteDescription || ''}
+						</p>
+					) : null}
+					{buttons.length ? (
+						<div className="flex flex-col gap-3 mb-8">
+							{buttons.map((b, i) => (
+								<HeroAction
+									key={`${b.href}-${i}`}
+									href={b.href}
+									onScrollTo={onScrollTo}
+									className={
+										i === 0
+											? 'bg-gradient-to-r from-blue-500 to-blue-600 text-slate-950 px-6 py-3 rounded-full font-semibold shadow-lg hover:shadow-xl transform hover:scale-105 transition-all duration-300'
+											: 'border-2 border-blue-200/70 text-blue-100 hover:bg-blue-100 hover:text-slate-900 px-6 py-3 rounded-full font-medium shadow-lg hover:shadow-xl transform hover:scale-105 transition-all duration-300'
+									}>
+									{b.mobileLabel || b.label}
+								</HeroAction>
+							))}
+						</div>
+					) : null}
+					{stats && options.showStats && (
 						<div className="grid grid-cols-3 gap-4 max-w-sm mx-auto">
 							<div className="text-center p-3 bg-slate-950/35 backdrop-blur-sm rounded-lg shadow-lg border border-blue-300/30">
 								<div className="text-xl font-bold text-blue-200 mb-1">
@@ -658,6 +727,7 @@ export function HeroMobileSlideshow({
 				</div>
 			)}
 
+			{options.showScrollHint ? (
 			<div className="absolute bottom-4 left-1/2 transform -translate-x-1/2 text-center z-20">
 				<button
 					onClick={() => onScrollTo?.('about')}
@@ -668,6 +738,7 @@ export function HeroMobileSlideshow({
 					</div>
 				</button>
 			</div>
+			) : null}
 		</div>
 	);
 }

@@ -138,6 +138,8 @@ import {
 import { randomBytes } from 'node:crypto';
 import { isCommonWeakPassword } from './lib/weak-passwords';
 import { MAIN_STORE_PATH } from '@shared/store-path';
+import { createUiConfigRouter } from './routes/ui-config';
+import { authorizeSettingsUpdate } from './middleware/settings-fields';
 /** Password acak 14 karakter (tanpa karakter mirip: 0/O, 1/l/I). */
 function generateStrongPassword(): string {
 	const alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789';
@@ -6364,7 +6366,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 	app.put(
 		'/api/settings',
 		authenticate,
-		authorize(['owner', 'admin']),
+		authorizeSettingsUpdate,
 		async (req, res) => {
 			try {
 				const body = { ...req.body };
@@ -6372,6 +6374,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
 				delete body.socialFeedConfig;
 				delete body.lastSocialFeedSyncAt;
 				delete body.socialFeedLogs;
+				// Punya izin per bagian sendiri: hanya lewat PUT /api/settings/ui/:section
+				delete body.uiConfig;
 
 				// Allowlist embed pintar: domain yang diizinkan lewat analisis/panel admin tidak boleh hilang
 				// hanya karena form Settings yang terbuka memakai daftar lama. Hapus domain lewat panel (Blokir).
@@ -6484,6 +6488,31 @@ export async function registerRoutes(app: Express): Promise<Server> {
 				res.status(500).json({ message: 'Internal server error' });
 			}
 		},
+	);
+
+	app.use(
+		createUiConfigRouter({
+			resolveStorage,
+			refreshSettingsCache: async (req, updated) => {
+				const lean =
+					updated && typeof (updated as any).toObject === 'function'
+						? (updated as any).toObject()
+						: updated;
+				const {
+					socialFeedCache: _sfc,
+					socialFeedConfig: _sfg,
+					lastSocialFeedSyncAt: _lss,
+					socialFeedLogs: _sfl,
+					...publicSettings
+				} = (lean || {}) as Record<string, unknown>;
+				await writePublicJsonCache(
+					settingsPublicCache,
+					`settings|${tenantCacheKey(req)}`,
+					JSON.stringify(publicSettings),
+					API_SETTINGS_CACHE_MS,
+				);
+			},
+		}),
 	);
 
 	app.put(

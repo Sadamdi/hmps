@@ -109,8 +109,8 @@ export default function ContentEditor({
 	});
 
 	const handleSave = () => {
+		// Hanya kolom milik editor ini: izin server diperiksa per kolom, dan kolom lain tidak ikut tertimpa
 		const updatedSettings = {
-			...settings,
 			logoUrl: hero.logoUrl,
 			chairpersonPhoto: hero.chairpersonPhoto,
 			chairpersonName: hero.chairpersonName,

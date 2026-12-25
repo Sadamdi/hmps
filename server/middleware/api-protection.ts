@@ -101,6 +101,7 @@ const ALLOWED_API_ROUTE_RULES: AllowedRouteRule[] = [
 	{ kind: 'exact', value: '/api/info' },
 	{ kind: 'exact', value: '/api/settings' },
 	{ kind: 'exact', value: '/api/settings/home-config' },
+	{ kind: 'prefix', value: '/api/settings/ui' },
 	{ kind: 'exact', value: '/api/communities' },
 	{ kind: 'exact', value: '/api/roles/levels' },
 

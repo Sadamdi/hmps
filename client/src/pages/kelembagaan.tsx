@@ -3,7 +3,7 @@ import AIChat from '@/components/public/ai-chat-lazy';
 import Footer from '@/components/public/footer';
 import Navbar from '@/components/public/navbar';
 import { PageBreadcrumb } from '@/components/public/page-breadcrumb';
-import Structure from '@/components/public/structure';
+import Structure from '@/components/public/structure-switch';
 import VisionMission from '@/components/public/vision-mission';
 import { Suspense, useEffect } from 'react';
 import { useTenant } from '@/lib/tenant-context';

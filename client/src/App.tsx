@@ -8,6 +8,8 @@ import { AuthProvider, useAuth } from '@/lib/auth.tsx';
 import { useBuyer } from '@/hooks/use-buyer';
 import { useStudent } from '@/hooks/use-karya';
 import { ThemeProvider } from '@/lib/theme';
+import { getTenantSlugFromPathname } from '@/lib/tenant-api-rewrite';
+import { UiMode } from '@/revamp/ui-mode';
 import Error from '@/pages/error';
 import NotFound from '@/pages/not-found';
 import { QueryClientProvider } from '@tanstack/react-query';
@@ -416,6 +418,12 @@ function PublicNotifStream() {
 	);
 }
 
+/** Di alamat komunitas, sakelar tampilan dibaca dari pengaturan komunitas itu (lihat CommunityShell). */
+function MainUiMode() {
+	const [location] = useLocation();
+	return getTenantSlugFromPathname(location) ? null : <UiMode />;
+}
+
 function App() {
 	useEffect(() => {
 		AOS.init();
@@ -457,6 +465,7 @@ function App() {
 					<Suspense fallback={null}>
 						<NavbarHost />
 					</Suspense>
+					<MainUiMode />
 					<Router />
 					<ScrollToTopButton />
 					<PublicNotifPrompt />

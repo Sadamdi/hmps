@@ -1,6 +1,7 @@
 import { thumb } from '@/lib/thumb';
 import { DEFAULT_IMAGE_URL } from '@/constants/default-image';
 import { useTenant } from '@/lib/tenant-context';
+import { useUiConfig } from '@/revamp/use-ui-config';
 import { useQuery } from '@tanstack/react-query';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import {
@@ -10,6 +11,7 @@ import {
 	HeroMobileSlideshow,
 	HeroPersonContent,
 	HeroScrollIndicator,
+	heroTextBoxPosition,
 	homeImageVersionSuffix,
 	useHeroPreviewOverrides,
 	versionHomeImageUrls,
@@ -109,6 +111,12 @@ export default function Hero({
 	onIntroSettled,
 }: HeroProps) {
 	const { isTenant } = useTenant();
+	const { config: uiConfig } = useUiConfig();
+	const heroOptions = uiConfig.hero;
+	const textBox = heroTextBoxPosition(heroOptions);
+	// Dibaca dari dalam handler scroll tanpa memasangnya ulang
+	const shiftXRef = useRef(textBox.shiftX);
+	shiftXRef.current = textBox.shiftX;
 	// Hanya satu versi (desktop atau HP) yang dibangun: judul tidak tercatat dua kali dan gambar versi lain tidak diunduh
 	const [isDesktop, setIsDesktop] = useState(() =>
 		typeof window === 'undefined' ? true : window.matchMedia('(min-width: 1024px)').matches,
@@ -125,11 +133,12 @@ export default function Hero({
 	);
 	const reduceIntroMotion = useMemo(
 		() =>
+			!heroOptions.intro ||
 			arrivedInApp ||
 			typeof window !== 'undefined' &&
 			(window.matchMedia('(prefers-reduced-motion: reduce)').matches ||
 				window.matchMedia('(max-width: 1023px)').matches),
-		[arrivedInApp],
+		[arrivedInApp, heroOptions.intro],
 	);
 	const [showText, setShowText] = useState(false);
 	const [textMoveUp, setTextMoveUp] = useState(false);
@@ -389,7 +398,7 @@ export default function Hero({
 
 					// Text - smooth parallax
 					if (textRef.current && showText) {
-						textRef.current.style.transform = `translate3d(-50%, ${
+						textRef.current.style.transform = `translate3d(${shiftXRef.current}, ${
 							-50 + scrollY * -0.3
 						}%, 0)`;
 						textRef.current.style.opacity = Math.max(
@@ -455,7 +464,7 @@ export default function Hero({
 		}
 		if (textRef.current) {
 			textRef.current.style.opacity = '0';
-			textRef.current.style.transform = 'translate3d(-50%, -50%, 0)';
+			textRef.current.style.transform = `translate3d(${shiftXRef.current}, -50%, 0)`;
 		}
 		if (personRef.current) {
 			personRef.current.style.opacity = '0';
@@ -577,9 +586,9 @@ export default function Hero({
 					ref={textRef}
 					className="absolute z-[5] text-center bg-white/90 dark:bg-card/80 border border-slate-200/80 dark:border-border/70 backdrop-blur-sm px-8 py-8 rounded-xl shadow-[0_16px_48px_rgba(0,0,0,0.18)] dark:shadow-[0_16px_48px_rgba(0,0,0,0.45)]"
 					style={{
-						left: '50%',
-						top: textMoveUp ? '35%' : '50%',
-						transform: 'translate3d(-50%, -50%, 0)',
+						left: textBox.left,
+						top: textMoveUp ? `${heroOptions.textTop}%` : '50%',
+						transform: `translate3d(${textBox.shiftX}, -50%, 0)`,
 						opacity: showText ? 1 : 0,
 						transition: 'opacity 0.6s ease-out, top 0.5s ease-out',
 						willChange: 'opacity, transform',
@@ -591,10 +600,12 @@ export default function Hero({
 						siteTagline={settings?.siteTagline || ''}
 						siteDescription={settings?.siteDescription || ''}
 						onScrollTo={scrollToSection}
+						options={heroOptions}
 					/>
 				</div>
 
 				{/* Desktop scroll indicator */}
+				{heroOptions.showScrollHint ? (
 				<div
 					className="absolute bottom-12 left-1/2 -translate-x-1/2 z-[5]"
 					style={{
@@ -603,6 +614,7 @@ export default function Hero({
 					}}>
 					<HeroScrollIndicator onScrollTo={scrollToSection} />
 				</div>
+				) : null}
 
 				{/* Gambar orang - single or composed per-slot */}
 				<div
@@ -658,6 +670,7 @@ export default function Hero({
 					onScrollTo={scrollToSection}
 					stats={stats}
 					fallbackSrc={tenantOrMainFallback}
+					options={heroOptions}
 				/>
 			</div>
 			)}
