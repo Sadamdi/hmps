@@ -467,7 +467,7 @@ export function DecorEditor() {
 		<EditorCard title="Hiasan kampus dan menu HP" description="Berlaku di tampilan baru.">
 			<div className="grid gap-x-8 lg:grid-cols-2">
 				<Toggle label="Gedung kampus di judul bagian" checked={draft.campusHeadings} disabled={!canEdit} onChange={(campusHeadings) => set({ campusHeadings })} />
-				<Toggle label="Siluet kampus di atas footer" checked={draft.campusFooter} disabled={!canEdit} onChange={(campusFooter) => set({ campusFooter })} />
+				<Toggle label="Siluet kampus di footer" checked={draft.campusFooter} disabled={!canEdit} onChange={(campusFooter) => set({ campusFooter })} />
 				<Toggle label="Nama menu di menu HP" hint="Bila mati, menu HP hanya berisi ikon." checked={draft.menuLabels} disabled={!canEdit} onChange={(menuLabels) => set({ menuLabels })} />
 			</div>
 			<SaveBar state={state} />

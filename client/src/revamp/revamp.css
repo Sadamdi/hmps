@@ -338,24 +338,42 @@ html[data-ui='new'] header.events-navbar-header button {
 	}
 }
 
-/* Footer: siluet kampus berdiri di tepi atasnya. Tinggi siluet = lebar layar dibagi rasio gambarnya. */
+/* Footer: kampus berdiri di dasarnya, langitnya menyatu dengan isi footer, dan hak cipta ditulis di tanahnya.
+   Tinggi siluet = lebar layar dibagi rasio gambarnya. */
 .ui-footer {
 	--skyline: calc(100vw * 240 / 780);
 	position: relative;
-	padding: 40px 0 32px;
+	padding: 32px 0 28px;
 	background: hsl(var(--card));
 	color: hsl(var(--card-foreground));
 }
 .ui-footer.has-skyline {
-	margin-top: calc(var(--skyline) + 24px);
+	padding-bottom: 0;
+	/* 100vw ikut menghitung lebar bilah gulir */
+	overflow-x: clip;
+}
+.ui-footer-ground {
+	position: relative;
+	margin: calc(var(--skyline) + 4px) calc(50% - 50vw) 0;
+	/* Sisi kiri dan kanan disisakan untuk tombol ke atas dan tombol chat */
+	padding: 10px 76px 16px;
+	/* Sama dengan warna tanah di gambar, supaya tidak ada sambungan */
+	background: #428037;
+	color: #fff;
+}
+.dark .ui-footer-ground {
+	background: #164127;
+	color: #e6efe9;
 }
 .ui-skyline {
 	position: absolute;
 	left: 0;
-	bottom: calc(100% - 2px);
+	bottom: calc(100% - 4px);
 	width: 100%;
 	height: auto;
 	max-width: none;
+	/* Garis tepi bawah gambar dibuang */
+	clip-path: inset(0 0 4px);
 	pointer-events: none;
 	user-select: none;
 }
@@ -369,16 +387,22 @@ html[data-ui='new'] header.events-navbar-header button {
 	right: 16px;
 	bottom: calc(100% - 6px);
 	width: auto;
-	height: 104px;
+	height: 92px;
 	pointer-events: none;
 }
 @media (min-width: 768px) {
 	.ui-footer {
 		--skyline: calc(100vw * 360 / 2880);
-		padding: 56px 0 36px;
+		padding: 40px 0 32px;
 	}
 	.ui-enco-still {
 		right: 8%;
-		height: 148px;
+		height: 128px;
+	}
+}
+@media (min-width: 1024px) {
+	/* Empat kolom sejajar: kolom teks lebih pendek dari peta, jadi puncak menara boleh naik ke ruang kosong di bawahnya */
+	.ui-footer-ground {
+		margin-top: calc(var(--skyline) * 0.82);
 	}
 }

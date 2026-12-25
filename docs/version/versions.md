@@ -1,6 +1,6 @@
 # HMPS Versions
 
-**Current version:** `4.94.0`  
+**Current version:** `4.94.1`  
 **Policy:** setiap selesai satu unit kerja, bump SemVer dan tulis release note **lengkap** dari [version-template.md](./version-template.md).
 
 ## Structure
@@ -25,7 +25,8 @@ docs/version/
 
 | Version | Date | Title | Bump | Commits | Status |
 |---------|------|-------|------|---------|--------|
-| [`4.94.0`](./release/4.94.0.md) | 2026-12-25 | Enco berjalan di halaman, menu HP bernama, footer dan judul bergambar kampus | MINOR | 1 | **Current** |
+| [`4.94.1`](./release/4.94.1.md) | 2026-12-25 | Footer lebih pendek dengan kampus menyatu, menu header diukur | PATCH | 1 | **Current** |
+| [`4.94.0`](./release/4.94.0.md) | 2026-12-25 | Enco berjalan di halaman, menu HP bernama, footer dan judul bergambar kampus | MINOR | 1 |  |
 | [`4.93.1`](./release/4.93.1.md) | 2026-12-25 | Gambar hero tidak lagi menutupi bagian lain setelah lompatan gulir | PATCH | 1 |  |
 | [`4.93.0`](./release/4.93.0.md) | 2026-12-25 | Tampilan baru (sakelar), kepengurusan dan hero bisa diatur dari dashboard | MINOR | 1 |  |
 | [`4.88.3`](./release/4.88.3.md) | 2026-12-15 | Node produksi 24.24.0, nginx dan cloudflared diperbarui | PATCH | 1 |  |

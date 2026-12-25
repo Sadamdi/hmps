@@ -52,6 +52,7 @@ import { useSocialFeed } from '@/components/public/social-feed-sections';
 import { scrollToSection as smoothScrollToSection } from '@/lib/scroll-to-section';
 import { DEFAULT_INSTAGRAM_URL, DEFAULT_YOUTUBE_URL } from '@shared/social-feed';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
+import { flushSync } from 'react-dom';
 import { getNavbarProps, removeNavbarSlot, setNavbarSlot, subscribeNavbar, type NavbarProps } from './navbar-store';
 import { Link, useLocation } from 'wouter';
 
@@ -946,14 +947,32 @@ function NavbarView({
 		return () => window.removeEventListener('resize', apply);
 	}, []);
 
-	const desktopNavItems = useMemo(
-		() => navItems.slice(0, Math.max(1, desktopVisibleNavCount)),
-		[navItems, desktopVisibleNavCount],
-	);
-	const desktopOverflowNavItems = useMemo(
-		() => navItems.slice(Math.max(1, desktopVisibleNavCount)),
-		[navItems, desktopVisibleNavCount],
-	);
+	// Tampilan baru: jumlah menu diukur, bukan ditebak dari lebar layar. Mulai dari semua menu, lalu
+	// dikurangi satu per satu sampai baris header muat; sisanya masuk ke "More".
+	const headerRowRef = useRef<HTMLDivElement>(null);
+	const [measuredNav, setMeasuredNav] = useState({ max: navItems.length });
+	useLayoutEffect(() => {
+		const row = headerRowRef.current;
+		if (!isNewUi || !row || row.scrollWidth <= row.clientWidth + 1) return;
+		setMeasuredNav((prev) => {
+			const next = Math.min(prev.max, navItems.length) - 1;
+			return next < 1 ? prev : { max: next };
+		});
+	}, [isNewUi, measuredNav, navItems]);
+	useEffect(() => {
+		const row = headerRowRef.current;
+		if (!isNewUi || !row) return;
+		// Lebar baris, nama situs, dan tombol kanan bisa berubah (putar layar, huruf termuat, masuk akun)
+		const observer = new ResizeObserver(() => flushSync(() => setMeasuredNav({ max: navItems.length })));
+		observer.observe(row);
+		if (row.firstElementChild) observer.observe(row.firstElementChild);
+		if (row.lastElementChild) observer.observe(row.lastElementChild);
+		return () => observer.disconnect();
+	}, [isNewUi, navItems]);
+	const visibleNavCount = Math.max(1, isNewUi ? measuredNav.max : desktopVisibleNavCount);
+
+	const desktopNavItems = useMemo(() => navItems.slice(0, visibleNavCount), [navItems, visibleNavCount]);
+	const desktopOverflowNavItems = useMemo(() => navItems.slice(visibleNavCount), [navItems, visibleNavCount]);
 	const mobileNavItems = useMemo(() => navItems, [navItems]);
 
 	// Reset state dropdown ketika berpindah halaman supaya klik pertama
@@ -1520,7 +1539,9 @@ function NavbarView({
 					scrolled ? 'border-border shadow-[0_4px_18px_rgba(0,0,0,0.18)]' : 'border-border/60 shadow-[0_2px_12px_rgba(0,0,0,0.06)]'
 				}`}>
 				<div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-full">
-					<div className="flex justify-between items-center h-full">
+					<div
+						ref={headerRowRef}
+						className={`flex justify-between items-center h-full ${isNewUi ? 'sm:gap-3 sm:whitespace-nowrap sm:[&>*]:shrink-0' : ''}`}>
 						{/* Brand */}
 						<button
 							onClick={() => {
@@ -1534,7 +1555,7 @@ function NavbarView({
 									window.scrollTo({ top: 0, behavior: 'smooth' });
 								}
 							}}
-							className="flex items-center gap-2 text-xl font-bold tracking-tight hover:opacity-90 transition-opacity">
+							className={`flex items-center gap-2 text-xl font-bold tracking-tight hover:opacity-90 transition-opacity ${isNewUi ? 'sm:max-w-[38vw]' : ''}`}>
 							{settings?.logoUrl ? (
 								<img
 									src={thumb(settings.logoUrl, 320)}
@@ -1542,7 +1563,7 @@ function NavbarView({
 									className="h-8 w-8 object-contain shrink-0"
 								/>
 							) : null}
-							<span className="bg-gradient-to-r from-blue-600 via-blue-500 to-cyan-500 bg-clip-text text-transparent dark:from-blue-300 dark:via-cyan-200 dark:to-blue-100">
+							<span className={`bg-gradient-to-r from-blue-600 via-blue-500 to-cyan-500 bg-clip-text text-transparent dark:from-blue-300 dark:via-cyan-200 dark:to-blue-100 ${isNewUi ? 'sm:truncate' : ''}`}>
 								{settings?.navbarBrand || settings?.siteName || (isTenant ? tenantSlug || 'Komunitas' : MAIN_PORTAL_COMMUNITY_LABEL)}
 							</span>
 						</button>
@@ -1800,7 +1821,7 @@ function NavbarView({
 										) : (
 											<BellOff className="h-4 w-4" />
 										)}
-										Notifikasi
+										<span className={isNewUi ? 'sr-only lg:not-sr-only' : undefined}>Notifikasi</span>
 									</button>
 									{buyer ? (
 										<BuyerNavMenu variant="desktop" />

@@ -126,9 +126,12 @@ export class OtakEnco {
 
 	// ---- Tempat berpijak: lantai layar dan sisi atas kartu yang diberi data-panggung
 	#lantai() {
+		// Tanah kampus di footer menjadi lantainya selama terlihat, supaya Enco tidak berdiri di atas tulisan hak cipta
+		this.tanah ||= document.getElementsByClassName('ui-footer-ground');
+		const dasar = innerHeight - (this.lantaiNaik || 6);
 		return {
 			lantai: 1,
-			y: innerHeight - (this.lantaiNaik || 6),
+			y: this.tanah[0] ? Math.min(dasar, this.tanah[0].getBoundingClientRect().top) : dasar,
 			a: 0,
 			b: innerWidth
 		};

@@ -44,7 +44,7 @@ export function CampusPiece({ name, side = 'right', className }: { name: CampusP
 	);
 }
 
-/** Siluet kampus memanjang di atas footer. */
+/** Siluet kampus memanjang di dasar footer. */
 export function CampusSkyline() {
 	const { theme } = useTheme();
 	const dark = theme === 'dark';

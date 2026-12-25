@@ -107,7 +107,7 @@ export const mascotSchema = z.object({
 export const decorSchema = z.object({
 	/** Potongan kampus di samping judul bagian */
 	campusHeadings: z.boolean(),
-	/** Siluet kampus di atas footer */
+	/** Siluet kampus di dasar footer */
 	campusFooter: z.boolean(),
 	/** Nama menu di samping ikon pada menu HP */
 	menuLabels: z.boolean(),

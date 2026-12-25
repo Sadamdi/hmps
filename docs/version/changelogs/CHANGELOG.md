@@ -9,6 +9,11 @@ SemVer per **unit kerja**. Detail lengkap: [release/](../release/) · Template: 
 
 _Tidak ada._
 
+## [4.94.1] - 2026-12-25
+
+- Tampilan baru: siluet kampus menyatu di dasar footer, footer lebih pendek di PC dan HP, hak cipta tidak lagi tertutup tombol di HP.
+- Tampilan baru: header di tablet tidak lagi bertumpuk; menu yang tidak muat masuk ke "More". Detail: [release/4.94.1.md](../release/4.94.1.md).
+
 ## [4.94.0] - 2026-12-25
 
 - Tampilan baru (masih di balik sakelar): Enco 3D berjalan di halaman, menu HP menampilkan nama menu, gambar kampus di judul bagian dan footer, huruf Figtree.
