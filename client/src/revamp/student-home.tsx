@@ -68,13 +68,13 @@ export function StudentHero({
 	);
 }
 
-export function StatStrip({ items }: { items: { label: string; value: number }[] }) {
+export function StatStrip({ items }: { items: { label: string; value: number | null }[] }) {
 	return (
 		<dl className="ui-card ui-stat-strip">
 			{items.map((s) => (
 				<div key={s.label}>
 					<dt>{s.label}</dt>
-					<dd>{s.value.toLocaleString('id-ID')}</dd>
+					<dd>{s.value === null ? <span className="text-muted-foreground">…</span> : s.value.toLocaleString('id-ID')}</dd>
 				</div>
 			))}
 		</dl>

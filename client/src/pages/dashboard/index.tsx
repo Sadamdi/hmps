@@ -1,3 +1,5 @@
+import { useUiConfig } from '@/revamp/use-ui-config';
+import { DashHome } from '@/revamp/dash-home';
 import { IntegrationCard } from '@/components/account/integration';
 import DashboardLayout from '@/components/dashboard/dashboard-layout';
 import { DashboardHintCard } from '@/components/dashboard/dashboard-hint-card';
@@ -77,6 +79,7 @@ interface Activity {
 }
 
 export default function Dashboard() {
+	const { isNew } = useUiConfig();
 	const { user, hasSpecificPermission } = useAuth();
 	const [, setLocation] = useLocation();
 
@@ -106,6 +109,7 @@ export default function Dashboard() {
 	const {
 		data: stats,
 		isLoading: statsLoading,
+		isPlaceholderData: statsPending,
 		error: statsError,
 	} = useQuery({
 		queryKey: ['/api/dashboard/stats'],
@@ -304,8 +308,56 @@ export default function Dashboard() {
 		hasSpecificPermission('overview.network_activity') ||
 		hasSpecificPermission('overview.storage_activity');
 
+	const hint = (
+		<DashboardHintCard
+			title="Panduan singkat dashboard"
+			variant="blue"
+			storageKey="dashboard-home"
+			description="Ringkasan di atas: statistik, aktivitas, dan pintasan. Di bawahnya (jika izin overview) ada analitik visitor, keamanan, dan kesehatan server.">
+			<ul className="list-disc list-inside space-y-1.5 text-sm">
+				<li>
+					<strong>Langkah</strong>: (1) cek kartu statistik jika Anda punya izin <code className="text-xs bg-muted px-1 rounded">dashboard.stats</code>; (2) baca aktivitas untuk audit singkat; (3) pakai quick action untuk membuka modul; (4) scroll ke <em>Analitik Overview</em> bila tersedia.
+				</li>
+				<li>
+					<strong>Contoh valid</strong>: Anda login sebagai admin → melihat angka berita &gt; 0 setelah ada konten yang dipublish; aktivitas menampilkan judul dan waktu; grafik visitor terisi setelah ada kunjungan publik.
+				</li>
+				<li>
+					<strong>Contoh tidak valid / kosong</strong>: statistik 0 padahal konten sudah ada bisa karena tidak ada izin stats, data belum ter-load, atau konten belum publish—cek halaman masing-masing.
+				</li>
+				<li>
+					<strong>Jika gagal</strong>: refresh halaman; jika angka tetap salah, buka modul terkait dan pastikan konten tersimpan; cek konsol jaringan hanya jika tim IT meminta.
+				</li>
+				<li>
+					<strong>Izin</strong>: butuh <code className="text-xs bg-muted px-1 rounded">dashboard.view</code> untuk masuk; <code className="text-xs bg-muted px-1 rounded">dashboard.stats</code> / <code className="text-xs bg-muted px-1 rounded">dashboard.activities</code> untuk ringkasan; <code className="text-xs bg-muted px-1 rounded">overview.*</code> untuk suite analitik.
+				</li>
+			</ul>
+		</DashboardHintCard>
+	);
+
 	return (
 		<DashboardLayout title="Dashboard" pageContextExtra={{ pageData: homePageDataForEnco }}>
+			{isNew ? (
+				<DashHome
+					name={user?.name || user?.username || ''}
+					stats={
+						hasSpecificPermission('dashboard.stats')
+							? [
+									{ label: 'Total Berita', value: statsPending ? null : stats?.totalBerita || 0 },
+									{ label: 'Galeri Media', value: statsPending ? null : stats?.totalMediaItems || 0 },
+									{ label: 'Active Members', value: statsPending ? null : stats?.activeMemberCount || 0 },
+									{ label: 'Alumni Members', value: statsPending ? null : stats?.alumniMemberCount || 0 },
+								]
+							: null
+					}
+					activities={hasSpecificPermission('dashboard.activities') ? recentActivities : null}
+					activitiesLoading={activitiesLoading}
+					activityIcon={(a) => getActivityIcon(a.type, a.action)}
+					timeAgo={formatTimeAgo}
+					onAllActivities={() => setShowAllActivities(true)}
+					hint={hint}
+				/>
+			) : (
+				<>
 			<div className="mb-6 sm:mb-8">
 				<h1 className="text-2xl sm:text-3xl font-bold text-foreground mb-1 sm:mb-2">
 					Welcome back, {user?.name || user?.username}
@@ -315,29 +367,7 @@ export default function Dashboard() {
 				</p>
 			</div>
 
-			<DashboardHintCard
-				title="Panduan singkat dashboard"
-				variant="blue"
-				storageKey="dashboard-home"
-				description="Ringkasan di atas: statistik, aktivitas, dan pintasan. Di bawahnya (jika izin overview) ada analitik visitor, keamanan, dan kesehatan server.">
-				<ul className="list-disc list-inside space-y-1.5 text-sm">
-					<li>
-						<strong>Langkah</strong>: (1) cek kartu statistik jika Anda punya izin <code className="text-xs bg-muted px-1 rounded">dashboard.stats</code>; (2) baca aktivitas untuk audit singkat; (3) pakai quick action untuk membuka modul; (4) scroll ke <em>Analitik Overview</em> bila tersedia.
-					</li>
-					<li>
-						<strong>Contoh valid</strong>: Anda login sebagai admin → melihat angka berita &gt; 0 setelah ada konten yang dipublish; aktivitas menampilkan judul dan waktu; grafik visitor terisi setelah ada kunjungan publik.
-					</li>
-					<li>
-						<strong>Contoh tidak valid / kosong</strong>: statistik 0 padahal konten sudah ada bisa karena tidak ada izin stats, data belum ter-load, atau konten belum publish—cek halaman masing-masing.
-					</li>
-					<li>
-						<strong>Jika gagal</strong>: refresh halaman; jika angka tetap salah, buka modul terkait dan pastikan konten tersimpan; cek konsol jaringan hanya jika tim IT meminta.
-					</li>
-					<li>
-						<strong>Izin</strong>: butuh <code className="text-xs bg-muted px-1 rounded">dashboard.view</code> untuk masuk; <code className="text-xs bg-muted px-1 rounded">dashboard.stats</code> / <code className="text-xs bg-muted px-1 rounded">dashboard.activities</code> untuk ringkasan; <code className="text-xs bg-muted px-1 rounded">overview.*</code> untuk suite analitik.
-					</li>
-				</ul>
-			</DashboardHintCard>
+			{hint}
 
 			{/* Stats Cards */}
 			{!hasSpecificPermission('dashboard.stats') ? (
@@ -590,6 +620,8 @@ export default function Dashboard() {
 					</CardContent>
 				</Card>
 			</div>
+				</>
+			)}
 
 			{/* Analytics overview — below welcome / stats / activities */}
 			{showOverviewSuite && (
@@ -609,7 +641,7 @@ export default function Dashboard() {
 						</div>
 					</div>
 
-					<div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3 sm:gap-4">
+					<div className={`grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4 ${isNew ? '2xl:grid-cols-4' : 'xl:grid-cols-3'}`}>
 						{hasSpecificPermission('overview.realtime_visitors') && (
 							<Suspense fallback={null}>
 								<ActiveVisitors />

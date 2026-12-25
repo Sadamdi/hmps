@@ -1,3 +1,4 @@
+import { useUiConfig } from '@/revamp/use-ui-config';
 import { StoreSheetSyncCard } from '@/components/dashboard/store-sheet-sync-card';
 import { StorePaymentSettingsCard } from '@/components/dashboard/store-payment-settings-card';
 import { CollapsibleCard } from '@/components/ui/collapsible-card';
@@ -180,7 +181,7 @@ function SortableBlock({
 	};
 	return (
 		<div ref={setNodeRef} style={style} className="flex items-start gap-2 rounded-lg border p-3 bg-card">
-			<button
+			<button aria-label="Geser urutan"
 				type="button"
 				className="mt-1 text-muted-foreground hover:text-foreground cursor-grab"
 				{...attributes}
@@ -192,7 +193,11 @@ function SortableBlock({
 	);
 }
 
+/** Tab yang punya panduan; tab lain tidak menampilkan kartunya. */
+const HINT_TABS = ['products', 'settings', 'orders', 'preorders', 'diskon', 'bundling', 'categories'];
+
 export default function DashboardToko() {
+	const { isNew } = useUiConfig();
 	const { toast } = useToast();
 	const queryClient = useQueryClient();
 	const { hasSpecificPermission } = useAuth();
@@ -324,7 +329,7 @@ export default function DashboardToko() {
 		enabled: !!access?.canOpenDashboard,
 	});
 
-	const { data: orders = [] } = useQuery<any[]>({
+	const { data: orders = [], isLoading: ordersLoading, isError: ordersFailed } = useQuery<any[]>({
 		queryKey: [ordersUrl],
 		queryFn: async () => {
 			const res = await fetch(ordersUrl, { credentials: 'include' });
@@ -974,7 +979,7 @@ export default function DashboardToko() {
 
 	return (
 		<DashboardLayout title="Toko" pageContextExtra={{ pageData: tokoPageDataForEnco }}>
-			<div className="space-y-6 max-w-6xl mx-auto px-4 py-6">
+			<div className={isNew ? 'space-y-5' : 'space-y-6 max-w-6xl mx-auto px-4 py-6'}>
 				<div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
 					<div>
 						<h1 className="text-2xl font-bold tracking-tight flex items-center gap-2">
@@ -993,207 +998,209 @@ export default function DashboardToko() {
 					)}
 				</div>
 
-				<DashboardHintCard
-					key={tokoTab}
-					title={
-						tokoTab === 'products'
-							? 'Panduan tab Produk'
-							: tokoTab === 'settings'
-								? 'Panduan tab Pengaturan toko'
-								: tokoTab === 'orders'
-									? 'Panduan tab Pesanan'
-									: tokoTab === 'preorders'
-										? 'Panduan tab Pre-order'
-									: tokoTab === 'diskon'
-										? 'Panduan tab Diskon'
-										: tokoTab === 'bundling'
-											? 'Panduan tab Bundling'
-											: 'Panduan tab Kategori'
-					}
-					description="Petunjuk ini berubah mengikuti tab yang aktif. Status buka/tutup disimpan per tab."
-					variant="blue"
-					storageKey={`dashboard-toko-hint-${tokoTab}`}
-					defaultOpen={false}>
-					<div className="space-y-4 text-sm text-foreground/90 leading-relaxed">
-						{tokoTab === 'products' && (
-							<>
+				{HINT_TABS.includes(tokoTab) && (
+					<DashboardHintCard
+						key={tokoTab}
+						title={
+							tokoTab === 'products'
+								? 'Panduan tab Produk'
+								: tokoTab === 'settings'
+									? 'Panduan tab Pengaturan toko'
+									: tokoTab === 'orders'
+										? 'Panduan tab Pesanan'
+										: tokoTab === 'preorders'
+											? 'Panduan tab Pre-order'
+										: tokoTab === 'diskon'
+											? 'Panduan tab Diskon'
+											: tokoTab === 'bundling'
+												? 'Panduan tab Bundling'
+												: 'Panduan tab Kategori'
+						}
+						description="Petunjuk ini berubah mengikuti tab yang aktif. Status buka/tutup disimpan per tab."
+						variant="blue"
+						storageKey={`dashboard-toko-hint-${tokoTab}`}
+						defaultOpen={false}>
+						<div className="space-y-4 text-sm text-foreground/90 leading-relaxed">
+							{tokoTab === 'products' && (
+								<>
+									<section>
+										<p className="font-semibold text-foreground mb-1">Menambah katalog baru</p>
+										<ol className="list-decimal pl-5 space-y-1">
+											<li>
+												Pastikan Anda punya izin pengelola (<strong>toko.manage</strong>) atau hanya
+												produk yang dibagikan ke Anda.
+											</li>
+											<li>
+												Klik <strong>Produk baru</strong>, isi nama, harga, ringkasan, dan deskripsi.
+												<strong> Thumbnail</strong> wajib; galeri & video (YouTube / Google Drive)
+												opsional.
+											</li>
+											<li>
+												<strong>Simpan</strong> di dialog. <strong>Draft</strong> = belum tampil di
+												toko publik; <strong>Publik</strong> jika siap.
+											</li>
+										</ol>
+									</section>
+									<section>
+										<p className="font-semibold text-foreground mb-1">Mengedit, hapus, urutan grid</p>
+										<ul className="list-disc pl-5 space-y-1">
+											<li>
+												<strong>Edit</strong> dari tabel; <strong>Hapus</strong> hanya pengelola
+												(tidak otomatis undo).
+											</li>
+											<li>
+												Mode <strong>urutkan</strong> pada grid mengubah urutan tampilan di halaman
+												toko — berbeda dari urutan blok layout di tab Pengaturan.
+											</li>
+										</ul>
+									</section>
+									<section>
+										<p className="font-semibold text-foreground mb-1">WhatsApp per produk</p>
+										<p>
+											Di form produk bisa override nomor/template WA; kosongkan untuk memakai
+											pengaturan global (tab Pengaturan).
+										</p>
+									</section>
+									<section>
+										<p className="font-semibold text-foreground mb-1">Jika gagal simpan</p>
+										<ul className="list-disc pl-5 space-y-1">
+											<li>Wajib: nama, harga valid, thumbnail.</li>
+											<li>Video selain YouTube/Drive ditolak.</li>
+										</ul>
+									</section>
+								</>
+							)}
+							{tokoTab === 'settings' && canManage && (
+								<>
+									<section>
+										<p className="font-semibold text-foreground mb-1">Tampilan navbar & beranda situs</p>
+										<ul className="list-disc pl-5 space-y-1">
+											<li>
+												<strong>Label</strong> dan <strong>path</strong> menu toko di navbar publik
+												(mis. tautan ke katalog).
+											</li>
+											<li>
+												Blok <strong>layout halaman /toko</strong>: geser kartu dengan grip (⋮⋮);
+												hanya mengubah halaman toko publik, bukan urutan baris di tab Produk.
+											</li>
+										</ul>
+									</section>
+									<section>
+										<p className="font-semibold text-foreground mb-1">WhatsApp & pesan</p>
+										<p>
+											Nomor admin global dan template pesan (beli satuan / checkout keranjang).
+											Format nomor tanpa <code className="text-xs">+</code>, contoh{' '}
+											<code className="text-xs">62812xxxx</code>.
+										</p>
+									</section>
+									<section>
+										<p className="font-semibold text-foreground mb-1">Pajak & mata uang</p>
+										<p>Aktifkan pajak persen bila perlu; mata uang default memengaruhi tampilan harga.</p>
+									</section>
+									<section>
+										<p className="font-semibold text-foreground mb-1">Simpan per bagian</p>
+										<p>Setelah mengubah pajak, WA, atau layout, gunakan tombol simpan di area yang sama.</p>
+									</section>
+								</>
+							)}
+							{tokoTab === 'orders' && canManage && (
+								<>
+									<section>
+										<p className="font-semibold text-foreground mb-1">Pesanan terbaru</p>
+										<p>
+											Daftar pesanan menampilkan nomor order, waktu, dan pembeli. Dropdown{' '}
+											<strong>Status</strong>: alur disarankan{' '}
+											<strong>Menunggu → Dibayar → Dikonfirmasi → Diterima</strong>, atau{' '}
+											<strong>Dibatalkan</strong>. Progress di invoice pembeli memakai 4 langkah
+											tersebut.
+										</p>
+									</section>
+									<section>
+										<p className="font-semibold text-foreground mb-1">Menghapus riwayat</p>
+										<ul className="list-disc pl-5 space-y-1">
+											<li>
+												Ikon tempat sampah pada kartu: hapus <strong>satu</strong> pesanan permanen.
+											</li>
+											<li>
+												<strong>Hapus semua riwayat</strong>: ketik frasa konfirmasi di dialog —
+												semua pesanan di toko ini dihapus dari database.
+											</li>
+										</ul>
+									</section>
+									<section>
+										<p className="font-semibold text-foreground mb-1">Tips</p>
+										<ul className="list-disc pl-5 space-y-1">
+											<li>Status sebaiknya mengikuti keadaan riil pembayaran & pengiriman.</li>
+											<li>Pembeli dapat memantau lewat tautan invoice / halaman status jika tersedia.</li>
+										</ul>
+									</section>
+									<section>
+										<p className="font-semibold text-foreground mb-1">Verifikasi bukti bayar</p>
+										<ul className="list-disc pl-5 space-y-1">
+											<li>
+												Bukti dengan label <strong>Perlu dicek</strong>: cocokkan dengan mutasi rekening / riwayat QRIS. Nominal
+												boleh dikoreksi sebelum <strong>Verifikasi</strong>.
+											</li>
+											<li>
+												Bukti palsu / tidak cocok: <strong>Tolak</strong> dengan alasan — pembeli melihat alasannya dan bisa upload
+												ulang. Gunakan tombol <strong>Minta upload ulang</strong> (WA) bila perlu bertanya.
+											</li>
+											<li>Pembayaran tunai / di luar web: <strong>Catat bayar manual</strong>.</li>
+											<li>Status pesanan naik otomatis: DP terverifikasi → Pre-order diproses; lunas → Dibayar.</li>
+										</ul>
+									</section>
+								</>
+							)}
+							{tokoTab === 'preorders' && canManage && (
 								<section>
-									<p className="font-semibold text-foreground mb-1">Menambah katalog baru</p>
-									<ol className="list-decimal pl-5 space-y-1">
-										<li>
-											Pastikan Anda punya izin pengelola (<strong>toko.manage</strong>) atau hanya
-											produk yang dibagikan ke Anda.
-										</li>
-										<li>
-											Klik <strong>Produk baru</strong>, isi nama, harga, ringkasan, dan deskripsi.
-											<strong> Thumbnail</strong> wajib; galeri & video (YouTube / Google Drive)
-											opsional.
-										</li>
-										<li>
-											<strong>Simpan</strong> di dialog. <strong>Draft</strong> = belum tampil di
-											toko publik; <strong>Publik</strong> jika siap.
-										</li>
-									</ol>
-								</section>
-								<section>
-									<p className="font-semibold text-foreground mb-1">Mengedit, hapus, urutan grid</p>
-									<ul className="list-disc pl-5 space-y-1">
-										<li>
-											<strong>Edit</strong> dari tabel; <strong>Hapus</strong> hanya pengelola
-											(tidak otomatis undo).
-										</li>
-										<li>
-											Mode <strong>urutkan</strong> pada grid mengubah urutan tampilan di halaman
-											toko — berbeda dari urutan blok layout di tab Pengaturan.
-										</li>
-									</ul>
-								</section>
-								<section>
-									<p className="font-semibold text-foreground mb-1">WhatsApp per produk</p>
+									<p className="font-semibold text-foreground mb-1">Pantau pre-order</p>
 									<p>
-										Di form produk bisa override nomor/template WA; kosongkan untuk memakai
-										pengaturan global (tab Pengaturan).
+										Filter siapa yang belum bayar, sudah DP, lunas, atau lewat tenggat pelunasan. Tombol <strong>Hubungi</strong>{' '}
+										membuka WA dengan pesan pengingat sisa tagihan. Setiap pagi 09:00 admin juga mendapat notifikasi ringkasan.
 									</p>
 								</section>
+							)}
+							{tokoTab === 'diskon' && canManage && (
 								<section>
-									<p className="font-semibold text-foreground mb-1">Jika gagal simpan</p>
-									<ul className="list-disc pl-5 space-y-1">
-										<li>Wajib: nama, harga valid, thumbnail.</li>
-										<li>Video selain YouTube/Drive ditolak.</li>
-									</ul>
-								</section>
-							</>
-						)}
-						{tokoTab === 'settings' && canManage && (
-							<>
-								<section>
-									<p className="font-semibold text-foreground mb-1">Tampilan navbar & beranda situs</p>
-									<ul className="list-disc pl-5 space-y-1">
-										<li>
-											<strong>Label</strong> dan <strong>path</strong> menu toko di navbar publik
-											(mis. tautan ke katalog).
-										</li>
-										<li>
-											Blok <strong>layout halaman /toko</strong>: geser kartu dengan grip (⋮⋮);
-											hanya mengubah halaman toko publik, bukan urutan baris di tab Produk.
-										</li>
-									</ul>
-								</section>
-								<section>
-									<p className="font-semibold text-foreground mb-1">WhatsApp & pesan</p>
+									<p className="font-semibold text-foreground mb-1">Kampanye harga</p>
 									<p>
-										Nomor admin global dan template pesan (beli satuan / checkout keranjang).
-										Format nomor tanpa <code className="text-xs">+</code>, contoh{' '}
-										<code className="text-xs">62812xxxx</code>.
+										Pilih mode waktu (harian, rentang, flash), lalu tipe persen/tetap. Produk
+										tertentu bisa lewat <strong>scope</strong> produk — pilih checkboxes. Prioritas
+										lebih tinggi menang jika banyak kampanye; override per produk tetap di form
+										produk bila tersedia di API.
 									</p>
 								</section>
+							)}
+							{tokoTab === 'bundling' && canManage && (
 								<section>
-									<p className="font-semibold text-foreground mb-1">Pajak & mata uang</p>
-									<p>Aktifkan pajak persen bila perlu; mata uang default memengaruhi tampilan harga.</p>
-								</section>
-								<section>
-									<p className="font-semibold text-foreground mb-1">Simpan per bagian</p>
-									<p>Setelah mengubah pajak, WA, atau layout, gunakan tombol simpan di area yang sama.</p>
-								</section>
-							</>
-						)}
-						{tokoTab === 'orders' && canManage && (
-							<>
-								<section>
-									<p className="font-semibold text-foreground mb-1">Pesanan terbaru</p>
+									<p className="font-semibold text-foreground mb-1">Paket harga</p>
 									<p>
-										Daftar pesanan menampilkan nomor order, waktu, dan pembeli. Dropdown{' '}
-										<strong>Status</strong>: alur disarankan{' '}
-										<strong>Menunggu → Dibayar → Dikonfirmasi → Diterima</strong>, atau{' '}
-										<strong>Dibatalkan</strong>. Progress di invoice pembeli memakai 4 langkah
-										tersebut.
+										Tambah beberapa baris produk terbit + harga paket. Paket tampil di beranda toko
+										bila <strong>Tampil di toko</strong> dan <strong>Aktif</strong>.
 									</p>
 								</section>
-								<section>
-									<p className="font-semibold text-foreground mb-1">Menghapus riwayat</p>
-									<ul className="list-disc pl-5 space-y-1">
-										<li>
-											Ikon tempat sampah pada kartu: hapus <strong>satu</strong> pesanan permanen.
-										</li>
-										<li>
-											<strong>Hapus semua riwayat</strong>: ketik frasa konfirmasi di dialog —
-											semua pesanan di toko ini dihapus dari database.
-										</li>
-									</ul>
-								</section>
-								<section>
-									<p className="font-semibold text-foreground mb-1">Tips</p>
-									<ul className="list-disc pl-5 space-y-1">
-										<li>Status sebaiknya mengikuti keadaan riil pembayaran & pengiriman.</li>
-										<li>Pembeli dapat memantau lewat tautan invoice / halaman status jika tersedia.</li>
-									</ul>
-								</section>
-								<section>
-									<p className="font-semibold text-foreground mb-1">Verifikasi bukti bayar</p>
-									<ul className="list-disc pl-5 space-y-1">
-										<li>
-											Bukti dengan label <strong>Perlu dicek</strong>: cocokkan dengan mutasi rekening / riwayat QRIS. Nominal
-											boleh dikoreksi sebelum <strong>Verifikasi</strong>.
-										</li>
-										<li>
-											Bukti palsu / tidak cocok: <strong>Tolak</strong> dengan alasan — pembeli melihat alasannya dan bisa upload
-											ulang. Gunakan tombol <strong>Minta upload ulang</strong> (WA) bila perlu bertanya.
-										</li>
-										<li>Pembayaran tunai / di luar web: <strong>Catat bayar manual</strong>.</li>
-										<li>Status pesanan naik otomatis: DP terverifikasi → Pre-order diproses; lunas → Dibayar.</li>
-									</ul>
-								</section>
-							</>
-						)}
-						{tokoTab === 'preorders' && canManage && (
-							<section>
-								<p className="font-semibold text-foreground mb-1">Pantau pre-order</p>
-								<p>
-									Filter siapa yang belum bayar, sudah DP, lunas, atau lewat tenggat pelunasan. Tombol <strong>Hubungi</strong>{' '}
-									membuka WA dengan pesan pengingat sisa tagihan. Setiap pagi 09:00 admin juga mendapat notifikasi ringkasan.
-								</p>
-							</section>
-						)}
-						{tokoTab === 'diskon' && canManage && (
-							<section>
-								<p className="font-semibold text-foreground mb-1">Kampanye harga</p>
-								<p>
-									Pilih mode waktu (harian, rentang, flash), lalu tipe persen/tetap. Produk
-									tertentu bisa lewat <strong>scope</strong> produk — pilih checkboxes. Prioritas
-									lebih tinggi menang jika banyak kampanye; override per produk tetap di form
-									produk bila tersedia di API.
-								</p>
-							</section>
-						)}
-						{tokoTab === 'bundling' && canManage && (
-							<section>
-								<p className="font-semibold text-foreground mb-1">Paket harga</p>
-								<p>
-									Tambah beberapa baris produk terbit + harga paket. Paket tampil di beranda toko
-									bila <strong>Tampil di toko</strong> dan <strong>Aktif</strong>.
-								</p>
-							</section>
-						)}
-						{tokoTab === 'categories' && canManage && (
-							<>
-								<section>
-									<p className="font-semibold text-foreground mb-1">Kategori produk</p>
-									<p>
-										Buat nama kategori untuk mengelompokkan produk di katalog. Produk mengait ke
-										kategori lewat form <strong>Edit</strong> di tab Produk.
-									</p>
-								</section>
-								<section>
-									<p className="font-semibold text-foreground mb-1">Menghapus</p>
-									<p>
-										Hapus kategori hanya jika tidak lagi dipakai; pertimbangkan mengosongkan kategori
-										di produk terlebih dahulu.
-									</p>
-								</section>
-							</>
-						)}
-					</div>
-				</DashboardHintCard>
+							)}
+							{tokoTab === 'categories' && canManage && (
+								<>
+									<section>
+										<p className="font-semibold text-foreground mb-1">Kategori produk</p>
+										<p>
+											Buat nama kategori untuk mengelompokkan produk di katalog. Produk mengait ke
+											kategori lewat form <strong>Edit</strong> di tab Produk.
+										</p>
+									</section>
+									<section>
+										<p className="font-semibold text-foreground mb-1">Menghapus</p>
+										<p>
+											Hapus kategori hanya jika tidak lagi dipakai; pertimbangkan mengosongkan kategori
+											di produk terlebih dahulu.
+										</p>
+									</section>
+								</>
+							)}
+						</div>
+					</DashboardHintCard>
+				)}
 
 				<Tabs value={tokoTab} onValueChange={setTokoTab} className="w-full">
 					<TabsList className="flex flex-wrap h-auto gap-1">
@@ -1381,13 +1388,13 @@ export default function DashboardToko() {
 																		<Button variant="outline" size="sm" onClick={() => openEdit(p)}>
 																			Edit
 																		</Button>
-																		<Button
+																		<Button aria-label="Kelola akses"
 																			variant="secondary"
 																			size="sm"
 																			onClick={() => setShareProductId(p._id)}>
 																			<Share2 className="h-4 w-4" />
 																		</Button>
-																		<Button
+																		<Button aria-label="Hapus"
 																			variant="ghost"
 																			size="sm"
 																			className="text-destructive"
@@ -1458,7 +1465,7 @@ export default function DashboardToko() {
 																Edit
 															</Button>
 															{canManage && (
-																<Button
+																<Button aria-label="Kelola akses"
 																	variant="secondary"
 																	size="sm"
 																	onClick={() => setShareProductId(p._id)}>
@@ -1466,7 +1473,7 @@ export default function DashboardToko() {
 																</Button>
 															)}
 															{canManage && (
-																<Button
+																<Button aria-label="Hapus"
 																	variant="ghost"
 																	size="sm"
 																	className="text-destructive"
@@ -1596,7 +1603,7 @@ export default function DashboardToko() {
 										<div className="sm:col-span-2 rounded-lg border p-3 space-y-2 bg-muted/20">
 											<div className="font-medium">Ongkos kirim (api.co.id)</div>
 											<div className="flex items-center gap-2">
-												<Switch
+												<Switch aria-label="Cek ongkir otomatis"
 													checked={!!(s as any).shipping?.enabled}
 													onCheckedChange={(v) =>
 														setSettingsDraft((prev: any) => ({
@@ -1665,7 +1672,7 @@ export default function DashboardToko() {
 									storageKey="toko-set-tax"
 									contentClassName="space-y-4">
 										<div className="flex items-center gap-3">
-											<Switch
+											<Switch aria-label="Aktifkan pajak"
 												checked={!!s.taxEnabled}
 												onCheckedChange={(v) =>
 													setSettingsDraft((prev: any) => ({ ...prev, taxEnabled: v }))
@@ -1757,7 +1764,7 @@ export default function DashboardToko() {
 																		</span>
 																		<div className="flex items-center gap-2">
 																			<Label className="text-xs">Tampil</Label>
-																			<Switch
+																			<Switch aria-label="Tampil"
 																				checked={block.visible !== false}
 																				onCheckedChange={(v) => {
 																					const next = layoutBlocks.map((b) =>
@@ -1852,7 +1859,9 @@ export default function DashboardToko() {
 							<CardContent className="space-y-4">
 								<StoreOrderExportBar exportUrl={`${ordersUrl}/export.xlsx`} />
 								{orders.length === 0 ? (
-									<p className="text-muted-foreground text-center py-6">Belum ada pesanan.</p>
+									<p className="text-muted-foreground text-center py-6">
+										{ordersLoading ? 'Memuat pesanan...' : ordersFailed ? 'Pesanan gagal dimuat. Muat ulang halaman ini.' : 'Belum ada pesanan.'}
+									</p>
 								) : (
 									<div className="overflow-x-auto text-sm space-y-4">
 										{orders.map((o: any) => (
@@ -1909,7 +1918,7 @@ export default function DashboardToko() {
 															<td className="p-3">{c.name}</td>
 															<td className="p-3 text-muted-foreground font-mono text-xs">{c.slug}</td>
 															<td className="p-3">
-																<Button
+																<Button aria-label="Hapus"
 																	type="button"
 																	variant="ghost"
 																	size="sm"
@@ -1993,7 +2002,7 @@ export default function DashboardToko() {
 																	: `${c.discountValue}%`}
 															</td>
 															<td className="p-2">
-																<Switch
+																<Switch aria-label={`Aktifkan ${c.name}`}
 																	checked={!!c.isActive}
 																	onCheckedChange={(v) =>
 																		patchCampaignMutation.mutate({
@@ -2004,7 +2013,7 @@ export default function DashboardToko() {
 																/>
 															</td>
 															<td className="p-2 flex flex-wrap gap-1 justify-end">
-																<Button
+																<Button aria-label="Edit"
 																	variant="outline"
 																	size="sm"
 																	type="button"
@@ -2036,7 +2045,7 @@ export default function DashboardToko() {
 																	}}>
 																	<Pencil className="h-3.5 w-3.5" />
 																</Button>
-																<Button
+																<Button aria-label="Hapus"
 																	variant="ghost"
 																	size="sm"
 																	type="button"
@@ -2122,7 +2131,7 @@ export default function DashboardToko() {
 															<td className="p-0 text-muted-foreground sm:table-cell sm:p-2 sm:text-foreground"><span className="sm:hidden">Publik: </span>{b.published ? "Ya" : "Tidak"}</td>
 															<td className="p-0 text-muted-foreground sm:table-cell sm:p-2 sm:text-foreground"><span className="sm:hidden">Aktif: </span>{b.isActive ? "Ya" : "Tidak"}</td>
 															<td className="ml-auto flex gap-1 p-0 sm:table-cell sm:p-2 sm:text-right">
-																<Button
+																<Button aria-label="Edit"
 																	variant="outline"
 																	size="sm"
 																	type="button"
@@ -2155,7 +2164,7 @@ export default function DashboardToko() {
 																	}}>
 																	<Pencil className="h-3.5 w-3.5" />
 																</Button>
-																<Button
+																<Button aria-label="Hapus"
 																	variant="ghost"
 																	size="sm"
 																	type="button"
@@ -2353,7 +2362,7 @@ export default function DashboardToko() {
 								/>
 							</div>
 							<div className="flex items-end gap-2 pb-1">
-								<Switch
+								<Switch aria-label="Aktif"
 									checked={campaignForm.isActive}
 									onCheckedChange={(v) => setCampaignForm((f) => ({ ...f, isActive: v }))}
 								/>
@@ -2577,14 +2586,14 @@ export default function DashboardToko() {
 						)}
 						<div className="flex flex-wrap gap-4">
 							<div className="flex items-center gap-2">
-								<Switch
+								<Switch aria-label="Tampil di toko"
 									checked={bundleForm.published}
 									onCheckedChange={(v) => setBundleForm((f) => ({ ...f, published: v }))}
 								/>
 								<span className="text-sm">Tampil di toko</span>
 							</div>
 							<div className="flex items-center gap-2">
-								<Switch
+								<Switch aria-label="Aktif"
 									checked={bundleForm.isActive}
 									onCheckedChange={(v) => setBundleForm((f) => ({ ...f, isActive: v }))}
 								/>
@@ -2819,7 +2828,7 @@ export default function DashboardToko() {
 								<div className="flex items-center justify-between gap-2">
 									<Label>Stok</Label>
 									<div className="flex items-center gap-2">
-										<Switch
+										<Switch aria-label="Batasi stok"
 											checked={form.trackStock}
 											onCheckedChange={(v) =>
 												setForm((f) => ({ ...f, trackStock: v, stockCount: v ? Math.max(0, f.stockCount) : 0 }))
@@ -2909,7 +2918,7 @@ export default function DashboardToko() {
 														}}
 													/>
 												</div>
-												<Button
+												<Button aria-label="Kurangi"
 													type="button"
 													variant="ghost"
 													size="icon"
@@ -3152,7 +3161,7 @@ export default function DashboardToko() {
 														</div>
 													</div>
 													<div className="flex items-center gap-1 shrink-0">
-														<Button
+														<Button aria-label="Ubah lewat link"
 															type="button"
 															size="icon"
 															variant="ghost"
@@ -3163,7 +3172,7 @@ export default function DashboardToko() {
 															}}>
 															<Pencil className="h-4 w-4" />
 														</Button>
-														<Button
+														<Button aria-label="Ganti via upload"
 															type="button"
 															size="icon"
 															variant="ghost"
@@ -3175,7 +3184,7 @@ export default function DashboardToko() {
 															}}>
 															<Upload className="h-4 w-4" />
 														</Button>
-														<Button
+														<Button aria-label="Hapus item"
 															type="button"
 															size="icon"
 															variant="ghost"

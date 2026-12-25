@@ -151,7 +151,7 @@ function ReplyForm({
 				className="resize-none min-h-[36px] text-sm flex-1"
 			/>
 			<div className="flex flex-col gap-1">
-				<Button
+				<Button aria-label="Kirim"
 					size="sm"
 					className="h-9"
 					disabled={!body.trim() || mutation.isPending}
@@ -160,7 +160,7 @@ function ReplyForm({
 					{mutation.isPending ? <Loader2 className="h-3 w-3 animate-spin" /> : <Send className="h-3 w-3" />}
 				</Button>
 				{onCancel && (
-					<Button variant="ghost" size="sm" className="h-6" onClick={onCancel}>
+					<Button aria-label="Tutup" variant="ghost" size="sm" className="h-6" onClick={onCancel}>
 						<X className="h-3 w-3" />
 					</Button>
 				)}

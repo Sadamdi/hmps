@@ -163,7 +163,7 @@ export default function DashboardKelembagaan() {
 			<div className="space-y-6">
 				<div className="flex justify-between items-center">
 					<div>
-						<h2 className="text-2xl font-bold">Kelembagaan</h2>
+						<h1 className="text-2xl font-bold">Kelembagaan</h1>
 						<p className="text-muted-foreground text-sm mt-1">
 							Kelola konten halaman{' '}
 							<a href={`${basePath || ''}/kelembagaan`} target="_blank" rel="noopener noreferrer" className="text-primary hover:underline inline-flex items-center gap-1">

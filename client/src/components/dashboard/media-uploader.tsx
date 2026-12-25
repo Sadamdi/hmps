@@ -436,7 +436,7 @@ export default function MediaUploader({
 						{tags.map((t, idx) => (
 							<Badge key={idx} variant="secondary" className="gap-1 text-xs">
 								{t}
-								<button
+								<button aria-label="Hapus"
 									type="button"
 									onClick={() => setTags((p) => p.filter((_, i) => i !== idx))}
 									className="ml-0.5 hover:text-destructive">
@@ -460,7 +460,7 @@ export default function MediaUploader({
 							}}
 							className="flex-1"
 						/>
-						<Button
+						<Button aria-label="Tambah"
 							type="button"
 							variant="outline"
 							size="sm"
@@ -515,7 +515,7 @@ export default function MediaUploader({
 											className="text-xs gap-1.5 py-1 px-2 max-w-full">
 											<Link2 className="h-3 w-3 shrink-0" />
 											<span className="truncate max-w-[180px]">{ev.title}</span>
-											<button
+											<button aria-label="Hapus"
 												type="button"
 												className="ml-0.5 hover:text-destructive shrink-0"
 												onClick={() => toggleEvent(id)}
@@ -567,7 +567,7 @@ export default function MediaUploader({
 											className="text-xs gap-1.5 py-1 px-2 max-w-full">
 											<Link2 className="h-3 w-3 shrink-0" />
 											<span className="truncate max-w-[180px]">{b.title}</span>
-											<button
+											<button aria-label="Hapus"
 												type="button"
 												className="ml-0.5 hover:text-destructive shrink-0"
 												onClick={() => toggleBerita(id)}
@@ -651,7 +651,7 @@ export default function MediaUploader({
 											/>
 										</div>
 										{gdriveUrls.length > 1 && (
-											<Button
+											<Button aria-label="Hapus"
 												type="button"
 												variant="outline"
 												size="sm"
@@ -696,7 +696,7 @@ export default function MediaUploader({
 					<span className="text-sm text-muted-foreground">Status</span>
 					<div className="flex items-center gap-2">
 						<span className="text-sm text-muted-foreground">Draf</span>
-						<Switch
+						<Switch aria-label="Terbitkan"
 							id="pub-footer"
 							checked={published}
 							onCheckedChange={setPublished}

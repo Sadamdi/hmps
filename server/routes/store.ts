@@ -4588,7 +4588,7 @@ router.get('/admin/chats', authenticate, requireStoreDashboard, async (req, res)
 		// Chat lama (sebelum TTL) tanpa expireAt → isi dari pesan terakhir agar ikut terhapus 7 hari
 		await StoreChat.updateMany({ expireAt: { $exists: false } }, [
 			{ $set: { expireAt: { $add: [{ $ifNull: ['$lastMessageAt', '$$NOW'] }, STORE_CHAT_TTL_MS] } } },
-		]).catch(() => undefined);
+		], { updatePipeline: true }).catch(() => undefined);
 		const status = String(req.query.status || '').trim();
 		const filter: any = {};
 		if (status === 'open' || status === 'closed') filter.status = status;

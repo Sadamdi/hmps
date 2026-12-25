@@ -1,3 +1,4 @@
+import type { DashTools } from '@/revamp/dash-shell';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
@@ -43,6 +44,8 @@ import { Link } from 'wouter';
 interface HeaderProps {
 	title: string;
 	onMobileMenuToggle?: () => void;
+	/** Diisi rangka versi baru: pencarian menu, lapor bug, dan menu akun. */
+	tools?: DashTools;
 }
 
 const NOTIF_TYPE_META: Record<
@@ -172,7 +175,7 @@ function formatTimeAgo(timestamp: string) {
 	return `${days} hari lalu`;
 }
 
-export default function Header({ title, onMobileMenuToggle }: HeaderProps) {
+export default function Header({ title, onMobileMenuToggle, tools }: HeaderProps) {
 	const { logout } = useAuth();
 	const { theme, toggleTheme } = useTheme();
 	const [showAllNotifications, setShowAllNotifications] = useState(false);
@@ -338,6 +341,12 @@ export default function Header({ title, onMobileMenuToggle }: HeaderProps) {
 	return (
 		<header className="dash-header sticky top-0 z-30 border-b border-border bg-background/90 shadow-sm backdrop-blur transition-colors duration-150 ease-out">
 			<div className="flex min-h-16 items-center justify-between gap-2 px-3 py-2 sm:px-5 lg:px-6">
+				{tools ? (
+					<>
+						<p className="min-w-0 flex-1 truncate text-[17px] font-bold lg:hidden">{title}</p>
+						<div className="hidden flex-1 lg:block">{tools.finder}</div>
+					</>
+				) : (
 				<div className="flex items-center min-w-0 flex-1 gap-2">
 					<Button
 						variant="ghost"
@@ -354,8 +363,10 @@ export default function Header({ title, onMobileMenuToggle }: HeaderProps) {
 						<h1 className="truncate text-base font-semibold sm:text-lg">{title}</h1>
 					</div>
 				</div>
+				)}
 
 				<div className="flex shrink-0 items-center gap-1 sm:gap-2">
+					{tools ? <div className="hidden lg:block">{tools.bug}</div> : null}
 					<Link
 						href="/"
 						aria-label="Kembali ke halaman utama"
@@ -384,7 +395,7 @@ export default function Header({ title, onMobileMenuToggle }: HeaderProps) {
 							if (open && unreadSharingCount > 0) markSharingRead();
 						}}>
 						<DropdownMenuTrigger asChild>
-							<Button variant="ghost" size="icon" className="relative">
+							<Button variant="ghost" size="icon" className="relative" aria-label={unreadSharingCount > 0 ? `Notifikasi, ${unreadSharingCount} belum dibaca` : 'Notifikasi'}>
 								<Bell className="h-5 w-5" />
 								{(notifications.length > 0 || unreadSharingCount > 0) && (
 									<span className="absolute top-1 right-1 w-2 h-2 bg-red-500 rounded-full" />
@@ -487,6 +498,7 @@ export default function Header({ title, onMobileMenuToggle }: HeaderProps) {
 							)}
 						</DropdownMenuContent>
 					</DropdownMenu>
+					{tools?.account}
 				</div>
 			</div>
 

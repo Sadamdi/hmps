@@ -465,7 +465,7 @@ export function BannerEditor({
 											alt="Preview foto"
 											className="max-h-36 rounded-md border bg-muted object-contain"
 										/>
-										<Button
+										<Button aria-label="Hapus foto"
 											type="button"
 											variant="ghost"
 											size="sm"

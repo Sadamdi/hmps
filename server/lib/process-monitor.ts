@@ -6,6 +6,7 @@
  * jaringan per proses tanpa eBPF/nethogs → per proses hanya jumlah socket terbuka; laju jaringan
  * total diambil dari /proc/net/dev.
  */
+import { maskSecrets } from '@shared/mask-secrets';
 import fs from 'fs';
 import os from 'os';
 import path from 'path';
@@ -195,7 +196,7 @@ export function getProcessSnapshot(): ProcessSnapshot {
 			name,
 			service: pm2.get(pid) ? `${pm2.get(pid)} (pm2)` : friendlyName(name, argv),
 			// batasi panjang; argumen bisa berisi path panjang
-			command: cmd.slice(0, 200) || `[${name}]`,
+			command: maskSecrets(cmd).slice(0, 200) || `[${name}]`,
 			user: uidName(uid),
 			state: f[0],
 			threads: Number(f[17]) || 1,

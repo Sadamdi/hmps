@@ -8,16 +8,27 @@ const Tabs = TabsPrimitive.Root
 const TabsList = React.forwardRef<
   React.ElementRef<typeof TabsPrimitive.List>,
   React.ComponentPropsWithoutRef<typeof TabsPrimitive.List>
->(({ className, ...props }, ref) => (
-  <TabsPrimitive.List
-    ref={ref}
-    className={cn(
-      "inline-flex h-10 w-full max-w-full flex-nowrap items-center justify-start gap-1 overflow-x-auto rounded-md bg-muted p-1 text-muted-foreground",
-      className
-    )}
-    {...props}
-  />
-))
+>(({ className, ...props }, ref) => {
+  const list = React.useRef<HTMLDivElement>(null)
+  React.useImperativeHandle(ref, () => list.current as HTMLDivElement)
+  // Tab yang aktif sejak awal (mis. dibuka lewat tautan) digeser ke dalam layar
+  React.useEffect(() => {
+    const el = list.current
+    const tab = el?.querySelector<HTMLElement>('[role="tab"][data-state="active"]')
+    if (!el || !tab || el.scrollWidth <= el.clientWidth) return
+    el.scrollLeft += tab.getBoundingClientRect().left - el.getBoundingClientRect().left - 16
+  }, [])
+  return (
+    <TabsPrimitive.List
+      ref={list}
+      className={cn(
+        "inline-flex h-10 w-full max-w-full flex-nowrap items-center justify-start gap-1 overflow-x-auto rounded-md bg-muted p-1 text-muted-foreground",
+        className
+      )}
+      {...props}
+    />
+  )
+})
 TabsList.displayName = TabsPrimitive.List.displayName
 
 const TabsTrigger = React.forwardRef<

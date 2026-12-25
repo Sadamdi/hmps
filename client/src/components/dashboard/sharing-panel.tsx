@@ -496,7 +496,7 @@ export default function SharingPanel({
 												</div>
 												{canDecide && (
 													<div className="flex gap-1 ml-2">
-														<Button
+														<Button aria-label="Setujui"
 															size="icon"
 															variant="ghost"
 															className="h-7 w-7 text-green-600 hover:text-green-700 hover:bg-green-50"
@@ -515,7 +515,7 @@ export default function SharingPanel({
 															}>
 															<Check className="h-4 w-4" />
 														</Button>
-														<Button
+														<Button aria-label="Tolak"
 															size="icon"
 															variant="ghost"
 															className="h-7 w-7 text-red-600 hover:text-red-700 hover:bg-red-50"
@@ -592,7 +592,7 @@ export default function SharingPanel({
 													</span>
 												</div>
 												{canRevoke && (
-													<Button
+													<Button aria-label="Hapus"
 														size="icon"
 														variant="ghost"
 														className="h-7 w-7 text-red-500 hover:text-red-600 hover:bg-red-50"

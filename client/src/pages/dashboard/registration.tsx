@@ -446,7 +446,7 @@ export default function DashboardRegistration() {
 														<code className="px-3 py-1 bg-muted rounded-md text-sm font-mono font-semibold">
 															{code.code}
 														</code>
-														<button onClick={() => copyCode(code.code)} className="text-muted-foreground hover:text-foreground">
+														<button aria-label="Salin" onClick={() => copyCode(code.code)} className="text-muted-foreground hover:text-foreground">
 															<Copy className="h-4 w-4" />
 														</button>
 														{getStatusBadge(displayStatus)}

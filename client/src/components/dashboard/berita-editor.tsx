@@ -1370,7 +1370,7 @@ export default function BeritaEditor({
 								<Link2 className="h-3 w-3" />
 								{ev.title}
 								{ev.yearId?.year && <span className="text-muted-foreground">({ev.yearId.year})</span>}
-								<button
+								<button aria-label="Lepas dari event"
 									type="button"
 									onClick={() => detachEventMut.mutate(ev._id)}
 									className="ml-0.5 hover:text-destructive transition-colors"
@@ -1426,7 +1426,7 @@ export default function BeritaEditor({
 								{g.published === false && (
 									<span className="text-muted-foreground shrink-0">(draf)</span>
 								)}
-								<button
+								<button aria-label="Hapus"
 									type="button"
 									onClick={() =>
 										setSelectedGalleryIds((prev) => prev.filter((i) => i !== id))

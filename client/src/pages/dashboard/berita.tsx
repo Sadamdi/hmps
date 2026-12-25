@@ -1,3 +1,4 @@
+import { useUiConfig } from '@/revamp/use-ui-config';
 import { looseMatches } from '@shared/smart-search';
 import BeritaEditor from '@/components/dashboard/berita-editor';
 import CommentPanel from '@/components/dashboard/comment-panel';
@@ -53,6 +54,7 @@ interface BeritaRequestable {
 }
 
 export default function DashboardBerita() {
+	const { isNew } = useUiConfig();
 	const [searchQuery, setSearchQuery] = useState('');
 	const [requestTitleQuery, setRequestTitleQuery] = useState('');
 	const [isEditorOpen, setIsEditorOpen] = useState(false);
@@ -458,25 +460,25 @@ export default function DashboardBerita() {
 						<div
 							ref={beritaContainerRef}
 							key={`page-${currentPage}`}
-							className="grid gap-6 animate-page-transition">
+							className={isNew ? 'grid gap-3' : 'grid gap-6 animate-page-transition'}>
 							{paginatedBerita.map((item: BeritaData, index: number) => (
 								<Card
 									key={item._id}
-									className="overflow-hidden hover:shadow-lg transition-all duration-300 hover:scale-[1.02] animate-fade-in-up"
-									style={{ animationDelay: `${index * 50}ms` }}>
+									className={isNew ? 'overflow-hidden' : 'overflow-hidden hover:shadow-lg transition-all duration-300 hover:scale-[1.02] animate-fade-in-up'}
+									style={isNew ? undefined : { animationDelay: `${index * 50}ms` }}>
 									<div className="flex flex-col md:flex-row">
-										<div className="w-full md:w-64 h-48 md:h-auto">
+										<div className={isNew ? 'h-44 w-full overflow-hidden md:m-4 md:mr-0 md:h-28 md:w-44 md:shrink-0 md:rounded-[10px]' : 'w-full md:w-64 h-48 md:h-auto'}>
 											<img
 												src={item.image}
 												alt={item.title}
 												className="w-full h-full object-cover"
 											/>
 										</div>
-										<CardContent className="flex-1 p-6">
+										<CardContent className={isNew ? 'min-w-0 flex-1 p-4' : 'flex-1 p-6'}>
 											<div className="flex flex-col md:flex-row md:items-start md:justify-between gap-4">
 												<div className="flex-1">
 													<div className="flex items-center mb-2">
-														<h2 className="text-xl font-bold mr-3">
+														<h2 className={isNew ? 'mr-3 text-[17px] font-bold leading-snug' : 'text-xl font-bold mr-3'}>
 															{item.title}
 														</h2>
 														{item.published ? (
@@ -489,16 +491,19 @@ export default function DashboardBerita() {
 															</span>
 														)}
 													</div>
-													<p className="text-muted-foreground mb-4 line-clamp-2">
+													<p className={isNew ? 'mb-2 line-clamp-2 text-[15px] text-muted-foreground' : 'text-muted-foreground mb-4 line-clamp-2'}>
 														{item.excerpt}
 													</p>
 													<div className="flex items-center text-xs text-muted-foreground">
 														<span className="mr-4">
 															By {item.authorsDisplay || item.author}
 														</span>
-														<span>
-															{item.date} at {item.time}
-														</span>
+														{item.date ? (
+															<span>
+																{item.date}
+																{item.time ? ` at ${item.time}` : ''}
+															</span>
+														) : null}
 													</div>
 												</div>
 												<div className="flex space-x-2">
@@ -519,7 +524,7 @@ export default function DashboardBerita() {
 														</Button>
 													)}
 													{canDeleteBerita(item) && (
-														<Button
+														<Button aria-label="Hapus"
 															size="sm"
 															variant="outline"
 															className="text-red-600 border-red-200 hover:bg-red-50"

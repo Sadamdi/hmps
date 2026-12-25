@@ -57,7 +57,7 @@ export default function RolesPage() {
 	}
 
 	return (
-		<DashboardLayout title="Role Management" pageContextExtra={{ pageData: rolesPageDataForEnco }}>
+		<DashboardLayout heading title="Role Management" pageContextExtra={{ pageData: rolesPageDataForEnco }}>
 			<RoleManagement userRole={user.role} />
 		</DashboardLayout>
 	);

@@ -497,13 +497,13 @@ function ConfigEditor({ config, onSave, isSaving }: { config: FeedbackFormConfig
 													Pertanyaan ke-{fieldIndex + 1} dari {sortedFields.length}
 												</p>
 												<div className="flex items-center gap-1">
-													<Button size="icon" variant="ghost" disabled={fieldIndex === 0} onClick={() => moveField(selectedField.id, -1)} title="Naik">
+													<Button aria-label="Naik" size="icon" variant="ghost" disabled={fieldIndex === 0} onClick={() => moveField(selectedField.id, -1)} title="Naik">
 														<ArrowUp className="h-3.5 w-3.5" />
 													</Button>
-													<Button size="icon" variant="ghost" disabled={fieldIndex === sortedFields.length - 1} onClick={() => moveField(selectedField.id, 1)} title="Turun">
+													<Button aria-label="Turun" size="icon" variant="ghost" disabled={fieldIndex === sortedFields.length - 1} onClick={() => moveField(selectedField.id, 1)} title="Turun">
 														<ArrowDown className="h-3.5 w-3.5" />
 													</Button>
-													<Button size="icon" variant="ghost" className="text-red-500" onClick={() => removeField(selectedField.id)} title="Hapus">
+													<Button aria-label="Hapus" size="icon" variant="ghost" className="text-red-500" onClick={() => removeField(selectedField.id)} title="Hapus">
 														<Trash2 className="h-3.5 w-3.5" />
 													</Button>
 												</div>
@@ -1219,7 +1219,7 @@ export default function FeedbackPage() {
 	const counts = countData?.counts || {};
 
 	return (
-		<DashboardLayout title="Saran & Kritik" pageContextExtra={{ pageData: feedbackPageDataForEnco }}>
+		<DashboardLayout heading title="Saran & Kritik" pageContextExtra={{ pageData: feedbackPageDataForEnco }}>
 			<Tabs value={activeTab} onValueChange={setActiveTab}>
 				<TabsList className="mb-4 flex-wrap h-auto gap-1">
 					<TabsTrigger value="list">Daftar feedback</TabsTrigger>
@@ -1489,7 +1489,7 @@ export default function FeedbackPage() {
 
 													{canManage && (
 														<div className="flex flex-wrap items-center gap-2 pt-1">
-															<Switch
+															<Switch aria-label="Tampilkan di halaman publik"
 																checked={fb.isVisibleCard}
 																onCheckedChange={(checked) => toggleVisibilityMut.mutate({ id: fb._id, visible: checked })}
 															/>

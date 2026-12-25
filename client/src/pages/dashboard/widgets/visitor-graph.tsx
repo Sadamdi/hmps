@@ -250,7 +250,7 @@ export default function VisitorGraph() {
 						</div>
 
 						{/* Sub-widgets grid */}
-						<div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
+						<div className="grid grid-cols-1 sm:grid-cols-2 2xl:grid-cols-4 gap-3 sm:gap-4">
 							{canSeeTopPages && data.topPages?.length > 0 && (
 								<Card className={overviewInnerCardClass}>
 									<CardHeader className="pb-2 p-3 sm:p-4">

@@ -160,4 +160,7 @@ Recommended response untuk endpoint baru tetap mengikuti SOP API:
 - Some handlers build response objects through storage/service return values; inspect service/model before changing contracts.
 - Client-side payload may include transformed fields not visible from backend static scan.
 
+## Ringkasan dashboard (4.97.0)
 
+- `GET /api/dashboard/todo` menghitung karya, shortlink, bukti bayar, chat toko, feedback, dan laporan bug yang menunggu. Tiap bagian hanya dihitung bila pengguna punya izinnya (`server/services/dashboard-todo.ts`).
+- Menu dashboard dan syarat izinnya ada di `client/src/hooks/use-dashboard-nav.ts`, dipakai tampilan lama dan baru.

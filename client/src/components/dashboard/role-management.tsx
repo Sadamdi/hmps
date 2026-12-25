@@ -1,3 +1,4 @@
+import { useUiConfig } from '@/revamp/use-ui-config';
 import {
 	closestCenter,
 	DndContext,
@@ -110,6 +111,7 @@ function SortableRoleItem({
 	allowDelete: boolean;
 	allowDnD: boolean;
 }) {
+	const { isNew } = useUiConfig();
 	// Helper function to get user level
 	const getUserLevel = (userRole: string) => {
 		const userLevels: { [key: string]: number } = {
@@ -137,13 +139,29 @@ function SortableRoleItem({
 		opacity: isDragging ? 0.5 : 1,
 	};
 
+	const chips = (
+		<div className="flex flex-wrap gap-1">
+			{role.permissions.map((permission) => {
+				const perm = permissions.find((p) => p.name === permission);
+				return (
+					<Badge
+						key={permission}
+						variant="secondary"
+						className="text-xs">
+						{perm?.displayName || permission}
+					</Badge>
+				);
+			})}
+		</div>
+	);
+
 	return (
 		<Card
 			ref={setNodeRef}
 			style={style}
 			className={isDragging ? 'shadow-lg' : ''}>
 			<CardHeader>
-				<div className="flex justify-between items-start">
+				<div data-role-head className="flex justify-between items-start">
 					<div className="flex items-center gap-3">
 						{allowDnD &&
 							canManageRole(role.level) &&
@@ -170,7 +188,7 @@ function SortableRoleItem({
 						{canManageRole(role.level) && (
 							<>
 								{allowEdit && (
-									<Button
+									<Button aria-label="Edit"
 										variant="outline"
 										size="sm"
 										onClick={() => onEdit(role)}>
@@ -180,7 +198,7 @@ function SortableRoleItem({
 								{allowDelete && (
 									<AlertDialog>
 										<AlertDialogTrigger asChild>
-											<Button
+											<Button aria-label="Hapus"
 												variant="outline"
 												size="sm">
 												<Trash2 className="h-4 w-4" />
@@ -211,24 +229,19 @@ function SortableRoleItem({
 			</CardHeader>
 			<CardContent>
 				<div className="space-y-3">
+					{isNew ? (
+						<details className="ui-details">
+							<summary>Permissions ({role.permissions.length})</summary>
+							{chips}
+						</details>
+					) : (
 					<div>
 						<h4 className="font-medium text-sm mb-2">
 							Permissions ({role.permissions.length})
 						</h4>
-						<div className="flex flex-wrap gap-1">
-							{role.permissions.map((permission) => {
-								const perm = permissions.find((p) => p.name === permission);
-								return (
-									<Badge
-										key={permission}
-										variant="secondary"
-										className="text-xs">
-										{perm?.displayName || permission}
-									</Badge>
-								);
-							})}
-						</div>
+						{chips}
 					</div>
+					)}
 				</div>
 			</CardContent>
 		</Card>

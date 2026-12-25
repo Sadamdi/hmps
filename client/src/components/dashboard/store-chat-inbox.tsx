@@ -52,7 +52,7 @@ export function StoreChatInbox() {
 	const [reply, setReply] = useState('');
 	const bottomRef = useRef<HTMLDivElement | null>(null);
 
-	const { data: chats = [], isLoading } = useQuery<ChatSummary[]>({
+	const { data: chats = [], isLoading, isError } = useQuery<ChatSummary[]>({
 		queryKey: [listUrl],
 		refetchInterval: 10000,
 	});
@@ -99,7 +99,7 @@ export function StoreChatInbox() {
 					{isLoading ? (
 						<Loader2 className="mx-auto h-5 w-5 animate-spin" />
 					) : chats.length === 0 ? (
-						<p className="py-8 text-center text-sm text-muted-foreground">Belum ada chat.</p>
+						<p className="py-8 text-center text-sm text-muted-foreground">{isError ? 'Chat gagal dimuat. Muat ulang halaman ini.' : 'Belum ada chat.'}</p>
 					) : (
 						chats.map((c) => (
 							<button
@@ -141,7 +141,7 @@ export function StoreChatInbox() {
 
 				<div className="flex min-h-[320px] flex-col gap-3">
 					{!detail ? (
-						<p className="m-auto text-sm text-muted-foreground">Pilih chat di sebelah kiri.</p>
+						<p className="m-auto text-sm text-muted-foreground">Pilih salah satu chat.</p>
 					) : (
 						<>
 							<div className="flex flex-wrap items-center justify-between gap-2">

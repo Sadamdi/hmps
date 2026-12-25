@@ -127,7 +127,7 @@ function SortableTrackRecordRow({
 
 	return (
 		<div ref={setNodeRef} style={style} className="flex flex-wrap gap-2 items-start p-3 border rounded-md bg-muted/30">
-			<button
+			<button aria-label="Geser urutan"
 				type="button"
 				className="flex-shrink-0 cursor-grab active:cursor-grabbing p-1 text-muted-foreground hover:text-foreground mt-1.5"
 				{...attributes}
@@ -155,7 +155,7 @@ function SortableTrackRecordRow({
 				}
 				className="flex-1 min-w-[200px]"
 			/>
-			<Button
+			<Button aria-label="Hapus"
 				variant="ghost"
 				size="icon"
 				onClick={() => onRequestDelete(idx)}
@@ -196,7 +196,7 @@ function SortableLambangCard({
 	return (
 		<div ref={setNodeRef} style={style} className="p-4 border rounded-md bg-muted/20 space-y-3">
 			<div className="flex gap-4 items-start">
-				<button
+				<button aria-label="Geser urutan"
 					type="button"
 					className="flex-shrink-0 cursor-grab active:cursor-grabbing p-1 text-muted-foreground hover:text-foreground mt-1"
 					{...attributes}
@@ -246,7 +246,7 @@ function SortableLambangCard({
 						className="resize-none"
 					/>
 				</div>
-				<Button
+				<Button aria-label="Hapus"
 					variant="ghost"
 					size="icon"
 					onClick={() => onRequestDelete(idx)}
@@ -591,7 +591,7 @@ export default function DashboardProfil() {
 			<div className="space-y-6">
 				<div className="flex justify-between items-center">
 					<div>
-						<h2 className="text-2xl font-bold">{isTenant ? 'Profil Komunitas' : 'Profil Himpunan'}</h2>
+						<h1 className="text-2xl font-bold">{isTenant ? 'Profil Komunitas' : 'Profil Himpunan'}</h1>
 						<p className="text-muted-foreground text-sm mt-1">
 							Kelola konten halaman{' '}
 							<a href={isTenant ? `${basePath}/profil` : '/profil'} target="_blank" rel="noopener noreferrer" className="text-primary hover:underline inline-flex items-center gap-1">

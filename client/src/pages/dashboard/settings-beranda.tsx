@@ -945,7 +945,7 @@ export function HomeImagesTab({ canEdit, isTenant }: { canEdit: boolean; isTenan
 								/>
 							</div>
 							<div className="flex items-center gap-2">
-								<Switch
+								<Switch aria-label="Timpa jika tahun tujuan sudah ada"
 									checked={copyOverwrite}
 									onCheckedChange={setCopyOverwrite}
 								/>
@@ -2041,7 +2041,7 @@ function SortableBlockRow({
 					</SelectContent>
 				</Select>
 			)}
-			<Switch
+			<Switch aria-label={`Tampilkan ${label}`}
 				checked={item.visible}
 				onCheckedChange={onToggle}
 				disabled={!canEdit}
@@ -2091,7 +2091,7 @@ function SortableNavRow({
 				<GripVertical className="h-4 w-4" />
 			</button>
 			<p className="flex-1 text-sm font-medium">{label}</p>
-			<Switch
+			<Switch aria-label={`Tampilkan ${label}`}
 				checked={visible}
 				onCheckedChange={onToggle}
 				disabled={!canEdit}
@@ -2664,7 +2664,7 @@ export function HomeConfigTab({ canEdit, isTenant }: { canEdit: boolean; isTenan
 						<p className="text-sm font-medium">
 							Link Dashboard (di dropdown user)
 						</p>
-						<Switch
+						<Switch aria-label="Link Dashboard"
 							checked={formShowDashLink}
 							onCheckedChange={(v) => canEdit && setFormShowDashLink(v)}
 							disabled={!canEdit}
@@ -2856,7 +2856,7 @@ function NavbarGroupsEditor({
 									/>
 									<div className="flex items-center gap-2">
 										<Label className="text-xs">Tampil</Label>
-										<Switch
+										<Switch aria-label="Tampil"
 											checked={g.visible !== false}
 											onCheckedChange={(v) =>
 												onUpdate(g.id, { visible: v })
@@ -2866,7 +2866,7 @@ function NavbarGroupsEditor({
 									</div>
 									<div className="flex items-center gap-2">
 										<Label className="text-xs">Nested</Label>
-										<Switch
+										<Switch aria-label="Nested"
 											checked={g.allowNestedChildren !== false}
 											onCheckedChange={(v) =>
 												onUpdate(g.id, { allowNestedChildren: v })

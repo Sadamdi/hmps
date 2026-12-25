@@ -92,7 +92,7 @@ export function StoreWaAdminsEditor({ value, onChange, emptyText }: StoreWaAdmin
 							<Button type="button" size="sm" onClick={save} disabled={!draft.phone.replace(/\D/g, '')}>
 								<Check className="mr-1 h-4 w-4" /> Simpan
 							</Button>
-							<Button type="button" size="sm" variant="ghost" onClick={cancel}>
+							<Button aria-label="Tutup" type="button" size="sm" variant="ghost" onClick={cancel}>
 								<X className="h-4 w-4" />
 							</Button>
 						</div>

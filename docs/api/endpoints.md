@@ -234,6 +234,7 @@ DELETE /api/home-images/:year/slot/:slot
 DELETE /api/home-images/:year/person/:slot
 GET    /api/stats
 GET    /api/dashboard/stats
+GET    /api/dashboard/todo                  # pekerjaan menunggu sesuai izin; butuh dashboard.view
 GET    /api/dashboard/activities
 POST   /api/dashboard/log-activity
 GET    /api/dashboard/visitor-stats

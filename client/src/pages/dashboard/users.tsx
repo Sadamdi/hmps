@@ -105,7 +105,7 @@ export default function UsersPage() {
 	const canEditEmail = hasSpecificPermission('users.edit_email');
 
 	// Fetch users
-	const { data: users = [], isLoading } = useQuery({
+	const { data: users = [], isPlaceholderData: isLoading } = useQuery({
 		queryKey: ['/api/users'],
 		placeholderData: [],
 	});
@@ -390,7 +390,7 @@ export default function UsersPage() {
 					</CardContent>
 				</Card>
 			) : (
-				<div className="overflow-x-auto rounded-lg border border-border bg-background shadow">
+				<div className="ui-table-cards overflow-x-auto rounded-lg border border-border bg-background shadow">
 					<table className="w-full min-w-[720px] border-collapse text-left">
 						<thead className="bg-muted">
 							<tr>
@@ -486,7 +486,7 @@ export default function UsersPage() {
 													{canEditThis ? 'Edit' : 'View'}
 												</Button>
 												{canEditPwThis && (
-													<Button
+													<Button aria-label="Ganti password"
 														variant="ghost"
 														size="sm"
 														className="text-amber-600 hover:text-amber-700 hover:bg-amber-50 dark:hover:bg-amber-950"
@@ -495,7 +495,7 @@ export default function UsersPage() {
 													</Button>
 												)}
 												{canEditEmailThis && (
-													<Button
+													<Button aria-label="Ganti email"
 														variant="ghost"
 														size="sm"
 														className="text-blue-600 hover:text-blue-700 hover:bg-blue-50 dark:hover:bg-blue-950"
@@ -504,7 +504,7 @@ export default function UsersPage() {
 													</Button>
 												)}
 												{canDeleteThis && (
-													<Button
+													<Button aria-label="Hapus"
 														variant="ghost"
 														size="sm"
 														className="text-red-600 hover:text-red-700 hover:bg-red-50"

@@ -198,7 +198,7 @@ export default function DashboardKaryaPage() {
 	}
 
 	return (
-		<DashboardLayout title="Karya Mahasiswa">
+		<DashboardLayout heading title="Karya Mahasiswa">
 			<div className="space-y-6">
 				<DashboardHintCard title="Karya Mahasiswa TI" description="Moderasi karya dan akun mahasiswa TI." storageKey="karya-admin-hint">
 					<ul className="list-disc space-y-1 pl-5 text-sm">
@@ -737,7 +737,7 @@ function AdminProjectCard({ p, canManage, onReview, onAction }: { p: AdminProjec
 				) : (
 					<div className="flex h-full items-center justify-center text-sm text-muted-foreground">Tanpa sampul</div>
 				)}
-				<div className="absolute left-2.5 top-2.5 flex flex-wrap gap-1.5">
+				<div className="ui-on-photo absolute left-2.5 top-2.5 flex flex-wrap gap-1.5">
 					<StatusBadge status={p.status} visibility={p.visibility} />
 					{p.featured ? <Badge className="bg-amber-400 text-slate-900 hover:bg-amber-400">Unggulan</Badge> : null}
 					{p.warnings?.some((w) => !w.acknowledgedAt) ? <Badge className="bg-red-600 text-white hover:bg-red-600">Diperingatkan</Badge> : null}

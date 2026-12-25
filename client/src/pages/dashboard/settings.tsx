@@ -219,7 +219,7 @@ export default function SettingsPage() {
 	const [isResetting, setIsResetting] = useState(false);
 	const [embedDialogOpen, setEmbedDialogOpen] = useState(false);
 	/** Hasil allowlist pintar: host → keputusan (untuk penanda di daftar & ringkasan diblokir). */
-	const { data: embedAnalysis } = useEmbedDomains('', '');
+	const { data: embedAnalysis } = useEmbedDomains('', '', canViewSettings);
 	const embedAuto = new Map((embedAnalysis?.items ?? []).map((d) => [d.host, d]));
 	const embedBlockedCount = embedAnalysis?.counts?.blocked ?? 0;
 	const [embedHostsResetConfirmOpen, setEmbedHostsResetConfirmOpen] = useState(false);
@@ -1581,7 +1581,7 @@ export default function SettingsPage() {
 													disabled={!canEditSettings}
 												/>
 											</div>
-											<Button
+											<Button aria-label="Tutup"
 												type="button"
 												variant="ghost"
 												size="icon"
@@ -1734,7 +1734,7 @@ export default function SettingsPage() {
 																	otomatis · Enco
 																</span>
 															) : null}
-															<Button
+															<Button aria-label="Tutup"
 																type="button"
 																variant="ghost"
 																size="icon"
@@ -2236,7 +2236,7 @@ export default function SettingsPage() {
 														protections at once
 													</p>
 												</div>
-												<Switch
+												<Switch aria-label="Enable All Security Middleware"
 													className="flex-shrink-0"
 													checked={middlewareFormData.allEnabled}
 													onCheckedChange={(checked) =>
@@ -2255,7 +2255,7 @@ export default function SettingsPage() {
 														direct browser calls
 													</p>
 												</div>
-												<Switch
+												<Switch aria-label="API Protection"
 													className="flex-shrink-0"
 													checked={middlewareFormData.apiProtectionEnabled}
 													onCheckedChange={(checked) =>
@@ -2277,7 +2277,7 @@ export default function SettingsPage() {
 														requests/minute)
 													</p>
 												</div>
-												<Switch
+												<Switch aria-label="API Rate Limiting"
 													className="flex-shrink-0"
 													checked={middlewareFormData.apiRateLimitEnabled}
 													onCheckedChange={(checked) =>
@@ -2299,7 +2299,7 @@ export default function SettingsPage() {
 														blocking
 													</p>
 												</div>
-												<Switch
+												<Switch aria-label="DDoS Protection"
 													className="flex-shrink-0"
 													checked={middlewareFormData.ddosProtectionEnabled}
 													onCheckedChange={(checked) =>
@@ -2323,7 +2323,7 @@ export default function SettingsPage() {
 														requests
 													</p>
 												</div>
-												<Switch
+												<Switch aria-label="SQL Injection Protection"
 													className="flex-shrink-0"
 													checked={
 														middlewareFormData.sqlInjectionProtectionEnabled
@@ -2349,7 +2349,7 @@ export default function SettingsPage() {
 														PostgreSQL queries
 													</p>
 												</div>
-												<Switch
+												<Switch aria-label="NoSQL Injection Protection"
 													className="flex-shrink-0"
 													checked={
 														middlewareFormData.noSqlInjectionProtectionEnabled
@@ -2375,7 +2375,7 @@ export default function SettingsPage() {
 														and referrer spoofing attempts
 													</p>
 												</div>
-												<Switch
+												<Switch aria-label="Anti-Spoofing Protection"
 													className="flex-shrink-0"
 													checked={
 														middlewareFormData.antiSpoofingProtectionEnabled
@@ -2401,7 +2401,7 @@ export default function SettingsPage() {
 														suspicious domain attacks
 													</p>
 												</div>
-												<Switch
+												<Switch aria-label="DNS Layer Protection"
 													className="flex-shrink-0"
 													checked={middlewareFormData.dnsLayerProtectionEnabled}
 													onCheckedChange={(checked) =>
@@ -2425,7 +2425,7 @@ export default function SettingsPage() {
 														suspicious request patterns
 													</p>
 												</div>
-												<Switch
+												<Switch aria-label="Port Scanning Protection"
 													className="flex-shrink-0"
 													checked={
 														middlewareFormData.portScanningProtectionEnabled

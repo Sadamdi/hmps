@@ -167,7 +167,7 @@ function SortablePositionItem({
 				<span className="text-sm text-muted-foreground">Urutan: {position.order}</span>
 				{canEdit && (
 					<div className="flex items-center gap-1">
-						<Button
+						<Button aria-label="Naikkan"
 							variant="ghost"
 							size="sm"
 							onClick={onMoveUp}
@@ -175,7 +175,7 @@ function SortablePositionItem({
 							className="h-auto p-1 text-muted-foreground hover:text-foreground">
 							<ChevronUp className="h-4 w-4" />
 						</Button>
-						<Button
+						<Button aria-label="Turunkan"
 							variant="ghost"
 							size="sm"
 							onClick={onMoveDown}
@@ -183,7 +183,7 @@ function SortablePositionItem({
 							className="h-auto p-1 text-muted-foreground hover:text-foreground">
 							<ChevronDown className="h-4 w-4" />
 						</Button>
-						<Button
+						<Button aria-label="Hapus"
 							variant="ghost"
 							size="sm"
 							onClick={onRemove}
@@ -224,7 +224,7 @@ function SortableDivisionPositionItem({
 				</div>
 				<span>{position}</span>
 			</div>
-			<Button
+			<Button aria-label="Hapus"
 				type="button"
 				variant="ghost"
 				size="sm"
@@ -271,10 +271,10 @@ function SortableDivisionCard({
 			<div className="flex flex-shrink-0 items-center gap-2">
 				{canEdit && (
 					<>
-						<Button variant="outline" size="sm" onClick={onEdit}>
+						<Button aria-label="Edit" variant="outline" size="sm" onClick={onEdit}>
 							<Edit className="h-4 w-4" />
 						</Button>
-						<Button
+						<Button aria-label="Hapus"
 							variant="outline"
 							size="sm"
 							onClick={onDelete}
@@ -374,7 +374,7 @@ function DivisionEditor({
 			<div className="bg-background border border-border rounded-lg p-6 w-full max-w-2xl max-h-[90vh] overflow-y-auto">
 				<div className="flex justify-between items-center mb-6">
 					<h2 className="text-xl font-semibold">Ubah divisi</h2>
-					<Button variant="ghost" size="sm" onClick={onClose}>
+					<Button aria-label="Tutup" variant="ghost" size="sm" onClick={onClose}>
 						<X className="h-4 w-4" />
 					</Button>
 				</div>
@@ -430,7 +430,7 @@ function DivisionEditor({
 										))}
 									</SelectContent>
 								</Select>
-								<Button type="button" onClick={handleAddPosition} disabled={!newPosition.trim()}>
+								<Button aria-label="Tambah" type="button" onClick={handleAddPosition} disabled={!newPosition.trim()}>
 									<Plus className="h-4 w-4" />
 								</Button>
 							</div>
@@ -1438,7 +1438,7 @@ export default function OrganizationStructureEditor() {
 								</SelectContent>
 							</Select>
 							{sortedPeriods.length > 1 && (
-								<Button
+								<Button aria-label="Hapus"
 									variant="outline"
 									size="icon"
 									onClick={() => openDeletePeriodDialog(selectedPeriod)}
@@ -1517,13 +1517,13 @@ export default function OrganizationStructureEditor() {
 													<div className="flex space-x-2">
 														{hasSpecificPermission('kelembagaan.edit') && (
 															<>
-																<Button
+																<Button aria-label="Edit"
 																	variant="outline"
 																	size="sm"
 																	onClick={() => { setEditingMember(member); setIsEditorOpen(true); }}>
 																	<Edit className="h-4 w-4" />
 																</Button>
-																<Button
+																<Button aria-label="Hapus"
 																	variant="outline"
 																	size="sm"
 																	onClick={() => requestDeleteMember((member as any)._id || member.id)}
@@ -1596,7 +1596,7 @@ export default function OrganizationStructureEditor() {
 							{hasSpecificPermission('kelembagaan.edit') && (
 								<div className="flex gap-2">
 									{!jabatanPeriodAdding ? (
-										<Button
+										<Button aria-label="Tambah periode kepengurusan"
 											type="button"
 											variant="outline"
 											size="icon"
@@ -1609,7 +1609,7 @@ export default function OrganizationStructureEditor() {
 										</Button>
 									) : null}
 									{sortedPeriods.length > 1 && selectedPeriod && (
-										<Button
+										<Button aria-label="Hapus periode terpilih"
 											type="button"
 											variant="outline"
 											size="icon"
@@ -1692,7 +1692,7 @@ export default function OrganizationStructureEditor() {
 													value={newDivisionFromJabatan}
 													onChange={(e) => setNewDivisionFromJabatan(e.target.value)}
 												/>
-												<Button
+												<Button aria-label="Tambah"
 													variant="secondary"
 													onClick={handleAddDivisionFromJabatan}
 													disabled={createDivisionMutation.isPending || !newDivisionFromJabatan.trim()}>
@@ -1707,7 +1707,7 @@ export default function OrganizationStructureEditor() {
 											onChange={(e) => setNewPosition(e.target.value)}
 											onKeyPress={(e) => e.key === 'Enter' && handleAddPosition()}
 										/>
-										<Button
+										<Button aria-label="Tambah"
 											onClick={handleAddPosition}
 											disabled={!newPosition.trim() || updatePositionsMutation.isPending || !hasDivisionsInPeriod}>
 											{updatePositionsMutation.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Plus className="h-4 w-4" />}
@@ -1799,7 +1799,7 @@ export default function OrganizationStructureEditor() {
 							{hasSpecificPermission('kelembagaan.edit') && (
 								<div className="flex gap-2">
 									{!jabatanPeriodAdding ? (
-										<Button
+										<Button aria-label="Tambah periode kepengurusan"
 											type="button"
 											variant="outline"
 											size="icon"
@@ -1812,7 +1812,7 @@ export default function OrganizationStructureEditor() {
 										</Button>
 									) : null}
 									{sortedPeriods.length > 1 && selectedPeriod && (
-										<Button
+										<Button aria-label="Hapus periode terpilih"
 											type="button"
 											variant="outline"
 											size="icon"
@@ -1877,7 +1877,7 @@ export default function OrganizationStructureEditor() {
 											onChange={(e) => setNewDivision(e.target.value)}
 											onKeyPress={(e) => e.key === 'Enter' && handleAddDivision()}
 										/>
-										<Button onClick={handleAddDivision} disabled={!newDivision.trim() || createDivisionMutation.isPending}>
+										<Button aria-label="Tambah" onClick={handleAddDivision} disabled={!newDivision.trim() || createDivisionMutation.isPending}>
 											{createDivisionMutation.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Plus className="h-4 w-4" />}
 										</Button>
 									</div>

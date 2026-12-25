@@ -432,7 +432,7 @@ export default function OrganizationEditor({
 											</SelectContent>
 										</Select>
 									</div>
-									<Button
+									<Button aria-label="Tambah periode"
 										type="button"
 										variant="outline"
 										size="icon"

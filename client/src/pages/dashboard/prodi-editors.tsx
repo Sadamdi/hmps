@@ -490,7 +490,7 @@ function ProdiLabPhotoSlots({
 					</div>
 				))}
 				{!readOnly && (
-					<Button
+					<Button aria-label="Tambah gambar"
 						type="button"
 						variant="outline"
 						size="sm"
@@ -720,7 +720,7 @@ function ManagementEditor({ items, onChange, readOnly }: {
 							/>
 						</div>
 						<div className="flex items-center gap-2 pt-4">
-							<Switch
+							<Switch aria-label="Aktif"
 								checked={period.isCurrent ?? false}
 								onCheckedChange={(v) => updatePeriod(pi, 'isCurrent', v)}
 								disabled={readOnly}
@@ -728,7 +728,7 @@ function ManagementEditor({ items, onChange, readOnly }: {
 							<span className="text-xs text-muted-foreground">Aktif</span>
 						</div>
 						{!readOnly && (
-							<Button variant="ghost" size="icon" className="shrink-0 text-destructive mt-4"
+							<Button aria-label="Hapus" variant="ghost" size="icon" className="shrink-0 text-destructive mt-4"
 								onClick={() => onChange(items.filter((_, idx) => idx !== pi))}>
 								<Trash2 className="h-4 w-4" />
 							</Button>
@@ -1023,7 +1023,7 @@ function SubjectEditDialog({
 										</a>
 									)}
 									{!readOnly && (
-										<Button variant="ghost" size="icon" className="shrink-0 h-7 w-7 text-destructive" onClick={() => removeMateri(i)}>
+										<Button aria-label="Hapus" variant="ghost" size="icon" className="shrink-0 h-7 w-7 text-destructive" onClick={() => removeMateri(i)}>
 											<Trash2 className="h-3.5 w-3.5" />
 										</Button>
 									)}
@@ -1056,7 +1056,7 @@ function SubjectEditDialog({
 										</a>
 									)}
 									{!readOnly && (
-										<Button variant="ghost" size="icon" className="shrink-0 h-7 w-7 text-destructive" onClick={() => removeLinkFile(i)}>
+										<Button aria-label="Hapus" variant="ghost" size="icon" className="shrink-0 h-7 w-7 text-destructive" onClick={() => removeLinkFile(i)}>
 											<Trash2 className="h-3.5 w-3.5" />
 										</Button>
 									)}
@@ -1130,7 +1130,7 @@ function SemesterSubjectTable({
 								<td className="p-2 text-muted-foreground text-xs">{sub.prerequisite || '–'}</td>
 								{!readOnly && (
 									<td className="p-2">
-										<Button variant="ghost" size="icon" className="h-7 w-7" onClick={() => setEditIdx(i)}>
+										<Button aria-label="Edit" variant="ghost" size="icon" className="h-7 w-7" onClick={() => setEditIdx(i)}>
 											<Pencil className="h-3.5 w-3.5" />
 										</Button>
 									</td>
@@ -1732,7 +1732,7 @@ function ListEditor({ items, onChange, readOnly, placeholder }: {
 						className="flex-1"
 					/>
 					{!readOnly && (
-						<Button
+						<Button aria-label="Hapus"
 							variant="ghost"
 							size="icon"
 							className="shrink-0 text-destructive"
@@ -1757,7 +1757,7 @@ function ListEditor({ items, onChange, readOnly, placeholder }: {
 							}
 						}}
 					/>
-					<Button
+					<Button aria-label="Tambah"
 						variant="outline"
 						size="icon"
 						onClick={() => {
@@ -1806,7 +1806,7 @@ function MilestoneEditor({ items, onChange, readOnly }: {
 						placeholder="Deskripsi"
 					/>
 					{!readOnly && (
-						<Button
+						<Button aria-label="Hapus"
 							variant="ghost"
 							size="icon"
 							className="shrink-0 text-destructive"
@@ -2222,7 +2222,7 @@ export function StudentHubResourceEditor({
 									}}
 								/>
 								{canEdit && (
-									<Button
+									<Button aria-label="Hapus"
 										type="button"
 										size="icon"
 										variant="ghost"
@@ -2390,7 +2390,7 @@ export function StudentHubResourceEditor({
 								}}
 							/>
 							{canEdit && (
-								<Button
+								<Button aria-label="Hapus"
 									type="button"
 									size="icon"
 									variant="ghost"
@@ -2459,7 +2459,7 @@ export function AnnouncementsEditor({
 							</p>
 						</div>
 						{canEdit && (
-							<Button
+							<Button aria-label="Hapus"
 								type="button"
 								size="sm"
 								variant="ghost"

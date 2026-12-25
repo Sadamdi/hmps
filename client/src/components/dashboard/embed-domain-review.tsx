@@ -41,7 +41,7 @@ const FILTERS = [
 	{ v: '', label: 'Semua' },
 ] as const;
 
-export function useEmbedDomains(status: string, q: string) {
+export function useEmbedDomains(status: string, q: string, enabled = true) {
 	return useQuery<{ items: EmbedDomainRecord[]; counts: Record<string, number> }>({
 		queryKey: ['/api/embed-domains', status, q],
 		queryFn: async () => {
@@ -52,6 +52,7 @@ export function useEmbedDomains(status: string, q: string) {
 			const body = await res.json();
 			return { items: body.data || [], counts: body.meta || {} };
 		},
+		enabled,
 	});
 }
 

@@ -7,6 +7,7 @@ import { createServer, type Server } from 'http';
 import path from 'path';
 import { Readable } from 'stream';
 import { PostSharing, Comment } from '../db/models';
+import { getDashboardTodo } from './services/dashboard-todo';
 import * as mainDbModels from '../db/models';
 import {
 	authenticate,
@@ -8269,6 +8270,35 @@ export async function registerRoutes(app: Express): Promise<Server> {
 		} catch (error) {
 			console.error('Get dashboard stats error:', error);
 			res.status(500).json({ message: 'Internal server error' });
+		}
+	});
+
+	// Pekerjaan yang menunggu tindakan, sesuai izin pengguna (tenant-aware)
+	app.get('/api/dashboard/todo', authenticate, async (req, res) => {
+		try {
+			const user = req.user as UserWithRole;
+			const permissions = await resolveStorage(req).getUserPermissions(String(user?._id));
+			if (!permissions.includes('dashboard.view')) {
+				return res.status(403).json({
+					success: false,
+					message: 'Tidak ada akses ke dashboard',
+					error: { code: 'FORBIDDEN', details: [] },
+				});
+			}
+			const items = await getDashboardTodo({
+				models: resolveModels(req),
+				permissions,
+				isTenant: !!(req as any).isTenantRequest,
+				isOwner: user?.role === 'owner',
+			});
+			res.json({ success: true, message: 'OK', data: items });
+		} catch (error) {
+			console.error('Get dashboard todo error:', error);
+			res.status(500).json({
+				success: false,
+				message: 'Gagal memuat daftar pekerjaan',
+				error: { code: 'INTERNAL_ERROR', details: [] },
+			});
 		}
 	});
 

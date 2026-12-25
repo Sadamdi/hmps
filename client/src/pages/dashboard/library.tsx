@@ -501,7 +501,7 @@ export default function DashboardLibrary() {
 									<div className="flex justify-between items-start">
 										<h3 className="font-bold truncate">{item.title}</h3>
 										<div className="flex space-x-1">
-											<Button
+											<Button aria-label="Kelola akses"
 												size="sm"
 												variant="ghost"
 												className="h-8 w-8 p-0"
@@ -509,7 +509,7 @@ export default function DashboardLibrary() {
 												<Share2 className="h-4 w-4" />
 											</Button>
 											{canEditLibraryItem(item) && (
-												<Button
+												<Button aria-label="Edit"
 													size="sm"
 													variant="ghost"
 													className="h-8 w-8 p-0"
@@ -518,7 +518,7 @@ export default function DashboardLibrary() {
 												</Button>
 											)}
 											{canDeleteLibraryItem(item) && (
-												<Button
+												<Button aria-label="Hapus"
 													size="sm"
 													variant="ghost"
 													className="h-8 w-8 p-0 text-red-600 hover:text-red-700 hover:bg-red-50"

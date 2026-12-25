@@ -2,10 +2,13 @@ import AIChat from '@/components/public/ai-chat-lazy';
 import { useAuth } from '@/lib/auth';
 import { useTenant } from '@/lib/tenant-context';
 import { ContentSkeleton } from '@/components/ui/content-skeleton';
-import { createContext, Suspense, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { createContext, lazy, Suspense, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useLocation } from 'wouter';
 import Header from './header';
 import Sidebar from './sidebar';
+import { useUiConfig } from '@/revamp/use-ui-config';
+
+const DashShell = lazy(() => import('@/revamp/dash-shell'));
 
 /** Path penuh untuk chat AI: di komunitas gabungkan basePath + path relatif nested router. */
 function useResolvedDashboardPath(locationPath: string): string {
@@ -25,9 +28,11 @@ interface DashboardLayoutProps {
 	children: React.ReactNode;
 	/** Gabung ke pageContext.pageData (mis. settingsTab untuk Settings). */
 	pageContextExtra?: { pageData?: Record<string, unknown> };
+	/** Halaman tanpa judul sendiri: tampilkan `title` di atas isi (tampilan baru). */
+	heading?: boolean;
 }
 
-type PageMeta = Omit<DashboardLayoutProps, 'children'>;
+type PageMeta = Omit<DashboardLayoutProps, 'children' | 'heading'>;
 
 /** Ada bila halaman sudah berada di dalam rangka dashboard yang menetap. */
 const ShellContext = createContext<((meta: PageMeta) => void) | null>(null);
@@ -36,7 +41,8 @@ const ShellContext = createContext<((meta: PageMeta) => void) | null>(null);
  * Dipakai tiap halaman dashboard. Di dalam DashboardShell ia hanya melaporkan judul & konteks halaman,
  * sehingga sidebar dan header tidak dipasang ulang saat pindah menu.
  */
-export default function DashboardLayout({ title, children, pageContextExtra }: DashboardLayoutProps) {
+export default function DashboardLayout({ title, children, pageContextExtra, heading }: DashboardLayoutProps) {
+	const { isNew } = useUiConfig();
 	const report = useContext(ShellContext);
 	const latest = useRef(pageContextExtra);
 	latest.current = pageContextExtra;
@@ -46,10 +52,17 @@ export default function DashboardLayout({ title, children, pageContextExtra }: D
 		report?.({ title, pageContextExtra: latest.current });
 	}, [report, title, extraKey]);
 
-	if (report) return <>{children}</>;
+	if (report) {
+		return (
+			<>
+				{heading && isNew ? <h1 className="mb-5">{title}</h1> : null}
+				{children}
+			</>
+		);
+	}
 	return (
 		<DashboardShell>
-			<DashboardLayout title={title} pageContextExtra={pageContextExtra}>
+			<DashboardLayout title={title} pageContextExtra={pageContextExtra} heading={heading}>
 				{children}
 			</DashboardLayout>
 		</DashboardShell>
@@ -67,6 +80,7 @@ function PageLoading() {
 
 /** Rangka dashboard (sidebar, header, AI chat). Hanya area konten yang berganti, memuat, dan beranimasi. */
 export function DashboardShell({ children }: { children: React.ReactNode }) {
+	const { isNew } = useUiConfig();
 	const [{ title, pageContextExtra }, setMeta] = useState<PageMeta>({ title: 'Dashboard' });
 	const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 	const [sidebarExpanded, setSidebarExpanded] = useState(true);
@@ -78,6 +92,45 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
 	useEffect(() => {
 		setMobileMenuOpen(false);
 	}, [locationPath]);
+
+	const main = (
+		<main
+			id="dashboard-main"
+			tabIndex={-1}
+			className="dash-content relative min-w-0 flex-1 px-3 py-4 transition-colors duration-150 ease-out focus:outline-none sm:px-5 sm:py-6 lg:px-8 lg:py-8">
+			<div className="mx-auto min-w-0 max-w-[1600px] [&_h1]:tracking-tight [&_form]:min-w-0 [&_[role=dialog]]:min-w-0 [&_.overflow-x-auto]:rounded-lg [&_.overflow-x-auto]:border [&_.overflow-x-auto]:border-border/60">
+				<ShellContext.Provider value={setMeta}>
+					<Suspense fallback={<PageLoading />}>{children}</Suspense>
+				</ShellContext.Provider>
+			</div>
+		</main>
+	);
+	/* AI Chat untuk semua halaman dashboard, dengan context path + permissions */
+	const chat = (
+		<AIChat
+			pageContext={{
+				path: fullPath,
+				permissions,
+				isTenant,
+				tenantSlug: isTenant ? slug : undefined,
+				basePath: isTenant ? basePath : undefined,
+				...(pageContextExtra?.pageData
+					? { pageData: pageContextExtra.pageData }
+					: {}),
+			}}
+		/>
+	);
+
+	if (isNew) {
+		return (
+			<Suspense fallback={null}>
+				<DashShell expanded={sidebarExpanded} onExpandedChange={setSidebarExpanded} header={(tools) => <Header title={title} tools={tools} />}>
+					{main}
+					{chat}
+				</DashShell>
+			</Suspense>
+		);
+	}
 
 	return (
 		<div
@@ -97,29 +150,8 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
 					title={title}
 					onMobileMenuToggle={() => setMobileMenuOpen(!mobileMenuOpen)}
 				/>
-				<main
-					id="dashboard-main"
-					tabIndex={-1}
-					className="dash-content relative min-w-0 flex-1 px-3 py-4 transition-colors duration-150 ease-out focus:outline-none sm:px-5 sm:py-6 lg:px-8 lg:py-8">
-					<div className="mx-auto min-w-0 max-w-[1600px] [&_h1]:tracking-tight [&_form]:min-w-0 [&_[role=dialog]]:min-w-0 [&_.overflow-x-auto]:rounded-lg [&_.overflow-x-auto]:border [&_.overflow-x-auto]:border-border/60">
-						<ShellContext.Provider value={setMeta}>
-							<Suspense fallback={<PageLoading />}>{children}</Suspense>
-						</ShellContext.Provider>
-					</div>
-				</main>
-				{/* AI Chat untuk semua halaman dashboard, dengan context path + permissions */}
-				<AIChat
-					pageContext={{
-						path: fullPath,
-						permissions,
-						isTenant,
-						tenantSlug: isTenant ? slug : undefined,
-						basePath: isTenant ? basePath : undefined,
-						...(pageContextExtra?.pageData
-							? { pageData: pageContextExtra.pageData }
-							: {}),
-					}}
-				/>
+				{main}
+				{chat}
 			</div>
 		</div>
 	);

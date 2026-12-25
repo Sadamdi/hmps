@@ -257,7 +257,7 @@ export default function BugReportDialog({ open, onOpenChange }: BugReportDialogP
 													{formatFileSize(fp.file.size)}
 												</p>
 											</div>
-											<Button
+											<Button aria-label="Lihat"
 												type="button"
 												variant="ghost"
 												size="icon"
@@ -266,7 +266,7 @@ export default function BugReportDialog({ open, onOpenChange }: BugReportDialogP
 											>
 												<Eye className="h-4 w-4" />
 											</Button>
-											<Button
+											<Button aria-label="Hapus"
 												type="button"
 												variant="ghost"
 												size="icon"
@@ -296,7 +296,7 @@ export default function BugReportDialog({ open, onOpenChange }: BugReportDialogP
 											onChange={(e) => updateGdriveLink(i, e.target.value)}
 											className="flex-1"
 										/>
-										<Button
+										<Button aria-label="Hapus"
 											type="button"
 											variant="ghost"
 											size="icon"

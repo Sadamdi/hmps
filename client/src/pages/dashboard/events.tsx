@@ -720,7 +720,7 @@ export default function DashboardEvents() {
 					{/* Header */}
 					<div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
 						<div>
-							<h2 className="text-xl sm:text-2xl font-bold">Event Tahunan</h2>
+							<h1 className="text-xl sm:text-2xl font-bold">Event Tahunan</h1>
 							<p className="text-muted-foreground mt-1 text-sm">Kelola event per tahun dan pilih yang ditampilkan di Home</p>
 						</div>
 						{hasSpecificPermission('events.years_admin') && (
@@ -742,7 +742,7 @@ export default function DashboardEvents() {
 											Jika aktif, beberapa tahun bisa ditampilkan sekaligus dalam satu track di halaman utama.
 										</p>
 									</div>
-									<Switch
+									<Switch aria-label="Tampilkan lebih dari 1 tahun di Home"
 										checked={multiYearMode}
 										onCheckedChange={(checked) =>
 											updateSettingsMut.mutate({ eventsAllowMultipleYearsOnHome: checked })
@@ -792,7 +792,7 @@ export default function DashboardEvents() {
 												{/* Multi-year mode: switch toggle per year */}
 												{multiYearMode && hasSpecificPermission('events.years_admin') ? (
 													<div className="flex items-center gap-2">
-														<Switch
+														<Switch aria-label={`Tampilkan ${y.year} di Home`}
 															checked={y.isActiveOnHome}
 															onCheckedChange={(checked) => {
 																if (checked) {
@@ -836,7 +836,7 @@ export default function DashboardEvents() {
 												)}
 
 											{hasSpecificPermission('events.years_admin') && (
-												<Button
+												<Button aria-label="Hapus"
 													variant="destructive"
 														size="sm"
 														onClick={async () => {
@@ -1057,11 +1057,11 @@ export default function DashboardEvents() {
 
 				<div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
 					<div>
-						<h2 className="text-xl sm:text-2xl font-bold">
+						<h1 className="text-xl sm:text-2xl font-bold">
 							{selectedParentEvent
 								? `Sub-event: ${selectedParentEvent.title}`
 								: `Event Tahun ${selectedYear?.year}`}
-						</h2>
+						</h1>
 						{selectedParentEvent && (
 							<p className="text-muted-foreground mt-1 text-sm flex flex-wrap items-center gap-1">
 								{formatDate(selectedParentEvent.startDate)} - {formatDate(selectedParentEvent.endDate)}
@@ -1291,7 +1291,7 @@ export default function DashboardEvents() {
 										<div key={`new-${idx}-${file.name}`} className="flex items-center gap-2 text-sm bg-blue-50 dark:bg-blue-950/30 rounded px-3 py-1 min-w-0">
 											<span className="flex-1 truncate min-w-0">{file.name}</span>
 											<span className="text-[10px] uppercase rounded px-1.5 py-0.5 bg-background border text-blue-600 dark:text-blue-400">baru</span>
-											<Button
+											<Button aria-label="Hapus"
 												variant="ghost"
 												size="sm"
 												type="button"
@@ -1375,7 +1375,7 @@ export default function DashboardEvents() {
 															{g.published === false && (
 																<span className="text-muted-foreground shrink-0">(draf)</span>
 															)}
-															<button
+															<button aria-label="Hapus"
 																type="button"
 																className="ml-0.5 hover:text-destructive shrink-0"
 																onClick={() =>
@@ -1427,7 +1427,7 @@ export default function DashboardEvents() {
 															className="text-xs gap-1.5 py-1 px-2 max-w-full">
 															<Link2 className="h-3 w-3 shrink-0" />
 															<span className="truncate max-w-[220px]">{art.title}</span>
-															<button
+															<button aria-label="Hapus"
 																type="button"
 																className="ml-0.5 hover:text-destructive shrink-0"
 																onClick={() =>
@@ -1448,7 +1448,7 @@ export default function DashboardEvents() {
 							</div>
 						)}
 						<div className="flex items-center gap-2">
-							<Switch checked={formPublished} onCheckedChange={setFormPublished} />
+							<Switch aria-label="Publikasikan" checked={formPublished} onCheckedChange={setFormPublished} />
 							<Label>Publikasikan (tampil di Home)</Label>
 						</div>
 						<ContentEnhanceButton

@@ -9,6 +9,11 @@ SemVer per **unit kerja**. Detail lengkap: [release/](../release/) · Template: 
 
 _Tidak ada._
 
+## [4.97.0] - 2026-12-26
+
+- Tampilan baru (masih di balik sakelar): dashboard pengurus dengan daftar pekerjaan yang menunggu, menu berkelompok, dan bilah bawah di HP.
+- Perbaikan di kedua tampilan: chat pembeli kembali muncul di dashboard toko, dan rahasia di Process Monitor ditutup. Detail: [release/4.97.0.md](../release/4.97.0.md).
+
 ## [4.96.0] - 2026-12-26
 
 - Tampilan baru (masih di balik sakelar): karya mahasiswa, dashboard mahasiswa, editor karya bertahap, dan seluruh alur belanja.

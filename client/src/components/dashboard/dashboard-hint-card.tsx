@@ -141,7 +141,7 @@ export function DashboardHintCard({
 		: (hintLabelOpen ?? title);
 
 	return (
-		<Collapsible open={open} onOpenChange={setOpen} className={className}>
+		<Collapsible open={open} onOpenChange={setOpen} className={cn('mb-4', className)}>
 			<CollapsibleTrigger asChild>
 				<button
 					type="button"

@@ -346,7 +346,7 @@ export default function DashboardProdi() {
 						</CardHeader>
 						<CardContent>
 							<div className="flex items-center gap-3">
-								<Switch
+								<Switch aria-label="Auto Update"
 									checked={autoSync}
 									onCheckedChange={handleToggleAutoSync}
 									disabled={!canEdit}
