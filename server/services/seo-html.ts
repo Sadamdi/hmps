@@ -71,6 +71,7 @@ const MAIN_LINKS: Link[] = [
 
 type Index = {
 	at: number;
+	newUi: boolean;
 	berita: Link[];
 	events: (Link & { year: number; slug: string; id: string; description: string })[];
 	years: number[];
@@ -178,7 +179,7 @@ async function loadIndex(): Promise<Index> {
 			db.StoreProduct.find(pub).select('slug name shortDescription descriptionHtml').lean(),
 			Promise.resolve(null),
 			db.Community.find({ status: 'active' }).select('slug name').lean(),
-			db.Settings.findOne().select('aboutUs visionMission aboutPageIntro').lean(),
+			db.Settings.findOne().select('aboutUs visionMission aboutPageIntro uiConfig.display').lean(),
 			db.ProdiContent.findOne().select('content curriculumByYear').lean(),
 			db.Organization.find({}).select('name position period').lean(),
 		]);
@@ -190,6 +191,7 @@ async function loadIndex(): Promise<Index> {
 		const slugLabel = (loc: string) => decodeURIComponent(loc.split('/').pop() || '').replace(/-/g, ' ');
 		cache = {
 			at: Date.now(),
+			newUi: st.uiConfig?.display?.version === 'new',
 			berita: (berita as any[]).filter((b) => b.slug).map((b) => ({ href: `/berita/${b.slug}`, label: String(b.title) })),
 			years: Array.from(new Set(yearMap.values())).sort((a, b) => b - a),
 			events: (events as any[]).flatMap((e) => {
@@ -552,7 +554,10 @@ export function seoHtmlMiddleware(req: Request, res: Response, next: NextFunctio
 			.catch((): PageSeo => ({}))
 			.then((page) => {
 				if (page.notFound) res.status(404);
-				send(applyPageSeo(body, p, page));
+				const html = applyPageSeo(body, p, page);
+				// Tampilan baru untuk semua: tandai sejak HTML pertama agar warna lama tidak sempat terlihat (situs utama saja)
+				const isMainSite = !segs.length || isReservedTenantSlug(segs[0]);
+				send(cache?.newUi && isMainSite ? html.replace('<html lang="id">', '<html lang="id" data-ui="new">') : html);
 			})
 			.catch(next);
 		return res;

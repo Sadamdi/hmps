@@ -395,4 +395,4 @@ Pakai graph **dulu jika MCP available**. Fall back ke Grep/Glob/Read jika server
 
 ---
 
-*Terakhir diperbarui: 2026-12-25 · Current app version: `4.93.1` — lihat `docs/version/versions.md`*
+*Terakhir diperbarui: 2026-12-25 · Current app version: `4.94.0` — lihat `docs/version/versions.md`*

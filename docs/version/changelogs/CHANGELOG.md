@@ -9,6 +9,12 @@ SemVer per **unit kerja**. Detail lengkap: [release/](../release/) · Template: 
 
 _Tidak ada._
 
+## [4.94.0] - 2026-12-25
+
+- Tampilan baru (masih di balik sakelar): Enco 3D berjalan di halaman, menu HP menampilkan nama menu, gambar kampus di judul bagian dan footer, huruf Figtree.
+- Pengaturan Enco dan hiasan kampus di Settings, tab Tampilan.
+- Perbaikan: urutan produk lama di toko gagal diisi otomatis sejak lapisan model 9. Detail: [release/4.94.0.md](../release/4.94.0.md).
+
 ## [4.93.1] - 2026-12-25
 
 - Perbaikan: di PC, gambar hero bisa menutupi bagian lain atau hilang setelah halaman melompat jauh (tautan `#bagian`, kembali ke atas). Detail: [release/4.93.1.md](../release/4.93.1.md).

@@ -1,0 +1,133 @@
+/* Enco berada di bawah dialog dan menu (z-50 ke atas), di atas isi halaman. Hanya badannya yang bisa disentuh. */
+.eh {
+	position: fixed;
+	left: 0;
+	top: 0;
+	z-index: 45;
+	pointer-events: none;
+	will-change: transform;
+	contain: layout style;
+}
+.eh canvas {
+	display: block;
+	position: absolute;
+	left: 0;
+	top: 0;
+	transition: opacity 0.25s;
+}
+.eh.piksel canvas {
+	image-rendering: pixelated;
+}
+/* Di atas tombol atau teks: tembus pandang dan tidak menghalangi sentuhan */
+.eh.sopan canvas {
+	opacity: 0.32;
+}
+.eh.intip canvas {
+	opacity: 1;
+}
+.eh.sopan .eh-pegang {
+	pointer-events: none;
+}
+.eh-pegang {
+	position: absolute;
+	pointer-events: auto;
+	background: none;
+	border: 0;
+	padding: 0;
+	cursor: grab;
+	touch-action: none;
+	border-radius: 12px;
+	-webkit-tap-highlight-color: transparent;
+}
+.eh-pegang:active {
+	cursor: grabbing;
+}
+.eh-pegang:focus-visible {
+	outline: 3px solid hsl(var(--ring));
+	outline-offset: 2px;
+}
+.eh-bayang {
+	position: absolute;
+	height: 9px;
+	border-radius: 50%;
+	background: rgba(3, 8, 20, 0.42);
+	filter: blur(3px);
+}
+.eh-kata {
+	position: absolute;
+	bottom: 100%;
+	left: 50%;
+	min-width: 44px;
+	width: max-content;
+	max-width: min(230px, 62vw);
+	padding: 9px 12px;
+	background: #f1f6fa;
+	color: #06091f;
+	font: 600 14px/1.35 'Figtree', system-ui, sans-serif;
+	transform: translate(-50%, 8px) scale(0.6);
+	transform-origin: 50% 110%;
+	opacity: 0;
+	visibility: hidden;
+	transition: transform 0.32s cubic-bezier(0.2, 1.5, 0.4, 1), opacity 0.16s, visibility 0s 0.16s;
+	box-shadow: 0 -4px 0 #f1f6fa, 0 4px 0 #f1f6fa, -4px 0 0 #f1f6fa, 4px 0 0 #f1f6fa;
+	filter: drop-shadow(0 3px 10px rgba(6, 9, 31, 0.25));
+	pointer-events: none;
+}
+.eh-kata::after {
+	content: '';
+	position: absolute;
+	left: var(--ekor, 50%);
+	bottom: -12px;
+	width: 8px;
+	height: 8px;
+	margin-left: -4px;
+	background: #f1f6fa;
+	box-shadow: -4px -4px 0 #f1f6fa, 4px -4px 0 #f1f6fa;
+}
+.eh-kata.ada {
+	opacity: 1;
+	visibility: visible;
+	transform: translate(calc(-50% + var(--gs, 0px)), -10px) scale(1);
+	transition: transform 0.32s cubic-bezier(0.2, 1.5, 0.4, 1), opacity 0.16s, visibility 0s;
+}
+.eh-ajak {
+	display: block;
+	margin-top: 8px;
+	min-height: 44px;
+	width: 100%;
+	border: 1px solid #b9c6d8;
+	border-radius: 8px;
+	background: #ffffff;
+	color: #06091f;
+	font: 700 14px 'Figtree', system-ui, sans-serif;
+	padding: 0 14px;
+	cursor: pointer;
+}
+.eh-kata.ada .eh-ajak {
+	pointer-events: auto;
+}
+.eh-ajak:first-of-type:not(:last-of-type) {
+	border-color: #48bef4;
+	background: #48bef4;
+}
+.eh-ajak:focus-visible {
+	outline: 3px solid #1d4fd7;
+	outline-offset: 2px;
+}
+.eh-bit {
+	position: fixed;
+	left: 0;
+	top: 0;
+	z-index: 46;
+	width: 14px;
+	height: 14px;
+	pointer-events: none;
+	image-rendering: pixelated;
+	background-size: 100% 100%;
+}
+@media print {
+	.eh,
+	.eh-bit {
+		display: none;
+	}
+}

@@ -141,9 +141,9 @@ function EventBranchPill({
 				className="group flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-primary/30 bg-primary/10 hover:bg-primary/20 hover:border-primary/50 transition-colors duration-200 text-left min-w-0 max-w-[180px] flex-shrink-0"
 			>
 				<div className="flex-1 min-w-0">
-					<span className="text-xs font-medium text-white truncate block">{event.title}</span>
+					<span className="text-xs font-medium text-foreground truncate block">{event.title}</span>
 					{event.authorsDisplay && (
-						<span className="text-[10px] text-white/70 truncate block mt-0.5">
+						<span className="text-[10px] text-muted-foreground truncate block mt-0.5">
 							By {event.authorsDisplay}
 						</span>
 					)}
@@ -716,6 +716,7 @@ export default function EventsTree({
 					title="Event"
 					description="Kegiatan dan acara sepanjang tahun"
 					className="mb-10"
+					campus={{ name: 'gate', side: 'left' }}
 				/>
 
 				<div

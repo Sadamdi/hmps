@@ -2,6 +2,7 @@ import { useAuth } from '@/lib/auth';
 import { isNewUiActive, resolveUiConfig } from '@shared/ui-config';
 import { useQuery } from '@tanstack/react-query';
 import { useMemo } from 'react';
+import { hasUiHint } from './ui-hint';
 
 /** Pengaturan tampilan situs/komunitas yang sedang dibuka (memakai kueri `/api/settings` yang sudah ada). */
 export function useUiConfig() {
@@ -11,5 +12,5 @@ export function useUiConfig() {
 	});
 	const { user } = useAuth();
 	const config = useMemo(() => resolveUiConfig(data?.uiConfig), [data?.uiConfig]);
-	return { config, isNew: isNewUiActive(config.display.version, !!user), isLoading };
+	return { config, isNew: data ? isNewUiActive(config.display.version, !!user) : hasUiHint(), isLoading };
 }

@@ -125,6 +125,8 @@ import { useOtpLinkPrefill } from '@/lib/otp-link-prefill';
 const HomeImagesTab = lazy(() => import('./settings-beranda').then((m) => ({ default: m.HomeImagesTab })));
 const VersionEditor = lazy(() => import('@/revamp/editors').then((m) => ({ default: m.VersionEditor })));
 const HeroDisplayEditor = lazy(() => import('@/revamp/editors').then((m) => ({ default: m.HeroDisplayEditor })));
+const MascotEditor = lazy(() => import('@/revamp/editors').then((m) => ({ default: m.MascotEditor })));
+const DecorEditor = lazy(() => import('@/revamp/editors').then((m) => ({ default: m.DecorEditor })));
 const HomeConfigTab = lazy(() => import('./settings-beranda').then((m) => ({ default: m.HomeConfigTab })));
 const tabFallback = <div className="flex h-40 items-center justify-center text-sm text-muted-foreground">Memuat...</div>;
 
@@ -2169,6 +2171,8 @@ export default function SettingsPage() {
 									<div className="space-y-4">
 										<VersionEditor />
 										<HeroDisplayEditor />
+										<MascotEditor />
+										<DecorEditor />
 									</div>
 								</Suspense>
 							</TabsContent>

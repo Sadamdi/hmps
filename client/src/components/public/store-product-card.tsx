@@ -105,7 +105,7 @@ export function StoreProductCard({
 						))}
 					</div>
 				)}
-				<div className="flex items-center justify-between gap-2 mt-3">
+				<div className="flex flex-wrap items-center justify-between gap-2 mt-3">
 					<div className="min-w-0">
 						<div className="flex items-baseline flex-wrap gap-x-2 gap-y-0.5">
 							{showPromo && (

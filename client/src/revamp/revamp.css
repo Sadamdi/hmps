@@ -1,43 +1,5 @@
 /* Tampilan baru. Semua aturan berada di bawah html[data-ui='new'] atau kelas .ui-*,
    jadi tampilan lama tidak berubah selama sakelar belum dinyalakan. */
-html[data-ui='new'] {
-	--ui-ease: cubic-bezier(0.23, 1, 0.32, 1);
-	--background: 216 60% 98%;
-	--foreground: 222 47% 11%;
-	--card: 0 0% 100%;
-	--card-foreground: 222 47% 11%;
-	--popover: 0 0% 100%;
-	--popover-foreground: 222 47% 11%;
-	--primary: 224 76% 48%;
-	--primary-foreground: 0 0% 100%;
-	--secondary: 215 46% 95%;
-	--secondary-foreground: 222 47% 20%;
-	--muted: 215 46% 95%;
-	--muted-foreground: 217 21% 40%;
-	--border: 214 32% 87%;
-	--input: 214 28% 78%;
-	--ring: 224 76% 48%;
-	--radius: 0.625rem;
-	--section-tint: rgba(226, 235, 254, 0.4);
-}
-html[data-ui='new'].dark {
-	--background: 230 62% 7%;
-	--foreground: 213 32% 95%;
-	--card: 232 52% 12%;
-	--card-foreground: 213 32% 95%;
-	--popover: 232 48% 14%;
-	--popover-foreground: 213 32% 95%;
-	--primary: 199 89% 62%;
-	--primary-foreground: 230 62% 7%;
-	--secondary: 232 43% 17%;
-	--secondary-foreground: 213 32% 95%;
-	--muted: 232 43% 17%;
-	--muted-foreground: 219 23% 71%;
-	--border: 230 34% 24%;
-	--input: 230 28% 36%;
-	--ring: 199 89% 62%;
-	--section-tint: rgba(15, 20, 48, 0.55);
-}
 html[data-ui='new'] body {
 	font-family: 'Figtree', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
 }
@@ -279,5 +241,144 @@ html[data-ui='new'] :is(button, a[href], summary, [role='tab'], label[for]):not(
 	}
 	.ui-history.is-timeline > li:nth-child(even)::before {
 		left: -42px;
+	}
+}
+
+/* Tombol utama satu warna: gradien biru ke cyan membuat tulisan putih kurang terbaca */
+html[data-ui='new'] :is(.from-blue-500.to-cyan-500, .from-blue-500.to-blue-600) {
+	background-image: none;
+	background-color: hsl(var(--primary));
+	color: hsl(var(--primary-foreground));
+	box-shadow: none;
+}
+/* Isi dari editor sering membawa huruf bawaan Word */
+html[data-ui='new'] .prose :is(p, span, li, div, font, strong, em, h1, h2, h3, h4) {
+	font-family: inherit !important;
+}
+html[data-ui='new'] header.events-navbar-header button {
+	min-height: 44px;
+	min-width: 44px;
+}
+
+/* Menu HP: tetap gelembung, sekarang dengan nama menu */
+.ui-nav-bubble > div {
+	align-items: flex-end;
+	gap: 8px;
+	max-height: calc(100dvh - 6.5rem);
+	overflow-y: auto;
+	scrollbar-width: none;
+	padding: 4px;
+	background: none;
+	border: 0;
+	box-shadow: none;
+	backdrop-filter: none;
+}
+.ui-nav-bubble > div > .h-px {
+	display: none;
+}
+.ui-nav-bubble > div > div {
+	align-items: flex-end;
+	gap: 8px;
+}
+.ui-nav-bubble > div :is(button, a) {
+	flex: none;
+	min-width: 48px;
+	width: auto;
+	height: 46px;
+	gap: 10px;
+	padding: 0 14px;
+	border-radius: 14px;
+	border: 1px solid hsl(var(--border));
+	background-color: hsl(var(--card));
+	color: hsl(var(--foreground));
+	box-shadow: 0 6px 18px rgba(3, 8, 20, 0.22);
+}
+.ui-nav-bubble > div :is(button, a) > span:not([class*='rounded-full']) {
+	display: none;
+}
+.ui-nav-bubble[data-labels] > div :is(button, a)::before {
+	content: attr(aria-label);
+	order: 1;
+	font-size: 15px;
+	font-weight: 600;
+	white-space: nowrap;
+}
+.ui-nav-bubble > div :is(button, a)[class*='bg-primary/15'],
+.ui-nav-bubble > div [data-state='open'] {
+	border-color: hsl(var(--primary));
+	color: hsl(var(--primary));
+}
+.ui-nav-bubble > div .from-blue-500.to-cyan-500 {
+	border-color: hsl(var(--primary));
+	background-color: hsl(var(--primary));
+	color: hsl(var(--primary-foreground));
+}
+
+/* Potongan kampus di judul bagian: di atas judul pada HP, di sisi judul pada layar lebar */
+.ui-campus {
+	display: block;
+	width: 150px;
+	height: auto;
+	margin: 0 auto 10px;
+	pointer-events: none;
+	user-select: none;
+}
+@media (min-width: 1024px) {
+	.ui-campus {
+		position: absolute;
+		bottom: -10px;
+		width: 226px;
+		margin: 0;
+	}
+	.ui-campus.is-left {
+		left: 0;
+	}
+	.ui-campus.is-right {
+		right: 0;
+	}
+}
+
+/* Footer: siluet kampus berdiri di tepi atasnya. Tinggi siluet = lebar layar dibagi rasio gambarnya. */
+.ui-footer {
+	--skyline: calc(100vw * 240 / 780);
+	position: relative;
+	padding: 40px 0 32px;
+	background: hsl(var(--card));
+	color: hsl(var(--card-foreground));
+}
+.ui-footer.has-skyline {
+	margin-top: calc(var(--skyline) + 24px);
+}
+.ui-skyline {
+	position: absolute;
+	left: 0;
+	bottom: calc(100% - 2px);
+	width: 100%;
+	height: auto;
+	max-width: none;
+	pointer-events: none;
+	user-select: none;
+}
+.ui-footer-stage {
+	position: absolute;
+	inset: 0 0 auto;
+	height: 1px;
+}
+.ui-enco-still {
+	position: absolute;
+	right: 16px;
+	bottom: calc(100% - 6px);
+	width: auto;
+	height: 104px;
+	pointer-events: none;
+}
+@media (min-width: 768px) {
+	.ui-footer {
+		--skyline: calc(100vw * 360 / 2880);
+		padding: 56px 0 36px;
+	}
+	.ui-enco-still {
+		right: 8%;
+		height: 148px;
 	}
 }

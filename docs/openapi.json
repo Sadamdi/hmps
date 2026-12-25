@@ -2,7 +2,7 @@
   "openapi": "3.0.3",
   "info": {
     "title": "HMPS API",
-    "version": "4.93.1",
+    "version": "4.94.0",
     "description": "Dokumentasi API otomatis (Swagger UI) dengan reusable error response, security scheme, dan contoh payload."
   },
   "servers": [
@@ -36829,7 +36829,7 @@
           "settings"
         ],
         "summary": "PUT /api/settings/ui/{section}",
-        "description": "Simpan satu bagian pengaturan tampilan. display dan hero: home_settings.edit; structure: kelembagaan.edit; profile: profil.edit. Bentuk isian: shared/ui-config-schema.ts.",
+        "description": "Simpan satu bagian pengaturan tampilan. display, hero, mascot, dan decor: home_settings.edit; structure: kelembagaan.edit; profile: profil.edit. Bentuk isian: shared/ui-config-schema.ts.",
         "parameters": [
           {
             "name": "section",
@@ -36841,7 +36841,9 @@
                 "display",
                 "hero",
                 "structure",
-                "profile"
+                "profile",
+                "mascot",
+                "decor"
               ]
             }
           }

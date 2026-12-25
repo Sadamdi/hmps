@@ -27,6 +27,7 @@ export default function ProdiSummarySection() {
 					title="S1 Teknik Informatika"
 					description={excerpt}
 					className="mb-8"
+					campus={{ name: 'saintek', side: 'right' }}
 				/>
 
 				<div className="max-w-3xl mx-auto text-center space-y-6">

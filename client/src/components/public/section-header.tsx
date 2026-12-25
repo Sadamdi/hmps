@@ -1,5 +1,7 @@
 import type { ReactNode, Ref } from 'react';
 import { useEffect, useState } from 'react';
+import { CampusPiece, type CampusPieceName } from '@/revamp/campus';
+import { useUiConfig } from '@/revamp/use-ui-config';
 
 type PublicSectionHeaderProps = {
 	/** Label di pill (mis. "Berita", "Instagram") */
@@ -16,6 +18,8 @@ type PublicSectionHeaderProps = {
 	visible?: boolean;
 	/** Aksi di bawah deskripsi (CTA, link profil, dll.) */
 	actions?: ReactNode;
+	/** Potongan kampus di sisi judul (hanya tampilan baru, bisa dimatikan di Settings) */
+	campus?: { name: CampusPieceName; side: 'left' | 'right' };
 };
 
 /**
@@ -31,7 +35,9 @@ export function PublicSectionHeader({
 	headingRef,
 	visible = true,
 	actions,
+	campus,
 }: PublicSectionHeaderProps) {
+	const { config, isNew } = useUiConfig();
 	// Safety net: kalau prop visible masih false (useRevealAnimation stuck) setelah
 	// 500ms, paksa reveal. Header yang menghilang adalah bug UX yang fatal — lebih
 	// baik reveal tanpa animasi ideal daripada opacity-0 selamanya.
@@ -43,7 +49,8 @@ export function PublicSectionHeader({
 	}, [visible, forcedVisible]);
 	const show = visible || forcedVisible;
 	return (
-		<div ref={headingRef} className={`text-center mb-8 sm:mb-12 ${className}`}>
+		<div ref={headingRef} className={`relative text-center mb-8 sm:mb-12 ${className}`}>
+			{campus && isNew && config.decor.campusHeadings ? <CampusPiece {...campus} /> : null}
 			<span
 				className={`inline-flex items-center gap-2 px-3 py-1 mb-3 sm:mb-4 text-xs font-semibold tracking-widest rounded-full bg-primary/10 border border-primary/30 text-primary uppercase ${
 					show ? 'reveal-heading' : 'opacity-0'

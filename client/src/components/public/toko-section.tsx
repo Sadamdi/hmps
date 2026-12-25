@@ -144,6 +144,7 @@ export default function TokoSection() {
 					icon={<ShoppingBag />}
 					title={storeLabel}
 					description="Lihat katalog terbaru dan lanjutkan pembelian via WhatsApp."
+					campus={{ name: 'store', side: 'left' }}
 				/>
 
 				{allProducts.length === 0 ? (

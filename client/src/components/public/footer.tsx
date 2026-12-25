@@ -15,6 +15,11 @@ import {
 	withHimatifSocial,
 } from '@shared/himatif-defaults';
 import { useTenant } from '@/lib/tenant-context';
+import { cn } from '@/lib/utils';
+import { CampusSkyline } from '@/revamp/campus';
+import { setMascotHidden, useMascotState } from '@/revamp/mascot/state';
+import encoStill from '@/revamp/mascot/still.webp';
+import { useUiConfig } from '@/revamp/use-ui-config';
 
 interface Settings {
 	siteName?: string;
@@ -391,6 +396,9 @@ function DeferredMap({ title, src }: { title: string; src: string }) {
 }
 
 export default function Footer() {
+	const { config: ui, isNew } = useUiConfig();
+	const mascot = useMascotState();
+	const skyline = isNew && ui.decor.campusFooter;
 	const { data: settings } = useQuery<Settings>({ queryKey: ['/api/settings'], staleTime: 1000, refetchOnWindowFocus: true });
 
 	const guestSecret = getOrCreateGuestSecret();
@@ -709,7 +717,17 @@ export default function Footer() {
 	});
 
 	return (
-		<footer className="bg-background dark:bg-gradient-to-b dark:from-[#07122d] dark:to-[#050b1c] text-foreground dark:text-slate-100 py-12 border-t border-border">
+		<footer
+			className={
+				isNew
+					? cn('ui-footer', skyline && 'has-skyline')
+					: 'bg-background dark:bg-gradient-to-b dark:from-[#07122d] dark:to-[#050b1c] text-foreground dark:text-slate-100 py-12 border-t border-border'
+			}>
+			{skyline ? <CampusSkyline /> : null}
+			{isNew ? <span className="ui-footer-stage" data-enco-stage aria-hidden /> : null}
+			{isNew && mascot.phase === 'still' ? (
+				<img src={encoStill} width={265} height={420} alt="" loading="lazy" decoding="async" className="ui-enco-still" />
+			) : null}
 			<div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
 				{/* Feedback Cards Carousel */}
 				{showCards && feedbackCards.length > 0 && (
@@ -789,6 +807,11 @@ export default function Footer() {
 
 				<div className="mt-12 pt-8 border-t border-border text-center text-muted-foreground dark:text-slate-300/70 text-sm" data-aos="fade-up" data-aos-delay="500">
 					<p>{footerText}</p>
+					{isNew && ui.mascot.enabled && mascot.hidden ? (
+						<button type="button" onClick={() => setMascotHidden(false)} className="mt-1 min-h-11 px-3 font-medium text-primary hover:underline">
+							Tampilkan Enco lagi
+						</button>
+					) : null}
 					<p className="mt-2 text-xs text-muted-foreground/80 dark:text-slate-400/70">
 						Designed and Developed by{' '}
 						<a

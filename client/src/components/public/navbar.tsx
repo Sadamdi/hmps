@@ -66,6 +66,7 @@ import type {
 	HomeConfig,
 	HomeNavbarItem,
 } from '../../../../shared/schema';
+import { useUiConfig } from '@/revamp/use-ui-config';
 
 interface NavbarSettings {
 	navbarBrand?: string;
@@ -305,6 +306,9 @@ function NavbarView({
 	scrollToSection,
 }: NavbarProps) {
 	const [scrolled, setScrolled] = useState(false);
+	const { config: ui, isNew: isNewUi } = useUiConfig();
+	const isNewUiRef = useRef(isNewUi);
+	isNewUiRef.current = isNewUi;
 	const { toast } = useToast();
 	const [location, navigate] = useLocation();
 	const { user, logout } = useAuth();
@@ -373,10 +377,13 @@ function NavbarView({
 	);
 	// Refs to read current state values inside event listeners without stale closure
 	const isCollapsedRef = useRef(false);
+	const isNavOpenRef = useRef(false);
 	const isAnimatingCollapseRef = useRef(false);
 	const isHomeLikePathRef = useRef(false);
 	const HOME_IDLE_DELAY = 3000;
 	const NON_HOME_IDLE_DELAY = 3000;
+	/** Tampilan baru: menu bernama butuh waktu baca lebih lama sebelum menutup sendiri */
+	const NAMED_MENU_IDLE_DELAY = 6000;
 	const ANIM_DURATION = 600;
 	const isHomeLikePath = useMemo(() => {
 		if (location === '/') return true;
@@ -391,6 +398,10 @@ function NavbarView({
 	useEffect(() => {
 		isHomeLikePathRef.current = isHomeLikePath;
 	}, [isHomeLikePath]);
+
+	useEffect(() => {
+		isNavOpenRef.current = !isMobileNavCollapsed;
+	}, [isMobileNavCollapsed]);
 
 	const triggerCollapse = () => {
 		if (nonHomeAutoCloseTimeoutRef.current) {
@@ -429,9 +440,11 @@ function NavbarView({
 		// Pause idle collapse while any dropdown is open
 		if (openDropdownIdRef.current) return;
 		if (idleTimeoutRef.current) clearTimeout(idleTimeoutRef.current);
-		const delay = isHomeLikePathRef.current
-			? HOME_IDLE_DELAY
-			: NON_HOME_IDLE_DELAY;
+		const delay = isNewUiRef.current
+			? NAMED_MENU_IDLE_DELAY
+			: isHomeLikePathRef.current
+				? HOME_IDLE_DELAY
+				: NON_HOME_IDLE_DELAY;
 		idleTimeoutRef.current = setTimeout(() => {
 			triggerCollapse();
 		}, delay);
@@ -453,13 +466,15 @@ function NavbarView({
 				clearTimeout(nonHomeAutoCloseTimeoutRef.current);
 			}
 			nonHomeAutoCloseTimeoutRef.current = setTimeout(() => {
+				// Submenu sedang dibaca: jangan ditutup
+				if (isNewUiRef.current && openDropdownIdRef.current) return;
 				triggerCollapse();
-			}, NON_HOME_IDLE_DELAY);
+			}, isNewUi ? NAMED_MENU_IDLE_DELAY : NON_HOME_IDLE_DELAY);
 		} else if (nonHomeAutoCloseTimeoutRef.current) {
 			clearTimeout(nonHomeAutoCloseTimeoutRef.current);
 			nonHomeAutoCloseTimeoutRef.current = null;
 		}
-	}, [isMobileNavCollapsed, isHomeLikePath, NON_HOME_IDLE_DELAY]);
+	}, [isMobileNavCollapsed, isHomeLikePath, NON_HOME_IDLE_DELAY, isNewUi]);
 
 	useEffect(() => {
 		const handleScrollActivity = () => {
@@ -472,6 +487,12 @@ function NavbarView({
 			if (openDropdownIdRef.current) {
 				openDropdownIdRef.current = null;
 				setOpenDropdownId(null);
+			}
+
+			// Tampilan baru: menggulir berarti ingin membaca halaman, jadi menu langsung menutup dan tidak membuka sendiri.
+			if (isNewUiRef.current) {
+				if (isNavOpenRef.current && !isAnimatingCollapseRef.current) triggerCollapse();
+				return;
 			}
 
 			// Cancel in-progress collapse animation hanya di beranda.
@@ -855,7 +876,8 @@ function NavbarView({
 					item: {
 						id: g.id,
 						label: g.label,
-						icon: <MoreHorizontal className="h-4 w-4" />,
+						// Tampilan baru: ikon halaman pertamanya, bukan tiga titik
+						icon: (isNewUi && result.find((x) => x.id === members[0])?.icon) || <MoreHorizontal className="h-4 w-4" />,
 						homeSection: members[0] || '',
 						mergedFromIds: members,
 						children: groupChildren,
@@ -889,6 +911,7 @@ function NavbarView({
 		navGroupsCfg,
 		communities,
 		isTenant,
+		isNewUi,
 		bp,
 		tenantSlug,
 		hasTrackRecord,
@@ -1520,7 +1543,7 @@ function NavbarView({
 								/>
 							) : null}
 							<span className="bg-gradient-to-r from-blue-600 via-blue-500 to-cyan-500 bg-clip-text text-transparent dark:from-blue-300 dark:via-cyan-200 dark:to-blue-100">
-								{settings?.navbarBrand || settings?.siteName || (isTenant ? tenantSlug || 'Komunitas' : 'HMTI')}
+								{settings?.navbarBrand || settings?.siteName || (isTenant ? tenantSlug || 'Komunitas' : MAIN_PORTAL_COMMUNITY_LABEL)}
 							</span>
 						</button>
 
@@ -1959,7 +1982,7 @@ function NavbarView({
 														align={isMobileViewport ? 'start' : 'center'}
 														sideOffset={isMobileViewport ? 10 : 8}
 														collisionPadding={isMobileViewport ? 8 : 12}
-														className="w-[min(19rem,calc(100vw-5.5rem))] sm:w-56 max-h-[65vh] overflow-y-auto overscroll-contain border-border bg-card text-foreground z-50">
+														className={`${isNewUi ? 'w-[min(15rem,var(--radix-dropdown-menu-content-available-width))]' : 'w-[min(19rem,calc(100vw-5.5rem))]'} sm:w-56 max-h-[65vh] overflow-y-auto overscroll-contain border-border bg-card text-foreground z-50`}>
 														{renderNavChildren(item.children)}
 													</DropdownMenuContent>
 												</DropdownMenu>
@@ -2069,7 +2092,7 @@ function NavbarView({
 													align="end"
 													sideOffset={10}
 													collisionPadding={8}
-													className="w-[min(18rem,calc(100vw-5.5rem))] sm:w-48 max-h-[65vh] overflow-y-auto overscroll-contain border-border bg-card text-foreground z-50">
+													className={`${isNewUi ? 'w-[min(15rem,var(--radix-dropdown-menu-content-available-width))]' : 'w-[min(18rem,calc(100vw-5.5rem))]'} sm:w-48 max-h-[65vh] overflow-y-auto overscroll-contain border-border bg-card text-foreground z-50`}>
 													<div className="px-3 py-2">
 														<p className="text-sm font-medium">
 															{user.name || user.username}
@@ -2193,7 +2216,9 @@ function NavbarView({
 
 				if (settings?.mobileNavBubbleEnabled) {
 					return (
-						<div className="fixed right-3 top-1/2 -translate-y-1/2 z-[55] sm:hidden events-mobile-nav">
+						<div
+							className={`fixed right-3 top-1/2 -translate-y-1/2 z-[55] sm:hidden events-mobile-nav ${isNewUi && !isMobileNavCollapsed ? 'ui-nav-bubble' : ''}`}
+							data-labels={ui.decor.menuLabels || undefined}>
 							{isMobileNavCollapsed ? (
 								<button
 									aria-label="Buka navigasi"
@@ -2217,7 +2242,9 @@ function NavbarView({
 				}
 
 				return !isMobileNavCollapsed ? (
-					<div className="fixed right-3 top-[4.5rem] z-[55] sm:hidden events-mobile-nav">
+					<div
+						className={`fixed right-3 top-[4.5rem] z-[55] sm:hidden events-mobile-nav ${isNewUi ? 'ui-nav-bubble' : ''}`}
+						data-labels={ui.decor.menuLabels || undefined}>
 						<div className={panelClassName}>{mobileNavItemsList}</div>
 					</div>
 				) : null;

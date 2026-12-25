@@ -19,6 +19,8 @@ export const UI_SECTION_PERMISSION: Record<UiSection, string> = {
 	hero: 'home_settings.edit',
 	structure: 'kelembagaan.edit',
 	profile: 'profil.edit',
+	mascot: 'home_settings.edit',
+	decor: 'home_settings.edit',
 };
 
 export const DEFAULT_UI_CONFIG: UiConfig = {
@@ -67,6 +69,25 @@ export const DEFAULT_UI_CONFIG: UiConfig = {
 		historyLayout: 'timeline',
 		highlightNewDivisions: true,
 	},
+	mascot: {
+		enabled: true,
+		behavior: 'free',
+		size: 'medium',
+		look: 'smooth',
+		speech: true,
+		showOnMobile: true,
+		showInDashboard: true,
+		messages: {
+			greetings: ['Halo! Aku Enco.', 'Hai, selamat datang!', 'Salam Satu Saudara Informatika!'],
+			general: ['Coba seret aku ke kartu lain.', 'Kalau didiamkan, aku ketiduran.'],
+			news: ['Aku lagi baca kabar terbaru.', 'Satu berita lagi, lalu istirahat.'],
+			store: ['Mau lihat merchandise?', 'Pesananmu kubantu angkat.'],
+			gallery: ['Senyum! Satu, dua, tiga.'],
+			works: ['Karya temanmu keren-keren.'],
+			dashboard: ['Semangat, Pengurus!', 'Jangan lupa istirahat.'],
+		},
+	},
+	decor: { campusHeadings: true, campusFooter: true, menuLabels: true },
 };
 
 export const isUiSection = (value: string): value is UiSection =>
@@ -97,6 +118,16 @@ export function resolveUiConfig(raw: unknown): UiConfig {
 	if (!config.structure.views.includes(config.structure.defaultView)) {
 		config.structure = { ...config.structure, defaultView: config.structure.views[0] };
 	}
+	// Kelompok kalimat yang ditambahkan di versi berikutnya memakai bawaannya
+	config.mascot = {
+		...config.mascot,
+		messages: Object.fromEntries(
+			Object.entries(DEFAULT_UI_CONFIG.mascot.messages).map(([topic, fallback]) => {
+				const saved = (config.mascot.messages as Record<string, unknown>)[topic];
+				return [topic, Array.isArray(saved) ? saved.filter((m) => typeof m === 'string') : fallback];
+			}),
+		) as UiConfig['mascot']['messages'],
+	};
 	// Bagian profil yang ditambahkan di versi berikutnya tetap muncul (di akhir)
 	const known = new Set(config.profile.sections.map((s) => s.id));
 	const missing = DEFAULT_UI_CONFIG.profile.sections.filter((s) => !known.has(s.id));

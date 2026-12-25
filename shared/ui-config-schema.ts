@@ -80,9 +80,44 @@ export const profileSchema = z.object({
 	highlightNewDivisions: z.boolean(),
 });
 
+const sentences = z.array(text(120).min(1)).max(12);
+
+export const mascotSchema = z.object({
+	enabled: z.boolean(),
+	/** free = berjalan sendiri; still = berdiri di tempat dan tetap menyapa bila ditekan */
+	behavior: z.enum(['free', 'still']),
+	size: z.enum(['small', 'medium', 'large']),
+	look: z.enum(['smooth', 'pixel']),
+	/** Berbicara sendiri tanpa ditekan */
+	speech: z.boolean(),
+	showOnMobile: z.boolean(),
+	showInDashboard: z.boolean(),
+	/** Kalimat per jenis halaman; kosong = memakai kalimat umum */
+	messages: z.object({
+		greetings: sentences,
+		general: sentences,
+		news: sentences,
+		store: sentences,
+		gallery: sentences,
+		works: sentences,
+		dashboard: sentences,
+	}),
+});
+
+export const decorSchema = z.object({
+	/** Potongan kampus di samping judul bagian */
+	campusHeadings: z.boolean(),
+	/** Siluet kampus di atas footer */
+	campusFooter: z.boolean(),
+	/** Nama menu di samping ikon pada menu HP */
+	menuLabels: z.boolean(),
+});
+
 export const UI_SECTION_SCHEMAS = {
 	display: displaySchema,
 	hero: heroSchema,
 	structure: structureSchema,
 	profile: profileSchema,
+	mascot: mascotSchema,
+	decor: decorSchema,
 } as const;

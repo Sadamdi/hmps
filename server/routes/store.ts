@@ -118,6 +118,8 @@ async function ensureProductSortOrderBackfill(StoreProduct: any) {
 		await StoreProduct.updateMany(
 			{ $or: [{ sortOrder: { $exists: false } }, { sortOrder: null }] },
 			[{ $set: { sortOrder: { $toLong: '$createdAt' } } }],
+			// Wajib sejak lapisan model 9: tanpa ini pembaruan berbentuk pipeline ditolak
+			{ updatePipeline: true },
 		);
 	} catch (e) {
 		console.error('sortOrder backfill', e);

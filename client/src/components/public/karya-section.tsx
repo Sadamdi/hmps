@@ -28,6 +28,7 @@ export default function KaryaSection() {
 					title="Karya Mahasiswa TI"
 					description="Proyek nyata dari mahasiswa Teknik Informatika UIN Malang. Setiap karya dicek pengurus sebelum tampil."
 					icon={<Code2 />}
+					campus={{ name: 'desk', side: 'right' }}
 				/>
 
 				{!noneYet ? (

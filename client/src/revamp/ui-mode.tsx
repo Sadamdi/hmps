@@ -1,19 +1,24 @@
 import { lazy, Suspense, useLayoutEffect } from 'react';
+import { rememberUi } from './ui-hint';
 import { useUiConfig } from './use-ui-config';
 
-/** Berkas gaya tampilan baru hanya diunduh bila dipakai. */
+/** Berkas gaya tampilan baru dan Enco hanya diunduh bila dipakai. */
 const Styles = lazy(() => import('./styles'));
+const Mascot = lazy(() => import('./mascot'));
 
 /** Menandai <html data-ui> sesuai sakelar di Settings; semua gaya baru bergantung pada tanda ini. */
 export function UiMode() {
-	const { isNew } = useUiConfig();
+	const { config, isNew, isLoading } = useUiConfig();
 	useLayoutEffect(() => {
+		if (isLoading) return;
 		if (isNew) document.documentElement.setAttribute('data-ui', 'new');
 		else document.documentElement.removeAttribute('data-ui');
-	}, [isNew]);
+		rememberUi(isNew);
+	}, [isNew, isLoading]);
 	return isNew ? (
 		<Suspense fallback={null}>
 			<Styles />
+			<Mascot config={config.mascot} />
 		</Suspense>
 	) : null;
 }

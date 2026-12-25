@@ -362,6 +362,7 @@ export default function RevampStructure({ home = false, preview }: { home?: bool
 					title="Struktur Organisasi"
 					description={`Kepengurusan ${siteName}${period ? ` ${period}` : ''}`}
 					className="mb-8"
+					campus={{ name: 'rektorat', side: 'right' }}
 				/>
 
 				{failed ? (

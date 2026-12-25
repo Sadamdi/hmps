@@ -404,3 +404,73 @@ export function VersionEditor() {
 		</EditorCard>
 	);
 }
+
+const MASCOT_TOPICS: [keyof UiConfig['mascot']['messages'], string, string][] = [
+	['greetings', 'Sapaan saat ditekan', ''],
+	['general', 'Umum', 'Dipakai di beranda dan halaman yang tidak punya kalimat sendiri.'],
+	['news', 'Berita', ''],
+	['gallery', 'Galeri', ''],
+	['store', 'Encoder Store', ''],
+	['works', 'Karya Mahasiswa', ''],
+	['dashboard', 'Dashboard', ''],
+];
+
+/** Satu baris = satu kalimat. Baris kosong dibuang saat fokus pindah, supaya Enter tetap bisa dipakai saat mengetik. */
+function SentenceField({ label, hint, value, onChange, disabled }: { label: string; hint?: string; value: string[]; onChange: (v: string[]) => void; disabled?: boolean }) {
+	const [text, setText] = useState(value.join('\n'));
+	const key = value.join('\n');
+	useEffect(() => setText(key), [key]);
+	const clean = (raw: string) => raw.split('\n').map((s) => s.trim()).filter(Boolean);
+	return (
+		<Field label={label} hint={hint}>
+			{(id) => <Textarea id={id} rows={3} value={text} disabled={disabled} onChange={(e) => setText(e.target.value)} onBlur={() => onChange(clean(text))} />}
+		</Field>
+	);
+}
+
+export function MascotEditor() {
+	const state = useSection('mascot');
+	const { draft, set, canEdit } = state;
+	const off = !canEdit;
+	const quiet = off || !draft.enabled;
+	return (
+		<EditorCard title="Enco" description="Maskot yang berjalan di halaman. Berlaku di tampilan baru. Pengunjung bisa menyembunyikannya sendiri.">
+			<div className="grid gap-x-8 lg:grid-cols-2">
+				<Toggle label="Tampilkan Enco" checked={draft.enabled} disabled={off} onChange={(enabled) => set({ enabled })} />
+				<Toggle label="Berbicara sendiri" hint="Bila mati, Enco hanya bicara saat ditekan." checked={draft.speech} disabled={quiet} onChange={(speech) => set({ speech })} />
+				<Toggle label="Tampil di HP" checked={draft.showOnMobile} disabled={quiet} onChange={(showOnMobile) => set({ showOnMobile })} />
+				<Toggle label="Tampil di dashboard" checked={draft.showInDashboard} disabled={quiet} onChange={(showInDashboard) => set({ showInDashboard })} />
+			</div>
+			<div className="grid gap-6 lg:grid-cols-3">
+				<Choice label="Perilaku" value={draft.behavior} disabled={quiet} options={[['free', 'Jalan-jalan'], ['still', 'Diam di tempat']]} onChange={(behavior) => set({ behavior })} />
+				<Choice label="Ukuran" value={draft.size} disabled={quiet} options={[['small', 'Kecil'], ['medium', 'Sedang'], ['large', 'Besar']]} onChange={(size) => set({ size })} />
+				<Choice label="Gaya" value={draft.look} disabled={quiet} options={[['smooth', 'Halus'], ['pixel', 'Piksel']]} onChange={(look) => set({ look })} />
+			</div>
+			<div>
+				<h3 className="text-[15px] font-medium">Kalimat Enco</h3>
+				<p className="text-sm text-muted-foreground">Satu baris satu kalimat, paling banyak 12 kalimat dan 120 huruf per kalimat.</p>
+				<div className="mt-3 grid gap-4 lg:grid-cols-2">
+					{MASCOT_TOPICS.map(([topic, label, hint]) => (
+						<SentenceField key={topic} label={label} hint={hint} value={draft.messages[topic]} disabled={quiet} onChange={(v) => set({ messages: { ...draft.messages, [topic]: v } })} />
+					))}
+				</div>
+			</div>
+			<SaveBar state={state} />
+		</EditorCard>
+	);
+}
+
+export function DecorEditor() {
+	const state = useSection('decor');
+	const { draft, set, canEdit } = state;
+	return (
+		<EditorCard title="Hiasan kampus dan menu HP" description="Berlaku di tampilan baru.">
+			<div className="grid gap-x-8 lg:grid-cols-2">
+				<Toggle label="Gedung kampus di judul bagian" checked={draft.campusHeadings} disabled={!canEdit} onChange={(campusHeadings) => set({ campusHeadings })} />
+				<Toggle label="Siluet kampus di atas footer" checked={draft.campusFooter} disabled={!canEdit} onChange={(campusFooter) => set({ campusFooter })} />
+				<Toggle label="Nama menu di menu HP" hint="Bila mati, menu HP hanya berisi ikon." checked={draft.menuLabels} disabled={!canEdit} onChange={(menuLabels) => set({ menuLabels })} />
+			</div>
+			<SaveBar state={state} />
+		</EditorCard>
+	);
+}

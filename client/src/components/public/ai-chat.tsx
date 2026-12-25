@@ -327,6 +327,12 @@ const INITIAL_MESSAGE: Message = {
 export default function AIChat({ pageContext }: AIChatProps) {
 	const [isChatOpen, setIsChatOpen] = useState(false);
 	const [showHistory, setShowHistory] = useState(false);
+	// Dibuka dari Enco yang berjalan di halaman
+	useEffect(() => {
+		const open = () => setIsChatOpen(true);
+		window.addEventListener('hmps:open-chat', open);
+		return () => window.removeEventListener('hmps:open-chat', open);
+	}, []);
 	const [chatList, setChatList] = useState<ChatSummary[]>([]);
 	const [activeChatId, setActiveChatId] = useState<string | null>(null);
 	const [messages, setMessages] = useState<Message[]>([INITIAL_MESSAGE]);
