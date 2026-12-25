@@ -464,11 +464,12 @@ export function DecorEditor() {
 	const state = useSection('decor');
 	const { draft, set, canEdit } = state;
 	return (
-		<EditorCard title="Hiasan kampus dan menu HP" description="Berlaku di tampilan baru.">
+		<EditorCard title="Hiasan kampus dan menu" description="Berlaku di tampilan baru.">
 			<div className="grid gap-x-8 lg:grid-cols-2">
 				<Toggle label="Gedung kampus di judul bagian" checked={draft.campusHeadings} disabled={!canEdit} onChange={(campusHeadings) => set({ campusHeadings })} />
 				<Toggle label="Siluet kampus di footer" checked={draft.campusFooter} disabled={!canEdit} onChange={(campusFooter) => set({ campusFooter })} />
 				<Toggle label="Nama menu di menu HP" hint="Bila mati, menu HP hanya berisi ikon." checked={draft.menuLabels} disabled={!canEdit} onChange={(menuLabels) => set({ menuLabels })} />
+				<Toggle label="Tombol cari di header" hint="Mencari berita, event, galeri, karya, dan produk." checked={draft.search} disabled={!canEdit} onChange={(search) => set({ search })} />
 			</div>
 			<SaveBar state={state} />
 		</EditorCard>

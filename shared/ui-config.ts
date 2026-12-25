@@ -87,7 +87,7 @@ export const DEFAULT_UI_CONFIG: UiConfig = {
 			dashboard: ['Semangat, Pengurus!', 'Jangan lupa istirahat.'],
 		},
 	},
-	decor: { campusHeadings: true, campusFooter: true, menuLabels: true },
+	decor: { campusHeadings: true, campusFooter: true, menuLabels: true, search: true },
 };
 
 export const isUiSection = (value: string): value is UiSection =>

@@ -2,6 +2,8 @@ import { thumb } from '@/lib/thumb';
 import { DEFAULT_IMAGE_URL } from '@/constants/default-image';
 import { Badge } from '@/components/ui/badge';
 import { Film } from 'lucide-react';
+import { PhotoCard } from '@/revamp/archive';
+import { useUiConfig } from '@/revamp/use-ui-config';
 import { Link } from 'wouter';
 
 export interface RelatedCardItem {
@@ -23,7 +25,23 @@ export default function RelatedContentSection({
 	heading: string;
 	items: RelatedCardItem[];
 }) {
+	const { isNew } = useUiConfig();
+	const allBadged = items.every((it) => it.badges?.[0]);
 	if (!items.length) return null;
+	if (isNew) {
+		return (
+			<section className="mt-12" aria-label={heading}>
+				<h2 className="mb-4 text-xl font-bold text-foreground">{heading}</h2>
+				<ul className="grid grid-cols-2 gap-x-3 gap-y-7 sm:gap-x-5 md:grid-cols-3 lg:grid-cols-4">
+					{items.map((it) => (
+						<li key={it.key}>
+							<PhotoCard href={it.href} image={it.image} title={it.title} meta={allBadged ? it.badges?.[0] : undefined} />
+						</li>
+					))}
+				</ul>
+			</section>
+		);
+	}
 	return (
 		<section
 			className="mt-10 bg-card rounded-xl shadow-sm border border-border p-6"

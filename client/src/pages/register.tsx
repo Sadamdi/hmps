@@ -1,3 +1,5 @@
+import { AuthFrame, AuthTitle } from '@/revamp/auth-frame';
+import { useUiConfig } from '@/revamp/use-ui-config';
 import RichTextEditor from '@/components/dashboard/rich-text-editor';
 import { PasswordInput } from '@/components/ui/password-input';
 import { PageBreadcrumb } from '@/components/public/page-breadcrumb';
@@ -279,6 +281,7 @@ function slugify(s: string) {
 }
 
 export default function RegisterPage() {
+	const { isNew } = useUiConfig();
 	const { toast } = useToast();
 	const [, navigate] = useLocation();
 	const [step, setStep] = useState<Step>('code');
@@ -592,6 +595,16 @@ export default function RegisterPage() {
 	};
 
 	if (!registrationEnabled) {
+		if (isNew) {
+			return (
+				<AuthFrame full heading="Pendaftaran sedang ditutup">
+					<AuthTitle title="Registrasi Tidak Tersedia" text="Pendaftaran komunitas sedang tidak diaktifkan oleh administrator." />
+					<Button variant="outline" className="h-12 w-full" onClick={() => navigate('/login')}>
+						Ke halaman login
+					</Button>
+				</AuthFrame>
+			);
+		}
 		return (
 			<div
 				className="relative min-h-screen flex items-center justify-center overflow-hidden p-4"
@@ -640,6 +653,746 @@ export default function RegisterPage() {
 		'accounts',
 	];
 	const currentIdx = stepOrder.indexOf(step);
+
+	const fields = (
+		<>
+			{/* Step: Code */}
+			{step === 'code' && (
+				<div className="space-y-5">
+					<div className="space-y-2">
+						<Label>Kode Registrasi</Label>
+						<div className="relative">
+							<Key className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-500" />
+							<Input
+								value={code}
+								onChange={(e) => setCode(e.target.value)}
+								placeholder="XXXX-XXXX-XXXX-XXXX"
+								className="pl-9 bg-white dark:bg-white/5 border-slate-200 dark:border-white/15"
+								onKeyDown={(e) => e.key === 'Enter' && validateCode()}
+							/>
+						</div>
+						<p className="text-xs text-muted-foreground">
+							Dapatkan kode dari administrator website utama
+						</p>
+					</div>
+					<Button
+						onClick={validateCode}
+						disabled={isValidating || !code.trim() || codeCooldownUntil > Date.now()}
+						className="w-full bg-gradient-to-r from-blue-500 via-blue-600 to-cyan-500 text-white">
+						{isValidating ? (
+							<Loader2 className="h-4 w-4 mr-2 animate-spin" />
+						) : (
+							<ArrowRight className="h-4 w-4 mr-2" />
+						)}
+						{codeCooldownUntil > Date.now()
+							? `Coba lagi dalam ${Math.ceil((codeCooldownUntil - Date.now()) / 60000)} menit`
+							: 'Validasi Kode'}
+					</Button>
+				</div>
+			)}
+
+			{/* Step: Basic Info */}
+			{step === 'basic' && (
+				<div className="space-y-4">
+					<div className="space-y-1.5">
+						<Label>Nama Komunitas *</Label>
+						<Input
+							value={form.communityName}
+							onChange={(e) => {
+								updateForm('communityName', e.target.value);
+								if (
+									!form.slug ||
+									form.slug === autoSlug(form.communityName)
+								)
+									updateForm('slug', autoSlug(e.target.value));
+							}}
+							placeholder="Contoh: GDGOC UIN Malang"
+						/>
+					</div>
+					<div className="space-y-1.5">
+						<Label>URL Slug *</Label>
+						<div className="flex items-center gap-1 text-xs text-muted-foreground mb-1">
+							<span>domain.com/</span>
+							<span className="font-mono font-semibold text-foreground">
+								{form.slug || '...'}
+							</span>
+						</div>
+						<Input
+							value={form.slug}
+							onChange={(e) =>
+								updateForm(
+									'slug',
+									e.target.value.toLowerCase().replace(/[^a-z0-9_-]/g, ''),
+								)
+							}
+							placeholder="gdgoc"
+						/>
+					</div>
+					<div className="space-y-1.5">
+						<Label>Deskripsi</Label>
+						<Input
+							value={form.description}
+							onChange={(e) => updateForm('description', e.target.value)}
+							placeholder="Deskripsi singkat komunitas"
+						/>
+					</div>
+					<div className="h-px bg-border my-2" />
+					<p className="text-sm font-medium">Akun Owner Komunitas</p>
+					<div className="grid grid-cols-2 gap-4">
+						<div className="space-y-1.5">
+							<Label>Username *</Label>
+							<div className="relative">
+								<User className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-500" />
+								<Input
+									value={form.ownerUsername}
+									onChange={(e) =>
+										updateForm('ownerUsername', e.target.value)
+									}
+									className="pl-9"
+									placeholder="admin"
+								/>
+							</div>
+						</div>
+						<div className="space-y-1.5">
+							<Label>Nama Lengkap</Label>
+							<Input
+								value={form.ownerName}
+								onChange={(e) => updateForm('ownerName', e.target.value)}
+								placeholder="Nama lengkap"
+							/>
+						</div>
+					</div>
+					<div className="space-y-1.5">
+						<Label>
+							Email{' '}
+							<span className="text-muted-foreground text-xs">
+								(opsional)
+							</span>
+						</Label>
+						<div className="relative">
+							<Mail className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-500" />
+							<Input
+								type="email"
+								value={form.ownerEmail}
+								onChange={(e) => updateForm('ownerEmail', e.target.value)}
+								className="pl-9"
+								placeholder="email@example.com"
+							/>
+						</div>
+					</div>
+					<div className="space-y-1.5">
+						<Label>Password *</Label>
+						<div className="relative">
+							<Input
+								type={showPassword ? 'text' : 'password'}
+								value={form.ownerPassword}
+								onChange={(e) =>
+									updateForm('ownerPassword', e.target.value)
+								}
+								className="pr-10"
+								placeholder="Min. 6 karakter"
+							/>
+							<button
+								type="button"
+								className="absolute inset-y-0 right-3 flex items-center text-slate-500 hover:text-foreground"
+								onClick={() => setShowPassword(!showPassword)}>
+								{showPassword ? (
+									<EyeOff className="h-4 w-4" />
+								) : (
+									<Eye className="h-4 w-4" />
+								)}
+							</button>
+						</div>
+					</div>
+					<div className="flex gap-3 pt-2">
+						<Button
+							variant="outline"
+							onClick={() => {
+								setStep('code');
+								setCodeValid(false);
+							}}
+							className="flex-1">
+							<ArrowLeft className="h-4 w-4 mr-2" />
+							Sebelumnya
+						</Button>
+						<Button
+							onClick={() => {
+								if (
+									!form.communityName ||
+									!form.slug ||
+									!form.ownerUsername ||
+									!form.ownerPassword
+								) {
+									toast({
+										title: 'Lengkapi',
+										description: 'Isi field wajib',
+										variant: 'destructive',
+									});
+									return;
+								}
+								setStep('structure');
+							}}
+							className="flex-1 bg-gradient-to-r from-blue-500 via-blue-600 to-cyan-500 text-white">
+							<ArrowRight className="h-4 w-4 mr-2" />
+							Lanjut
+						</Button>
+					</div>
+				</div>
+			)}
+
+			{/* Step: Organization Structure */}
+			{step === 'structure' && (
+				<div className="space-y-4">
+					<div>
+						<p className="text-sm font-medium mb-2 flex items-center gap-2">
+							<Users className="h-4 w-4" /> Divisi Komunitas
+						</p>
+						<p className="text-xs text-muted-foreground mb-3">
+							Tentukan divisi yang akan dibuat. Nama divisi juga digunakan
+							sebagai slot banner di Home Images.
+						</p>
+						<div className="space-y-2">
+							{divisions.map((d, idx) => (
+								<div
+									key={idx}
+									className="flex items-center gap-2">
+									<Input
+										value={d.label}
+										onChange={(e) => {
+											const nd = [...divisions];
+											nd[idx] = {
+												id: slugify(e.target.value) || `divisi_${idx + 1}`,
+												label: e.target.value,
+											};
+											setDivisions(nd);
+										}}
+										placeholder={`Divisi ${idx + 1}`}
+										className="flex-1"
+									/>
+									{divisions.length > 1 && (
+										<Button
+											size="icon"
+											variant="ghost"
+											className="shrink-0 text-destructive"
+											onClick={() =>
+												setDivisions(divisions.filter((_, i) => i !== idx))
+											}>
+											<Trash2 className="h-4 w-4" />
+										</Button>
+									)}
+								</div>
+							))}
+						</div>
+						<Button
+							variant="outline"
+							size="sm"
+							className="mt-2"
+							onClick={() =>
+								setDivisions([
+									...divisions,
+									{ id: `divisi_${divisions.length + 1}`, label: '' },
+								])
+							}>
+							<Plus className="h-3.5 w-3.5 mr-1" />
+							Tambah Divisi
+						</Button>
+					</div>
+
+					<div className="h-px bg-border" />
+
+					<div>
+						<p className="text-sm font-medium mb-2">
+							Posisi BPH (Badan Pengurus Harian)
+						</p>
+						<p className="text-xs text-muted-foreground mb-3">
+							Posisi yang dibuat otomatis di kepengurusan. Bisa diubah nanti
+							di dashboard.
+						</p>
+						<div className="space-y-2">
+							{bphPositions.map((pos, idx) => (
+								<div
+									key={idx}
+									className="flex items-center gap-2">
+									<Input
+										value={pos}
+										onChange={(e) => {
+											const np = [...bphPositions];
+											np[idx] = e.target.value;
+											setBphPositions(np);
+										}}
+										placeholder="Nama posisi"
+										className="flex-1"
+									/>
+									{bphPositions.length > 1 && (
+										<Button
+											size="icon"
+											variant="ghost"
+											className="shrink-0 text-destructive"
+											onClick={() =>
+												setBphPositions(
+													bphPositions.filter((_, i) => i !== idx),
+												)
+											}>
+											<Trash2 className="h-4 w-4" />
+										</Button>
+									)}
+								</div>
+							))}
+						</div>
+						<Button
+							variant="outline"
+							size="sm"
+							className="mt-2"
+							onClick={() => setBphPositions([...bphPositions, ''])}>
+							<Plus className="h-3.5 w-3.5 mr-1" />
+							Tambah Posisi
+						</Button>
+					</div>
+
+					<div className="flex gap-3 pt-2">
+						<Button
+							variant="outline"
+							onClick={() => setStep('basic')}
+							className="flex-1">
+							<ArrowLeft className="h-4 w-4 mr-2" />
+							Sebelumnya
+						</Button>
+						<Button
+							onClick={() => setStep('profil')}
+							className="flex-1 bg-gradient-to-r from-blue-500 via-blue-600 to-cyan-500 text-white">
+							<ArrowRight className="h-4 w-4 mr-2" />
+							Lanjut
+						</Button>
+					</div>
+				</div>
+			)}
+
+			{/* Step: Profil (Opsional) — pola identik dashboard profil */}
+			{step === 'profil' && (
+				<div className="space-y-5">
+					<p className="text-xs text-muted-foreground bg-blue-50 dark:bg-blue-950/30 border border-blue-200 dark:border-blue-800 rounded-lg p-2.5">
+						Semua field di bawah ini bersifat <strong>opsional</strong>.
+						Kamu bisa mengisi atau mengubahnya nanti di Dashboard &gt;
+						Profil.
+					</p>
+
+					{/* ── Tentang Kami (Rich Text) ── */}
+					<div className="space-y-2">
+						<Label className="flex items-center gap-1.5">
+							<BookOpen className="h-3.5 w-3.5" /> Tentang Kami
+						</Label>
+						<RichTextEditor
+							value={aboutUs}
+							onChange={setAboutUs}
+							placeholder="Deskripsi tentang komunitas..."
+							height={200}
+						/>
+					</div>
+
+					{/* ── Sejarah — Track Record (sortable drag-drop) ── */}
+					<div className="space-y-2">
+						<Label>Sejarah — Track Record Ketua</Label>
+						<p className="text-xs text-muted-foreground">
+							Rekam jejak per tahun. Seret handle untuk mengubah urutan.
+							Divisi pisah koma.
+						</p>
+						<DndContext
+							sensors={dndSensors}
+							collisionDetection={closestCenter}
+							onDragEnd={handleSejarahDragEnd}>
+							<SortableContext
+								items={trackRecord.map((r) => r.id!)}
+								strategy={verticalListSortingStrategy}>
+								<div className="space-y-2">
+									{trackRecord.map((row, idx) => (
+										<OnboardSortableTrackRow
+											key={row.id}
+											row={row}
+											idx={idx}
+											onUpdate={updateTrackRow}
+											onDelete={(i) =>
+												setTrackRecord((p) => p.filter((_, j) => j !== i))
+											}
+										/>
+									))}
+								</div>
+							</SortableContext>
+						</DndContext>
+						<Button
+							variant="outline"
+							size="sm"
+							onClick={() =>
+								setTrackRecord((prev) => [
+									...prev,
+									{
+										id: genId(),
+										year: '',
+										chairpersonName: '',
+										divisions: [],
+									},
+								])
+							}>
+							<Plus className="h-3.5 w-3.5 mr-1" />
+							Tambah Periode
+						</Button>
+					</div>
+
+					{/* ── Filosofi / Makna Logo (sortable drag-drop + upload gambar) ── */}
+					<div className="space-y-2">
+						<Label>Filosofi / Makna Logo</Label>
+						<p className="text-xs text-muted-foreground">
+							Elemen filosofi lambang. Seret handle untuk urutan. Upload
+							gambar per elemen.
+						</p>
+						<DndContext
+							sensors={dndSensors}
+							collisionDetection={closestCenter}
+							onDragEnd={handleFilosofiDragEnd}>
+							<SortableContext
+								items={lambang.map((i) => i._dndId)}
+								strategy={verticalListSortingStrategy}>
+								<div className="space-y-2">
+									{lambang.map((item, idx) => (
+										<OnboardSortableLambangCard
+											key={item._dndId}
+											item={item}
+											idx={idx}
+											onUpdate={updateLambangItem}
+											onUploadImage={handleLambangUpload}
+											onDelete={(i) =>
+												setLambang((p) => p.filter((_, j) => j !== i))
+											}
+										/>
+									))}
+								</div>
+							</SortableContext>
+						</DndContext>
+						<Button
+							variant="outline"
+							size="sm"
+							onClick={() =>
+								setLambang((prev) => [
+									...prev,
+									{
+										_dndId: genId(),
+										key: '',
+										title: '',
+										description: '',
+										imageUrl: '',
+									},
+								])
+							}>
+							<Plus className="h-3.5 w-3.5 mr-1" />
+							Tambah Filosofi
+						</Button>
+					</div>
+
+					{/* ── Logo Komunitas Upload ── */}
+					<div className="border rounded-lg p-4 bg-muted/30 space-y-3">
+						<Label className="flex items-center gap-1.5">
+							<Image className="h-4 w-4 text-cyan-500" /> Logo Komunitas
+						</Label>
+						<p className="text-xs text-muted-foreground">
+							Upload logo komunitas (opsional). Bisa juga diupload nanti via
+							Dashboard &gt; Profil.
+						</p>
+						<input
+							ref={logoInputRef}
+							type="file"
+							accept={ALL_IMAGE_ACCEPT}
+							className="hidden"
+							onChange={async (e) => {
+								const file = e.target.files?.[0];
+								if (!file) return;
+								setLogoUploading(true);
+								try {
+									const fd = new FormData();
+									fd.append('file', file);
+									fd.append('category', 'organization');
+									fd.append('code', code);
+									fd.append('key', 'logo');
+									const res = await fetch('/api/register/upload', {
+										method: 'POST',
+										body: fd,
+									});
+									if (!res.ok) throw new Error('Upload gagal');
+									const data = await res.json();
+									setLogoUrl(data.url || data.path || '');
+									toast({ title: 'Logo berhasil diupload' });
+								} catch {
+									toast({ title: 'Upload gagal', variant: 'destructive' });
+								} finally {
+									setLogoUploading(false);
+									if (logoInputRef.current) logoInputRef.current.value = '';
+								}
+							}}
+						/>
+						{logoUrl ? (
+							<div className="flex items-center gap-3">
+								<img
+									src={logoUrl}
+									alt="Logo"
+									className="h-16 w-16 rounded-lg object-contain border bg-white dark:bg-white/10"
+								/>
+								<div className="flex gap-2">
+									<Button
+										type="button"
+										size="sm"
+										variant="outline"
+										onClick={() => logoInputRef.current?.click()}
+										disabled={logoUploading}>
+										{logoUploading ? (
+											<Loader2 className="h-3.5 w-3.5 animate-spin mr-1" />
+										) : (
+											<Upload className="h-3.5 w-3.5 mr-1" />
+										)}
+										Ganti
+									</Button>
+									<Button
+										type="button"
+										size="sm"
+										variant="ghost"
+										className="text-destructive"
+										onClick={() => setLogoUrl('')}>
+										<X className="h-3.5 w-3.5 mr-1" />
+										Hapus
+									</Button>
+								</div>
+							</div>
+						) : (
+							<Button
+								type="button"
+								size="sm"
+								variant="outline"
+								onClick={() => logoInputRef.current?.click()}
+								disabled={logoUploading}>
+								{logoUploading ? (
+									<Loader2 className="h-3.5 w-3.5 animate-spin mr-1" />
+								) : (
+									<Upload className="h-3.5 w-3.5 mr-1" />
+								)}
+								Unggah logo
+							</Button>
+						)}
+					</div>
+
+					<div className="flex gap-3 pt-2">
+						<Button
+							variant="outline"
+							onClick={() => setStep('structure')}
+							className="flex-1">
+							<ArrowLeft className="h-4 w-4 mr-2" />
+							Sebelumnya
+						</Button>
+						<Button
+							onClick={() => setStep('accounts')}
+							className="flex-1 bg-gradient-to-r from-blue-500 via-blue-600 to-cyan-500 text-white">
+							<ArrowRight className="h-4 w-4 mr-2" />
+							Lanjut
+						</Button>
+					</div>
+				</div>
+			)}
+
+			{/* Step: Accounts */}
+			{step === 'accounts' && (
+				<div className="space-y-4">
+					<div className="flex items-center justify-between">
+						<div>
+							<p className="text-sm font-medium">
+								Buat Akun Login Otomatis
+							</p>
+							<p className="text-xs text-muted-foreground">
+								Buat akun untuk BPH dan kepala divisi secara otomatis
+								(opsional).
+							</p>
+						</div>
+						<Switch
+							checked={autoCreateAccounts}
+							onCheckedChange={setAutoCreateAccounts}
+						/>
+					</div>
+
+					{autoCreateAccounts && (
+						<div className="space-y-3">
+							<p className="text-xs text-amber-600 dark:text-amber-400 bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800 rounded-lg p-2">
+								Password kosong atau kurang dari 8 karakter akan dibuatkan
+								password acak yang kuat dan ditampilkan <strong>sekali</strong> setelah
+								pendaftaran selesai. Bagikan ke masing-masing pengurus secara pribadi.
+							</p>
+							{accountEntries.map((entry, idx) => (
+								<div
+									key={idx}
+									className="border rounded-lg p-3 space-y-2 bg-muted/30">
+									<div className="flex items-center justify-between">
+										<span className="text-xs font-medium text-muted-foreground">
+											{entry.role === 'bph' ? 'BPH' : 'Divisi'}:{' '}
+											{entry.name}
+										</span>
+										<Button
+											size="icon"
+											variant="ghost"
+											className="h-6 w-6 text-destructive"
+											onClick={() =>
+												setAccountEntries(
+													accountEntries.filter((_, i) => i !== idx),
+												)
+											}>
+											<Trash2 className="h-3 w-3" />
+										</Button>
+									</div>
+									<div className="grid grid-cols-2 gap-2">
+										<Input
+											value={entry.username}
+											onChange={(e) => {
+												const ne = [...accountEntries];
+												ne[idx] = { ...ne[idx], username: e.target.value };
+												setAccountEntries(ne);
+											}}
+											placeholder="Username"
+											className="text-sm h-8"
+										/>
+										<PasswordInput
+											value={entry.password}
+											onChange={(e) => {
+												const ne = [...accountEntries];
+												ne[idx] = { ...ne[idx], password: e.target.value };
+												setAccountEntries(ne);
+											}}
+											placeholder="Password (kosong = dibuat otomatis)"
+											className="text-sm h-8"
+										/>
+									</div>
+									<Input
+										value={entry.email}
+										onChange={(e) => {
+											const ne = [...accountEntries];
+											ne[idx] = { ...ne[idx], email: e.target.value };
+											setAccountEntries(ne);
+										}}
+										placeholder="Email (opsional)"
+										type="email"
+										className="text-sm h-8"
+									/>
+								</div>
+							))}
+							<Button
+								variant="outline"
+								size="sm"
+								onClick={() =>
+									setAccountEntries([
+										...accountEntries,
+										{
+											username: '',
+											password: '',
+											email: '',
+											name: '',
+											role: 'bph',
+											division: '',
+										},
+									])
+								}>
+								<Plus className="h-3.5 w-3.5 mr-1" />
+								Tambah Akun
+							</Button>
+						</div>
+					)}
+
+					<div className="flex gap-3 pt-2">
+						<Button
+							variant="outline"
+							onClick={() => setStep('profil')}
+							className="flex-1">
+							<ArrowLeft className="h-4 w-4 mr-2" />
+							Sebelumnya
+						</Button>
+						<Button
+							onClick={handleSubmit}
+							disabled={isSubmitting}
+							className="flex-1 bg-gradient-to-r from-blue-500 via-blue-600 to-cyan-500 text-white">
+							{isSubmitting ? (
+								<Loader2 className="h-4 w-4 mr-2 animate-spin" />
+							) : (
+								<Check className="h-4 w-4 mr-2" />
+							)}
+							Daftarkan Komunitas
+						</Button>
+					</div>
+				</div>
+			)}
+
+			{/* Step: Success */}
+			{step === 'success' && (
+				<div className="text-center space-y-4">
+					<div className="w-16 h-16 rounded-full bg-green-100 dark:bg-green-900/40 flex items-center justify-center mx-auto">
+						<Check className="h-8 w-8 text-green-600 dark:text-green-400" />
+					</div>
+					<p className="text-sm text-muted-foreground">
+						Komunitas kamu sudah dibuat dan siap digunakan!
+					</p>
+					{generatedCredentials.length > 0 && (
+						<div className="text-left text-xs text-amber-800 dark:text-amber-200 bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800 rounded-lg p-3 space-y-2">
+							<p className="font-semibold">
+								Simpan sekarang — password ini hanya ditampilkan sekali:
+							</p>
+							<ul className="space-y-1 font-mono">
+								{generatedCredentials.map((c) => (
+									<li key={c.username} className="flex items-center justify-between gap-2">
+										<span>
+											{c.username}: <span className="select-all">{c.password}</span>
+										</span>
+										<button
+											type="button"
+											className="text-primary hover:underline font-sans"
+											onClick={() => navigator.clipboard?.writeText(`${c.username}: ${c.password}`)}>
+											Salin
+										</button>
+									</li>
+								))}
+							</ul>
+							<p>Bagikan ke masing-masing pengurus secara pribadi dan minta mereka menggantinya setelah login.</p>
+						</div>
+					)}
+					<div className="flex gap-3 justify-center">
+						<Button
+							variant="outline"
+							onClick={() => navigate(`/${createdSlug}/login`)}>
+							Login ke Dashboard
+						</Button>
+						<Button onClick={() => navigate(`/${createdSlug}`)}>
+							Lihat Website
+						</Button>
+					</div>
+				</div>
+			)}
+		</>
+	);
+
+	if (isNew) {
+		return (
+			<AuthFrame full strip={step !== 'code'} heading="Rumah baru untuk komunitasmu" done={step === 'success'}>
+				<AuthTitle
+					title={step === 'success' ? 'Pendaftaran Berhasil!' : 'Daftarkan Komunitas'}
+					text={
+						currentIdx > 0 ? (
+							<>
+								Langkah {currentIdx} dari {stepOrder.length - 1}: <strong className="text-foreground">{stepLabels[step]}</strong>
+								<progress className="ui-progress" value={currentIdx} max={stepOrder.length - 1} aria-label="Kemajuan pendaftaran" />
+							</>
+						) : undefined
+					}
+				/>
+				{fields}
+				{step !== 'success' ? (
+					<div className="ui-auth-links mt-4 text-center text-[15px]">
+						<Link href="/login" className="inline-flex items-center font-semibold text-primary hover:underline">
+							Ke halaman login
+						</Link>
+					</div>
+				) : null}
+			</AuthFrame>
+		);
+	}
 
 	return (
 		<div
@@ -709,715 +1462,7 @@ export default function RegisterPage() {
 
 				<CardContent
 					className={`px-4 sm:px-8 pb-8 pt-4 overflow-y-auto ${step === 'profil' ? 'max-h-[75vh]' : 'max-h-[65vh]'}`}>
-					{/* Step: Code */}
-					{step === 'code' && (
-						<div className="space-y-5">
-							<div className="space-y-2">
-								<Label>Kode Registrasi</Label>
-								<div className="relative">
-									<Key className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-500" />
-									<Input
-										value={code}
-										onChange={(e) => setCode(e.target.value)}
-										placeholder="XXXX-XXXX-XXXX-XXXX"
-										className="pl-9 bg-white dark:bg-white/5 border-slate-200 dark:border-white/15"
-										onKeyDown={(e) => e.key === 'Enter' && validateCode()}
-									/>
-								</div>
-								<p className="text-xs text-muted-foreground">
-									Dapatkan kode dari administrator website utama
-								</p>
-							</div>
-							<Button
-								onClick={validateCode}
-								disabled={isValidating || !code.trim() || codeCooldownUntil > Date.now()}
-								className="w-full bg-gradient-to-r from-blue-500 via-blue-600 to-cyan-500 text-white">
-								{isValidating ? (
-									<Loader2 className="h-4 w-4 mr-2 animate-spin" />
-								) : (
-									<ArrowRight className="h-4 w-4 mr-2" />
-								)}
-								{codeCooldownUntil > Date.now()
-									? `Coba lagi dalam ${Math.ceil((codeCooldownUntil - Date.now()) / 60000)} menit`
-									: 'Validasi Kode'}
-							</Button>
-						</div>
-					)}
-
-					{/* Step: Basic Info */}
-					{step === 'basic' && (
-						<div className="space-y-4">
-							<div className="space-y-1.5">
-								<Label>Nama Komunitas *</Label>
-								<Input
-									value={form.communityName}
-									onChange={(e) => {
-										updateForm('communityName', e.target.value);
-										if (
-											!form.slug ||
-											form.slug === autoSlug(form.communityName)
-										)
-											updateForm('slug', autoSlug(e.target.value));
-									}}
-									placeholder="Contoh: GDGOC UIN Malang"
-								/>
-							</div>
-							<div className="space-y-1.5">
-								<Label>URL Slug *</Label>
-								<div className="flex items-center gap-1 text-xs text-muted-foreground mb-1">
-									<span>domain.com/</span>
-									<span className="font-mono font-semibold text-foreground">
-										{form.slug || '...'}
-									</span>
-								</div>
-								<Input
-									value={form.slug}
-									onChange={(e) =>
-										updateForm(
-											'slug',
-											e.target.value.toLowerCase().replace(/[^a-z0-9_-]/g, ''),
-										)
-									}
-									placeholder="gdgoc"
-								/>
-							</div>
-							<div className="space-y-1.5">
-								<Label>Deskripsi</Label>
-								<Input
-									value={form.description}
-									onChange={(e) => updateForm('description', e.target.value)}
-									placeholder="Deskripsi singkat komunitas"
-								/>
-							</div>
-							<div className="h-px bg-border my-2" />
-							<p className="text-sm font-medium">Akun Owner Komunitas</p>
-							<div className="grid grid-cols-2 gap-4">
-								<div className="space-y-1.5">
-									<Label>Username *</Label>
-									<div className="relative">
-										<User className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-500" />
-										<Input
-											value={form.ownerUsername}
-											onChange={(e) =>
-												updateForm('ownerUsername', e.target.value)
-											}
-											className="pl-9"
-											placeholder="admin"
-										/>
-									</div>
-								</div>
-								<div className="space-y-1.5">
-									<Label>Nama Lengkap</Label>
-									<Input
-										value={form.ownerName}
-										onChange={(e) => updateForm('ownerName', e.target.value)}
-										placeholder="Nama lengkap"
-									/>
-								</div>
-							</div>
-							<div className="space-y-1.5">
-								<Label>
-									Email{' '}
-									<span className="text-muted-foreground text-xs">
-										(opsional)
-									</span>
-								</Label>
-								<div className="relative">
-									<Mail className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-500" />
-									<Input
-										type="email"
-										value={form.ownerEmail}
-										onChange={(e) => updateForm('ownerEmail', e.target.value)}
-										className="pl-9"
-										placeholder="email@example.com"
-									/>
-								</div>
-							</div>
-							<div className="space-y-1.5">
-								<Label>Password *</Label>
-								<div className="relative">
-									<Input
-										type={showPassword ? 'text' : 'password'}
-										value={form.ownerPassword}
-										onChange={(e) =>
-											updateForm('ownerPassword', e.target.value)
-										}
-										className="pr-10"
-										placeholder="Min. 6 karakter"
-									/>
-									<button
-										type="button"
-										className="absolute inset-y-0 right-3 flex items-center text-slate-500 hover:text-foreground"
-										onClick={() => setShowPassword(!showPassword)}>
-										{showPassword ? (
-											<EyeOff className="h-4 w-4" />
-										) : (
-											<Eye className="h-4 w-4" />
-										)}
-									</button>
-								</div>
-							</div>
-							<div className="flex gap-3 pt-2">
-								<Button
-									variant="outline"
-									onClick={() => {
-										setStep('code');
-										setCodeValid(false);
-									}}
-									className="flex-1">
-									<ArrowLeft className="h-4 w-4 mr-2" />
-									Sebelumnya
-								</Button>
-								<Button
-									onClick={() => {
-										if (
-											!form.communityName ||
-											!form.slug ||
-											!form.ownerUsername ||
-											!form.ownerPassword
-										) {
-											toast({
-												title: 'Lengkapi',
-												description: 'Isi field wajib',
-												variant: 'destructive',
-											});
-											return;
-										}
-										setStep('structure');
-									}}
-									className="flex-1 bg-gradient-to-r from-blue-500 via-blue-600 to-cyan-500 text-white">
-									<ArrowRight className="h-4 w-4 mr-2" />
-									Lanjut
-								</Button>
-							</div>
-						</div>
-					)}
-
-					{/* Step: Organization Structure */}
-					{step === 'structure' && (
-						<div className="space-y-4">
-							<div>
-								<p className="text-sm font-medium mb-2 flex items-center gap-2">
-									<Users className="h-4 w-4" /> Divisi Komunitas
-								</p>
-								<p className="text-xs text-muted-foreground mb-3">
-									Tentukan divisi yang akan dibuat. Nama divisi juga digunakan
-									sebagai slot banner di Home Images.
-								</p>
-								<div className="space-y-2">
-									{divisions.map((d, idx) => (
-										<div
-											key={idx}
-											className="flex items-center gap-2">
-											<Input
-												value={d.label}
-												onChange={(e) => {
-													const nd = [...divisions];
-													nd[idx] = {
-														id: slugify(e.target.value) || `divisi_${idx + 1}`,
-														label: e.target.value,
-													};
-													setDivisions(nd);
-												}}
-												placeholder={`Divisi ${idx + 1}`}
-												className="flex-1"
-											/>
-											{divisions.length > 1 && (
-												<Button
-													size="icon"
-													variant="ghost"
-													className="shrink-0 text-destructive"
-													onClick={() =>
-														setDivisions(divisions.filter((_, i) => i !== idx))
-													}>
-													<Trash2 className="h-4 w-4" />
-												</Button>
-											)}
-										</div>
-									))}
-								</div>
-								<Button
-									variant="outline"
-									size="sm"
-									className="mt-2"
-									onClick={() =>
-										setDivisions([
-											...divisions,
-											{ id: `divisi_${divisions.length + 1}`, label: '' },
-										])
-									}>
-									<Plus className="h-3.5 w-3.5 mr-1" />
-									Tambah Divisi
-								</Button>
-							</div>
-
-							<div className="h-px bg-border" />
-
-							<div>
-								<p className="text-sm font-medium mb-2">
-									Posisi BPH (Badan Pengurus Harian)
-								</p>
-								<p className="text-xs text-muted-foreground mb-3">
-									Posisi yang dibuat otomatis di kepengurusan. Bisa diubah nanti
-									di dashboard.
-								</p>
-								<div className="space-y-2">
-									{bphPositions.map((pos, idx) => (
-										<div
-											key={idx}
-											className="flex items-center gap-2">
-											<Input
-												value={pos}
-												onChange={(e) => {
-													const np = [...bphPositions];
-													np[idx] = e.target.value;
-													setBphPositions(np);
-												}}
-												placeholder="Nama posisi"
-												className="flex-1"
-											/>
-											{bphPositions.length > 1 && (
-												<Button
-													size="icon"
-													variant="ghost"
-													className="shrink-0 text-destructive"
-													onClick={() =>
-														setBphPositions(
-															bphPositions.filter((_, i) => i !== idx),
-														)
-													}>
-													<Trash2 className="h-4 w-4" />
-												</Button>
-											)}
-										</div>
-									))}
-								</div>
-								<Button
-									variant="outline"
-									size="sm"
-									className="mt-2"
-									onClick={() => setBphPositions([...bphPositions, ''])}>
-									<Plus className="h-3.5 w-3.5 mr-1" />
-									Tambah Posisi
-								</Button>
-							</div>
-
-							<div className="flex gap-3 pt-2">
-								<Button
-									variant="outline"
-									onClick={() => setStep('basic')}
-									className="flex-1">
-									<ArrowLeft className="h-4 w-4 mr-2" />
-									Sebelumnya
-								</Button>
-								<Button
-									onClick={() => setStep('profil')}
-									className="flex-1 bg-gradient-to-r from-blue-500 via-blue-600 to-cyan-500 text-white">
-									<ArrowRight className="h-4 w-4 mr-2" />
-									Lanjut
-								</Button>
-							</div>
-						</div>
-					)}
-
-					{/* Step: Profil (Opsional) — pola identik dashboard profil */}
-					{step === 'profil' && (
-						<div className="space-y-5">
-							<p className="text-xs text-muted-foreground bg-blue-50 dark:bg-blue-950/30 border border-blue-200 dark:border-blue-800 rounded-lg p-2.5">
-								Semua field di bawah ini bersifat <strong>opsional</strong>.
-								Kamu bisa mengisi atau mengubahnya nanti di Dashboard &gt;
-								Profil.
-							</p>
-
-							{/* ── Tentang Kami (Rich Text) ── */}
-							<div className="space-y-2">
-								<Label className="flex items-center gap-1.5">
-									<BookOpen className="h-3.5 w-3.5" /> Tentang Kami
-								</Label>
-								<RichTextEditor
-									value={aboutUs}
-									onChange={setAboutUs}
-									placeholder="Deskripsi tentang komunitas..."
-									height={200}
-								/>
-							</div>
-
-							{/* ── Sejarah — Track Record (sortable drag-drop) ── */}
-							<div className="space-y-2">
-								<Label>Sejarah — Track Record Ketua</Label>
-								<p className="text-xs text-muted-foreground">
-									Rekam jejak per tahun. Seret handle untuk mengubah urutan.
-									Divisi pisah koma.
-								</p>
-								<DndContext
-									sensors={dndSensors}
-									collisionDetection={closestCenter}
-									onDragEnd={handleSejarahDragEnd}>
-									<SortableContext
-										items={trackRecord.map((r) => r.id!)}
-										strategy={verticalListSortingStrategy}>
-										<div className="space-y-2">
-											{trackRecord.map((row, idx) => (
-												<OnboardSortableTrackRow
-													key={row.id}
-													row={row}
-													idx={idx}
-													onUpdate={updateTrackRow}
-													onDelete={(i) =>
-														setTrackRecord((p) => p.filter((_, j) => j !== i))
-													}
-												/>
-											))}
-										</div>
-									</SortableContext>
-								</DndContext>
-								<Button
-									variant="outline"
-									size="sm"
-									onClick={() =>
-										setTrackRecord((prev) => [
-											...prev,
-											{
-												id: genId(),
-												year: '',
-												chairpersonName: '',
-												divisions: [],
-											},
-										])
-									}>
-									<Plus className="h-3.5 w-3.5 mr-1" />
-									Tambah Periode
-								</Button>
-							</div>
-
-							{/* ── Filosofi / Makna Logo (sortable drag-drop + upload gambar) ── */}
-							<div className="space-y-2">
-								<Label>Filosofi / Makna Logo</Label>
-								<p className="text-xs text-muted-foreground">
-									Elemen filosofi lambang. Seret handle untuk urutan. Upload
-									gambar per elemen.
-								</p>
-								<DndContext
-									sensors={dndSensors}
-									collisionDetection={closestCenter}
-									onDragEnd={handleFilosofiDragEnd}>
-									<SortableContext
-										items={lambang.map((i) => i._dndId)}
-										strategy={verticalListSortingStrategy}>
-										<div className="space-y-2">
-											{lambang.map((item, idx) => (
-												<OnboardSortableLambangCard
-													key={item._dndId}
-													item={item}
-													idx={idx}
-													onUpdate={updateLambangItem}
-													onUploadImage={handleLambangUpload}
-													onDelete={(i) =>
-														setLambang((p) => p.filter((_, j) => j !== i))
-													}
-												/>
-											))}
-										</div>
-									</SortableContext>
-								</DndContext>
-								<Button
-									variant="outline"
-									size="sm"
-									onClick={() =>
-										setLambang((prev) => [
-											...prev,
-											{
-												_dndId: genId(),
-												key: '',
-												title: '',
-												description: '',
-												imageUrl: '',
-											},
-										])
-									}>
-									<Plus className="h-3.5 w-3.5 mr-1" />
-									Tambah Filosofi
-								</Button>
-							</div>
-
-							{/* ── Logo Komunitas Upload ── */}
-							<div className="border rounded-lg p-4 bg-muted/30 space-y-3">
-								<Label className="flex items-center gap-1.5">
-									<Image className="h-4 w-4 text-cyan-500" /> Logo Komunitas
-								</Label>
-								<p className="text-xs text-muted-foreground">
-									Upload logo komunitas (opsional). Bisa juga diupload nanti via
-									Dashboard &gt; Profil.
-								</p>
-								<input
-									ref={logoInputRef}
-									type="file"
-									accept={ALL_IMAGE_ACCEPT}
-									className="hidden"
-									onChange={async (e) => {
-										const file = e.target.files?.[0];
-										if (!file) return;
-										setLogoUploading(true);
-										try {
-											const fd = new FormData();
-											fd.append('file', file);
-											fd.append('category', 'organization');
-											fd.append('code', code);
-											fd.append('key', 'logo');
-											const res = await fetch('/api/register/upload', {
-												method: 'POST',
-												body: fd,
-											});
-											if (!res.ok) throw new Error('Upload gagal');
-											const data = await res.json();
-											setLogoUrl(data.url || data.path || '');
-											toast({ title: 'Logo berhasil diupload' });
-										} catch {
-											toast({ title: 'Upload gagal', variant: 'destructive' });
-										} finally {
-											setLogoUploading(false);
-											if (logoInputRef.current) logoInputRef.current.value = '';
-										}
-									}}
-								/>
-								{logoUrl ? (
-									<div className="flex items-center gap-3">
-										<img
-											src={logoUrl}
-											alt="Logo"
-											className="h-16 w-16 rounded-lg object-contain border bg-white dark:bg-white/10"
-										/>
-										<div className="flex gap-2">
-											<Button
-												type="button"
-												size="sm"
-												variant="outline"
-												onClick={() => logoInputRef.current?.click()}
-												disabled={logoUploading}>
-												{logoUploading ? (
-													<Loader2 className="h-3.5 w-3.5 animate-spin mr-1" />
-												) : (
-													<Upload className="h-3.5 w-3.5 mr-1" />
-												)}
-												Ganti
-											</Button>
-											<Button
-												type="button"
-												size="sm"
-												variant="ghost"
-												className="text-destructive"
-												onClick={() => setLogoUrl('')}>
-												<X className="h-3.5 w-3.5 mr-1" />
-												Hapus
-											</Button>
-										</div>
-									</div>
-								) : (
-									<Button
-										type="button"
-										size="sm"
-										variant="outline"
-										onClick={() => logoInputRef.current?.click()}
-										disabled={logoUploading}>
-										{logoUploading ? (
-											<Loader2 className="h-3.5 w-3.5 animate-spin mr-1" />
-										) : (
-											<Upload className="h-3.5 w-3.5 mr-1" />
-										)}
-										Unggah logo
-									</Button>
-								)}
-							</div>
-
-							<div className="flex gap-3 pt-2">
-								<Button
-									variant="outline"
-									onClick={() => setStep('structure')}
-									className="flex-1">
-									<ArrowLeft className="h-4 w-4 mr-2" />
-									Sebelumnya
-								</Button>
-								<Button
-									onClick={() => setStep('accounts')}
-									className="flex-1 bg-gradient-to-r from-blue-500 via-blue-600 to-cyan-500 text-white">
-									<ArrowRight className="h-4 w-4 mr-2" />
-									Lanjut
-								</Button>
-							</div>
-						</div>
-					)}
-
-					{/* Step: Accounts */}
-					{step === 'accounts' && (
-						<div className="space-y-4">
-							<div className="flex items-center justify-between">
-								<div>
-									<p className="text-sm font-medium">
-										Buat Akun Login Otomatis
-									</p>
-									<p className="text-xs text-muted-foreground">
-										Buat akun untuk BPH dan kepala divisi secara otomatis
-										(opsional).
-									</p>
-								</div>
-								<Switch
-									checked={autoCreateAccounts}
-									onCheckedChange={setAutoCreateAccounts}
-								/>
-							</div>
-
-							{autoCreateAccounts && (
-								<div className="space-y-3">
-									<p className="text-xs text-amber-600 dark:text-amber-400 bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800 rounded-lg p-2">
-										Password kosong atau kurang dari 8 karakter akan dibuatkan
-										password acak yang kuat dan ditampilkan <strong>sekali</strong> setelah
-										pendaftaran selesai. Bagikan ke masing-masing pengurus secara pribadi.
-									</p>
-									{accountEntries.map((entry, idx) => (
-										<div
-											key={idx}
-											className="border rounded-lg p-3 space-y-2 bg-muted/30">
-											<div className="flex items-center justify-between">
-												<span className="text-xs font-medium text-muted-foreground">
-													{entry.role === 'bph' ? 'BPH' : 'Divisi'}:{' '}
-													{entry.name}
-												</span>
-												<Button
-													size="icon"
-													variant="ghost"
-													className="h-6 w-6 text-destructive"
-													onClick={() =>
-														setAccountEntries(
-															accountEntries.filter((_, i) => i !== idx),
-														)
-													}>
-													<Trash2 className="h-3 w-3" />
-												</Button>
-											</div>
-											<div className="grid grid-cols-2 gap-2">
-												<Input
-													value={entry.username}
-													onChange={(e) => {
-														const ne = [...accountEntries];
-														ne[idx] = { ...ne[idx], username: e.target.value };
-														setAccountEntries(ne);
-													}}
-													placeholder="Username"
-													className="text-sm h-8"
-												/>
-												<PasswordInput
-													value={entry.password}
-													onChange={(e) => {
-														const ne = [...accountEntries];
-														ne[idx] = { ...ne[idx], password: e.target.value };
-														setAccountEntries(ne);
-													}}
-													placeholder="Password (kosong = dibuat otomatis)"
-													className="text-sm h-8"
-												/>
-											</div>
-											<Input
-												value={entry.email}
-												onChange={(e) => {
-													const ne = [...accountEntries];
-													ne[idx] = { ...ne[idx], email: e.target.value };
-													setAccountEntries(ne);
-												}}
-												placeholder="Email (opsional)"
-												type="email"
-												className="text-sm h-8"
-											/>
-										</div>
-									))}
-									<Button
-										variant="outline"
-										size="sm"
-										onClick={() =>
-											setAccountEntries([
-												...accountEntries,
-												{
-													username: '',
-													password: '',
-													email: '',
-													name: '',
-													role: 'bph',
-													division: '',
-												},
-											])
-										}>
-										<Plus className="h-3.5 w-3.5 mr-1" />
-										Tambah Akun
-									</Button>
-								</div>
-							)}
-
-							<div className="flex gap-3 pt-2">
-								<Button
-									variant="outline"
-									onClick={() => setStep('profil')}
-									className="flex-1">
-									<ArrowLeft className="h-4 w-4 mr-2" />
-									Sebelumnya
-								</Button>
-								<Button
-									onClick={handleSubmit}
-									disabled={isSubmitting}
-									className="flex-1 bg-gradient-to-r from-blue-500 via-blue-600 to-cyan-500 text-white">
-									{isSubmitting ? (
-										<Loader2 className="h-4 w-4 mr-2 animate-spin" />
-									) : (
-										<Check className="h-4 w-4 mr-2" />
-									)}
-									Daftarkan Komunitas
-								</Button>
-							</div>
-						</div>
-					)}
-
-					{/* Step: Success */}
-					{step === 'success' && (
-						<div className="text-center space-y-4">
-							<div className="w-16 h-16 rounded-full bg-green-100 dark:bg-green-900/40 flex items-center justify-center mx-auto">
-								<Check className="h-8 w-8 text-green-600 dark:text-green-400" />
-							</div>
-							<p className="text-sm text-muted-foreground">
-								Komunitas kamu sudah dibuat dan siap digunakan!
-							</p>
-							{generatedCredentials.length > 0 && (
-								<div className="text-left text-xs text-amber-800 dark:text-amber-200 bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800 rounded-lg p-3 space-y-2">
-									<p className="font-semibold">
-										Simpan sekarang — password ini hanya ditampilkan sekali:
-									</p>
-									<ul className="space-y-1 font-mono">
-										{generatedCredentials.map((c) => (
-											<li key={c.username} className="flex items-center justify-between gap-2">
-												<span>
-													{c.username}: <span className="select-all">{c.password}</span>
-												</span>
-												<button
-													type="button"
-													className="text-primary hover:underline font-sans"
-													onClick={() => navigator.clipboard?.writeText(`${c.username}: ${c.password}`)}>
-													Salin
-												</button>
-											</li>
-										))}
-									</ul>
-									<p>Bagikan ke masing-masing pengurus secara pribadi dan minta mereka menggantinya setelah login.</p>
-								</div>
-							)}
-							<div className="flex gap-3 justify-center">
-								<Button
-									variant="outline"
-									onClick={() => navigate(`/${createdSlug}/login`)}>
-									Login ke Dashboard
-								</Button>
-								<Button onClick={() => navigate(`/${createdSlug}`)}>
-									Lihat Website
-								</Button>
-							</div>
-						</div>
-					)}
+					{fields}
 				</CardContent>
 			</Card>
 		</div>

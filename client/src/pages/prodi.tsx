@@ -23,6 +23,7 @@ import {
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useQuery } from '@tanstack/react-query';
 import {
+	ArrowRight,
 	BookMarked,
 	BookOpen,
 	Briefcase,
@@ -38,6 +39,9 @@ import {
 	Users,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { PageHead, PhotoCard } from '@/revamp/archive';
+import { LecturerGallery, SemesterCards } from '@/revamp/prodi';
+import { useUiConfig } from '@/revamp/use-ui-config';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link } from 'wouter';
 
@@ -157,6 +161,7 @@ function readTabFromUrl(): ProdiTabValue {
 }
 
 export default function ProdiPage() {
+	const { isNew } = useUiConfig();
 	const [activeTab, setActiveTab] = useState<ProdiTabValue>(readTabFromUrl);
 	const cleaningRef = useRef(false);
 
@@ -264,6 +269,23 @@ export default function ProdiPage() {
 		<div className="min-h-screen bg-background relative">
 			<Navbar activeSection="prodi" scrollToSection={scrollToSection} />
 
+			{isNew ? (
+				<PageHead
+					breadcrumb={[{ label: 'Beranda', href: '/' }, { label: 'Prodi' }]}
+					title="S1 Teknik Informatika"
+					line={
+						<>
+							UIN Maulana Malik Ibrahim Malang, akreditasi Unggul
+							<br />
+							<Link href={PRODI_GUIDE_PATH} className="ui-more mt-1">
+								Panduan untuk calon mahasiswa <ArrowRight aria-hidden className="h-4 w-4" />
+							</Link>
+						</>
+					}
+					campus="saintek"
+				/>
+			) : (
+				<>
 			<div className="bg-card border-b border-border">
 				<div className="max-w-7xl mx-auto px-4 py-3">
 					<PageBreadcrumb items={[{ label: 'Beranda', href: '/' }, { label: 'Prodi' }]} />
@@ -289,6 +311,8 @@ export default function ProdiPage() {
 				</div>
 				<div className="absolute bottom-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-cyan-500/35 to-transparent" />
 			</div>
+				</>
+			)}
 
 			{isLoading ? (
 				<div className="py-24 flex justify-center animate-in fade-in-0 duration-300">
@@ -299,12 +323,22 @@ export default function ProdiPage() {
 					<p>Konten belum tersedia. Silakan lakukan sinkronisasi melalui dashboard.</p>
 				</div>
 			) : (
-				<div className="max-w-7xl mx-auto px-4 py-12 space-y-16 animate-in fade-in-0 duration-500">
+				<div
+					className={
+						isNew
+							? 'ui-prodi mx-auto max-w-7xl px-4 pb-14 pt-6 sm:px-6 lg:px-8'
+							: 'max-w-7xl mx-auto px-4 py-12 space-y-16 animate-in fade-in-0 duration-500'
+					}>
 					<Tabs
 						value={activeTab}
 						onValueChange={(v) => setActiveTab(v as ProdiTabValue)}
 						className="w-full">
-						<TabsList className="mb-8 flex h-auto min-h-11 w-full items-center justify-start gap-1 overflow-x-auto rounded-md bg-muted p-2 text-muted-foreground sm:flex-wrap sm:justify-center md:gap-1">
+						<TabsList
+							className={
+								isNew
+									? 'ui-tabs'
+									: 'mb-8 flex h-auto min-h-11 w-full items-center justify-start gap-1 overflow-x-auto rounded-md bg-muted p-2 text-muted-foreground sm:flex-wrap sm:justify-center md:gap-1'
+							}>
 							<TabsTrigger value="profil" className="gap-2 px-3 py-2.5 text-sm shrink-0 data-[state=active]:shadow-sm">
 								<GraduationCap className="h-4 w-4 shrink-0" /> Profil
 							</TabsTrigger>
@@ -344,7 +378,7 @@ export default function ProdiPage() {
 							{profile && <ProfileSection data={profile} />}
 						</TabsContent>
 						<TabsContent value="dosen" className="data-[state=active]:animate-in data-[state=active]:fade-in-0 data-[state=active]:duration-300">
-							{lecturers && <LecturersSection data={lecturers} />}
+							{lecturers && (isNew ? <LecturerGallery data={lecturers} /> : <LecturersSection data={lecturers} />)}
 						</TabsContent>
 						<TabsContent value="kurikulum" className="data-[state=active]:animate-in data-[state=active]:fade-in-0 data-[state=active]:duration-300">
 							{(curriculum || data?.curriculumByLevel) && (
@@ -676,6 +710,7 @@ function CurriculumSection({
 		s2?: Record<number, any>;
 	};
 }) {
+	const { isNew } = useUiConfig();
 	const hasS2 =
 		(curriculumMeta?.levels?.s2?.availableYears?.length ?? 0) > 0 ||
 		Object.keys(curriculumByLevel?.s2 || {}).length > 0;
@@ -867,7 +902,7 @@ function CurriculumSection({
 
 			{displayData?.semesters?.length > 0 && (
 				<SectionCard title={`Distribusi Mata Kuliah Per Semester${periodText ? ` — Kurikulum ${periodText}` : ''}`}>
-					<SemesterTabs semesters={displayData.semesters} />
+					{isNew ? <SemesterCards semesters={displayData.semesters} /> : <SemesterTabs semesters={displayData.semesters} />}
 				</SectionCard>
 			)}
 
@@ -1122,6 +1157,36 @@ function AccreditationSection({ data }: { data: any }) {
 }
 
 function LaboratoriesSection({ data }: { data: any }) {
+	const { isNew } = useUiConfig();
+	if (isNew) {
+		const groups = [
+			{ title: 'Laboratorium Pengajaran', type: 'teaching', labs: data.teaching ?? [] },
+			{ title: 'Laboratorium Riset', type: 'research', labs: data.research ?? [] },
+		];
+		return (
+			<div className="space-y-12">
+				{groups
+					.filter((g) => g.labs.length > 0)
+					.map((g) => (
+						<section key={g.type} aria-label={g.title}>
+							<h2 className="mb-4 text-xl font-bold text-foreground">{g.title}</h2>
+							<ul className="grid gap-x-5 gap-y-8 sm:grid-cols-2 lg:grid-cols-3">
+								{g.labs.map((lab: any, i: number) => (
+									<li key={i}>
+										<PhotoCard
+											href={`/prodi/laboratorium/${g.type}/${i}`}
+											image={lab.imageUrls?.[0] || lab.imageUrl}
+											title={lab.name}
+											text={lab.description}
+										/>
+									</li>
+								))}
+							</ul>
+						</section>
+					))}
+			</div>
+		);
+	}
 	return (
 		<div className="space-y-10">
 			{data.teaching?.length > 0 && (
@@ -1178,6 +1243,15 @@ function LabCard({ lab, type, index }: { lab: any; type: string; index: number }
 }
 
 function SectionCard({ title, children }: { title: string; children: React.ReactNode }) {
+	const { isNew } = useUiConfig();
+	if (isNew) {
+		return (
+			<section className="ui-block" aria-label={title}>
+				<h2 className="text-xl font-bold text-foreground">{title}</h2>
+				<div className="min-w-0">{children}</div>
+			</section>
+		);
+	}
 	return (
 		<div className="bg-card border rounded-xl p-6 shadow-sm">
 			<h3 className="text-lg font-bold text-foreground mb-4 border-b pb-2">{title}</h3>

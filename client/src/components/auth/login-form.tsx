@@ -1,3 +1,5 @@
+import { AuthFrame, AuthTitle } from '@/revamp/auth-frame';
+import { useUiConfig } from '@/revamp/use-ui-config';
 import { openLinkedStaff } from '@/components/account/integration';
 import { GoogleSignInButton } from '@/components/auth/google-sign-in-button';
 import { UnifiedGoogleDialog, buyerGoogleLogin, identifyGoogle, passwordTargets, studentGoogleLogin, studentPasswordLogin, type GoogleStep } from '@/components/auth/unified-google';
@@ -31,6 +33,7 @@ interface LoginTargetOption {
 }
 
 export default function LoginForm() {
+	const { isNew } = useUiConfig();
 	const [username, setUsername] = useState('');
 	const [password, setPassword] = useState('');
 	const [rememberMe, setRememberMe] = useState(false);
@@ -363,6 +366,210 @@ export default function LoginForm() {
 
 	if (sessionUser) return null;
 
+	const fields = (
+		<>
+			{/* Error Message */}
+			{error && (
+				<div className="mb-5 px-4 py-3 bg-red-50 dark:bg-red-950/60 border border-red-200 dark:border-red-500/40 rounded-lg">
+					<div className="flex items-start gap-2">
+						<AlertCircle className="h-4 w-4 text-red-500 dark:text-red-400 mt-0.5 flex-shrink-0" />
+						<span className="text-red-700 dark:text-red-300 text-sm leading-snug">{error}</span>
+					</div>
+					{isRateLimited && retryAfter > 0 && (
+						<div className="mt-2 text-xs text-red-600 dark:text-red-400/80 flex items-center gap-1 pl-6">
+							<Clock className="h-3 w-3" />
+							<span>Coba lagi dalam {formatTime(retryAfter)}</span>
+						</div>
+					)}
+				</div>
+			)}
+
+			{/* Ambiguous target chooser */}
+			{ambiguousTargets && (
+				<div className="mb-5 p-4 bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-500/30 rounded-lg space-y-3">
+					<p className="text-sm font-medium text-amber-800 dark:text-amber-200">Pilih tujuan login:</p>
+					<div className="grid gap-2">
+						{ambiguousTargets.map((t, i) => (
+							<Button
+								key={i}
+								type="button"
+								variant="outline"
+								className="w-full justify-start gap-2 h-auto py-3 text-left"
+								onClick={() => handleAmbiguousChoice(t)}
+								disabled={isLoading || googleLoading}
+							>
+								<Building2 className="h-4 w-4 shrink-0 text-cyan-600" />
+								<div>
+									<div className="font-medium text-sm">{t.name}</div>
+									<div className="text-xs text-muted-foreground">
+										{t.scope === 'main' ? 'Web Utama' : 'Komunitas'}
+									</div>
+								</div>
+							</Button>
+						))}
+					</div>
+				</div>
+			)}
+
+			{googleEnabled && (
+				<>
+					<GoogleSignInButton
+						onClick={handleGoogleLogin}
+						loading={googleLoading}
+						disabled={isLoading || isRateLimited}
+					/>
+					<div className="my-5 flex items-center gap-3" aria-hidden="true">
+						<span className="h-px flex-1 bg-slate-200 dark:bg-white/10" />
+						<span className="text-xs uppercase tracking-wider text-slate-500">atau</span>
+						<span className="h-px flex-1 bg-slate-200 dark:bg-white/10" />
+					</div>
+				</>
+			)}
+
+			<form onSubmit={handleSubmit} className="space-y-5">
+				{/* Username or Email */}
+				<div className="space-y-1.5">
+					<Label htmlFor="username" className="text-slate-700 dark:text-slate-300 text-sm font-medium">
+						Username atau Email
+					</Label>
+					<div className="relative">
+						<User className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-500" />
+						<Input
+							id="username"
+							type="text"
+							value={username}
+							onChange={(e) => setUsername(e.target.value)}
+							required
+							autoComplete="username"
+							placeholder="Masukkan username atau email"
+							disabled={isRateLimited}
+							className="pl-9 bg-white dark:bg-white/5 border-slate-200 dark:border-white/15 text-slate-900 dark:text-slate-100 placeholder:text-slate-500 focus:border-cyan-400/60 focus:ring-cyan-400/30"
+						/>
+					</div>
+				</div>
+
+				{/* Password */}
+				<div className="space-y-1.5">
+					<Label htmlFor="password" className="text-slate-700 dark:text-slate-300 text-sm font-medium">
+						Password
+					</Label>
+					<div className="relative">
+						<Lock className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-500" />
+						<Input
+							id="password"
+							type={showPassword ? 'text' : 'password'}
+							value={password}
+							onChange={(e) => setPassword(e.target.value)}
+							required
+							autoComplete="current-password"
+							disabled={isRateLimited}
+							placeholder="Masukkan password"
+							className="pl-9 pr-10 bg-white dark:bg-white/5 border-slate-200 dark:border-white/15 text-slate-900 dark:text-slate-100 placeholder:text-slate-500 focus:border-cyan-400/60 focus:ring-cyan-400/30"
+						/>
+						<button
+							type="button"
+							className="absolute inset-y-0 right-3 flex items-center text-slate-500 dark:text-slate-400 hover:text-cyan-300 transition-colors"
+							onClick={() => setShowPassword((v) => !v)}
+							disabled={isRateLimited}
+							aria-label={showPassword ? 'Sembunyikan password' : 'Tampilkan password'}>
+							{showPassword ? (
+								<EyeOff className="h-4 w-4" />
+							) : (
+								<Eye className="h-4 w-4" />
+							)}
+						</button>
+					</div>
+				</div>
+
+				{/* Login Target (only on main website, only if communities exist) */}
+				{!isTenant && hasMultipleTargets && (
+					<div className="space-y-1.5">
+						<Label htmlFor="loginTarget" className="text-slate-700 dark:text-slate-300 text-sm font-medium">
+							Login ke
+						</Label>
+						<div className="relative">
+							<Building2 className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-500 z-10 pointer-events-none" />
+							<Select value={loginTarget} onValueChange={setLoginTarget}>
+								<SelectTrigger className="pl-9 bg-white dark:bg-white/5 border-slate-200 dark:border-white/15">
+									<SelectValue placeholder="Auto-detect" />
+								</SelectTrigger>
+								<SelectContent>
+									<SelectItem value="auto">Auto-detect</SelectItem>
+									{loginTargets?.targets.map((t) => (
+										<SelectItem key={t.slug} value={t.slug}>
+											{t.name}
+										</SelectItem>
+									))}
+								</SelectContent>
+							</Select>
+						</div>
+					</div>
+				)}
+
+				{/* Remember Me + Forgot Password */}
+				<div className="flex items-center justify-between">
+					<div className="flex items-center space-x-2">
+						<Checkbox
+							id="remember"
+							checked={rememberMe}
+							onCheckedChange={(checked) => setRememberMe(!!checked)}
+							disabled={isRateLimited}
+							className="border-slate-300 dark:border-white/20 data-[state=checked]:bg-cyan-500 data-[state=checked]:border-cyan-500"
+						/>
+						<Label htmlFor="remember" className="text-sm text-slate-600 dark:text-slate-400 cursor-pointer">
+							Ingat saya
+						</Label>
+					</div>
+					<button
+						type="button"
+						onClick={() => navigate('/forgot-password')}
+						className="text-sm text-blue-600 dark:text-cyan-400 hover:underline">
+						Lupa Password?
+					</button>
+				</div>
+
+				{/* Submit Button */}
+				<Button
+					type="submit"
+					className="w-full bg-gradient-to-r from-blue-500 via-blue-600 to-cyan-500 text-white font-semibold py-2.5 rounded-lg shadow-[0_4px_20px_rgba(56,189,248,0.25)] hover:shadow-[0_4px_28px_rgba(56,189,248,0.4)] hover:scale-[1.02] transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:scale-100"
+					disabled={isLoading || isRateLimited}>
+					{isLoading ? (
+						<>
+							<Loader2 className="mr-2 h-4 w-4 animate-spin" />
+							Masuk...
+						</>
+					) : isRateLimited ? (
+						<>
+							<Clock className="mr-2 h-4 w-4" />
+							Tunggu {formatTime(retryAfter)}
+						</>
+					) : (
+						'Masuk'
+					)}
+				</Button>
+			</form>
+
+			{/* Register link + Divider + footer text */}
+			<div className="mt-6 text-center">
+				{siteSettings?.enableRegistration && !isTenant && (
+					<div className="mb-4">
+						<a
+							href="/register"
+							className="text-sm text-blue-600 dark:text-cyan-400 hover:underline">
+							Daftarkan Komunitas Baru
+						</a>
+					</div>
+				)}
+				<div className="mb-4">
+					<a href="/daftar" className="text-sm text-blue-600 dark:text-cyan-400 hover:underline">
+						Belum punya akun? Daftar sebagai Mahasiswa TI atau pembeli {storeLabel}
+					</a>
+				</div>
+				<div className="h-px bg-slate-200 dark:bg-white/8 mb-4" />
+			</div>
+		</>
+	);
+
 	return (
 		<>
 		<UnifiedGoogleDialog
@@ -402,6 +609,12 @@ export default function LoginForm() {
 			}}
 			onBuyerDone={goBuyer}
 		/>
+		{isNew ? (
+			<AuthFrame full heading="Halo lagi!" failed={!!error}>
+				<AuthTitle title="Masuk" text="Pengurus, Mahasiswa TI, dan Pembeli" />
+				{fields}
+			</AuthFrame>
+		) : (
 		<div
 			className="relative min-h-screen flex items-center justify-center overflow-hidden p-4"
 			style={{ background: 'var(--gradient-login)' }}>
@@ -461,208 +674,11 @@ export default function LoginForm() {
 				</CardHeader>
 
 				<CardContent className="px-8 pb-8 pt-4">
-					{/* Error Message */}
-					{error && (
-						<div className="mb-5 px-4 py-3 bg-red-50 dark:bg-red-950/60 border border-red-200 dark:border-red-500/40 rounded-lg">
-							<div className="flex items-start gap-2">
-								<AlertCircle className="h-4 w-4 text-red-500 dark:text-red-400 mt-0.5 flex-shrink-0" />
-								<span className="text-red-700 dark:text-red-300 text-sm leading-snug">{error}</span>
-							</div>
-							{isRateLimited && retryAfter > 0 && (
-								<div className="mt-2 text-xs text-red-600 dark:text-red-400/80 flex items-center gap-1 pl-6">
-									<Clock className="h-3 w-3" />
-									<span>Coba lagi dalam {formatTime(retryAfter)}</span>
-								</div>
-							)}
-						</div>
-					)}
-
-					{/* Ambiguous target chooser */}
-					{ambiguousTargets && (
-						<div className="mb-5 p-4 bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-500/30 rounded-lg space-y-3">
-							<p className="text-sm font-medium text-amber-800 dark:text-amber-200">Pilih tujuan login:</p>
-							<div className="grid gap-2">
-								{ambiguousTargets.map((t, i) => (
-									<Button
-										key={i}
-										type="button"
-										variant="outline"
-										className="w-full justify-start gap-2 h-auto py-3 text-left"
-										onClick={() => handleAmbiguousChoice(t)}
-										disabled={isLoading || googleLoading}
-									>
-										<Building2 className="h-4 w-4 shrink-0 text-cyan-600" />
-										<div>
-											<div className="font-medium text-sm">{t.name}</div>
-											<div className="text-xs text-muted-foreground">
-												{t.scope === 'main' ? 'Web Utama' : 'Komunitas'}
-											</div>
-										</div>
-									</Button>
-								))}
-							</div>
-						</div>
-					)}
-
-					{googleEnabled && (
-						<>
-							<GoogleSignInButton
-								onClick={handleGoogleLogin}
-								loading={googleLoading}
-								disabled={isLoading || isRateLimited}
-							/>
-							<div className="my-5 flex items-center gap-3" aria-hidden="true">
-								<span className="h-px flex-1 bg-slate-200 dark:bg-white/10" />
-								<span className="text-xs uppercase tracking-wider text-slate-500">atau</span>
-								<span className="h-px flex-1 bg-slate-200 dark:bg-white/10" />
-							</div>
-						</>
-					)}
-
-					<form onSubmit={handleSubmit} className="space-y-5">
-						{/* Username or Email */}
-						<div className="space-y-1.5">
-							<Label htmlFor="username" className="text-slate-700 dark:text-slate-300 text-sm font-medium">
-								Username atau Email
-							</Label>
-							<div className="relative">
-								<User className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-500" />
-								<Input
-									id="username"
-									type="text"
-									value={username}
-									onChange={(e) => setUsername(e.target.value)}
-									required
-									autoComplete="username"
-									placeholder="Masukkan username atau email"
-									disabled={isRateLimited}
-									className="pl-9 bg-white dark:bg-white/5 border-slate-200 dark:border-white/15 text-slate-900 dark:text-slate-100 placeholder:text-slate-500 focus:border-cyan-400/60 focus:ring-cyan-400/30"
-								/>
-							</div>
-						</div>
-
-						{/* Password */}
-						<div className="space-y-1.5">
-							<Label htmlFor="password" className="text-slate-700 dark:text-slate-300 text-sm font-medium">
-								Password
-							</Label>
-							<div className="relative">
-								<Lock className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-500" />
-								<Input
-									id="password"
-									type={showPassword ? 'text' : 'password'}
-									value={password}
-									onChange={(e) => setPassword(e.target.value)}
-									required
-									autoComplete="current-password"
-									disabled={isRateLimited}
-									placeholder="Masukkan password"
-									className="pl-9 pr-10 bg-white dark:bg-white/5 border-slate-200 dark:border-white/15 text-slate-900 dark:text-slate-100 placeholder:text-slate-500 focus:border-cyan-400/60 focus:ring-cyan-400/30"
-								/>
-								<button
-									type="button"
-									className="absolute inset-y-0 right-3 flex items-center text-slate-500 dark:text-slate-400 hover:text-cyan-300 transition-colors"
-									onClick={() => setShowPassword((v) => !v)}
-									disabled={isRateLimited}
-									aria-label={showPassword ? 'Sembunyikan password' : 'Tampilkan password'}>
-									{showPassword ? (
-										<EyeOff className="h-4 w-4" />
-									) : (
-										<Eye className="h-4 w-4" />
-									)}
-								</button>
-							</div>
-						</div>
-
-						{/* Login Target (only on main website, only if communities exist) */}
-						{!isTenant && hasMultipleTargets && (
-							<div className="space-y-1.5">
-								<Label htmlFor="loginTarget" className="text-slate-700 dark:text-slate-300 text-sm font-medium">
-									Login ke
-								</Label>
-								<div className="relative">
-									<Building2 className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-500 z-10 pointer-events-none" />
-									<Select value={loginTarget} onValueChange={setLoginTarget}>
-										<SelectTrigger className="pl-9 bg-white dark:bg-white/5 border-slate-200 dark:border-white/15">
-											<SelectValue placeholder="Auto-detect" />
-										</SelectTrigger>
-										<SelectContent>
-											<SelectItem value="auto">Auto-detect</SelectItem>
-											{loginTargets?.targets.map((t) => (
-												<SelectItem key={t.slug} value={t.slug}>
-													{t.name}
-												</SelectItem>
-											))}
-										</SelectContent>
-									</Select>
-								</div>
-							</div>
-						)}
-
-						{/* Remember Me + Forgot Password */}
-						<div className="flex items-center justify-between">
-							<div className="flex items-center space-x-2">
-								<Checkbox
-									id="remember"
-									checked={rememberMe}
-									onCheckedChange={(checked) => setRememberMe(!!checked)}
-									disabled={isRateLimited}
-									className="border-slate-300 dark:border-white/20 data-[state=checked]:bg-cyan-500 data-[state=checked]:border-cyan-500"
-								/>
-								<Label htmlFor="remember" className="text-sm text-slate-600 dark:text-slate-400 cursor-pointer">
-									Ingat saya
-								</Label>
-							</div>
-							<button
-								type="button"
-								onClick={() => navigate('/forgot-password')}
-								className="text-sm text-blue-600 dark:text-cyan-400 hover:underline">
-								Lupa Password?
-							</button>
-						</div>
-
-						{/* Submit Button */}
-						<Button
-							type="submit"
-							className="w-full bg-gradient-to-r from-blue-500 via-blue-600 to-cyan-500 text-white font-semibold py-2.5 rounded-lg shadow-[0_4px_20px_rgba(56,189,248,0.25)] hover:shadow-[0_4px_28px_rgba(56,189,248,0.4)] hover:scale-[1.02] transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:scale-100"
-							disabled={isLoading || isRateLimited}>
-							{isLoading ? (
-								<>
-									<Loader2 className="mr-2 h-4 w-4 animate-spin" />
-									Masuk...
-								</>
-							) : isRateLimited ? (
-								<>
-									<Clock className="mr-2 h-4 w-4" />
-									Tunggu {formatTime(retryAfter)}
-								</>
-							) : (
-								'Masuk'
-							)}
-						</Button>
-					</form>
-
-					{/* Register link + Divider + footer text */}
-					<div className="mt-6 text-center">
-						{siteSettings?.enableRegistration && !isTenant && (
-							<div className="mb-4">
-								<a
-									href="/register"
-									className="text-sm text-blue-600 dark:text-cyan-400 hover:underline">
-									Daftarkan Komunitas Baru
-								</a>
-							</div>
-						)}
-						<div className="mb-4">
-							<a href="/daftar" className="text-sm text-blue-600 dark:text-cyan-400 hover:underline">
-								Belum punya akun? Daftar sebagai Mahasiswa TI atau pembeli {storeLabel}
-							</a>
-						</div>
-						<div className="h-px bg-slate-200 dark:bg-white/8 mb-4" />
-					</div>
+					{fields}
 				</CardContent>
 			</Card>
 		</div>
+		)}
 		</>
 	);
 }

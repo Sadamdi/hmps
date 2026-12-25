@@ -2,7 +2,7 @@ import { softNavigate } from '@/lib/page-transitions';
 import AIChat from '@/components/public/ai-chat-lazy';
 import Footer from '@/components/public/footer';
 import Navbar from '@/components/public/navbar';
-import { PageBreadcrumb } from '@/components/public/page-breadcrumb';
+import { CrumbBar } from '@/revamp/crumb-bar';
 import { useQuery } from '@tanstack/react-query';
 import {
 	BookOpen,
@@ -39,18 +39,13 @@ export default function DosenDetailPage() {
 		<div className="min-h-screen bg-background relative">
 			<Navbar activeSection="prodi" scrollToSection={scrollToSection} />
 
-			<div className="bg-card border-b border-border">
-				<div className="max-w-7xl mx-auto px-4 py-3">
-					<PageBreadcrumb
-						className="mb-0"
-						items={[
-							{ label: 'Beranda', href: '/' },
-							{ label: 'Prodi', href: '/prodi' },
-							{ label: person?.name || 'Dosen' },
-						]}
-					/>
-				</div>
-			</div>
+			<CrumbBar
+				items={[
+					{ label: 'Beranda', href: '/' },
+					{ label: 'Prodi', href: '/prodi' },
+					{ label: person?.name || 'Dosen' },
+				]}
+			/>
 
 			{isLoading ? (
 				<div className="py-24 flex justify-center">

@@ -7,6 +7,9 @@ import Navbar from '@/components/public/navbar';
 import { ArchiveHeader } from '@/components/public/archive/archive-header';
 import { ArchiveGridItem, formatArchiveIndex } from '@/components/public/archive/archive-meta';
 import { useQuery } from '@tanstack/react-query';
+import { YearSection } from '@/revamp/events';
+import { useUiConfig } from '@/revamp/use-ui-config';
+import type { TimelineEventItem } from '@/components/public/events/event-timeline';
 import { ArrowUpRight, CalendarDays } from 'lucide-react';
 import { useMemo } from 'react';
 import { Link } from 'wouter';
@@ -18,13 +21,12 @@ interface EventYearDoc {
 	isActiveOnHome?: boolean;
 }
 
-interface PublishedEventLite {
-	_id: string;
-	startDate: string;
+interface PublishedEventLite extends TimelineEventItem {
 	yearId: { year: number } | null;
 }
 
 export default function EventsYearPicker() {
+	const { isNew } = useUiConfig();
 	const { data, isLoading, isError, refetch } = useQuery<EventYearDoc[]>({
 		queryKey: ['/api/event-years'],
 		queryFn: async () => {
@@ -55,6 +57,16 @@ export default function EventsYearPicker() {
 		return m;
 	}, [published]);
 
+	const eventsByYear = useMemo(() => {
+		const m = new Map<number, PublishedEventLite[]>();
+		(published ?? []).forEach((ev) => {
+			const y = ev.yearId?.year ?? new Date(ev.startDate).getFullYear();
+			m.set(y, [...(m.get(y) ?? []), ev]);
+		});
+		return m;
+	}, [published]);
+	const quietYears = published ? years.filter((y) => !eventsByYear.has(y.year)) : [];
+
 	const { basePath } = useTenant();
 	const bp = basePath || '';
 	const scrollToSection = (id: string) => {
@@ -78,6 +90,15 @@ export default function EventsYearPicker() {
 								...(published ? [{ label: 'Kegiatan', value: published.length }] : []),
 							]
 				}
+				compact={{
+					title: 'Event',
+					line: published ? `${published.length} kegiatan dalam ${eventsByYear.size} tahun` : undefined,
+					action: (
+						<Button asChild variant="outline" className="ui-press h-11 rounded-[10px] px-4">
+							<Link href="/events/all">Lihat Semua Event</Link>
+						</Button>
+					),
+				}}
 			/>
 			<main className="flex-1 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12">
 				{isLoading && (
@@ -103,7 +124,31 @@ export default function EventsYearPicker() {
 					</div>
 				)}
 
-				{years.length > 0 && (
+				{isNew && published ? (
+					<div className="space-y-12 sm:space-y-14">
+						{Array.from(eventsByYear)
+							.sort((a, b) => b[0] - a[0])
+							.map(([year, list]) => (
+								<YearSection key={year} year={year} events={list} />
+							))}
+						{quietYears.length > 0 ? (
+							<p className="text-[15px] text-muted-foreground">
+								Belum ada kegiatan di{' '}
+								{quietYears.map((y, i) => (
+									<span key={y._id}>
+										{i > 0 ? ', ' : ''}
+										<Link href={`/events/${y.year}`} className="font-semibold text-foreground underline underline-offset-4">
+											{y.year}
+										</Link>
+									</span>
+								))}
+								.
+							</p>
+						) : null}
+					</div>
+				) : null}
+
+				{!(isNew && published) && years.length > 0 && (
 					<div className="grid gap-3 sm:gap-5 grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
 						{years.map((yr, i) => {
 							const count = published ? (countByYear.get(yr.year) ?? 0) : undefined;
@@ -131,7 +176,7 @@ export default function EventsYearPicker() {
 					</div>
 				)}
 
-				<div className="mt-10 flex items-center gap-4">
+				<div className={isNew ? 'hidden' : 'mt-10 flex items-center gap-4'}>
 					<span className="h-px flex-1 bg-gradient-to-r from-transparent to-border" />
 					<Link href="/events/all">
 						<Button variant="outline" className="border-primary/40 text-primary hover:bg-primary/10">

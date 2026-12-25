@@ -182,7 +182,7 @@ export function YoutubeHomeSection() {
 								href={cfg.profileOrChannelUrl}
 								target="_blank"
 								rel="noopener noreferrer"
-								className="inline-flex items-center gap-2 rounded-lg border border-border bg-background px-4 py-2 text-sm font-medium text-foreground transition-colors hover:bg-muted">
+								className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-border bg-background px-4 py-2 text-sm font-medium text-foreground transition-colors hover:bg-muted">
 								Buka kanal resmi <ExternalLink className="h-3.5 w-3.5" />
 							</a>
 						) : null

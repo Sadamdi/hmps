@@ -127,6 +127,13 @@ export default function SocialArchivePage({ platform }: { platform: SocialPlatfo
 								.map((k) => ({ label: labels[k], value: counts[k] ?? 0 }))
 						: undefined
 				}
+				compact={{
+					title,
+					line:
+						platform === 'youtube'
+							? 'Semua video, siaran langsung, dan Shorts yang tersimpan dari kanal resmi.'
+							: 'Semua post dan Reels yang tersimpan dari akun resmi.',
+				}}
 			/>
 
 			<main className="flex-1 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-10">

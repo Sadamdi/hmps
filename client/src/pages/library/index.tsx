@@ -12,6 +12,9 @@ import { Pagination } from '@/components/ui/pagination';
 import { useArchiveFilters } from '@/hooks/use-archive-filters';
 import { usePagination } from '@/hooks/use-pagination';
 import { useTenant } from '@/lib/tenant-context';
+import { ChipRow, LoadMore } from '@/revamp/archive';
+import { AlbumMosaic, useAlbumCovers } from '@/revamp/gallery';
+import { useUiConfig } from '@/revamp/use-ui-config';
 import { useQuery } from '@tanstack/react-query';
 import { BookOpen } from 'lucide-react';
 import { useEffect, useMemo, useRef } from 'react';
@@ -24,6 +27,7 @@ interface PaginatedResponse<T> {
 const LIST_LIMIT = 100;
 
 export default function LibraryPage() {
+	const { isNew } = useUiConfig();
 	const { basePath } = useTenant();
 	const bp = basePath || '';
 	const scrollToSection = (id: string) => {
@@ -60,10 +64,12 @@ export default function LibraryPage() {
 
 	const { currentPage, totalPages, paginatedData, setCurrentPage, itemsPerPage } = usePagination({
 		data: filtered,
-		itemsPerPageDesktop: 9,
-		itemsPerPageMobile: 6,
+		// Mosaik tampilan baru tersusun per lima album
+		itemsPerPageDesktop: isNew ? 10 : 9,
+		itemsPerPageMobile: isNew ? 10 : 6,
 	});
-	const pageItems = paginatedData as LibraryItem[];
+	const pageItems = (isNew ? filtered.slice(0, currentPage * itemsPerPage) : paginatedData) as LibraryItem[];
+	const covers = useAlbumCovers(libraryItems, isNew);
 
 	useEffect(() => {
 		setCurrentPage(1);
@@ -77,6 +83,7 @@ export default function LibraryPage() {
 			firstRender.current = false;
 			return;
 		}
+		if (isNew) return;
 		gridRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
 	}, [currentPage]);
 
@@ -100,6 +107,10 @@ export default function LibraryPage() {
 				title="Arsip visual kegiatan Himpunan."
 				description="Koleksi foto dan video kegiatan Himpunan — buka satu untuk melihat seluruh dokumentasinya."
 				stats={stats}
+				compact={{
+					title: 'Galeri',
+					line: stats ? `${libraryItems.length} koleksi foto dan video kegiatan Himpunan` : undefined,
+				}}
 			/>
 			<main className="flex-1 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-12 sm:pb-16">
 				<ArchiveFilterBar
@@ -117,8 +128,19 @@ export default function LibraryPage() {
 								Menampilkan {pageItems.length} dari {filtered.length} koleksi
 							</>
 						)
-					}
-				/>
+					}>
+					{isNew && filters.allYears.length > 1 ? (
+						<ChipRow
+							label="Tahun"
+							chips={[null, ...filters.allYears].map((y) => ({
+								key: String(y ?? 'semua'),
+								label: y ?? 'Semua',
+								active: selectedYear === y,
+								onClick: () => filters.setSelectedYear(y),
+							}))}
+						/>
+					) : null}
+				</ArchiveFilterBar>
 
 				<div className="pt-6 sm:pt-8">
 					{isLoading ? (
@@ -154,6 +176,8 @@ export default function LibraryPage() {
 								</>
 							)}
 						</div>
+					) : isNew ? (
+						<AlbumMosaic albums={pageItems} covers={covers} />
 					) : (
 						<div ref={gridRef} className="grid grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-6 scroll-mt-32">
 								{pageItems.map((item, index) => (
@@ -168,12 +192,23 @@ export default function LibraryPage() {
 						</div>
 					)}
 
-					<Pagination
-						currentPage={currentPage}
-						totalPages={totalPages}
-						onPageChange={setCurrentPage}
-						className="mt-8"
-					/>
+					{isNew ? (
+						isLoading || isError ? null : (
+							<LoadMore
+								shown={pageItems.length}
+								total={filtered.length}
+								noun="koleksi"
+								onMore={() => setCurrentPage(currentPage + 1)}
+							/>
+						)
+					) : (
+						<Pagination
+							currentPage={currentPage}
+							totalPages={totalPages}
+							onPageChange={setCurrentPage}
+							className="mt-8"
+						/>
+					)}
 				</div>
 			</main>
 			<Footer />

@@ -19,6 +19,8 @@ import {
 	formatContentDisplay as formatContentDisplayFn,
 	formatContentForDisplay as formatContentForDisplayFn,
 } from '@/utils/formatContent';
+import { RevampArticle } from '@/revamp/article';
+import { useUiConfig } from '@/revamp/use-ui-config';
 import { toSlug } from '@/utils/slug';
 import { useQuery } from '@tanstack/react-query';
 import {
@@ -72,6 +74,8 @@ interface RelatedBerita {
 }
 
 export default function BeritaDetail() {
+	const { isNew } = useUiConfig();
+	const relatedLimit = isNew ? 3 : 2;
 	useAosRefreshOnMount();
 	const { id, slug } = useParams<{ id?: string; slug?: string }>();
 	const [, setLocation] = useLocation();
@@ -117,9 +121,9 @@ export default function BeritaDetail() {
 	});
 
 	const relatedEndpoint = normalizedSlug
-		? `/api/berita/slug/${normalizedSlug}/related?limit=2`
+		? `/api/berita/slug/${normalizedSlug}/related?limit=${relatedLimit}`
 		: fallbackId
-			? `/api/berita/${fallbackId}/related?limit=2`
+			? `/api/berita/${fallbackId}/related?limit=${relatedLimit}`
 			: '';
 
 	const { data: related = [] } = useQuery<RelatedBerita[]>({
@@ -408,6 +412,19 @@ export default function BeritaDetail() {
 				scrollToSection={scrollToSection}
 			/>
 
+			{isNew ? (
+				<RevampArticle
+					article={berita}
+					minutes={estimateReadingTime(berita.content)}
+					events={linkedEvents}
+					related={related}
+					comments={<CommentThread targetType="berita" targetId={(berita._id || String(berita.id))!} />}
+					onContentClick={handleContentAttachmentClick}
+					onTag={navigateToTaggedBerita}
+					onPreview={setAttachmentPreview}
+				/>
+			) : (
+			<>
 			<div className="bg-card border-b border-border">
 				<div className="max-w-7xl mx-auto px-4 py-3">
 					<PageBreadcrumb
@@ -769,6 +786,8 @@ export default function BeritaDetail() {
 					</Suspense>
 				</div>
 			</div>
+			</>
+			)}
 
 			<Footer />
 

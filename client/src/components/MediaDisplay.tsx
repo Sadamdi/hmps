@@ -563,9 +563,9 @@ export default function MediaDisplay({
 								d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.964-.833-2.732 0L3.732 16.5c-.77.833.192 2.5 1.732 2.5z"
 							/>
 						</svg>
-						<p className="mt-2 text-sm">Failed to load media</p>
+						<p className="mt-2 text-sm">Media belum bisa dimuat</p>
 						<p className="text-xs text-gray-400">
-							File may be private or inaccessible
+							Berkas mungkin tidak dibagikan ke publik
 						</p>
 					</div>
 				)}
@@ -611,9 +611,9 @@ export default function MediaDisplay({
 					<div
 						className={`${frameCn} flex items-center justify-center bg-gray-100 text-gray-500 rounded`}>
 						<div className="text-center p-4">
-							<p className="text-sm">Failed to load video</p>
+							<p className="text-sm">Video belum bisa dimuat</p>
 							<p className="text-xs text-gray-400">
-								Video may be private or inaccessible
+								Berkas mungkin tidak dibagikan ke publik
 							</p>
 							{mediaState.debugInfo && (
 								<details className="mt-2 text-xs">
@@ -680,6 +680,7 @@ export default function MediaDisplay({
 						{/* Fullscreen button for video */}
 						<button
 							onClick={toggleFullscreen}
+							aria-label="Layar penuh"
 							className="absolute top-2 right-2 bg-black bg-opacity-50 text-white p-2 rounded-full opacity-0 group-hover:opacity-100 transition-opacity hover:bg-opacity-70">
 							<svg
 								className="w-4 h-4"
@@ -742,6 +743,7 @@ export default function MediaDisplay({
 					{/* Fullscreen button for video */}
 					<button
 						onClick={toggleFullscreen}
+						aria-label="Layar penuh"
 						className="absolute top-2 right-2 bg-black bg-opacity-50 text-white p-2 rounded-full opacity-0 group-hover:opacity-100 transition-opacity hover:bg-opacity-70">
 						<svg
 							className="w-4 h-4"
@@ -768,9 +770,9 @@ export default function MediaDisplay({
 				<div
 					className={`${frameCn} flex items-center justify-center bg-gray-100 text-gray-500 rounded`}>
 					<div className="text-center p-4">
-						<p className="text-sm">Failed to load image</p>
+						<p className="text-sm">Gambar belum bisa dimuat</p>
 						<p className="text-xs text-gray-400">
-							File may be private or inaccessible
+							Berkas mungkin tidak dibagikan ke publik
 						</p>
 						{mediaState.debugInfo && (
 							<details className="mt-2 text-xs">
@@ -803,6 +805,7 @@ export default function MediaDisplay({
 				{/* Fullscreen icon - shown on hover */}
 				<button
 					onClick={toggleFullscreen}
+					aria-label="Layar penuh"
 					className="absolute top-2 right-2 bg-black bg-opacity-50 text-white p-2 rounded-full opacity-0 group-hover:opacity-100 transition-opacity hover:bg-opacity-70">
 					<svg
 						className="w-4 h-4"
@@ -840,6 +843,7 @@ export default function MediaDisplay({
 					{/* Close button */}
 					<button
 						onClick={toggleFullscreen}
+						aria-label="Tutup layar penuh"
 						className="absolute top-4 right-4 text-white bg-black bg-opacity-50 rounded-full p-3 hover:bg-opacity-70 z-10">
 						<svg
 							className="w-6 h-6"
@@ -860,6 +864,7 @@ export default function MediaDisplay({
 						<>
 							<button
 								onClick={handlePrev}
+								aria-label="Media sebelumnya"
 								disabled={mediaState.currentIndex === 0}
 								className="absolute left-4 top-1/2 transform -translate-y-1/2 text-white bg-black bg-opacity-50 rounded-full p-4 hover:bg-opacity-70 disabled:opacity-30 z-10">
 								<svg
@@ -878,6 +883,7 @@ export default function MediaDisplay({
 
 							<button
 								onClick={handleNext}
+								aria-label="Media berikutnya"
 								disabled={
 									mediaState.currentIndex === mediaState.files.length - 1
 								}
@@ -1015,6 +1021,7 @@ export default function MediaDisplay({
 					<div className="absolute inset-0 flex items-center justify-between px-4 opacity-0 hover:opacity-100 transition-opacity pointer-events-none">
 						<button
 							onClick={handlePrev}
+							aria-label="Media sebelumnya"
 							disabled={mediaState.currentIndex === 0}
 							className="bg-black bg-opacity-50 text-white rounded-full p-3 hover:bg-opacity-70 disabled:opacity-30 pointer-events-auto transition-all">
 							<svg
@@ -1033,6 +1040,7 @@ export default function MediaDisplay({
 
 						<button
 							onClick={handleNext}
+							aria-label="Media berikutnya"
 							disabled={mediaState.currentIndex === mediaState.files.length - 1}
 							className="bg-black bg-opacity-50 text-white rounded-full p-3 hover:bg-opacity-70 disabled:opacity-30 pointer-events-auto transition-all">
 							<svg

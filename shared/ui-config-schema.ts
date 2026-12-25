@@ -111,6 +111,8 @@ export const decorSchema = z.object({
 	campusFooter: z.boolean(),
 	/** Nama menu di samping ikon pada menu HP */
 	menuLabels: z.boolean(),
+	/** Tombol cari di header */
+	search: z.boolean(),
 });
 
 export const UI_SECTION_SCHEMAS = {

@@ -10,6 +10,7 @@ import { ArchiveFilterBar } from '@/components/public/archive/archive-filter-bar
 import {
 	EventTimeline,
 	EventTimelineSkeleton,
+	eventMonth,
 	groupTimeline,
 	useEventArchiveFilters,
 	type TimelineEventItem,
@@ -17,8 +18,12 @@ import {
 import { getEventStatus } from '@/components/public/events-tree';
 import { usePagination } from '@/hooks/use-pagination';
 import { useQuery } from '@tanstack/react-query';
+import { ChipRow, LoadMore } from '@/revamp/archive';
+import { MonthTimeline } from '@/revamp/events';
+import { useUiConfig } from '@/revamp/use-ui-config';
+import { MONTH_NAMES } from '@/constants/month-names';
 import { CalendarDays } from 'lucide-react';
-import { useEffect, useMemo, useRef } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useParams } from 'wouter';
 import { useTenant } from '@/lib/tenant-context';
 
@@ -33,6 +38,8 @@ interface EventsByYearResponse {
 }
 
 export default function EventsYearPage() {
+	const { isNew } = useUiConfig();
+	const [month, setMonth] = useState<number | null>(null);
 	const { year } = useParams<{ year: string }>();
 	const yearNum = year ? parseInt(year, 10) : 0;
 
@@ -50,8 +57,14 @@ export default function EventsYearPage() {
 	const events = useMemo(() => data?.events ?? [], [data]);
 	const filters = useEventArchiveFilters(events);
 
-	const { currentPage, totalPages, paginatedData, setCurrentPage } = usePagination({
-		data: filters.filtered,
+	const listed = useMemo(
+		() => (month ? filters.filtered.filter((e) => eventMonth(e) === month) : filters.filtered),
+		[filters.filtered, month],
+	);
+	const activeMonths = useMemo(() => Array.from(new Set(events.map(eventMonth))).sort((a, b) => a - b), [events]);
+
+	const { currentPage, totalPages, paginatedData, setCurrentPage, itemsPerPage } = usePagination({
+		data: listed,
 		itemsPerPageDesktop: 12,
 		itemsPerPageMobile: 6,
 	});
@@ -59,7 +72,7 @@ export default function EventsYearPage() {
 	useEffect(() => {
 		setCurrentPage(1);
 		// eslint-disable-next-line react-hooks/exhaustive-deps
-	}, [filters.searchTerm, filters.status, filters.sortKey, filters.dateFrom, filters.dateTo]);
+	}, [filters.searchTerm, filters.status, filters.sortKey, filters.dateFrom, filters.dateTo, month]);
 
 	const listRef = useRef<HTMLDivElement>(null);
 	const firstRender = useRef(true);
@@ -68,13 +81,12 @@ export default function EventsYearPage() {
 			firstRender.current = false;
 			return;
 		}
+		if (isNew) return;
 		listRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
 	}, [currentPage]);
 
-	const groups = useMemo(
-		() => groupTimeline(paginatedData as EventItem[], () => displayYear),
-		[paginatedData, displayYear],
-	);
+	const visible = (isNew ? listed.slice(0, currentPage * itemsPerPage) : paginatedData) as EventItem[];
+	const groups = useMemo(() => groupTimeline(visible, () => displayYear), [visible, displayYear]);
 
 	const stats = useMemo(() => {
 		if (isLoading || !data) return undefined;
@@ -133,6 +145,10 @@ export default function EventsYearPage() {
 				title={`Event ${displayYear || ''}`.trim()}
 				description="Semua kegiatan dan acara tahun ini, tersusun per bulan."
 				stats={stats}
+				compact={{
+					title: `Event ${displayYear || ''}`.trim(),
+					line: stats ? `${events.length} kegiatan di ${activeMonths.length} bulan` : undefined,
+				}}
 			/>
 			<main className="flex-1 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-12 sm:pb-16">
 				<ArchiveFilterBar
@@ -150,33 +166,56 @@ export default function EventsYearPage() {
 								{filters.filtered.length} dari {events.length} kegiatan
 							</>
 						)
-					}
-				/>
+					}>
+					{isNew && activeMonths.length > 1 ? (
+						<ChipRow
+							label="Bulan"
+							chips={[null, ...activeMonths].map((m) => ({
+								key: String(m ?? 'semua'),
+								label: m ? MONTH_NAMES[m - 1] : 'Semua',
+								active: month === m,
+								onClick: () => setMonth(m),
+							}))}
+						/>
+					) : null}
+				</ArchiveFilterBar>
 
 				<div ref={listRef} className="pt-6 sm:pt-8 scroll-mt-32">
 					{isLoading ? (
 						<EventTimelineSkeleton />
-					) : filters.filtered.length === 0 ? (
+					) : listed.length === 0 ? (
 						<div className="text-center py-12 bg-card border border-border/70 rounded-xl">
 							<p className="text-muted-foreground text-lg mb-2">
 								{events.length === 0 ? 'Belum ada event di tahun ini' : 'Tidak ada event ditemukan'}
 							</p>
 							{events.length > 0 && (
-								<Button variant="outline" size="sm" onClick={filters.clearFilters}>
+								<Button variant="outline" size="sm" onClick={() => {
+										filters.clearFilters();
+										setMonth(null);
+									}}>
 									Reset pencarian
 								</Button>
 							)}
 						</div>
 					) : (
-						<EventTimeline groups={groups} />
+						isNew ? <MonthTimeline groups={groups} /> : <EventTimeline groups={groups} />
 					)}
 
-					<Pagination
-						currentPage={currentPage}
-						totalPages={totalPages}
-						onPageChange={setCurrentPage}
-						className="mt-10"
-					/>
+					{isNew ? (
+						<LoadMore
+							shown={visible.length}
+							total={listed.length}
+							noun="kegiatan"
+							onMore={() => setCurrentPage(currentPage + 1)}
+						/>
+					) : (
+						<Pagination
+							currentPage={currentPage}
+							totalPages={totalPages}
+							onPageChange={setCurrentPage}
+							className="mt-10"
+						/>
+					)}
 				</div>
 			</main>
 			<Footer />

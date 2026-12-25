@@ -16,8 +16,11 @@ import {
 import { usePagination } from '@/hooks/use-pagination';
 import { useQuery } from '@tanstack/react-query';
 import { CalendarRange } from 'lucide-react';
-import { useEffect, useMemo, useRef } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useTenant } from '@/lib/tenant-context';
+import { ChipRow, LoadMore } from '@/revamp/archive';
+import { EventRows } from '@/revamp/events';
+import { useUiConfig } from '@/revamp/use-ui-config';
 
 interface EventItem extends TimelineEventItem {
 	published: boolean;
@@ -30,6 +33,8 @@ function eventYear(ev: EventItem) {
 }
 
 export default function EventsAllPage() {
+	const { isNew } = useUiConfig();
+	const [year, setYear] = useState<number | null>(null);
 	const { data, isLoading, error, refetch } = useQuery<EventItem[]>({
 		queryKey: ['/api/events/published'],
 		queryFn: async () => {
@@ -45,10 +50,21 @@ export default function EventsAllPage() {
 		return groupTimeline(list, eventYear).flatMap((g) => g.months.flatMap((m) => m.events as EventItem[]));
 	}, [data]);
 
-	const filters = useEventArchiveFilters(events);
+	// Tampilan baru: benar-benar dari yang terbaru, juga di dalam satu tahun.
+	const ordered = useMemo(
+		() => (isNew ? [...events].sort((a, b) => eventYear(b) - eventYear(a) || +new Date(b.startDate) - +new Date(a.startDate)) : events),
+		[events, isNew],
+	);
+	const filters = useEventArchiveFilters(ordered);
 
-	const { currentPage, totalPages, paginatedData, setCurrentPage } = usePagination({
-		data: filters.filtered,
+	const listed = useMemo(
+		() => (year ? filters.filtered.filter((e) => eventYear(e) === year) : filters.filtered),
+		[filters.filtered, year],
+	);
+	const years = useMemo(() => Array.from(new Set(events.map(eventYear))).sort((a, b) => b - a), [events]);
+
+	const { currentPage, totalPages, paginatedData, setCurrentPage, itemsPerPage } = usePagination({
+		data: listed,
 		itemsPerPageDesktop: 12,
 		itemsPerPageMobile: 6,
 	});
@@ -56,7 +72,7 @@ export default function EventsAllPage() {
 	useEffect(() => {
 		setCurrentPage(1);
 		// eslint-disable-next-line react-hooks/exhaustive-deps
-	}, [filters.searchTerm, filters.status, filters.sortKey, filters.dateFrom, filters.dateTo]);
+	}, [filters.searchTerm, filters.status, filters.sortKey, filters.dateFrom, filters.dateTo, year]);
 
 	const listRef = useRef<HTMLDivElement>(null);
 	const firstRender = useRef(true);
@@ -65,10 +81,12 @@ export default function EventsAllPage() {
 			firstRender.current = false;
 			return;
 		}
+		if (isNew) return;
 		listRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
 	}, [currentPage]);
 
-	const groups = useMemo(() => groupTimeline(paginatedData as EventItem[], eventYear), [paginatedData]);
+	const visible = (isNew ? listed.slice(0, currentPage * itemsPerPage) : paginatedData) as EventItem[];
+	const groups = useMemo(() => groupTimeline(visible, eventYear), [visible]);
 
 	const stats = useMemo(() => {
 		if (isLoading || error) return undefined;
@@ -99,6 +117,7 @@ export default function EventsAllPage() {
 				title="Semua Event"
 				description="Seluruh kegiatan dan acara yang telah dipublikasikan, dari yang terbaru."
 				stats={stats}
+				compact={{ title: 'Semua Event', line: stats ? `${events.length} kegiatan dalam ${years.length} tahun` : undefined }}
 			/>
 			<main className="flex-1 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-12 sm:pb-16">
 				<ArchiveFilterBar
@@ -116,8 +135,19 @@ export default function EventsAllPage() {
 								{filters.filtered.length} dari {events.length} kegiatan
 							</>
 						)
-					}
-				/>
+					}>
+					{isNew && years.length > 1 ? (
+						<ChipRow
+							label="Tahun"
+							chips={[null, ...years].map((y) => ({
+								key: String(y ?? 'semua'),
+								label: y ?? 'Semua',
+								active: year === y,
+								onClick: () => setYear(y),
+							}))}
+						/>
+					) : null}
+				</ArchiveFilterBar>
 
 				<div ref={listRef} className="pt-6 sm:pt-8 scroll-mt-32">
 					{isLoading ? (
@@ -129,27 +159,39 @@ export default function EventsAllPage() {
 								Coba Lagi
 							</Button>
 						</div>
-					) : filters.filtered.length === 0 ? (
+					) : listed.length === 0 ? (
 						<div className="text-center py-12 bg-card border border-border/70 rounded-xl">
 							<p className="text-muted-foreground text-lg mb-2">
 								{events.length === 0 ? 'Belum ada event yang dipublikasikan.' : 'Tidak ada event ditemukan'}
 							</p>
 							{events.length > 0 && (
-								<Button variant="outline" size="sm" onClick={filters.clearFilters}>
+								<Button variant="outline" size="sm" onClick={() => {
+										filters.clearFilters();
+										setYear(null);
+									}}>
 									Reset pencarian
 								</Button>
 							)}
 						</div>
 					) : (
-						<EventTimeline groups={groups} showYearHeadings />
+						isNew ? <EventRows groups={groups} /> : <EventTimeline groups={groups} showYearHeadings />
 					)}
 
-					<Pagination
-						currentPage={currentPage}
-						totalPages={totalPages}
-						onPageChange={setCurrentPage}
-						className="mt-10"
-					/>
+					{isNew ? (
+						<LoadMore
+							shown={visible.length}
+							total={listed.length}
+							noun="kegiatan"
+							onMore={() => setCurrentPage(currentPage + 1)}
+						/>
+					) : (
+						<Pagination
+							currentPage={currentPage}
+							totalPages={totalPages}
+							onPageChange={setCurrentPage}
+							className="mt-10"
+						/>
+					)}
 				</div>
 			</main>
 			<Footer />

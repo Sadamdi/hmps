@@ -1,3 +1,5 @@
+import { AuthFrame, AuthTitle } from '@/revamp/auth-frame';
+import { useUiConfig } from '@/revamp/use-ui-config';
 import { KaryaPublicLayout } from '@/components/karya/karya-public-layout';
 import { Card, CardContent } from '@/components/ui/card';
 import { useStorePaths } from '@/hooks/use-buyer';
@@ -7,6 +9,7 @@ import { Link } from 'wouter';
 
 /** Daftar satu pintu: pilih jenis akun. Pengurus tidak mendaftar sendiri (dibuat admin / kode registrasi). */
 export default function DaftarPage() {
+	const { isNew } = useUiConfig();
 	const { storeHref, storeLabel } = useStorePaths();
 	const options = [
 		{
@@ -24,6 +27,33 @@ export default function DaftarPage() {
 	];
 	return (
 		<KaryaPublicLayout noindex title="Daftar akun | Himatif Encoder" breadcrumb={[{ label: 'Beranda', href: '/' }, { label: 'Daftar' }]}>
+			{isNew ? (
+				<AuthFrame heading="Mulai dari sini">
+					<AuthTitle title="Buat akun" text="Pilih jenis akun. Semua akun masuk lewat satu pintu di halaman Login." />
+					<ul className="divide-y divide-border">
+						{options.map((o) => (
+							<li key={o.title}>
+								<Link href={o.href} className="ui-link-row group py-4">
+									<span className="ui-link-icon h-12 w-12">{o.icon}</span>
+									<span className="min-w-0 flex-1">
+										<span className="block text-lg font-semibold text-foreground">{o.title}</span>
+										<span className="mt-0.5 block break-words text-sm leading-6 text-muted-foreground">{o.desc}</span>
+									</span>
+									<ArrowRight aria-hidden className="h-5 w-5 shrink-0 text-primary" />
+								</Link>
+							</li>
+						))}
+					</ul>
+					<p className="mt-5 text-[15px] leading-6 text-muted-foreground">
+						Sudah punya akun?{' '}
+						<Link href="/login" className="inline-flex min-h-11 items-center font-semibold text-primary hover:underline">
+							Masuk
+						</Link>
+						<br />
+						Pengurus HMPS/komunitas dibuatkan akun oleh admin.
+					</p>
+				</AuthFrame>
+			) : (
 			<div className="mx-auto max-w-3xl px-4 py-12">
 				<h1 className="text-center text-3xl font-bold tracking-tight text-foreground">Buat akun</h1>
 				<p className="mt-2 text-center text-muted-foreground">Pilih jenis akun. Semua akun masuk lewat satu pintu di halaman Login.</p>
@@ -51,6 +81,7 @@ export default function DaftarPage() {
 					· Pengurus HMPS/komunitas dibuatkan akun oleh admin.
 				</p>
 			</div>
+			)}
 		</KaryaPublicLayout>
 	);
 }

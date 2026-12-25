@@ -18,6 +18,8 @@ import {
 	Wallet,
 	type LucideIcon,
 } from 'lucide-react';
+import { PageHead } from '@/revamp/archive';
+import { useUiConfig } from '@/revamp/use-ui-config';
 import { useEffect, useMemo } from 'react';
 import { Link } from 'wouter';
 
@@ -53,6 +55,7 @@ function GuideLinkItem({ link }: { link: GuideLink }) {
 }
 
 export default function ProdiGuidePage() {
+	const { isNew } = useUiConfig();
 	const { data: prodi, isLoading } = useQuery<any>({ queryKey: ['/api/prodi'] });
 	const { data: communities = [] } = useQuery<{ slug: string; name: string }[]>({ queryKey: ['/api/communities'] });
 	const guide = useMemo(() => (prodi ? buildProdiGuide(prodi, communities) : null), [prodi, communities]);
@@ -71,6 +74,15 @@ export default function ProdiGuidePage() {
 		<div className="min-h-screen bg-background relative">
 			<Navbar activeSection="prodi" scrollToSection={scrollToSection} />
 
+			{isNew ? (
+				<PageHead
+					breadcrumb={[{ label: 'Beranda', href: '/' }, { label: 'Prodi', href: '/prodi' }, { label: 'Panduan calon mahasiswa' }]}
+					title="Kuliah di Teknik Informatika UIN Malang"
+					line="S1 Teknik Informatika, UIN Maulana Malik Ibrahim Malang. Dirangkum Himatif Encoder dari data situs resmi prodi."
+					campus="rektorat"
+				/>
+			) : (
+				<>
 			<div className="bg-card border-b border-border">
 				<div className="max-w-7xl mx-auto px-4 py-3">
 					<PageBreadcrumb
@@ -95,8 +107,10 @@ export default function ProdiGuidePage() {
 				</div>
 				<div className="absolute bottom-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-cyan-500/35 to-transparent" />
 			</div>
+				</>
+			)}
 
-			<main className="max-w-5xl mx-auto px-4 py-10">
+			<main className={isNew ? 'ui-guide mx-auto max-w-7xl px-4 pb-14 pt-6 sm:px-6 lg:px-8' : 'max-w-5xl mx-auto px-4 py-10'}>
 				{isLoading || !guide ? (
 					<div className="py-24 flex justify-center">
 						<Loader2 className="h-8 w-8 animate-spin text-primary" />
@@ -119,7 +133,7 @@ export default function ProdiGuidePage() {
 						<div className="grid gap-5 md:grid-cols-2">
 							{guide.blocks.map((b) => {
 								const Icon = BLOCK_ICON[b.id] || HelpCircle;
-								const wide = b.id === 'profil' || b.id === 'daftar' || b.id === 'mahasiswa';
+								const wide = b.id === 'profil' || b.id === 'daftar' || b.id === 'mahasiswa' || (isNew && b.id === 'akreditasi');
 								return (
 									<section
 										key={b.id}

@@ -191,6 +191,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 					description: 'Username atau password salah',
 					variant: 'destructive',
 				});
+				// Diteruskan agar halaman bisa menampilkan pesan dan tidak menganggap login berhasil
+				throw error;
 			}
 		} finally {
 			setIsLoading(false);

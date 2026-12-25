@@ -58,6 +58,7 @@ Flow umum:
 
 - `PUT /api/settings/home-config` body fields observed: `blocks`
 - `PUT /api/settings/ui/:section` (`display`, `hero`, `structure`, `profile`, `mascot`, `decor`): bentuk isian di `shared/ui-config-schema.ts`, izin dan nilai bawaan di `shared/ui-config.ts`. Nilai lama yang rusak kembali ke bawaan per kolom.
+- `decor.search` menampilkan pencarian berita, event, dan galeri di header (Ctrl+K); saat mati, tombol dan pintasannya hilang.
 - `PUT /api/settings/home-image-slots` body fields observed: `slots`
 - `PUT /api/settings/middleware` body fields observed: `updatedBy`
 

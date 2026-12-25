@@ -1,3 +1,5 @@
+import { useUiConfig } from '@/revamp/use-ui-config';
+import { LinkRows, Panel } from '@/revamp/reading';
 import CommentThread from '@/components/public/comment-thread';
 import LibraryFullDescription from '@/components/public/library-full-description';
 import {
@@ -11,7 +13,7 @@ import {
 } from '@/components/ui/dialog';
 import { useQuery } from '@tanstack/react-query';
 import { Badge } from '@/components/ui/badge';
-import { Calendar, ChevronLeft, ChevronRight, ExternalLink, Eye, Film, ImageIcon, Loader2, Tag, User, X } from 'lucide-react';
+import { Calendar, ChevronLeft, ChevronRight, ExternalLink, Eye, FileText, Film, ImageIcon, Loader2, Tag, User, X } from 'lucide-react';
 import { useState } from 'react';
 import { Link } from 'wouter';
 import { toSlug } from '@/utils/slug';
@@ -54,6 +56,7 @@ function FolderGallery({
 	folder: { folderId: string; url: string };
 }) {
 	const [previewFile, setPreviewFile] = useState<FolderFile | null>(null);
+	const { isNew } = useUiConfig();
 
 	const { data, isLoading, error } = useQuery<{ files: FolderFile[] }>({
 		queryKey: ['library-folder-files', libraryId, folder.folderId],
@@ -111,7 +114,7 @@ function FolderGallery({
 
 	return (
 		<>
-			<div className="flex gap-3 overflow-x-auto pb-3 -mx-1 px-1 scrollbar-thin snap-x snap-mandatory">
+			<div className={isNew ? 'ui-folder' : 'flex gap-3 overflow-x-auto pb-3 -mx-1 px-1 scrollbar-thin snap-x snap-mandatory'}>
 				{files.map((f) => (
 					<button
 						key={f.id}
@@ -217,6 +220,7 @@ export function LibraryItemDetailContent({
 	showHeader?: boolean;
 }) {
 	const [slideIndex, setSlideIndex] = useState(0);
+	const { isNew } = useUiConfig();
 
 	const libraryId = item._id || String(item.id);
 
@@ -353,8 +357,30 @@ export function LibraryItemDetailContent({
 				<LibraryFullDescription content={item.fullDescription} />
 			) : null}
 
-			{(item.relatedBeritaPreview && item.relatedBeritaPreview.length > 0) ||
-			(item.relatedEventsPreview && item.relatedEventsPreview.length > 0) ? (
+			{isNew && (item.relatedBeritaPreview?.length || item.relatedEventsPreview?.length) ? (
+				<Panel title="Terkait">
+					<LinkRows
+						rows={[
+							...(item.relatedBeritaPreview ?? []).map((b) => ({
+								key: b._id,
+								href: b.slug ? `/berita/${b.slug}` : `/berita/${b._id}`,
+								icon: FileText,
+								title: b.title,
+								note: 'Berita',
+							})),
+							...(item.relatedEventsPreview ?? []).map((ev) => ({
+								key: ev._id,
+								href: ev.year ? `/events/${ev.year}/${toSlug(ev.title) || ev._id}` : '/events/all',
+								icon: Calendar,
+								title: ev.title,
+								note: 'Event',
+							})),
+						]}
+					/>
+				</Panel>
+			) : null}
+			{!isNew && ((item.relatedBeritaPreview && item.relatedBeritaPreview.length > 0) ||
+			(item.relatedEventsPreview && item.relatedEventsPreview.length > 0)) ? (
 				<div className="flex flex-wrap gap-2 pt-2 border-t border-border">
 					<span className="text-xs font-semibold text-muted-foreground w-full">
 						Terkait:

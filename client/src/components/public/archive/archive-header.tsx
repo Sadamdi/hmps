@@ -1,5 +1,7 @@
 import { PageBreadcrumb, type BreadcrumbItem } from '@/components/public/page-breadcrumb';
 import { useReducedMotion } from 'framer-motion';
+import { PageHead } from '@/revamp/archive';
+import { useUiConfig } from '@/revamp/use-ui-config';
 import type { ReactNode } from 'react';
 import { useEffect, useState } from 'react';
 
@@ -18,6 +20,8 @@ type ArchiveHeaderProps = {
 	/** Baris statistik mono di bawah deskripsi */
 	stats?: ArchiveStat[];
 	className?: string;
+	/** Judul pendek, satu baris keterangan, dan tombol untuk tampilan baru. */
+	compact?: { title: string; line?: ReactNode; action?: ReactNode };
 };
 
 /** Count-up singkat sekali saat angka pertama kali tersedia. */
@@ -63,7 +67,10 @@ export function ArchiveHeader({
 	description,
 	stats,
 	className = '',
+	compact,
 }: ArchiveHeaderProps) {
+	const { isNew } = useUiConfig();
+	if (isNew && compact) return <PageHead breadcrumb={breadcrumb} {...compact} />;
 	return (
 		<header className={`archive-grid-bg border-b border-border/70 ${className}`}>
 			<div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 sm:pt-8 pb-8 sm:pb-10">

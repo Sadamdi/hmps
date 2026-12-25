@@ -3,6 +3,8 @@ import { Button } from '@/components/ui/button';
 import { Collapsible, CollapsibleContent } from '@/components/ui/collapsible';
 import { Input } from '@/components/ui/input';
 import { ArrowUpDown, CalendarRange, ChevronDown, Filter, Search, X } from 'lucide-react';
+import { ArchiveTools } from '@/revamp/archive';
+import { useUiConfig } from '@/revamp/use-ui-config';
 import type { ReactNode } from 'react';
 import { useEffect, useRef, useState } from 'react';
 
@@ -39,7 +41,7 @@ export type ArchiveActiveChip = {
 	onRemove: () => void;
 };
 
-type ArchiveFilterBarProps = {
+export type ArchiveFilterBarProps = {
 	searchValue: string;
 	onSearchChange: (value: string) => void;
 	searchPlaceholder: string;
@@ -61,7 +63,12 @@ type ArchiveFilterBarProps = {
  * Menempel di bawah navbar saat scroll; chip filter aktif selalu terlihat
  * walau panel filter tertutup.
  */
-export function ArchiveFilterBar({
+export function ArchiveFilterBar(props: ArchiveFilterBarProps) {
+	const { isNew } = useUiConfig();
+	return isNew ? <ArchiveTools {...props} /> : <ClassicFilterBar {...props} />;
+}
+
+function ClassicFilterBar({
 	searchValue,
 	onSearchChange,
 	searchPlaceholder,

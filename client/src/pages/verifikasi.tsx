@@ -1,3 +1,5 @@
+import { AuthFrame, AuthTitle } from '@/revamp/auth-frame';
+import { useUiConfig } from '@/revamp/use-ui-config';
 import { KaryaPublicLayout } from '@/components/karya/karya-public-layout';
 import { PasswordInput } from '@/components/ui/password-input';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
@@ -49,6 +51,7 @@ const ORIGIN: Record<string, { href: string; where: string }> = {
 const wib = (d: string) => new Date(d).toLocaleString('id-ID', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Asia/Jakarta' }) + ' WIB';
 
 export default function VerifikasiPage() {
+	const { isNew } = useUiConfig();
 	const params = new URLSearchParams(typeof window !== 'undefined' ? window.location.search : '');
 	const c = params.get('c') || '';
 	const t = params.get('t') || '';
@@ -112,8 +115,115 @@ export default function VerifikasiPage() {
 		setStashed(true);
 	};
 
+	const content = (
+		<>
+			{!validParams ? (
+				<Alert variant="destructive">
+					<AlertTriangle className="h-4 w-4" />
+					<AlertTitle>Link tidak valid</AlertTitle>
+					<AlertDescription>Salin ulang link dari email, atau masukkan kode 6 digit di halaman tempat Anda memintanya.</AlertDescription>
+				</Alert>
+			) : null}
+			{!validParams ? (
+				<ResendVerification purpose={null} />
+			) : isLoading ? (
+				<div className="flex justify-center py-8">
+					<Loader2 className="h-6 w-6 animate-spin text-primary" aria-label="Memuat" />
+				</div>
+			) : infoErr || !info ? (
+				<Alert variant="destructive">
+					<Clock className="h-4 w-4" />
+					<AlertTitle>Link sudah kedaluwarsa atau tidak ada</AlertTitle>
+					<AlertDescription>Minta kode/link baru di bawah. Setiap link hanya berlaku sementara dan sekali pakai.</AlertDescription>
+				</Alert>
+			) : done ? (
+				<div className="space-y-4 text-center">
+					<CheckCircle2 className="mx-auto h-12 w-12 text-emerald-500" />
+					<p className="text-lg font-semibold text-foreground">{done.title}</p>
+					<Button asChild className="bg-gradient-to-r from-blue-500 to-cyan-500 text-white">
+						<Link href={done.href}>{done.cta}</Link>
+					</Button>
+				</div>
+			) : info.state !== 'ready' ? (
+				<Alert variant="destructive">
+					<Clock className="h-4 w-4" />
+					<AlertTitle>{info.state === 'replaced' ? 'Link ini sudah diganti yang lebih baru' : info.state === 'used' ? 'Kode/link ini sudah dipakai' : info.state === 'locked' ? 'Terlalu banyak percobaan salah' : 'Link sudah kedaluwarsa'}</AlertTitle>
+					<AlertDescription>
+						{info.state === 'replaced'
+							? 'Kode atau tautan ini sudah digantikan oleh yang lebih baru. Gunakan email terbaru atau kirim ulang.'
+							: info.state === 'used'
+							? 'Kode dan link hanya bisa dipakai sekali; memakai salah satunya membatalkan yang lain. Bila prosesnya belum selesai, minta kode/link baru.'
+							: 'Minta kode/link baru di bawah.'}
+					</AlertDescription>
+				</Alert>
+			) : direct ? (
+				<form onSubmit={run} className="space-y-4">
+					<p className="text-sm text-muted-foreground">
+						Anda akan {info.action}. Link ini berlaku sampai <strong className="text-foreground">{wib(info.expiresAt)}</strong> dan hanya bisa dipakai sekali.
+					</p>
+					{direct.kind === 'password' ? (
+						<>
+							<div className="space-y-1.5">
+								<Label htmlFor="v-pw">Password baru (min. 8 karakter)</Label>
+								<PasswordInput id="v-pw" autoComplete="new-password" value={pw} onChange={(e) => setPw(e.target.value)} required minLength={8} />
+							</div>
+							<div className="space-y-1.5">
+								<Label htmlFor="v-pw2">Ulangi password baru</Label>
+								<PasswordInput id="v-pw2" autoComplete="new-password" value={pw2} onChange={(e) => setPw2(e.target.value)} required />
+							</div>
+						</>
+					) : null}
+					{error ? (
+						<p className="text-sm text-destructive" role="alert">
+							{error}
+						</p>
+					) : null}
+					{needLogin ? (
+						<Button asChild variant="outline" className="w-full">
+							<Link href={`${needLogin}?next=${encodeURIComponent(window.location.pathname + window.location.search)}`}>Masuk dulu, lalu buka link ini lagi</Link>
+						</Button>
+					) : null}
+					<Button type="submit" className="h-11 w-full bg-gradient-to-r from-blue-500 to-cyan-500 text-white hover:opacity-90" disabled={busy}>
+						{busy ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <MailCheck className="mr-2 h-4 w-4" />}
+						{direct.kind === 'password' ? 'Simpan password' : 'Konfirmasi'}
+					</Button>
+				</form>
+			) : origin ? (
+				<div className="space-y-4">
+					<p className="text-sm text-muted-foreground">
+						Proses ini diselesaikan di halaman asalnya: <strong className="text-foreground">{origin.where}</strong>. Tekan tombol di bawah untuk melanjutkan di tab tersebut.
+					</p>
+					{stashed ? (
+						<Alert>
+							<CheckCircle2 className="h-4 w-4" />
+							<AlertTitle>Kode dikirim ke tab asal</AlertTitle>
+							<AlertDescription>Kembali ke tab tempat Anda meminta kode; kolom kode sudah terisi. Tab asal sudah tertutup? Buka halamannya lalu minta kode baru.</AlertDescription>
+						</Alert>
+					) : (
+						<Button className="h-11 w-full bg-gradient-to-r from-blue-500 to-cyan-500 text-white hover:opacity-90" onClick={sendToOrigin}>
+							Isi kode di halaman asal
+						</Button>
+					)}
+					<Button asChild variant="outline" className="w-full">
+						<Link href={origin.href}>Buka halaman asal</Link>
+					</Button>
+				</div>
+			) : (
+				<p className="text-sm text-muted-foreground">Masukkan kode 6 digit dari email di halaman tempat Anda memintanya.</p>
+			)}
+			{validParams && !isLoading && !done && (infoErr || !info || info.state !== 'ready') ? <ResendVerification purpose={info?.purpose || null} /> : null}
+		</>
+	);
+	const stale = !validParams || (!isLoading && (infoErr || !info || info.state !== 'ready') && !done);
+
 	return (
 		<KaryaPublicLayout noindex title="Verifikasi | Himatif Encoder" breadcrumb={[{ label: 'Beranda', href: '/' }, { label: 'Verifikasi' }]}>
+			{isNew ? (
+				<AuthFrame heading={stale ? 'Tautannya sudah lewat' : 'Satu langkah lagi'} done={!!done}>
+					<AuthTitle title={info?.label || 'Verifikasi'} text={info ? `${info.account} · ${info.email}` : undefined} />
+					<div className="space-y-4">{content}</div>
+				</AuthFrame>
+			) : (
 			<div className="mx-auto max-w-lg px-4 py-12">
 				<Card>
 					<CardHeader>
@@ -127,104 +237,11 @@ export default function VerifikasiPage() {
 						) : null}
 					</CardHeader>
 					<CardContent className="space-y-4">
-						{!validParams ? (
-							<Alert variant="destructive">
-								<AlertTriangle className="h-4 w-4" />
-								<AlertTitle>Link tidak valid</AlertTitle>
-								<AlertDescription>Salin ulang link dari email, atau masukkan kode 6 digit di halaman tempat Anda memintanya.</AlertDescription>
-							</Alert>
-						) : null}
-						{!validParams ? (
-							<ResendVerification purpose={null} />
-						) : isLoading ? (
-							<div className="flex justify-center py-8">
-								<Loader2 className="h-6 w-6 animate-spin text-primary" aria-label="Memuat" />
-							</div>
-						) : infoErr || !info ? (
-							<Alert variant="destructive">
-								<Clock className="h-4 w-4" />
-								<AlertTitle>Link sudah kedaluwarsa atau tidak ada</AlertTitle>
-								<AlertDescription>Minta kode/link baru di bawah. Setiap link hanya berlaku sementara dan sekali pakai.</AlertDescription>
-							</Alert>
-						) : done ? (
-							<div className="space-y-4 text-center">
-								<CheckCircle2 className="mx-auto h-12 w-12 text-emerald-500" />
-								<p className="text-lg font-semibold text-foreground">{done.title}</p>
-								<Button asChild className="bg-gradient-to-r from-blue-500 to-cyan-500 text-white">
-									<Link href={done.href}>{done.cta}</Link>
-								</Button>
-							</div>
-						) : info.state !== 'ready' ? (
-							<Alert variant="destructive">
-								<Clock className="h-4 w-4" />
-								<AlertTitle>{info.state === 'replaced' ? 'Link ini sudah diganti yang lebih baru' : info.state === 'used' ? 'Kode/link ini sudah dipakai' : info.state === 'locked' ? 'Terlalu banyak percobaan salah' : 'Link sudah kedaluwarsa'}</AlertTitle>
-								<AlertDescription>
-									{info.state === 'replaced'
-										? 'Kode atau tautan ini sudah digantikan oleh yang lebih baru. Gunakan email terbaru atau kirim ulang.'
-										: info.state === 'used'
-										? 'Kode dan link hanya bisa dipakai sekali; memakai salah satunya membatalkan yang lain. Bila prosesnya belum selesai, minta kode/link baru.'
-										: 'Minta kode/link baru di bawah.'}
-								</AlertDescription>
-							</Alert>
-						) : direct ? (
-							<form onSubmit={run} className="space-y-4">
-								<p className="text-sm text-muted-foreground">
-									Anda akan {info.action}. Link ini berlaku sampai <strong className="text-foreground">{wib(info.expiresAt)}</strong> dan hanya bisa dipakai sekali.
-								</p>
-								{direct.kind === 'password' ? (
-									<>
-										<div className="space-y-1.5">
-											<Label htmlFor="v-pw">Password baru (min. 8 karakter)</Label>
-											<PasswordInput id="v-pw" autoComplete="new-password" value={pw} onChange={(e) => setPw(e.target.value)} required minLength={8} />
-										</div>
-										<div className="space-y-1.5">
-											<Label htmlFor="v-pw2">Ulangi password baru</Label>
-											<PasswordInput id="v-pw2" autoComplete="new-password" value={pw2} onChange={(e) => setPw2(e.target.value)} required />
-										</div>
-									</>
-								) : null}
-								{error ? (
-									<p className="text-sm text-destructive" role="alert">
-										{error}
-									</p>
-								) : null}
-								{needLogin ? (
-									<Button asChild variant="outline" className="w-full">
-										<Link href={`${needLogin}?next=${encodeURIComponent(window.location.pathname + window.location.search)}`}>Masuk dulu, lalu buka link ini lagi</Link>
-									</Button>
-								) : null}
-								<Button type="submit" className="h-11 w-full bg-gradient-to-r from-blue-500 to-cyan-500 text-white hover:opacity-90" disabled={busy}>
-									{busy ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <MailCheck className="mr-2 h-4 w-4" />}
-									{direct.kind === 'password' ? 'Simpan password' : 'Konfirmasi'}
-								</Button>
-							</form>
-						) : origin ? (
-							<div className="space-y-4">
-								<p className="text-sm text-muted-foreground">
-									Proses ini diselesaikan di halaman asalnya: <strong className="text-foreground">{origin.where}</strong>. Tekan tombol di bawah untuk melanjutkan di tab tersebut.
-								</p>
-								{stashed ? (
-									<Alert>
-										<CheckCircle2 className="h-4 w-4" />
-										<AlertTitle>Kode dikirim ke tab asal</AlertTitle>
-										<AlertDescription>Kembali ke tab tempat Anda meminta kode; kolom kode sudah terisi. Tab asal sudah tertutup? Buka halamannya lalu minta kode baru.</AlertDescription>
-									</Alert>
-								) : (
-									<Button className="h-11 w-full bg-gradient-to-r from-blue-500 to-cyan-500 text-white hover:opacity-90" onClick={sendToOrigin}>
-										Isi kode di halaman asal
-									</Button>
-								)}
-								<Button asChild variant="outline" className="w-full">
-									<Link href={origin.href}>Buka halaman asal</Link>
-								</Button>
-							</div>
-						) : (
-							<p className="text-sm text-muted-foreground">Masukkan kode 6 digit dari email di halaman tempat Anda memintanya.</p>
-						)}
-						{validParams && !isLoading && !done && (infoErr || !info || info.state !== 'ready') ? <ResendVerification purpose={info?.purpose || null} /> : null}
+						{content}
 					</CardContent>
 				</Card>
 			</div>
+			)}
 		</KaryaPublicLayout>
 	);
 }

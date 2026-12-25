@@ -1,3 +1,4 @@
+import { useUiConfig } from '@/revamp/use-ui-config';
 import { softNavigate } from '@/lib/page-transitions';
 import AIChat from '@/components/public/ai-chat-lazy';
 import Footer from '@/components/public/footer';
@@ -19,6 +20,7 @@ export function KaryaPublicLayout({
 	/** Halaman privat/aplikasi: jangan diindeks mesin pencari */
 	noindex?: boolean;
 }) {
+	const { isNew } = useUiConfig();
 	useEffect(() => {
 		if (title) document.title = title;
 	}, [title]);
@@ -37,7 +39,13 @@ export function KaryaPublicLayout({
 	return (
 		<div className="min-h-screen bg-background relative flex flex-col">
 			<Navbar activeSection="karya" scrollToSection={(id) => (softNavigate(`/#${id}`))} />
-			{breadcrumb?.length ? (
+			{isNew ? (
+				breadcrumb?.length ? (
+					<div className="mx-auto w-full max-w-7xl px-4 pt-6 sm:px-6 lg:px-8">
+						<PageBreadcrumb className="mb-0" items={breadcrumb} />
+					</div>
+				) : null
+			) : breadcrumb?.length ? (
 				<div className="bg-card border-b border-border pt-16">
 					<div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3">
 						<PageBreadcrumb className="mb-0" items={breadcrumb} />

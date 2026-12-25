@@ -67,6 +67,7 @@ import type {
 	HomeConfig,
 	HomeNavbarItem,
 } from '../../../../shared/schema';
+import { SearchButton } from '@/revamp/search-button';
 import { useUiConfig } from '@/revamp/use-ui-config';
 
 interface NavbarSettings {
@@ -1837,6 +1838,7 @@ function NavbarView({
 								</>
 							)}
 
+							{isNewUi && ui.decor.search ? <SearchButton shortcut /> : null}
 							{/* Theme toggle */}
 							<button
 								onClick={toggleTheme}
@@ -1856,6 +1858,7 @@ function NavbarView({
 
 						{/* Mobile kanan: theme toggle (kiri) + menu navigasi (paling kanan) */}
 						<div className="flex sm:hidden items-center gap-1">
+							{isNewUi && ui.decor.search ? <SearchButton /> : null}
 							<button
 								onClick={toggleTheme}
 								className="p-2 rounded-lg text-muted-foreground hover:text-foreground hover:bg-secondary transition-colors"

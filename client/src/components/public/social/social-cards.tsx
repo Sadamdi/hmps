@@ -1,5 +1,7 @@
 import { thumb } from '@/lib/thumb';
 import { cn } from '@/lib/utils';
+import { ChipRow } from '@/revamp/archive';
+import { useUiConfig } from '@/revamp/use-ui-config';
 import { isNewSocialItem, type SocialContentKind, type SocialFeedItem } from '@shared/social-feed';
 import { Clapperboard, GalleryHorizontalEnd, Pin, Play, Radio, Youtube } from 'lucide-react';
 
@@ -166,6 +168,27 @@ export function SocialTabs<K extends string>({
 	label: string;
 	className?: string;
 }) {
+	const { isNew } = useUiConfig();
+	if (isNew) {
+		return (
+			<ChipRow
+				label={label}
+				className={className}
+				chips={tabs.map((t) => ({
+					key: t.key,
+					active: t.key === active,
+					onClick: () => onChange(t.key),
+					label: (
+						<>
+							{t.icon}
+							{t.label}
+							{typeof t.count === 'number' ? <span className="font-normal tabular-nums opacity-80">{t.count}</span> : null}
+						</>
+					),
+				}))}
+			/>
+		);
+	}
 	return (
 		<nav aria-label={label} className={cn('archive-tabs overflow-x-auto', className)}>
 			<ul className="flex w-max min-w-full gap-1 border-b border-border/70">

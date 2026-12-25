@@ -1,3 +1,5 @@
+import { AuthFrame, AuthTitle } from '@/revamp/auth-frame';
+import { useUiConfig } from '@/revamp/use-ui-config';
 import { softNavigate } from '@/lib/page-transitions';
 import AIChat from '@/components/public/ai-chat-lazy';
 import { PasswordInput } from '@/components/ui/password-input';
@@ -41,6 +43,7 @@ function GoogleIcon() {
 }
 
 export default function TokoBuyerLoginPage() {
+	const { isNew } = useUiConfig();
 	const { basePath } = useTenant();
 	const [, navigate] = useLocation();
 	const { toast } = useToast();
@@ -212,6 +215,109 @@ export default function TokoBuyerLoginPage() {
 		softNavigate(basePath ? `${basePath}/#${id}` : `/#${id}`);
 	};
 
+	const fields = (
+		<>
+			{(mode === 'login' || mode === 'register') && (
+				<>
+					<Button type="button" variant="outline" className="w-full gap-2" disabled={busy} onClick={onGoogle}>
+						{busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <GoogleIcon />}
+						{mode === 'login' ? 'Masuk' : 'Daftar'} dengan Google
+					</Button>
+					<div className="flex items-center gap-3 text-xs text-muted-foreground">
+						<span className="h-px flex-1 bg-border" />
+						atau dengan email
+						<span className="h-px flex-1 bg-border" />
+					</div>
+				</>
+			)}
+
+			<form className="space-y-3" onSubmit={onSubmit}>
+				{mode === 'register' && (
+					<div className="space-y-1">
+						<Label htmlFor="b-name">Nama</Label>
+						<Input id="b-name" value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" required />
+					</div>
+				)}
+				{(mode === 'login' || mode === 'register' || mode === 'forgot') && (
+					<div className="space-y-1">
+						<Label htmlFor="b-email">{mode === 'login' ? 'Email atau username' : 'Email'}</Label>
+						<Input id="b-email" type={mode === 'login' ? 'text' : 'email'} value={email} onChange={(e) => setEmail(e.target.value)} autoComplete={mode === 'login' ? 'username' : 'email'} required />
+					</div>
+				)}
+				{mode === 'register' && (
+					<div className="space-y-1">
+						<Label htmlFor="b-phone">
+							No WhatsApp <span className="text-muted-foreground font-normal">(opsional)</span>
+						</Label>
+						<Input id="b-phone" type="tel" inputMode="tel" value={phone} onChange={(e) => setPhone(e.target.value)} autoComplete="tel" />
+					</div>
+				)}
+				{(mode === 'verify' || mode === 'reset') && (
+					<div className="space-y-1">
+						<Label htmlFor="b-code">Kode OTP</Label>
+						<Input id="b-code" inputMode="numeric" maxLength={6} value={code} onChange={(e) => setCode(e.target.value.replace(/\D/g, '').slice(0, 6))} autoComplete="one-time-code" required className="tracking-[0.4em] text-center text-lg" />
+					</div>
+				)}
+				{(mode === 'login' || mode === 'register' || mode === 'reset') && (
+					<div className="space-y-1">
+						<Label htmlFor="b-pass">{mode === 'reset' ? 'Password baru' : 'Password'}</Label>
+						<PasswordInput id="b-pass" value={password} onChange={(e) => setPassword(e.target.value)} autoComplete={mode === 'login' ? 'current-password' : 'new-password'} minLength={mode === 'login' ? 1 : 8} required />
+						{mode !== 'login' && <p className="text-[11px] text-muted-foreground">Minimal 8 karakter.</p>}
+					</div>
+				)}
+				{error && (
+					<p className="text-sm text-destructive" role="alert">
+						{error}
+					</p>
+				)}
+				{mode === 'login' && /belum diverifikasi/i.test(error) && (
+					<Button type="button" variant="outline" className="w-full gap-2" disabled={busy} onClick={resendVerification}>
+						<Mail className="h-4 w-4" /> Kirim ulang verifikasi
+					</Button>
+				)}
+				<Button type="submit" className="w-full gap-2" disabled={busy}>
+					{busy ? <Loader2 className="h-4 w-4 animate-spin" /> : mode === 'login' ? <LogIn className="h-4 w-4" /> : mode === 'register' || mode === 'forgot' ? <Mail className="h-4 w-4" /> : <ShieldCheck className="h-4 w-4" />}
+					{{ login: 'Masuk', register: 'Kirim kode verifikasi', verify: 'Verifikasi & masuk', forgot: 'Kirim kode OTP', reset: 'Simpan password & masuk' }[mode]}
+				</Button>
+			</form>
+
+			<div className="flex flex-wrap justify-between gap-2 text-sm">
+				{mode === 'login' && (
+					<>
+						<button type="button" className="text-primary hover:underline" onClick={() => { setError(''); setMode('register'); }}>
+							Belum punya akun? Daftar
+						</button>
+						<button type="button" className="text-muted-foreground hover:underline" onClick={() => { setError(''); setMode('forgot'); }}>
+							Lupa password?
+						</button>
+					</>
+				)}
+				{mode !== 'login' && (
+					<button type="button" className="text-primary hover:underline" onClick={() => { setError(''); setMode('login'); }}>
+						Kembali ke masuk
+					</button>
+				)}
+				{(mode === 'verify' || mode === 'reset') && (
+					<button type="button" className="text-muted-foreground hover:underline" onClick={() => { if (mode === 'verify') { void resendVerification(); } else { setError(''); setMode('forgot'); } }}>
+						Kirim ulang kode
+					</button>
+				)}
+			</div>
+
+			{(mode === 'login' || mode === 'register') && (
+				<ul className="space-y-1.5 rounded-md bg-muted/40 p-3 text-xs text-muted-foreground">
+					{BENEFITS.map((b) => (
+						<li key={b} className="flex gap-2">
+							<CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-emerald-500 mt-0.5" />
+							{b}
+						</li>
+					))}
+					<li className="pt-1">Akun tidak wajib; belanja tetap bisa tanpa akun.</li>
+				</ul>
+			)}
+		</>
+	);
+
 	return (
 		<div className="min-h-screen flex flex-col bg-background">
 			<UnifiedGoogleDialog
@@ -238,8 +344,8 @@ export default function TokoBuyerLoginPage() {
 				onBuyerDone={done}
 			/>
 			<Navbar activeSection="" scrollToSection={scrollToSection} />
-			<main className="flex-1 w-full max-w-md mx-auto px-4 py-8">
-				<PageBreadcrumb items={[{ label: 'Beranda', href: '/' }, { label: storeLabel, href: storeHref }, { label: 'Akun' }]} className="mb-6" />
+			<main className={isNew ? 'ui-auth-page mx-auto w-full max-w-7xl flex-1 px-4 pt-6 sm:px-6 lg:px-8' : 'flex-1 w-full max-w-md mx-auto px-4 py-8'}>
+				<PageBreadcrumb items={[{ label: 'Beranda', href: '/' }, { label: storeLabel, href: storeHref }, { label: 'Akun' }]} className={isNew ? 'mb-0' : 'mb-6'} />
 				{staffUser && !buyer && (
 					<div className="mb-4 rounded-lg border border-primary/30 bg-primary/5 p-3 text-sm space-y-2">
 						<p>
@@ -250,112 +356,22 @@ export default function TokoBuyerLoginPage() {
 						</Button>
 					</div>
 				)}
+				{isNew ? (
+					<AuthFrame heading={mode === 'login' ? 'Halo lagi!' : mode === 'register' ? 'Belanja lebih cepat' : 'Satu langkah lagi'} failed={!!error}>
+						<AuthTitle title={titles[mode][0]} text={titles[mode][1]} />
+						<div className="space-y-4">{fields}</div>
+					</AuthFrame>
+				) : (
 				<Card>
 					<CardHeader>
 						<CardTitle className="text-xl">{titles[mode][0]}</CardTitle>
 						<CardDescription>{titles[mode][1]}</CardDescription>
 					</CardHeader>
 					<CardContent className="space-y-4">
-						{(mode === 'login' || mode === 'register') && (
-							<>
-								<Button type="button" variant="outline" className="w-full gap-2" disabled={busy} onClick={onGoogle}>
-									{busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <GoogleIcon />}
-									{mode === 'login' ? 'Masuk' : 'Daftar'} dengan Google
-								</Button>
-								<div className="flex items-center gap-3 text-xs text-muted-foreground">
-									<span className="h-px flex-1 bg-border" />
-									atau dengan email
-									<span className="h-px flex-1 bg-border" />
-								</div>
-							</>
-						)}
-
-						<form className="space-y-3" onSubmit={onSubmit}>
-							{mode === 'register' && (
-								<div className="space-y-1">
-									<Label htmlFor="b-name">Nama</Label>
-									<Input id="b-name" value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" required />
-								</div>
-							)}
-							{(mode === 'login' || mode === 'register' || mode === 'forgot') && (
-								<div className="space-y-1">
-									<Label htmlFor="b-email">{mode === 'login' ? 'Email atau username' : 'Email'}</Label>
-									<Input id="b-email" type={mode === 'login' ? 'text' : 'email'} value={email} onChange={(e) => setEmail(e.target.value)} autoComplete={mode === 'login' ? 'username' : 'email'} required />
-								</div>
-							)}
-							{mode === 'register' && (
-								<div className="space-y-1">
-									<Label htmlFor="b-phone">
-										No WhatsApp <span className="text-muted-foreground font-normal">(opsional)</span>
-									</Label>
-									<Input id="b-phone" type="tel" inputMode="tel" value={phone} onChange={(e) => setPhone(e.target.value)} autoComplete="tel" />
-								</div>
-							)}
-							{(mode === 'verify' || mode === 'reset') && (
-								<div className="space-y-1">
-									<Label htmlFor="b-code">Kode OTP</Label>
-									<Input id="b-code" inputMode="numeric" maxLength={6} value={code} onChange={(e) => setCode(e.target.value.replace(/\D/g, '').slice(0, 6))} autoComplete="one-time-code" required className="tracking-[0.4em] text-center text-lg" />
-								</div>
-							)}
-							{(mode === 'login' || mode === 'register' || mode === 'reset') && (
-								<div className="space-y-1">
-									<Label htmlFor="b-pass">{mode === 'reset' ? 'Password baru' : 'Password'}</Label>
-									<PasswordInput id="b-pass" value={password} onChange={(e) => setPassword(e.target.value)} autoComplete={mode === 'login' ? 'current-password' : 'new-password'} minLength={mode === 'login' ? 1 : 8} required />
-									{mode !== 'login' && <p className="text-[11px] text-muted-foreground">Minimal 8 karakter.</p>}
-								</div>
-							)}
-							{error && (
-								<p className="text-sm text-destructive" role="alert">
-									{error}
-								</p>
-							)}
-							{mode === 'login' && /belum diverifikasi/i.test(error) && (
-								<Button type="button" variant="outline" className="w-full gap-2" disabled={busy} onClick={resendVerification}>
-									<Mail className="h-4 w-4" /> Kirim ulang verifikasi
-								</Button>
-							)}
-							<Button type="submit" className="w-full gap-2" disabled={busy}>
-								{busy ? <Loader2 className="h-4 w-4 animate-spin" /> : mode === 'login' ? <LogIn className="h-4 w-4" /> : mode === 'register' || mode === 'forgot' ? <Mail className="h-4 w-4" /> : <ShieldCheck className="h-4 w-4" />}
-								{{ login: 'Masuk', register: 'Kirim kode verifikasi', verify: 'Verifikasi & masuk', forgot: 'Kirim kode OTP', reset: 'Simpan password & masuk' }[mode]}
-							</Button>
-						</form>
-
-						<div className="flex flex-wrap justify-between gap-2 text-sm">
-							{mode === 'login' && (
-								<>
-									<button type="button" className="text-primary hover:underline" onClick={() => { setError(''); setMode('register'); }}>
-										Belum punya akun? Daftar
-									</button>
-									<button type="button" className="text-muted-foreground hover:underline" onClick={() => { setError(''); setMode('forgot'); }}>
-										Lupa password?
-									</button>
-								</>
-							)}
-							{mode !== 'login' && (
-								<button type="button" className="text-primary hover:underline" onClick={() => { setError(''); setMode('login'); }}>
-									Kembali ke masuk
-								</button>
-							)}
-							{(mode === 'verify' || mode === 'reset') && (
-								<button type="button" className="text-muted-foreground hover:underline" onClick={() => { if (mode === 'verify') { void resendVerification(); } else { setError(''); setMode('forgot'); } }}>
-									Kirim ulang kode
-								</button>
-							)}
-						</div>
-
-						{(mode === 'login' || mode === 'register') && (
-							<ul className="space-y-1.5 rounded-md bg-muted/40 p-3 text-xs text-muted-foreground">
-								{BENEFITS.map((b) => (
-									<li key={b} className="flex gap-2">
-										<CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-emerald-500 mt-0.5" />
-										{b}
-									</li>
-								))}
-								<li className="pt-1">Akun tidak wajib; belanja tetap bisa tanpa akun.</li>
-							</ul>
-						)}
+						{fields}
 					</CardContent>
 				</Card>
+				)}
 				<p className="mt-4 text-center text-xs text-muted-foreground">
 					Pengurus Himatif? Login dashboard ada di{' '}
 					<a href="/login" className="underline">

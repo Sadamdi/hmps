@@ -27,6 +27,9 @@ import AOS from '@/lib/reveal';
 import { BookOpen, Calendar, ChevronDown, ChevronLeft, ChevronRight, Eye, Filter, Search, Tag, User } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'wouter';
+import { thumb } from '@/lib/thumb';
+import { useAlbumCovers } from '@/revamp/gallery';
+import { useUiConfig } from '@/revamp/use-ui-config';
 import { toSlug } from '@/utils/slug';
 import MediaDisplay from '../MediaDisplay';
 
@@ -50,11 +53,14 @@ export function LibraryGalleryCard({
 	item,
 	index,
 	archiveIndex,
+	cover,
 }: {
 	item: LibraryItem;
 	index: number;
 	/** Nomor indeks arsip (halaman /library). Jika diisi, kartu memakai gaya arsip tanpa AOS. */
 	archiveIndex?: number;
+	/** Foto pengganti untuk album folder Drive (tampilan baru). */
+	cover?: string;
 }) {
 	const [slideIndex, setSlideIndex] = useState(0);
 	const [hidePlayHint, setHidePlayHint] = useState(false);
@@ -78,7 +84,9 @@ export function LibraryGalleryCard({
 				className={`aspect-[4/3] sm:h-48 relative overflow-hidden group touch-pan-y ${archiveIndex !== undefined ? 'archive-card-media' : ''}`}
 				onPointerDownCapture={() => setHidePlayHint(true)}>
 				{archiveIndex !== undefined && <ArchiveIndex n={archiveIndex} overlay />}
-				{item.gdriveEmbedFolders && item.gdriveEmbedFolders.length > 0 ? (
+				{cover && hasFolder ? (
+					<img src={thumb(cover, 640)} alt={item.title} loading="lazy" className="h-full w-full object-cover" />
+				) : item.gdriveEmbedFolders && item.gdriveEmbedFolders.length > 0 ? (
 					<div className="h-full w-full flex flex-col items-center justify-center bg-muted text-muted-foreground">
 						<span className="text-sm font-medium">Folder Drive</span>
 						<span className="text-xs mt-1">
@@ -281,6 +289,9 @@ export default function Library({ variant = 'section' }: LibraryProps) {
 		staleTime: 60 * 1000,
 	});
 
+	const { isNew } = useUiConfig();
+	const covers = useAlbumCovers(libraryItems, isNew);
+
 	const allTags = useMemo(() => {
 		const s = new Set<string>();
 		libraryItems.forEach((i) => i.tags?.forEach((t) => s.add(t)));
@@ -435,6 +446,7 @@ export default function Library({ variant = 'section' }: LibraryProps) {
 									key={item._id || item.id}
 									item={item}
 									index={index}
+									cover={covers.get(String(item._id || item.id))}
 								/>
 							))}
 						</div>

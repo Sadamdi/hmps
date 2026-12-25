@@ -17,6 +17,9 @@ import {
 	type BeritaListItem,
 } from '@/components/public/berita/berita-lead';
 import { useArchiveFilters } from '@/hooks/use-archive-filters';
+import { ChipRow, EmptyState, LoadMore } from '@/revamp/archive';
+import { NewsGrid, NewsLead } from '@/revamp/news';
+import { useUiConfig } from '@/revamp/use-ui-config';
 import { Newspaper } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'wouter';
@@ -69,6 +72,7 @@ function readInitialTag(): string[] {
 }
 
 export default function AllBerita() {
+	const { isNew } = useUiConfig();
 	const [beritaList, setBeritaList] = useState<BeritaItem[]>([]);
 	const [loading, setLoading] = useState(true);
 	const [error, setError] = useState<string | null>(null);
@@ -121,7 +125,7 @@ export default function AllBerita() {
 		itemsPerPageDesktop: 9,
 		itemsPerPageMobile: 6,
 	});
-	const paginatedBerita = paginatedData as BeritaItem[];
+	const paginatedBerita = (isNew ? gridSource.slice(0, currentPage * itemsPerPage) : paginatedData) as BeritaItem[];
 
 	useEffect(() => {
 		fetchBerita();
@@ -164,6 +168,7 @@ export default function AllBerita() {
 			isFirstPageRender.current = false;
 			return;
 		}
+		if (isNew) return;
 		beritaContainerRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
 	}, [currentPage]);
 
@@ -186,11 +191,13 @@ export default function AllBerita() {
 		return min === max ? String(max) : `${min}–${max}`;
 	}, [filters.allYears]);
 
+	const oldestYear = filters.allYears[filters.allYears.length - 1];
+
 	const activeTab = selectedTags.length === 1 ? selectedTags[0] : selectedTags.length === 0 ? null : undefined;
 	const selectTab = (tag: string | null) => filters.setSelectedTags(tag ? [tag] : []);
 
 	const shownCount =
-		(showLead && currentPage === 1 ? Math.min(LEAD_COUNT, filteredBerita.length) : 0) + paginatedBerita.length;
+		(showLead && (isNew || currentPage === 1) ? Math.min(LEAD_COUNT, filteredBerita.length) : 0) + paginatedBerita.length;
 
 	const header = (
 		<ArchiveHeader
@@ -208,6 +215,10 @@ export default function AllBerita() {
 							...(yearRange ? [{ label: 'Arsip', value: yearRange }] : []),
 						]
 			}
+			compact={{
+				title: 'Berita',
+				line: loading || error ? undefined : `${beritaList.length} berita${oldestYear ? ` sejak ${oldestYear}` : ''}`,
+			}}
 		/>
 	);
 
@@ -270,7 +281,18 @@ export default function AllBerita() {
 							{searchTerm && ` untuk "${searchTerm}"`}
 						</>
 					}>
-					{visibleTabTags.length > 0 && (
+					{isNew && visibleTabTags.length > 0 ? (
+						<ChipRow
+							label="Topik berita"
+							chips={[null, ...visibleTabTags].map((tag) => ({
+								key: tag ?? '__all',
+								label: tag ?? 'Semua',
+								active: activeTab === tag,
+								onClick: () => selectTab(tag),
+							}))}
+						/>
+					) : null}
+					{!isNew && visibleTabTags.length > 0 && (
 						<nav aria-label="Topik berita" className="archive-tabs -mx-4 px-4 sm:mx-0 sm:px-0 overflow-x-auto">
 							<ul className="flex w-max gap-1 border-b border-border/70">
 								{[null, ...visibleTabTags].map((tag) => {
@@ -300,6 +322,38 @@ export default function AllBerita() {
 					)}
 				</ArchiveFilterBar>
 
+				{isNew ? (
+					<div className="pt-6 sm:pt-8">
+						{filteredBerita.length === 0 ? (
+							<EmptyState
+								title="Belum ada berita yang cocok"
+								text="Coba kata yang lebih pendek atau hapus saringan."
+								action={
+									<Button variant="outline" className="ui-press h-11 rounded-[10px]" onClick={filters.clearFilters}>
+										Hapus pencarian
+									</Button>
+								}
+							/>
+						) : (
+							<>
+								{showLead ? (
+									<NewsLead
+										lead={filteredBerita[0]}
+										next={filteredBerita.slice(1, LEAD_COUNT)}
+										label={searchTerm || (sortKey !== 'default' && sortKey !== 'newest') ? 'Berikutnya' : 'Terbaru'}
+									/>
+								) : null}
+								<NewsGrid items={paginatedBerita} as={showLead ? 'h3' : 'h2'} />
+								<LoadMore
+									shown={shownCount}
+									total={filteredBerita.length}
+									noun="berita"
+									onMore={() => setCurrentPage(currentPage + 1)}
+								/>
+							</>
+						)}
+					</div>
+				) : (
 				<div className="pt-6 sm:pt-8">
 					{showLead && currentPage === 1 && (
 						<BeritaLead
@@ -395,6 +449,7 @@ export default function AllBerita() {
 						className="mt-8"
 					/>
 				</div>
+				)}
 			</main>
 
 			<Footer />

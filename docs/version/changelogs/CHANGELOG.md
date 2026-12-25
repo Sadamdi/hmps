@@ -9,6 +9,11 @@ SemVer per **unit kerja**. Detail lengkap: [release/](../release/) · Template: 
 
 _Tidak ada._
 
+## [4.95.0] - 2026-12-26
+
+- Tampilan baru (masih di balik sakelar): berita, event, galeri, media, prodi, pencarian di header, masuk, daftar, lupa password, dan verifikasi.
+- Perbaikan di kedua tampilan: pesan password salah muncul di formulir masuk, dan ajakan notifikasi di HP tidak menutupi tombol menu. Detail: [release/4.95.0.md](../release/4.95.0.md).
+
 ## [4.94.1] - 2026-12-25
 
 - Tampilan baru: siluet kampus menyatu di dasar footer, footer lebih pendek di PC dan HP, hak cipta tidak lagi tertutup tombol di HP.

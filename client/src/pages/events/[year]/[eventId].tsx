@@ -19,6 +19,8 @@ import { apiRequest } from '@/lib/queryClient';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { useTenant } from '@/lib/tenant-context';
+import { RevampEventDetail } from '@/revamp/event-detail';
+import { useUiConfig } from '@/revamp/use-ui-config';
 import { useQuery } from '@tanstack/react-query';
 import {
 	Calendar,
@@ -59,6 +61,7 @@ interface EventItem {
 }
 
 export default function EventDetailPage() {
+	const { isNew } = useUiConfig();
 	const { year, eventId } = useParams<{ year: string; eventId: string }>();
 	const [, setLocation] = useLocation();
 	const eventSlug = eventId && !isObjectId(eventId) ? eventId : undefined;
@@ -93,7 +96,7 @@ export default function EventDetailPage() {
 	>({
 		queryKey: ['event-related', event?._id],
 		queryFn: async () => {
-			const res = await apiRequest('GET', `/api/events/${event?._id}/related?limit=2`);
+			const res = await apiRequest('GET', `/api/events/${event?._id}/related?limit=${isNew ? 4 : 2}`);
 			return res.json();
 		},
 		enabled: !!event?._id,
@@ -140,38 +143,50 @@ export default function EventDetailPage() {
 		);
 	}
 
+	const breadcrumb = !isLoading && event ? (
+		<PageBreadcrumb
+			items={[
+				{ label: 'Beranda', href: '/' },
+				{ label: 'Event', href: '/events' },
+				...(year ? [{ label: year, href: `/events/${year}` }] : []),
+				{
+					label:
+						event.title.length > 48
+							? `${event.title.slice(0, 48)}…`
+							: event.title,
+				},
+			]}
+		/>
+	) : (
+		<PageBreadcrumb
+			items={[
+				{ label: 'Beranda', href: '/' },
+				{ label: 'Event', href: '/events' },
+				...(year ? [{ label: year, href: `/events/${year}` }] : []),
+				{ label: '…' },
+			]}
+		/>
+	);
+
 	return (
 		<div className="min-h-screen flex flex-col bg-background">
 			<Navbar
 				activeSection=""
 				scrollToSection={scrollToSection}
 			/>
+			{isNew && event && !isLoading ? (
+				<RevampEventDetail
+					event={event}
+					year={year}
+					breadcrumb={breadcrumb}
+					related={relatedEvents}
+					comments={<CommentThread targetType="event" targetId={event._id} />}
+					onPreview={setAttachmentPreview}
+				/>
+			) : (
 			<main className="flex-1 py-12 px-4">
 				<div className="max-w-3xl mx-auto">
-					{!isLoading && event ? (
-						<PageBreadcrumb
-							items={[
-								{ label: 'Beranda', href: '/' },
-								{ label: 'Event', href: '/events' },
-								...(year ? [{ label: year, href: `/events/${year}` }] : []),
-								{
-									label:
-										event.title.length > 48
-											? `${event.title.slice(0, 48)}…`
-											: event.title,
-								},
-							]}
-						/>
-					) : (
-						<PageBreadcrumb
-							items={[
-								{ label: 'Beranda', href: '/' },
-								{ label: 'Event', href: '/events' },
-								...(year ? [{ label: year, href: `/events/${year}` }] : []),
-								{ label: '…' },
-							]}
-						/>
-					)}
+					{breadcrumb}
 
 					{isLoading ? (
 						<div className="h-96 animate-pulse bg-muted rounded-lg" />
@@ -338,6 +353,7 @@ export default function EventDetailPage() {
 					) : null}
 				</div>
 			</main>
+			)}
 			<Footer />
 			<EventAttachmentPreviewDialog
 				preview={attachmentPreview}

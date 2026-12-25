@@ -17,9 +17,14 @@ import { useQuery } from '@tanstack/react-query';
 import { useEffect } from 'react';
 import { useLocation, useParams } from 'wouter';
 import { useTenant } from '@/lib/tenant-context';
+import { useAlbumCovers } from '@/revamp/gallery';
+import { useUiConfig } from '@/revamp/use-ui-config';
 import { isObjectId, toSlug } from '@/utils/slug';
 
+const NO_ALBUMS: any[] = [];
+
 export default function LibraryDetailPage() {
+	const { isNew } = useUiConfig();
 	const { id } = useParams<{ id: string }>();
 	const [, setLocation] = useLocation();
 	const apiPath = isObjectId(id) ? `/api/library/${id}` : `/api/library/slug/${id}`;
@@ -57,13 +62,25 @@ export default function LibraryDetailPage() {
 	const { data: relatedGalleries = [] } = useQuery<RelatedGallery[]>({
 		queryKey: ['library-related', item?._id],
 		queryFn: async () => {
-			const res = await apiRequest('GET', `/api/library/${item?._id}/related?limit=2`);
+			const res = await apiRequest('GET', `/api/library/${item?._id}/related?limit=${isNew ? 4 : 2}`);
 			return res.json();
 		},
 		enabled: !!item?._id,
 		retry: false,
 		staleTime: 5 * 60 * 1000,
 	});
+
+	// Album terkait dari folder Drive tidak membawa foto; sampulnya diambil dari daftar galeri.
+	const { data: albums = NO_ALBUMS } = useQuery<any[]>({
+		queryKey: ['/api/library', 'search'],
+		queryFn: async () => {
+			const body = await (await apiRequest('GET', '/api/library?page=1&limit=100')).json();
+			return Array.isArray(body) ? body : (body?.data ?? []);
+		},
+		enabled: isNew && relatedGalleries.some((r) => !r.image || r.image.startsWith('data:')),
+		staleTime: 60 * 1000,
+	});
+	const covers = useAlbumCovers(albums, isNew);
 
 	useEffect(() => {
 		if (item?.title) {
@@ -82,7 +99,7 @@ export default function LibraryDetailPage() {
 		<div className="min-h-screen flex flex-col bg-background">
 			<Navbar activeSection="" scrollToSection={scrollToSection} />
 			<main className="flex-1">
-				<div className="max-w-4xl mx-auto px-4 pt-8 pb-12">
+				<div className={isNew ? 'ui-album mx-auto max-w-7xl px-4 pb-12 pt-6 sm:px-6 sm:pt-8 lg:px-8' : 'max-w-4xl mx-auto px-4 pt-8 pb-12'}>
 					{error || (!isLoading && !item) ? (
 						<PageBreadcrumb
 							items={[
@@ -130,7 +147,7 @@ export default function LibraryDetailPage() {
 					{item ? (
 						<article>
 							<header className="mb-6">
-								<h1 className="text-3xl font-bold font-serif">{item.title}</h1>
+								<h1 className={isNew ? 'break-words text-[28px] font-bold leading-[1.15] sm:text-[40px]' : 'text-3xl font-bold font-serif'}>{item.title}</h1>
 								{item.authorsDisplay && (
 									<p className="text-muted-foreground mt-2">
 										By {item.authorsDisplay}
@@ -147,7 +164,7 @@ export default function LibraryDetailPage() {
 							href: `/library/${r.slug || r._id}`,
 							title: r.title,
 							excerpt: r.excerpt,
-							image: normalizeLibraryImageUrl(r.image),
+							image: covers.get(r._id) ?? normalizeLibraryImageUrl(r.image),
 							isVideo:
 								getMediaDisplayTypeForSlot(
 									{
