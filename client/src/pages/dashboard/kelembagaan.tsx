@@ -234,7 +234,7 @@ export default function DashboardKelembagaan() {
 					<div className="text-center p-8 text-muted-foreground">Memuat data...</div>
 				) : (
 					<Tabs value={selectedTab} onValueChange={(v) => { setSelectedTab(v); isEditingRef.current = false; setIsEditing(false); }}>
-						<TabsList className="grid h-auto w-full grid-cols-3 p-1 sm:w-auto">
+						<TabsList className="grid h-auto w-full grid-cols-[1fr_auto_1fr] p-1 sm:w-auto sm:grid-cols-3">
 							<TabsTrigger value="visi-misi" className="min-h-10 px-3 text-xs sm:text-sm">Visi &amp; Misi</TabsTrigger>
 							<TabsTrigger value="struktur" className="min-h-10 px-3 text-xs sm:text-sm">Struktur Organisasi</TabsTrigger>
 							<TabsTrigger value="tampilan" className="min-h-10 px-3 text-xs sm:text-sm">Tampilan</TabsTrigger>

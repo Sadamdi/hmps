@@ -1,6 +1,6 @@
 # HMPS Versions
 
-**Current version:** `4.93.0`  
+**Current version:** `4.93.1`  
 **Policy:** setiap selesai satu unit kerja, bump SemVer dan tulis release note **lengkap** dari [version-template.md](./version-template.md).
 
 ## Structure
@@ -25,7 +25,8 @@ docs/version/
 
 | Version | Date | Title | Bump | Commits | Status |
 |---------|------|-------|------|---------|--------|
-| [`4.93.0`](./release/4.93.0.md) | 2026-12-25 | Tampilan baru (sakelar), kepengurusan dan hero bisa diatur dari dashboard | MINOR | 1 | **Current** |
+| [`4.93.1`](./release/4.93.1.md) | 2026-12-25 | Gambar hero tidak lagi menutupi bagian lain setelah lompatan gulir | PATCH | 1 | **Current** |
+| [`4.93.0`](./release/4.93.0.md) | 2026-12-25 | Tampilan baru (sakelar), kepengurusan dan hero bisa diatur dari dashboard | MINOR | 1 |  |
 | [`4.88.3`](./release/4.88.3.md) | 2026-12-15 | Node produksi 24.24.0, nginx dan cloudflared diperbarui | PATCH | 1 |  |
 | [`4.88.2`](./release/4.88.2.md) | 2026-12-15 | Pembaruan keamanan library (Vite, odm 9, multer 2, ws, DOMPurify) | PATCH | 1 |  |
 | [`4.88.1`](./release/4.88.1.md) | 2026-12-04 | README profil sinkron dari GitHub, impor bisa menimpa | PATCH | 1 |  |

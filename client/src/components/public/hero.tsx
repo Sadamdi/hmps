@@ -380,52 +380,45 @@ export default function Hero({
 
 	// Optimized parallax — semua DOM manipulation langsung via refs, tanpa React state
 	useEffect(() => {
-		let ticking = false;
+		let frame = 0;
 
-		const handleScroll = () => {
-			if (!isHeroVisible) return;
-			if (!ticking) {
-				requestAnimationFrame(() => {
-					const scrollY = window.scrollY;
+		const applyScroll = () => {
+			frame = 0;
+			const scrollY = window.scrollY;
 
-					// Banner - smooth fade
-					if (bannerRef.current && showBanner) {
-						bannerRef.current.style.opacity = Math.max(
-							0,
-							1 - scrollY / 1000,
-						).toString();
-					}
+			// Banner - smooth fade
+			if (bannerRef.current && showBanner) {
+				bannerRef.current.style.opacity = Math.max(0, 1 - scrollY / 1000).toString();
+			}
 
-					// Text - smooth parallax
-					if (textRef.current && showText) {
-						textRef.current.style.transform = `translate3d(${shiftXRef.current}, ${
-							-50 + scrollY * -0.3
-						}%, 0)`;
-						textRef.current.style.opacity = Math.max(
-							0,
-							1 - scrollY / 1200,
-						).toString();
-					}
+			// Text - smooth parallax
+			if (textRef.current && showText) {
+				textRef.current.style.transform = `translate3d(${shiftXRef.current}, ${
+					-50 + scrollY * -0.3
+				}%, 0)`;
+				textRef.current.style.opacity = Math.max(0, 1 - scrollY / 1200).toString();
+			}
 
-					// Person - fade out only, no parallax movement
-					if (personRef.current && showPerson) {
-						personRef.current.style.opacity = Math.max(
-							0,
-							1 - scrollY / 1000,
-						).toString();
-					}
-
-					ticking = false;
-				});
-				ticking = true;
+			// Person - fade out only, no parallax movement
+			if (personRef.current && showPerson) {
+				personRef.current.style.opacity = Math.max(0, 1 - scrollY / 1000).toString();
 			}
 		};
+
+		const handleScroll = () => {
+			if (!frame) frame = requestAnimationFrame(applyScroll);
+		};
+
+		// Selaraskan juga saat hero masuk/keluar layar: lompatan jauh (tautan #bagian, kembali ke atas)
+		// melewati pendengar scroll, sehingga lapisan fixed tertinggal di atas bagian lain atau hilang.
+		applyScroll();
 
 		if (isHeroVisible) {
 			window.addEventListener('scroll', handleScroll, { passive: true });
 		}
 		return () => {
 			window.removeEventListener('scroll', handleScroll);
+			cancelAnimationFrame(frame);
 		};
 	}, [showBanner, showText, showPerson, isHeroVisible]);
 

@@ -9,6 +9,10 @@ SemVer per **unit kerja**. Detail lengkap: [release/](../release/) · Template: 
 
 _Tidak ada._
 
+## [4.93.1] - 2026-12-25
+
+- Perbaikan: di PC, gambar hero bisa menutupi bagian lain atau hilang setelah halaman melompat jauh (tautan `#bagian`, kembali ke atas). Detail: [release/4.93.1.md](../release/4.93.1.md).
+
 ## [4.93.0] - 2026-12-25
 
 - Tampilan baru di balik sakelar (bawaan mati): warna baru di semua halaman, Struktur Organisasi dan Profil disusun ulang.
