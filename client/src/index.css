@@ -210,9 +210,9 @@ body {
 .dash-sidebar nav { scrollbar-width: thin; scrollbar-color: hsl(var(--border)) transparent; }
 
 /* Dashboard: sidebar & header diam, hanya area konten yang beranimasi. */
-.dash-sidebar { view-transition-name: dash-sidebar; }
-.dash-header { view-transition-name: dash-header; }
-.dash-content { view-transition-name: dash-content; }
+html[data-vt='dash'] .dash-sidebar { view-transition-name: dash-sidebar; }
+html[data-vt='dash'] .dash-header { view-transition-name: dash-header; }
+html[data-vt='dash'] .dash-content { view-transition-name: dash-content; }
 ::view-transition-group(dash-sidebar),
 ::view-transition-group(dash-header),
 ::view-transition-group(dash-content) { animation: none; }
@@ -222,8 +222,8 @@ body {
 ::view-transition-new(dash-header) { animation: none; }
 ::view-transition-old(dash-content) { animation: vt-out 120ms cubic-bezier(0.4, 0, 1, 1) both; mix-blend-mode: normal; }
 ::view-transition-new(dash-content) { animation: vt-in 300ms cubic-bezier(0.2, 0, 0, 1) 90ms both; mix-blend-mode: normal; }
-html:has(.dash-content)::view-transition-old(root) { display: none; }
-html:has(.dash-content)::view-transition-new(root) { animation: none; }
+html[data-vt='dash']::view-transition-old(root) { display: none; }
+html[data-vt='dash']::view-transition-new(root) { animation: none; }
 
 /* "Fade through": halaman lama memudar cepat, halaman baru masuk naik halus. Tanpa skala/kemiringan agar teks tidak bergetar. */
 ::view-transition-old(root) { animation: vt-out 120ms cubic-bezier(0.4, 0, 1, 1) both; mix-blend-mode: normal; }

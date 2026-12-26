@@ -273,6 +273,10 @@ html[data-ui='new'] header.events-navbar-header button {
 	box-shadow: none;
 	backdrop-filter: none;
 }
+.ui-nav-bubble[data-side='left'] > div,
+.ui-nav-bubble[data-side='left'] > div > div {
+	align-items: flex-start;
+}
 .ui-nav-bubble > div > .h-px {
 	display: none;
 }
@@ -1577,7 +1581,8 @@ html[data-ui='new'] :is(.text-\[9px\], .text-\[10px\], .text-\[11px\]) {
 	}
 }
 @media (max-width: 1023px) {
-	.ui-dash .fixed:has(> .ai-chat-btn) {
+	.ui-dash .fixed:has(> .ai-chat-btn),
+	body:has(.ui-dash-bar) .to-top {
 		bottom: 74px;
 	}
 }
@@ -1955,13 +1960,18 @@ html[data-ui='new'] .dash-content [role='tablist'] > [role='tab'][data-state='ac
 }
 
 /* Perpindahan halaman: halaman baru muncul kotak demi kotak di atas halaman lama. Tujuh gambar topeng kecil,
-   jadi browser hanya melukis tujuh kali. Dashboard tetap memakai pudar biasa karena sering dibuka-tutup. */
-html[data-ui='new']:not(:has(.dash-content))::view-transition-old(root) {
+   jadi browser hanya melukis tujuh kali. Di dashboard hanya isinya yang berganti dan geraknya lebih singkat. */
+html[data-ui='new'][data-vt='page']::view-transition-old(root),
+html[data-ui='new'][data-vt='dash']::view-transition-old(dash-content) {
 	animation: none;
 }
-html[data-ui='new']:not(:has(.dash-content))::view-transition-new(root) {
+html[data-ui='new'][data-vt='page']::view-transition-new(root),
+html[data-ui='new'][data-vt='dash']::view-transition-new(dash-content) {
 	animation: ui-pixel-in 340ms steps(1, end) both;
 	mask-size: 320px 320px;
+}
+html[data-ui='new'][data-vt='dash']::view-transition-new(dash-content) {
+	animation-duration: 240ms;
 }
 @keyframes ui-pixel-in {
 	0.0% {
@@ -2097,8 +2107,4 @@ html[data-ui='new']:not(:has(.dash-content))::view-transition-new(root) {
 		grid-template-columns: 1fr 1fr;
 		column-gap: 56px;
 	}
-}
-/* Chat dibuka dari header dashboard, jadi tombol mengambangnya tidak menutupi isi dan tombol simpan */
-.ui-dash .ai-chat-btn[aria-label^='Buka'] {
-	display: none;
 }

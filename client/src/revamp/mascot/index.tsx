@@ -1,3 +1,4 @@
+import { ToastAction } from '@/components/ui/toast';
 import { useMobile } from '@/hooks/use-mobile';
 import { useToast } from '@/hooks/use-toast';
 import { useAuth } from '@/lib/auth';
@@ -95,6 +96,25 @@ function useSiteNews(alive: boolean, messages: MascotConfig['messages'], inDashb
 	}, [facts, store, todo, name, messages, inDashboard, basePath]);
 }
 
+const SPOT_KEY = 'hmps-enco-spot';
+type Spot = { x: number; y: number };
+const readSpot = (): Spot | null => {
+	try {
+		const spot = JSON.parse(localStorage.getItem(SPOT_KEY) || 'null');
+		return Number.isFinite(spot?.x) && Number.isFinite(spot?.y) ? spot : null;
+	} catch {
+		return null;
+	}
+};
+const saveSpot = (spot: Spot | null) => {
+	try {
+		if (spot) localStorage.setItem(SPOT_KEY, JSON.stringify(spot));
+		else localStorage.removeItem(SPOT_KEY);
+	} catch {
+		/* penyimpanan ditolak: berlaku untuk kunjungan ini saja */
+	}
+};
+
 export default function Mascot({ config }: { config: MascotConfig }) {
 	const [path] = useLocation();
 	const isMobile = useMobile();
@@ -106,6 +126,21 @@ export default function Mascot({ config }: { config: MascotConfig }) {
 	const inDashboard = topic === 'dashboard';
 	const site = useSiteNews(alive, config.messages, inDashboard);
 	const shown = config.enabled && !hidden && (config.showOnMobile || !isMobile) && (config.showInDashboard || topic !== 'dashboard');
+	const { toast } = useToast();
+
+	// Begitu disembunyikan, cara memunculkannya lagi langsung diberitahukan
+	const wasHidden = useRef(hidden);
+	useEffect(() => {
+		if (hidden && !wasHidden.current && config.enabled) {
+			toast({
+				title: 'Enco disembunyikan',
+				description: 'Munculkan lagi kapan saja dari jendela chat.',
+				action: <ToastAction altText="Tampilkan Enco lagi" onClick={() => setMascotHidden(false)}>Tampilkan lagi</ToastAction>,
+			});
+		}
+		wasHidden.current = hidden;
+	}, [hidden, config.enabled, toast]);
+
 	const height = HEIGHT[config.size][isMobile ? 'mobile' : 'desktop'];
 	const latest = useRef({ config, height, topic });
 	latest.current = { config, height, topic };
@@ -177,6 +212,18 @@ export default function Mascot({ config }: { config: MascotConfig }) {
 			enco.saatKlik = undefined;
 			enco.saatBisa = undefined;
 			setMascotReachable(false);
+		};
+	}, [alive]);
+
+	// Tempat pilihan pengunjung diingat di perangkatnya dan berlaku di semua halaman
+	useEffect(() => {
+		const enco = brain.current;
+		if (!alive || !enco) return;
+		const spot = readSpot();
+		if (spot) enco.taruhDi(spot);
+		enco.saatPindah = saveSpot;
+		return () => {
+			enco.saatPindah = undefined;
 		};
 	}, [alive]);
 

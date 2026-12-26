@@ -27,7 +27,7 @@ function fallbackFade() {
 }
 
 /** Awalan halaman situs utama yang aman dipindah tanpa muat ulang (komunitas lain tetap muat ulang penuh). */
-const SPA_ROOTS = ['', 'berita', 'profil', 'kelembagaan', 'prodi', 'events', 'library', 'youtube', 'instagram', 'toko', 'ruang-mahasiswa', 'communities', 'verifikasi', 'daftar'];
+const SPA_ROOTS = ['', 'berita', 'profil', 'kelembagaan', 'prodi', 'events', 'library', 'youtube', 'instagram', 'toko', 'ruang-mahasiswa', 'communities', 'verifikasi', 'daftar', 'login', 'register', 'forgot-password', 'dashboard'];
 
 /** Alamat toko bisa diubah dari pengaturan (mis. /EncoderStore); daftarkan agar ikut tanpa muat ulang. */
 export function addSpaRoot(path: string) {
@@ -77,11 +77,15 @@ export function initPageTransitions() {
 
 	const skip = () => active || reduced.matches || document.hidden;
 
-	/** Jalankan `apply` (mengganti halaman) di dalam view transition. */
-	const run = (apply: () => void) => {
+	/** Halaman dashboard pengurus, di situs utama maupun komunitas. */
+	const isDash = (path: string) => /^\/(?:(?!ruang-mahasiswa\/)[^/]+\/)?dashboard(?:\/|$)/.test(path);
+
+	/** Jalankan `apply` (mengganti halaman menjadi `to`) di dalam view transition. */
+	const run = (apply: () => void, to: string) => {
 		active = true;
 		// Selama transisi, elemen yang sudah di layar tampil langsung (reveal.ts) agar tidak ada animasi dobel.
-		root.setAttribute('data-vt', '');
+		// Sesama menu dashboard: rangka diam dan hanya isinya yang berganti. Selain itu seluruh halaman ikut.
+		root.setAttribute('data-vt', document.querySelector('.dash-content') && isDash(to) ? 'dash' : 'page');
 		const vt = doc.startViewTransition!(
 			() =>
 				new Promise<void>((resolve) => {
@@ -121,7 +125,7 @@ export function initPageTransitions() {
 			if (changes && !window.location.hash) window.scrollTo({ top: 0, left: 0, behavior: 'instant' as ScrollBehavior });
 		};
 		if (!changes || skip()) return go();
-		run(go);
+		run(go, next);
 	};
 
 	// Tombol kembali/maju: tahan popstate asli, lalu teruskan di dalam transisi.
@@ -138,7 +142,7 @@ export function initPageTransitions() {
 				const again = new PopStateEvent('popstate', { state: e.state });
 				replayed.add(again);
 				window.dispatchEvent(again);
-			});
+			}, current);
 		},
 		true,
 	);

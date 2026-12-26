@@ -85,7 +85,7 @@ export const DEFAULT_UI_CONFIG: UiConfig = {
 		reacts: true,
 		messages: {
 			greetings: ['{sapaan}! Aku Enco.', '{sapaan}, {nama}!', 'Hai, selamat datang!', 'Salam Satu Saudara Informatika!'],
-			general: ['Coba seret aku ke kartu lain.', 'Kalau didiamkan, aku ketiduran.', 'Selamat hari {hari}!', 'Tekan aku kalau mau tanya.'],
+			general: ['Seret aku ke mana saja, nanti aku diam di situ.', 'Kalau didiamkan, aku ketiduran.', 'Selamat hari {hari}!', 'Tekan aku kalau mau tanya.'],
 			news: ['Aku lagi baca kabar terbaru.', 'Sudah ada {jumlah_berita} berita di sini.', 'Satu berita lagi, lalu istirahat.'],
 			store: ['Mau lihat merchandise?', 'Pesananmu kubantu angkat.', '{produk} baru masuk, lho.'],
 			gallery: ['Senyum! Satu, dua, tiga.', 'Fotonya bagus-bagus.'],

@@ -64,7 +64,7 @@ export function ScrollToTopButton() {
 
 	return (
 		<div
-			className={`fixed bottom-6 left-3 z-40 pb-[env(safe-area-inset-bottom)] transition-all duration-300 sm:left-6 print:hidden ${
+			className={`to-top fixed bottom-6 left-3 z-40 pb-[env(safe-area-inset-bottom)] transition-all duration-300 sm:left-6 print:hidden ${
 				show ? 'pointer-events-auto translate-y-0 opacity-100' : 'pointer-events-none translate-y-4 opacity-0'
 			}`}
 			aria-hidden={!show}>

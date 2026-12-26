@@ -17,7 +17,7 @@ Catatan serah terima untuk AI agent dan tim lain. Kondisi per v4.82.4 (29 Novemb
 | Beranda, pertama kali di satu tab | `LoadingScreen` (bisa dilewati), lalu intro hero |
 | Refresh beranda di tab yang sama | Tanpa layar pembuka (`sessionStorage` `app-loaded`) |
 | Halaman lain, kode belum terunduh | `RouteLoadingFallback`: garis progres dan navbar |
-| Pindah halaman | View Transition (`lib/page-transitions.ts`), navbar tunggal (`navbar-store.ts` + `NavbarHost`) tetap |
+| Pindah halaman | View Transition (`lib/page-transitions.ts`), navbar tunggal (`navbar-store.ts` + `NavbarHost`) tetap. `html[data-vt]` bernilai `dash` (hanya isi dashboard) atau `page` (seluruh halaman), dan penampung muat diberi `data-route-loading` |
 | Dashboard | Sidebar dan header tetap, hanya isi yang memuat |
 
 - `LoadingScreen` bisa dipasang dua kali (fallback rute, lalu beranda); bilahnya dilanjutkan lewat `sharedProgress`.

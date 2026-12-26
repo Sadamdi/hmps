@@ -1,5 +1,6 @@
 import { LinkedAccountItems } from '@/components/account/integration';
 import { thumb } from '@/lib/thumb';
+import { useFloating } from '@/hooks/use-floating';
 import { softNavigate } from '@/lib/page-transitions';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { useToast } from '@/hooks/use-toast';
@@ -372,6 +373,7 @@ function NavbarView({
 
 	// Mobile nav: collapsed by default; trigger di header kanan (sebelah theme)
 	const [isMobileNavCollapsed, setIsMobileNavCollapsed] = useState(true);
+	const navFloating = useFloating('hmps-float-menu', !isMobileNavCollapsed);
 	const [isAnimatingCollapse, setIsAnimatingCollapse] = useState(false);
 	const [isAnimatingExpand, setIsAnimatingExpand] = useState(false);
 	const idleTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -2248,11 +2250,13 @@ function NavbarView({
 				if (settings?.mobileNavBubbleEnabled) {
 					return (
 						<div
+							{...navFloating.box}
 							className={`fixed right-3 top-1/2 -translate-y-1/2 z-[55] sm:hidden events-mobile-nav ${isNewUi && !isMobileNavCollapsed ? 'ui-nav-bubble' : ''}`}
 							data-labels={ui.decor.menuLabels || undefined}>
 							{isMobileNavCollapsed ? (
 								<button
 									aria-label="Buka navigasi"
+									{...navFloating.handle}
 									onClick={() => {
 										triggerExpand();
 										scheduleCollapse();

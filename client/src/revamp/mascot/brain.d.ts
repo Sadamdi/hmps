@@ -43,6 +43,10 @@ export class OtakEnco {
 	pojok: boolean;
 	batasKanan: number | null;
 	kePojok(): void;
+	/** Menetap di satu titik layar; x dan y pecahan 0 sampai 1 dari ukuran layar */
+	taruhDi(spot: { x: number; y: number }): void;
+	/** Dipanggil setelah pengunjung memindahkannya; null = kembali bebas berjalan */
+	saatPindah?: (spot: { x: number; y: number } | null) => void;
 	/** Membuka tautan dari tombol di balon kata */
 	buka: ((href: string) => void) | null;
 	tBiasa: number;

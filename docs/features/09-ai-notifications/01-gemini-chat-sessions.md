@@ -151,6 +151,7 @@ Recommended response untuk endpoint baru tetap mengikuti SOP API:
 
 ## Membuka chat (4.102.0)
 
-- Enco 3D adalah tombol chat: ditekan membuka jendela chat. Di dashboard ia menetap di pojok kanan bawah, dan tombol Enco di header tetap ada.
+- Enco 3D adalah tombol chat: ditekan membuka jendela chat. Di dashboard ia menetap di pojok kanan bawah sampai dipindahkan. Dilepas pelan, ia berdiri di titik itu di atas awan dan tempatnya diingat (`hmps-enco-spot`).
 - Tombol bulat `.ai-chat-btn` selalu ada untuk papan ketik, tetapi hanya terlihat bila Enco disembunyikan, tidak berjalan di perangkat itu, atau sedang tertutup tulisan (`reachable` di `client/src/revamp/mascot/state.ts`).
-- Enco disembunyikan lewat tombol di kepala jendela chat dan ditampilkan lagi dari footer.
+- Tombol bulat bisa digeser dan menempel ke sisi layar terdekat (`client/src/hooks/use-floating.ts`, kunci `hmps-float-chat`). Tombol menu HP memakai hook yang sama (`hmps-float-menu`).
+- Enco disembunyikan dan ditampilkan lagi dari tempat yang sama di jendela chat (ikon mata di kepala jendela dan tulisan di bawah kolom tulis). Footer juga punya tombol Tampilkan Enco lagi.

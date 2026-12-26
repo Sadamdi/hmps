@@ -75,7 +75,8 @@ function PageLoading() {
 	useLayoutEffect(() => {
 		report?.({ title: 'Memuat…' });
 	}, [report]);
-	return <ContentSkeleton variant="list" count={5} />;
+	// Penanda ini membuat animasi ganti halaman menunggu isinya siap
+	return <div data-route-loading><ContentSkeleton variant="list" count={5} /></div>;
 }
 
 /** Rangka dashboard (sidebar, header, AI chat). Hanya area konten yang berganti, memuat, dan beranimasi. */

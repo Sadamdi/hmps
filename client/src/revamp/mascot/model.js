@@ -409,6 +409,96 @@ export const POSE = {
 		KL: [.04, 0, 0, 0],
 		KR: [.04, 0, 0, 0]
 	}),
+	// Tingkah lucu
+	jungkir: t => {
+		const q = jepit(t / .95),
+			l = s(q * Math.PI);
+		return {
+			putar: [halus(q) * TAU, 0, 0],
+			geser: [0, l * .45, 0],
+			L: [.24, -.16, .30 * l, 0, .4 * l, 0, .7],
+			R: [.24, -.16, .30 * l, 0, .4 * l, 0, .7],
+			KL: [0, .26 * l, .20 * l, -.3 * l],
+			KR: [0, .26 * l, .20 * l, -.3 * l],
+			kepala: [.22 * l, 0, 0],
+			muka: [.6 * l, .4]
+		};
+	},
+	robot: t => {
+		const k = Math.floor(t * 2.3),
+			g = k % 2 ? 1 : -1;
+		return {
+			L: [.30, g > 0 ? .16 : -.26, .18, g > 0 ? -.9 : 0, 0, .2, 1],
+			R: [.30, g > 0 ? -.26 : .16, .18, g > 0 ? 0 : -.9, 0, .2, 1],
+			kepala: [0, k % 4 < 2 ? .42 : -.42, 0],
+			dada: [0, g * .22, 0],
+			pinggul: [0, g > 0 ? -.05 : 0, 0, 0, g * .12, 0],
+			muka: [0, g > 0 ? .3 : 0]
+		};
+	},
+	ayam: t => {
+		const k = Math.abs(s(t * 6.5));
+		return {
+			L: [.16 + k * .14, -.18 + k * .16, .04, 0, 1.2, 0, 1],
+			R: [.16 + k * .14, -.18 + k * .16, .04, 0, 1.2, 0, 1],
+			kepala: [.16 * s(t * 13), 0, s(t * 3.2) * .10],
+			dada: [.10, 0, s(t * 3.2) * .08],
+			pinggul: [s(t * 3.2) * .08, -.14 - k * .05, 0, 0, s(t * 3.2) * .22, 0],
+			ekor: [.4, s(t * 13) * .5],
+			muka: [.25, .2 + k * .5]
+		};
+	},
+	kungfu: t => {
+		const q = t % 1.3 / 1.3,
+			k = s(jepit((q - .5) / .32) * Math.PI);
+		return {
+			L: [.40, .26 - k * .30, .06 + k * .1, 0, 0, .5, .2],
+			R: [.40, .26 - k * .30, .06 + k * .1, 0, 0, .5, .2],
+			KR: [.06, .30 + k * .10, .16 + k * .50, -.2 - k * .5],
+			pinggul: [-.08, .02, 0, -.08 * k, 0, 0],
+			dada: [-.12 * k, 0, 0],
+			kepala: [-.05, 0, .06],
+			muka: [.1, .15 + k * .7]
+		};
+	},
+	patung: () => ({
+		R: [.26, .40, .06, 0, 0, .3, 1],
+		L: [.00, -.16, .36, 0, .8, 0, .5],
+		kepala: [-.10, .18, 0],
+		dada: [-.06, 0, 0]
+	}),
+	bersin: t => {
+		const n = t < 1.15 ? halus(jepit(t / 1.1)) : 0,
+			h = t < 1.15 ? 0 : Math.exp(-(t - 1.15) * 3.2);
+		return {
+			kepala: [-.34 * n + .60 * h, 0, n * .06],
+			dada: [-.14 * n + .34 * h, 0, 0],
+			L: [.24 - .3 * h, -.36 + .38 * h, .10 + .24 * h, 0, .8 * h, 0, .4],
+			R: [.24 - .3 * h, -.36 + .38 * h, .10 + .24 * h, 0, .8 * h, 0, .4],
+			muka: [Math.max(n, h), .15 + n * .5],
+			geser: [0, h * .10, 0]
+		};
+	},
+	dinding: t => ({
+		L: [.18, .08 + s(t * 2.2) * .12, .44, -1.2, 0, 0, 0],
+		R: [.18, .08 - s(t * 2.2) * .12, .44, -1.2, 0, 0, 0],
+		kepala: [0, s(t * 1.1) * .30, s(t * 1.7) * .06],
+		dada: [.03, s(t * 1.1) * .10, 0],
+		pinggul: [s(t * 1.1) * .08, 0, 0, 0, 0, 0],
+		muka: [0, .15]
+	}),
+	sandung: t => {
+		const k = s(Math.min(t * 5, Math.PI));
+		return {
+			putar: [k * .55, 0, 0],
+			geser: [0, k * .12, 0],
+			L: [.42, .10 + s(t * 22) * .18, .16, 0, 0, .3, 0],
+			R: [.42, .10 - s(t * 22) * .18, .16, 0, 0, .3, 0],
+			KL: [0, .16 * k, -.24 * k, .6 * k],
+			kepala: [-.25 * k, 0, 0],
+			muka: [0, 1]
+		};
+	},
 	// Bagian gerak pindah tempat
 	ancang: () => ({
 		pinggul: [0, -.20, 0, .18, 0, 0],
@@ -673,6 +763,8 @@ export class Enco {
 		if (this.nama === nama && !ulang) return;
 		this.nama = nama;
 		this.t = 0;
+		// Satu putaran penuh sama dengan diam: tanpa ini ia berputar balik setelah berputar
+		for (let i = LETAK.putar; i < LETAK.putar + 3; i++) this.x[i] -= Math.round(this.x[i] / TAU) * TAU;
 	}
 	langsung() {
 		this.sasar = datar(POSE[this.nama](this.t));
@@ -811,7 +903,9 @@ export class Enco {
 			ge = o('geser'),
 			g = jepit(this.gepeng, -.3, .3);
 		this.akar.rotation.set(x[pu], x[pu + 1], x[pu + 2]);
-		this.akar.position.set(x[ge], x[ge + 1], x[ge + 2]);
+		// Jungkir balik berporos di perut, bukan di telapak kaki
+		const poros = this.nama === 'jungkir' ? 1.5 : 0;
+		this.akar.position.set(x[ge], x[ge + 1] + poros * (1 - c(x[pu])), x[ge + 2] - poros * s(x[pu]));
 		this.akar.scale.set(1 - g * .5, 1 + g, 1 - g * .5);
 		this.luar.rotation.set(0, this.arah, this.goyang);
 	}
