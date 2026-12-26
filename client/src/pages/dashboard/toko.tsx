@@ -203,6 +203,8 @@ export default function DashboardToko() {
 	const { hasSpecificPermission } = useAuth();
 	const [, setLocation] = useLocation();
 	const canManage = hasSpecificPermission('toko.manage');
+	// Chat pembeli berisi data pribadi: akses ke satu produk saja tidak membukanya
+	const canReadChats = canManage || hasSpecificPermission('toko.view');
 	// Tab Pelanggan: toko.manage atau permission khusus pelanggan
 	const canModerateReviews = canManage || hasSpecificPermission('toko.reviews.manage');
 	const canViewCustomers = canManage || hasSpecificPermission('toko.customers.view') || hasSpecificPermission('toko.customers.manage');
@@ -1208,7 +1210,7 @@ export default function DashboardToko() {
 							<Package className="h-4 w-4" />
 							Produk
 						</TabsTrigger>
-						<TabsTrigger value="chat" className="gap-2">
+						<TabsTrigger value="chat" className="gap-2" disabled={!canReadChats}>
 							<MessageCircle className="h-4 w-4" />
 							Chat
 						</TabsTrigger>
@@ -1283,7 +1285,7 @@ export default function DashboardToko() {
 					)}
 
 					<TabsContent value="chat" className="mt-6">
-						<StoreChatInbox />
+						{canReadChats ? <StoreChatInbox /> : null}
 					</TabsContent>
 
 					<TabsContent value="products" className="mt-6">

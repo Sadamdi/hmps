@@ -23,6 +23,14 @@ function resolveStorage(req: Request): any {
 	return (req as any).tenantStorage || mainStorage;
 }
 
+const SHARE_ENTITIES = ['berita', 'events', 'library'];
+router.param('entityType', (req, res, next, value) =>
+	SHARE_ENTITIES.includes(String(value)) ? next() : res.status(404).json({ message: 'Jenis konten tidak dikenal' }),
+);
+
+/** Kata cari dipakai apa adanya, bukan sebagai pola regex. */
+const escapeRegex = (s: string) => s.slice(0, 80).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
 const EXPIRY_DAYS = 3;
 
 function expiresAt(): Date {
@@ -937,7 +945,7 @@ router.get('/my-summary', authenticate, async (req, res) => {
 router.get('/notifications', authenticate, async (req, res) => {
 	try {
 		const user = req.user as AuthUser;
-		const limit = parseInt(req.query.limit as string) || 20;
+		const limit = Math.min(100, Math.max(1, parseInt(req.query.limit as string) || 20));
 
 		const m = resolveModels(req);
 		const notifications = await m.UserNotification.find({ userId: user._id })
@@ -995,9 +1003,9 @@ router.get('/users/search', authenticate, async (req, res) => {
 		const users = await m.User.find(
 			{
 				$or: [
-					{ name: { $regex: q, $options: 'i' } },
-					{ username: { $regex: q, $options: 'i' } },
-					{ divisionLabel: { $regex: q, $options: 'i' } },
+					{ name: { $regex: escapeRegex(q), $options: 'i' } },
+					{ username: { $regex: escapeRegex(q), $options: 'i' } },
+					{ divisionLabel: { $regex: escapeRegex(q), $options: 'i' } },
 				],
 			},
 			'name username role divisionLabel',
@@ -1183,7 +1191,7 @@ router.get('/requestable', authenticate, async (req, res) => {
 
 		if (entityType === 'berita') {
 			const items = await rm.Berita.find({
-				title: { $regex: q, $options: 'i' },
+				title: { $regex: escapeRegex(q), $options: 'i' },
 			})
 				.limit(safeLimit)
 				.select('_id title published')
@@ -1200,7 +1208,7 @@ router.get('/requestable', authenticate, async (req, res) => {
 
 		if (entityType === 'events') {
 			const items = await rm.Event.find({
-				title: { $regex: q, $options: 'i' },
+				title: { $regex: escapeRegex(q), $options: 'i' },
 			})
 				.limit(safeLimit)
 				.select('_id title published')
@@ -1216,7 +1224,7 @@ router.get('/requestable', authenticate, async (req, res) => {
 		}
 
 		const items = await rm.Library.find({
-			title: { $regex: q, $options: 'i' },
+			title: { $regex: escapeRegex(q), $options: 'i' },
 		})
 			.limit(safeLimit)
 			.select('_id title')

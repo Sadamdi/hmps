@@ -284,6 +284,26 @@ function toUrlSlug(value: string): string {
 		.substring(0, 80);
 }
 
+/**
+ * Konten yang aksesnya baru diminta atau undangannya belum diterima hanya boleh tampil sebagai judul.
+ * Isi, gambar, dan lampirannya baru terbuka setelah disetujui.
+ */
+function pendingSharePreview(item: any): any {
+	const src = typeof item?.toObject === 'function' ? item.toObject() : item;
+	const keep = ['_id', 'title', 'published', 'authorId', 'createdBy', 'yearId', 'parentId', 'month', 'startDate', 'endDate', 'type', 'createdAt', 'updatedAt'];
+	const out: any = { excerpt: '', content: '', description: '', fullDescription: '', tags: [], images: [], attachments: [] };
+	for (const k of keep) if (src?.[k] !== undefined) out[k] = src[k];
+	return out;
+}
+
+/** Izin baru yang diberikan ke orang atau peran lain tidak boleh melebihi izin pemberinya. */
+async function permissionsBeyond(req: Request, storage: any, granted: unknown, already: string[] = []): Promise<string[]> {
+	const user = req.user as UserWithRole;
+	if (isTopRole(user?.role || '', await buildRoleLevelMap(storage))) return [];
+	const allowed = new Set([...(await storage.getUserPermissions(String(user._id))), ...already]);
+	return (Array.isArray(granted) ? granted : []).map(String).filter((p) => !allowed.has(p));
+}
+
 async function hasApprovedSharing(
 	entityType: string,
 	entityId: string,
@@ -526,9 +546,8 @@ async function canViewLibraryItem(
 	const isOwner =
 		user._id.toString() === (libraryItem.authorId || '').toString();
 	if (
-		(permissions.includes('library.view') && isOwner) ||
+		((permissions.includes('library.view') || permissions.includes('library.edit')) && isOwner) ||
 		permissions.includes('library.view_others') ||
-		permissions.includes('library.edit') ||
 		permissions.includes('library.edit_others')
 	)
 		return true;
@@ -555,6 +574,7 @@ async function getEffectiveAuthors(
 			entityType,
 			entityId,
 			status: 'approved',
+			permission: 'edit',
 		}).lean();
 		if (shares.length > 0) {
 			const targetIds = (shares as { targetId: unknown }[]).map(
@@ -638,6 +658,7 @@ async function getEffectiveAuthorsByAuthorId(
 			entityType,
 			entityId,
 			status: 'approved',
+			permission: 'edit',
 		}).lean();
 
 		if (shares.length > 0) {
@@ -2948,6 +2969,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
 						.status(e.statusCode || 400)
 						.json({ message: e.message || 'Role tidak valid' });
 				}
+				const creatorLevels = await buildRoleLevelMap(storage);
+				if (!canManageRole((req.user as UserWithRole)?.role || '', role, creatorLevels)) {
+					return res.status(403).json({
+						message: 'Anda hanya bisa membuat akun dengan peran di bawah peran Anda',
+					});
+				}
 				const newUser = await storage.createUser({
 					username,
 					password: plainPassword,
@@ -3042,6 +3069,16 @@ export async function registerRoutes(app: Express): Promise<Server> {
 							.status(400)
 							.json({ message: 'Password minimal 8 karakter' });
 					}
+				}
+
+				if (
+					role &&
+					role !== existingUser.role &&
+					!canManageRole(requesterRoleName, role, await buildRoleLevelMap(storage))
+				) {
+					return res.status(403).json({
+						message: 'Anda hanya bisa memberikan peran di bawah peran Anda',
+					});
 				}
 
 				const updates: any = {};
@@ -3449,7 +3486,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 				targetId: userId,
 			}).lean();
 
-			const mergeSharedBerita = async (accessList: typeof sharedAccess) => {
+			const mergeSharedBerita = async (accessList: typeof sharedAccess, preview = false) => {
 				if (accessList.length === 0) return;
 				const existingIds = new Set(beritaList.map((b: any) => String(b._id)));
 				const sharedIds = (accessList as { entityId: unknown }[])
@@ -3457,11 +3494,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
 					.filter((id: string) => !existingIds.has(id));
 				for (const sid of sharedIds) {
 					const item = await resolveStorage(req).getBeritaById(sid);
-					if (item) beritaList.push(item);
+					if (item) beritaList.push(preview ? pendingSharePreview(item) : item);
 				}
 			};
 			await mergeSharedBerita(sharedAccess);
-			await mergeSharedBerita(pendingAccess);
+			await mergeSharedBerita(pendingAccess, true);
 
 			const approvedPermissionMap = new Map<string, 'view' | 'edit'>();
 			for (const s of sharedAccess) {
@@ -4664,7 +4701,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 				targetId: userId,
 			}).lean();
 
-			const mergeSharedLibrary = async (accessList: typeof sharedAccess) => {
+			const mergeSharedLibrary = async (accessList: typeof sharedAccess, preview = false) => {
 				if (accessList.length === 0) return;
 				const existingIds = new Set(items.map((i: any) => String(i._id)));
 				for (const s of accessList) {
@@ -4672,14 +4709,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
 					if (!existingIds.has(eid)) {
 						const item = await storage.getLibraryItemById(eid);
 						if (item) {
-							items.push(item);
+							items.push(preview ? pendingSharePreview(item) : item);
 							existingIds.add(eid);
 						}
 					}
 				}
 			};
 			await mergeSharedLibrary(sharedAccess);
-			await mergeSharedLibrary(pendingAccess);
+			await mergeSharedLibrary(pendingAccess, true);
 
 			const approvedPermissionMap = new Map<string, 'view' | 'edit'>();
 			for (const s of sharedAccess) {
@@ -4880,9 +4917,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 				if (!item)
 					return res.status(404).json({ message: 'Library item not found' });
 
-				const user = req.user as any;
-				const isAdmin = !!user;
-				if (!isAdmin && !(item as any).published) {
+				if (!(await canViewLibraryItem(req.user as UserWithRole | undefined, item, req))) {
 					return res.status(404).json({ message: 'Not found' });
 				}
 
@@ -9051,10 +9086,20 @@ export async function registerRoutes(app: Express): Promise<Server> {
 		}
 	});
 
+	/** Unggah gambar halaman (logo, foto divisi, filosofi): butuh salah satu izin mengedit isi situs. */
+	const requirePageMediaEditor = async (req: Request, res: any, next: any) => {
+		const own: string[] = await resolveStorage(req).getUserPermissions(String((req.user as UserWithRole)?._id || ''));
+		const accepted = ['profil.edit', 'kelembagaan.edit', 'organization.edit', 'organization.manage_members', 'divisions.create', 'divisions.edit', 'settings.edit', 'home_settings.edit', 'prodi.edit'];
+		if (accepted.some((p) => own.includes(p))) return next();
+		return res.status(403).json({ message: 'Anda belum punya izin mengunggah gambar halaman' });
+	};
+	const PAGE_MEDIA_CATEGORIES = ['organization', 'content', 'general'] as const;
+
 	// Endpoint upload gambar filosofi (menggantikan file di attached_assets/filosofi)
 	app.post(
 		'/api/upload/filosofi',
 		authenticate,
+		requirePageMediaEditor,
 		uploadLimiter,
 		uploadMiddleware.single('file'),
 		validateFileUpload,
@@ -9086,6 +9131,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 	app.post(
 		'/api/upload',
 		authenticate,
+		requirePageMediaEditor,
 		uploadLimiter,
 		uploadMiddleware.single('file'),
 		validateFileUpload,
@@ -9096,10 +9142,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
 				}
 
 				// Ambil URL file lama untuk dihapus jika ada
-				const oldFileUrl = req.body.oldFileUrl;
-
-				// Tentukan kategori berdasarkan context (default organization untuk logo)
-				const category = req.body.category || 'organization';
+				// Nama folder datang dari klien: hanya yang dikenal, dan berkas lama hanya dihapus dari folder yang sama
+				const category = PAGE_MEDIA_CATEGORIES.find((k) => k === (req.body.category || 'organization'));
+				if (!category) {
+					return res.status(400).json({ message: 'Kategori unggahan tidak dikenal' });
+				}
+				const oldFileUrl = String(req.body.oldFileUrl || '').includes(`/${category}/`) ? String(req.body.oldFileUrl) : undefined;
 
 				// Simpan di attached_assets dengan kategori yang sesuai
 				const imageUrl = await uploadHandler(
@@ -9336,16 +9384,19 @@ export async function registerRoutes(app: Express): Promise<Server> {
 						.json({ message: 'Name, displayName, and level are required' });
 				}
 
-				// Check if user can create this role level
-				if (
-					!canManageRole(
-						(req.user as UserWithRole)?.role || '',
-						`level_${level}`,
-					)
-				) {
+				const creatorStorage = resolveStorage(req);
+				const creatorLevel = roleLevelOf(
+					(req.user as UserWithRole)?.role || '',
+					await buildRoleLevelMap(creatorStorage),
+				);
+				if (!Number.isFinite(Number(level)) || Number(level) <= creatorLevel) {
 					return res
 						.status(403)
-						.json({ message: 'You cannot create roles at this level' });
+						.json({ message: 'Anda hanya bisa membuat peran di bawah level Anda' });
+				}
+				const beyondCreate = await permissionsBeyond(req, creatorStorage, permissions);
+				if (beyondCreate.length > 0) {
+					return res.status(403).json({ message: 'Peran baru tidak boleh berisi izin yang tidak Anda miliki', permissions: beyondCreate });
 				}
 
 				const roleData = {
@@ -9398,6 +9449,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
 						message:
 							'You can only create roles with a lower privilege (greater level number) than your own',
 					});
+				}
+
+				const beyondShift = await permissionsBeyond(req, roleStorage, permissions);
+				if (beyondShift.length > 0) {
+					return res.status(403).json({ message: 'Peran baru tidak boleh berisi izin yang tidak Anda miliki', permissions: beyondShift });
 				}
 
 				const allRoles = await roleStorage.getAllRoles();
@@ -9489,6 +9545,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
 					});
 				}
 
+				// Izin yang sudah ada di peran itu boleh tetap; yang baru harus dimiliki pengubahnya
+				const beyondEdit = await permissionsBeyond(req, roleStorage, permissions, targetRoleDoc.permissions || []);
+				if (beyondEdit.length > 0) {
+					return res.status(403).json({ message: 'Anda tidak bisa memberikan izin yang tidak Anda miliki', permissions: beyondEdit });
+				}
+
 				const updateData: any = {
 					displayName,
 					description,
@@ -9522,7 +9584,16 @@ export async function registerRoutes(app: Express): Promise<Server> {
 			try {
 				const { id } = req.params;
 
-				const role = await resolveStorage(req).deleteRole(id);
+				const deleteStorage = resolveStorage(req);
+				const doomedRole = ((await deleteStorage.getAllRoles()) as any[]).find((r) => String(r?._id || r?.id) === String(id));
+				if (!doomedRole) {
+					return res.status(404).json({ message: 'Role not found' });
+				}
+				if (!canManageRole((req.user as UserWithRole)?.role || '', doomedRole.name, await buildRoleLevelMap(deleteStorage))) {
+					return res.status(403).json({ message: 'Anda hanya bisa menghapus peran di bawah level Anda' });
+				}
+
+				const role = await deleteStorage.deleteRole(id);
 				if (!role) {
 					return res.status(404).json({ message: 'Role not found' });
 				}
@@ -9649,7 +9720,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 		},
 	);
 
-	app.post('/api/divisions/copy', authenticate, async (req, res) => {
+	app.post('/api/divisions/copy', authenticate, requirePermission('divisions.create'), async (req, res) => {
 		try {
 			const { sourcePeriod, targetPeriod } = req.body || {};
 			if (!sourcePeriod || !targetPeriod) {
@@ -9926,6 +9997,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 					!canManageRole(
 						(req.user as UserWithRole)?.role || '',
 						targetUser.role,
+						await buildRoleLevelMap(storage),
 					)
 				) {
 					return res.status(403).json({
@@ -9969,6 +10041,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 					!canManageRole(
 						(req.user as UserWithRole)?.role || '',
 						targetUser.role,
+						await buildRoleLevelMap(storage),
 					)
 				) {
 					return res.status(403).json({
@@ -9987,6 +10060,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
 						invalidAllow,
 						invalidDeny,
 					});
+				}
+
+				const beyondAllow = await permissionsBeyond(req, storage, allow, (await storage.getUserPermissionOverrides(id)).allow);
+				if (beyondAllow.length > 0) {
+					return res.status(403).json({ message: 'Anda tidak bisa memberikan izin yang tidak Anda miliki', permissions: beyondAllow });
 				}
 
 				const denySet = new Set(deny);
@@ -10298,6 +10376,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
 			const permissions = await storage.getUserPermissions(String(userId));
 
 			let authorIdFilter: string | null = null;
+			// Tanpa izin event sama sekali: hanya event yang dibagikan, bukan seluruh event tahun itu
+			let sharedOnly = false;
 			let includeSharedIds: string[] = [];
 			const approvedPermissionMap = new Map<string, 'view' | 'edit'>();
 			let pendingIdSet = new Set<string>();
@@ -10309,6 +10389,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
 					permissions.includes('events.create')
 				) {
 					authorIdFilter = userId;
+				} else {
+					sharedOnly = true;
 				}
 
 				const now = new Date();
@@ -10358,6 +10440,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 					))
 				) {
 					authorIdFilter = null;
+					sharedOnly = false;
 				}
 
 				if (!authorIdFilter && includeSharedIds.length === 0) {
@@ -10367,11 +10450,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
 				}
 			}
 
-			const events = await storage.getEventsByYearId(
-				yearId as string,
-				pId,
-				authorIdFilter,
-			);
+			const events = sharedOnly
+				? []
+				: await storage.getEventsByYearId(yearId as string, pId, authorIdFilter);
 
 			if (includeSharedIds.length > 0) {
 				const existingIds = new Set(events.map((e: any) => String(e._id)));
@@ -10383,7 +10464,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 								pId === null
 									? !(ev as any).parentId
 									: String((ev as any).parentId) === pId;
-							if (matchParent) events.push(ev);
+							if (matchParent) events.push(approvedPermissionMap.has(sid) ? ev : pendingSharePreview(ev));
 						}
 					}
 				}
@@ -11185,6 +11266,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
 					message: 'You do not have permission to view this event',
 				});
 			}
+			if (!(await storage.getUserPermissions(String(user._id))).includes('berita.create')) {
+				return res.status(403).json({ message: 'Anda belum punya izin membuat berita' });
+			}
 			const { copyAttachments } = req.body;
 			const beritaItem = await storage.copyEventToBerita(
 				id,
@@ -11214,6 +11298,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
 				const { id } = req.params;
 				const user = req.user as UserWithRole;
 				const { year, parentEventId, copyAttachments } = req.body;
+				const sourceBerita = await resolveStorage(req).getBeritaById(id);
+				if (!sourceBerita) return res.status(404).json({ message: 'Berita not found' });
+				if (!(await canViewBerita(user, sourceBerita, req))) {
+					return res.status(403).json({ message: 'Anda belum punya akses ke berita ini' });
+				}
 				const result = await resolveStorage(req).copyBeritaToEvent(
 					id,
 					String(user._id),

@@ -334,6 +334,14 @@ async function requireStoreDashboard(req: Request, res: Response, next: NextFunc
 	return res.status(403).json({ message: 'Akses toko ditolak' });
 }
 
+/** Chat pembeli berisi data pribadi: berbagi akses satu produk tidak cukup untuk membacanya. */
+async function requireTokoView(req: Request, res: Response, next: NextFunction) {
+	if (!req.user) return res.status(401).json({ message: 'Authentication required' });
+	const perms = await getEffectivePermissions(req);
+	if (hasPerm(perms, 'toko.view') || hasPerm(perms, 'toko.manage')) return next();
+	return res.status(403).json({ message: 'Perlu permission toko.view' });
+}
+
 /** Pelanggan: lihat = toko.customers.view atau toko.manage; kelola = toko.customers.manage. */
 async function requireCustomersView(req: Request, res: Response, next: NextFunction) {
 	if (!req.user) return res.status(401).json({ message: 'Authentication required' });
@@ -4582,7 +4590,7 @@ function chatForAdmin(chat: any, storePath: string) {
 	};
 }
 
-router.get('/admin/chats', authenticate, requireStoreDashboard, async (req, res) => {
+router.get('/admin/chats', authenticate, requireTokoView, async (req, res) => {
 	try {
 		const { StoreChat } = resolveModels(req);
 		// Chat lama (sebelum TTL) tanpa expireAt → isi dari pesan terakhir agar ikut terhapus 7 hari
@@ -4623,7 +4631,7 @@ router.get('/admin/chats', authenticate, requireStoreDashboard, async (req, res)
 	}
 });
 
-router.get('/admin/chats/:id', authenticate, requireStoreDashboard, async (req, res) => {
+router.get('/admin/chats/:id', authenticate, requireTokoView, async (req, res) => {
 	try {
 		const { StoreChat } = resolveModels(req);
 		if (!odm.Types.ObjectId.isValid(req.params.id)) return res.status(404).json({ message: 'Chat tidak ditemukan' });
@@ -4637,7 +4645,7 @@ router.get('/admin/chats/:id', authenticate, requireStoreDashboard, async (req, 
 	}
 });
 
-router.post('/admin/chats/:id/messages', authenticate, requireStoreDashboard, async (req, res) => {
+router.post('/admin/chats/:id/messages', authenticate, requireTokoView, async (req, res) => {
 	try {
 		const { StoreChat } = resolveModels(req);
 		const text = cleanChatText(req.body?.text);
@@ -4664,7 +4672,7 @@ router.post('/admin/chats/:id/messages', authenticate, requireStoreDashboard, as
 	}
 });
 
-router.patch('/admin/chats/:id', authenticate, requireStoreDashboard, async (req, res) => {
+router.patch('/admin/chats/:id', authenticate, requireTokoView, async (req, res) => {
 	try {
 		const { StoreChat } = resolveModels(req);
 		const status = String(req.body?.status || '');

@@ -468,11 +468,17 @@ export default function DashboardBerita() {
 									style={isNew ? undefined : { animationDelay: `${index * 50}ms` }}>
 									<div className="flex flex-col md:flex-row">
 										<div className={isNew ? 'h-44 w-full overflow-hidden md:m-4 md:mr-0 md:h-28 md:w-44 md:shrink-0 md:rounded-[10px]' : 'w-full md:w-64 h-48 md:h-auto'}>
-											<img
-												src={item.image}
-												alt={item.title}
-												className="w-full h-full object-cover"
-											/>
+											{item.image ? (
+												<img
+													src={item.image}
+													alt={item.title}
+													className="w-full h-full object-cover"
+												/>
+											) : (
+												<div className="grid h-full w-full place-items-center bg-muted px-4 text-center text-sm text-muted-foreground">
+													{item._sharingStatus === 'pending' ? 'Isi terbuka setelah aksesnya disetujui' : 'Belum ada gambar'}
+												</div>
+											)}
 										</div>
 										<CardContent className={isNew ? 'min-w-0 flex-1 p-4' : 'flex-1 p-6'}>
 											<div className="flex flex-col md:flex-row md:items-start md:justify-between gap-4">
