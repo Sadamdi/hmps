@@ -9,6 +9,10 @@ SemVer per **unit kerja**. Detail lengkap: [release/](../release/) · Template: 
 
 _Tidak ada._
 
+## [4.102.0] - 2026-12-26
+
+PDF tampil di HP dan PC lewat penampil sendiri, laboratorium pengajaran pulih, Enco menjadi tombol chat, Kelembagaan dan Profil kembali ke gaya klasik (bisa dipilih di dashboard), dan unggahan gambar diperiksa di semua jalur dashboard. Detail: [release/4.102.0.md](../release/4.102.0.md).
+
 ## [4.101.0] - 2026-12-26
 
 - Owner situs bisa mengurus akses konten milik siapa pun, akses edit yang dibagikan tidak lagi bisa menghapus, dan gambar dari dashboard ikut sinkron media. Detail: [release/4.101.0.md](../release/4.101.0.md).

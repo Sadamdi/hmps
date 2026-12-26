@@ -12,7 +12,7 @@ import { useDashboardTodo } from '../dash-todo';
 import type { OtakEnco } from './brain';
 import { fillMessages, readSite } from './facts';
 import { watchPage } from './page-events';
-import { setMascotHidden, setMascotPhase, useMascotState } from './state';
+import { setMascotHidden, setMascotPhase, setMascotReachable, useMascotState } from './state';
 
 type MascotConfig = UiConfig['mascot'];
 
@@ -33,6 +33,7 @@ const TOPICS: [RegExp, keyof MascotConfig['messages']][] = [
 	[/\/prodi(\/|$)/, 'campus'],
 	[/\/(kelembagaan|profil)(\/|$)/, 'organization'],
 ];
+const TAP_HINT_KEY = 'hmps-enco-ketuk';
 const topicOf = (path: string) => TOPICS.find(([re]) => re.test(path))?.[1] ?? 'general';
 
 /** Perangkat yang sebaiknya tidak menjalankan 3D: hemat data, memori kecil, tanpa WebGL2, atau gerak dikurangi. */
@@ -150,16 +151,65 @@ export default function Mascot({ config }: { config: MascotConfig }) {
 			if (n !== 1) return;
 			window.setTimeout(() => {
 				if (brain.current !== enco) return;
-				const choices: [string, () => void][] = [['Sembunyikan Enco', () => setMascotHidden(true)]];
-				if (document.querySelector('.ai-chat-btn')) choices.unshift(['Tanya Enco', () => window.dispatchEvent(new CustomEvent('hmps:open-chat'))]);
-				enco.ajak('Ada yang bisa kubantu?', choices);
+				enco.ajak('Mau aku istirahat dulu?', [['Sembunyikan Enco', () => setMascotHidden(true)]]);
 			}, 1300);
 		};
 	}, [alive, config, height]);
 
+	// Enco adalah tombol chat. Tombol bulat di pojok hanya muncul lagi selama ia tertutup tulisan atau tombol lain.
 	useEffect(() => {
-		if (alive && brain.current) brain.current.hanyaLantai = inDashboard && isMobile;
-	}, [alive, inDashboard, isMobile]);
+		const enco = brain.current;
+		if (!alive || !enco) return;
+		let timer = 0;
+		enco.saatKlik = () => {
+			const button = document.querySelector('.ai-chat-btn');
+			if (!button || button.getAttribute('aria-expanded') === 'true') return false;
+			window.dispatchEvent(new CustomEvent('hmps:open-chat'));
+			return true;
+		};
+		enco.saatBisa = (reachable) => {
+			window.clearTimeout(timer);
+			timer = window.setTimeout(() => setMascotReachable(reachable), reachable ? 700 : 1200);
+		};
+		enco.saatBisa(enco.bisa ?? false);
+		return () => {
+			window.clearTimeout(timer);
+			enco.saatKlik = undefined;
+			enco.saatBisa = undefined;
+			setMascotReachable(false);
+		};
+	}, [alive]);
+
+	// Pengunjung baru diberi tahu sekali bahwa Enco bisa ditanyai
+	useEffect(() => {
+		if (!alive || !config.speech) return;
+		const timer = window.setTimeout(() => {
+			if (!document.querySelector('.ai-chat-btn')) return;
+			try {
+				if (localStorage.getItem(TAP_HINT_KEY)) return;
+				localStorage.setItem(TAP_HINT_KEY, '1');
+			} catch {
+				return;
+			}
+			brain.current?.ucap('Mau tanya sesuatu? Ketuk aku.', 5000);
+		}, 5000);
+		return () => window.clearTimeout(timer);
+	}, [alive, config.speech]);
+
+	// Dashboard penuh isian dan tombol, jadi Enco menetap di pojok kanan bawah
+	useEffect(() => {
+		const enco = brain.current;
+		if (!alive || !enco) return;
+		enco.hanyaLantai = enco.pojok = inDashboard;
+		if (inDashboard) enco.kePojok();
+		const besideChat = () => {
+			const left = document.querySelector('[data-chat-panel]')?.getBoundingClientRect().left;
+			enco.batasKanan = left !== undefined && left > enco.tBiasa * 1.4 ? left - 8 : null;
+		};
+		besideChat();
+		window.addEventListener('hmps:chat-toggled', besideChat);
+		return () => window.removeEventListener('hmps:chat-toggled', besideChat);
+	}, [alive, inDashboard, height]);
 
 	useEffect(() => {
 		if (alive) brain.current?.kabari('halaman', topic);

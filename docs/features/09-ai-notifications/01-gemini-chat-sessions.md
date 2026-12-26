@@ -149,4 +149,8 @@ Recommended response untuk endpoint baru tetap mengikuti SOP API:
 - Some handlers build response objects through storage/service return values; inspect service/model before changing contracts.
 - Client-side payload may include transformed fields not visible from backend static scan.
 
+## Membuka chat (4.102.0)
 
+- Enco 3D adalah tombol chat: ditekan membuka jendela chat. Di dashboard ia menetap di pojok kanan bawah, dan tombol Enco di header tetap ada.
+- Tombol bulat `.ai-chat-btn` selalu ada untuk papan ketik, tetapi hanya terlihat bila Enco disembunyikan, tidak berjalan di perangkat itu, atau sedang tertutup tulisan (`reachable` di `client/src/revamp/mascot/state.ts`).
+- Enco disembunyikan lewat tombol di kepala jendela chat dan ditampilkan lagi dari footer.

@@ -190,6 +190,9 @@ export const uploadMiddleware = {
 	none: () => rawUploadMiddleware.none(),
 };
 
+/** Nama berkas tetap sama saat gambar diganti, jadi alamatnya diberi penanda supaya cache tidak menampilkan yang lama. */
+const withVersion = (url: string) => `${url}?v=${Date.now()}`;
+
 /**
  * Handles file upload by writing to disk and returning URL
  */
@@ -885,7 +888,7 @@ export async function uploadProdiLecturerPhoto(
 			category: 'prodi-lecturers',
 			tenantSlug: tenant?.tenantSlug,
 		});
-		return fileUrl;
+		return withVersion(fileUrl);
 	} catch (error) {
 		console.error('Error processing prodi lecturer photo:', error);
 		throw new Error('Failed to process prodi photo');
@@ -952,7 +955,7 @@ export async function uploadProdiLabPhoto(
 			category: `prodi-labs-${type}`,
 			tenantSlug: tenant?.tenantSlug,
 		});
-		return fileUrl;
+		return withVersion(fileUrl);
 	} catch (error) {
 		console.error('Error processing prodi lab photo:', error);
 		throw new Error('Failed to process prodi lab photo');
@@ -1003,7 +1006,7 @@ export async function uploadProdiOrganizationStructureImage(
 			category: 'prodi-organization-structure',
 			tenantSlug: tenant?.tenantSlug,
 		});
-		return fileUrl;
+		return withVersion(fileUrl);
 	} catch (error) {
 		console.error('Error processing prodi organization structure image:', error);
 		throw new Error('Failed to process prodi organization structure image');
@@ -1011,8 +1014,7 @@ export async function uploadProdiOrganizationStructureImage(
 }
 
 /**
- * Upload gambar filosofi ke attached_assets/filosofi/{key}.{ext}
- * Menggantikan file lama dengan key yang sama (tanpa memandang ekstensi)
+ * Upload gambar filosofi ke attached_assets/filosofi/{key}-{waktu}.webp, selalu dikonversi ke WebP
  */
 export async function uploadFilosofiImage(
 	file: Express.Multer.File,
@@ -1028,32 +1030,33 @@ export async function uploadFilosofiImage(
 				return { dir: d, urlPrefix: '/attached_assets/filosofi' };
 			})();
 
-		const fileExtension = path.extname(file.originalname) || '.png';
 		const safeKey = key.replace(/[/\\?*:<>|]/g, '_').trim();
 		if (!safeKey) {
 			throw new Error('Key is required for filosofi upload');
 		}
-		const fileName = `${safeKey}${fileExtension}`;
-
-		if (fs.existsSync(filosofiDir)) {
-			const files = fs.readdirSync(filosofiDir);
-			for (const f of files) {
-				const baseName = path.basename(f, path.extname(f));
-				if (baseName === safeKey) {
-					try { fs.unlinkSync(path.join(filosofiDir, f)); } catch {}
-				}
-			}
-		}
-
+		// Nama selalu baru supaya gambar lama tidak tersangkut di cache, dan gambar bawaan {key}.png tetap ada
+		const fileName = `${safeKey}-${Date.now()}.webp`;
+		const processed = await processImage(file.buffer, { quality: 85, maxWidth: 1600, maxHeight: 1600, format: 'webp' });
 		const filePath = path.join(filosofiDir, fileName);
-		await writeFile(filePath, file.buffer);
+		await writeFile(filePath, processed);
+
+		// Dua gambar sebelumnya tetap disimpan, karena unggahan baru belum tentu jadi disimpan
+		const older = fs
+			.readdirSync(filosofiDir)
+			.filter((f) => f.startsWith(`${safeKey}-`) && /^\d+\.webp$/.test(f.slice(safeKey.length + 1)))
+			.sort()
+			.reverse()
+			.slice(3);
+		for (const f of older) {
+			try { fs.unlinkSync(path.join(filosofiDir, f)); } catch {}
+		}
 		const fileUrl = `${urlPrefix}/${fileName}`;
 		registerUploadedFile({
 			url: fileUrl,
 			diskPath: filePath,
 			originalName: file.originalname,
-			mimeType: file.mimetype,
-			size: file.size,
+			mimeType: 'image/webp',
+			size: processed.length,
 			category: 'filosofi',
 			tenantSlug: tenant?.tenantSlug,
 		});
@@ -1188,7 +1191,7 @@ export async function deleteFile(fileUrl: string): Promise<void> {
 		}
 
 		// Extract filename and category from URL
-		const urlParts = fileUrl.split('/');
+		const urlParts = fileUrl.split(/[?#]/)[0].split('/');
 		const fileName = urlParts[urlParts.length - 1];
 		let category = 'general';
 		let baseDir = uploadDir;

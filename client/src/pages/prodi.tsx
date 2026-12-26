@@ -12,6 +12,7 @@ import AIChat from '@/components/public/ai-chat-lazy';
 import Footer from '@/components/public/footer';
 import Navbar from '@/components/public/navbar';
 import { PageBreadcrumb } from '@/components/public/page-breadcrumb';
+import { PdfViewer } from '@/components/ui/pdf-viewer';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import {
 	Select,
@@ -125,38 +126,18 @@ function toAccreditationImageSrc(url: string): string {
 	return `/api/prodi/preview?url=${encodeURIComponent(resolved)}`;
 }
 
-function isAbsoluteHttpUrl(url: string): boolean {
-	try {
-		const u = new URL(url);
-		return u.protocol === 'http:' || u.protocol === 'https:';
-	} catch {
-		return false;
-	}
-}
-
 /** Berkas dari situs jurusan dibuka lewat salinan di server ini karena situs asalnya sering lambat. */
 function toDocumentHref(url: string): string {
 	return extractGoogleDriveFileId(url) ? url : `/api/prodi/preview?url=${encodeURIComponent(url)}`;
 }
 
-/**
- * PDF/ dokumen di iframe: Safari mobile merender PDF dalam iframe sangat buruk/lebih sering diblok.
- * Untuk URL http(s) publik selain Drive, di HP/tablet kita pakai Google Docs Viewer (iframe ke docs.google.com)
- * — pola umum yang sama dipakai banyak situs; PDF harus bisa di-fetch publik oleh Google.
- */
-function toAccreditationIframeSrc(
-	url: string,
-	preferGoogleDocsViewerForPublicHttp: boolean,
-): string {
-	const driveId = extractGoogleDriveFileId(url);
-	if (driveId) {
-		return `https://drive.google.com/file/d/${driveId}/preview`;
+/** Sebagian tautan resmi menuju halaman web, bukan berkas, jadi tidak punya pratinjau. */
+function isWebPage(url: string): boolean {
+	try {
+		return !extractGoogleDriveFileId(url) && !/\.[a-z0-9]{2,5}$/i.test(new URL(url).pathname);
+	} catch {
+		return false;
 	}
-	if (preferGoogleDocsViewerForPublicHttp && isAbsoluteHttpUrl(url)) {
-		return `https://docs.google.com/viewer?url=${encodeURIComponent(new URL(toDocumentHref(url), window.location.origin).toString())}&embedded=true`;
-	}
-	const resolved = resolveDrivePreviewUrl(url);
-	return `/api/prodi/preview?url=${encodeURIComponent(resolved)}`;
 }
 
 function readTabFromUrl(): ProdiTabValue {
@@ -1002,24 +983,25 @@ function SubjectTable({ subjects, totalSks }: { subjects: any[]; totalSks?: stri
 	);
 }
 
+function DocumentPreview({ url, title }: { url: string; title: string }) {
+	const size = 'h-[min(62dvh,calc(100dvh-10.5rem))] sm:h-[min(70dvh,calc(100dvh-12rem))]';
+	const driveId = extractGoogleDriveFileId(url);
+	if (!driveId) return <PdfViewer src={toDocumentHref(url)} title={title} className={size} />;
+	return (
+		<iframe
+			src={`https://drive.google.com/file/d/${driveId}/preview`}
+			title={title}
+			className={cn('w-full rounded-md border border-border bg-background', size)}
+			allow="fullscreen"
+			referrerPolicy="strict-origin-when-cross-origin"
+		/>
+	);
+}
+
 function AccreditationSection({ data }: { data: any }) {
 	const [preview, setPreview] = useState<{ title: string; url: string } | null>(null);
-	/** Layar sempit / sentuh: PDF publik non-Google pakai Google Docs Viewer, bukan iframe PDF langsung. */
-	const [preferGoogleDocsPdf, setPreferGoogleDocsPdf] = useState(false);
 	const [selectedLevel, setSelectedLevel] = useState<'s1' | 's2' | 's3'>('s1');
 
-	useEffect(() => {
-		const narrow = window.matchMedia('(max-width: 768px)');
-		const coarse = window.matchMedia('(pointer: coarse)');
-		const update = () => setPreferGoogleDocsPdf(narrow.matches || coarse.matches);
-		update();
-		narrow.addEventListener('change', update);
-		coarse.addEventListener('change', update);
-		return () => {
-			narrow.removeEventListener('change', update);
-			coarse.removeEventListener('change', update);
-		};
-	}, []);
 	const levels = [
 		{ key: 's1', label: 'Undergraduate (S1)' },
 		{ key: 's2', label: 'Master (S2)' },
@@ -1089,17 +1071,19 @@ function AccreditationSection({ data }: { data: any }) {
 											<td className="p-2">
 												{issues[item.downloadUrl] === 'gone' ? (
 													<LinkIssueNote issue="gone" />
+												) : item.downloadUrl && isWebPage(item.downloadUrl) ? (
+													<a href={item.downloadUrl} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center gap-1 text-primary hover:underline">
+														Buka situs
+														<ExternalLink className="w-3.5 h-3.5" aria-hidden />
+													</a>
 												) : item.downloadUrl ? (
-													<div className="flex flex-wrap gap-3 items-center">
-														<button
-															type="button"
-															onClick={() => setPreview({ title: item.title, url: item.downloadUrl })}
-															className="inline-flex items-center gap-1 text-primary hover:underline"
-														>
-															Buka
-															<ExternalLink className="w-3.5 h-3.5" />
-														</button>
-													</div>
+													<button
+														type="button"
+														onClick={() => setPreview({ title: item.title, url: item.downloadUrl })}
+														className="inline-flex min-h-11 min-w-11 items-center text-primary hover:underline"
+													>
+														Buka
+													</button>
 												) : (
 													<span className="text-muted-foreground">-</span>
 												)}
@@ -1139,19 +1123,7 @@ function AccreditationSection({ data }: { data: any }) {
 									/>
 								</div>
 							) : (
-								<div
-									className={cn(
-										'relative w-full flex-shrink-0 overflow-hidden rounded-md border border-border/80 bg-muted/20',
-										'h-[min(62dvh,calc(100dvh-10.5rem))] sm:h-[min(70dvh,calc(100dvh-12rem))]',
-									)}>
-									<iframe
-										src={toAccreditationIframeSrc(preview.url, preferGoogleDocsPdf)}
-										title={preview.title}
-										className="absolute inset-0 h-full w-full border-0 bg-background"
-										allow="fullscreen"
-										referrerPolicy="strict-origin-when-cross-origin"
-									/>
-								</div>
+								<DocumentPreview url={preview.url} title={preview.title} />
 							)
 						) : null}
 

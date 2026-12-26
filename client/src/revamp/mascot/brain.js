@@ -5,7 +5,7 @@
 import { jeda, Enco, muatEnco, jepit, campur, halus } from './model.js';
 const PANGGUNG = '[data-enco-stage],.ui-card,.bg-card.border,.rounded-xl.border',
 	BUKAN = 'header,nav,[role="dialog"],[role="menu"],.fixed,.eh',
-	ISI = 'button,a,input,select,textarea,h1,h2,h3,p,label,[role="tab"]';
+	ISI = 'button,a,input,select,textarea,h1,h2,h3,p,label,[role="tab"],[role="document"]';
 const acak = (a, b) => a + Math.random() * (b - a),
 	pilih = a => a[Math.random() * a.length | 0];
 const HURUF = {
@@ -54,7 +54,7 @@ export class OtakEnco {
 		this.kata = kata;
 		this.d = document.createElement('div');
 		this.d.className = 'eh';
-		this.d.innerHTML = '<div class="eh-bayang"></div><canvas aria-hidden="true"></canvas><button class="eh-pegang" type="button" aria-label="Enco, tekan untuk menyapa atau seret untuk memindahkan"></button><div class="eh-kata"></div>';
+		this.d.innerHTML = '<div class="eh-bayang"></div><canvas aria-hidden="true"></canvas><button class="eh-pegang" type="button" aria-label="Tanya Enco, atau seret untuk memindahkannya"></button><div class="eh-kata"></div>';
 		[this.bayang, this.kanvas, this.pegang, this.gelembung] = this.d.children;
 		akar.append(this.d);
 		this.e = new Enco(this.kanvas, {
@@ -85,6 +85,9 @@ export class OtakEnco {
 		this.buka = null;
 		/** Layar sempit yang penuh isian (dashboard di HP): Enco hanya berjalan dan mengintip di atas bilah menu. */
 		this.hanyaLantai = false;
+		/** Dashboard: Enco menetap di pojok kanan bawah; batasKanan = tepi kiri jendela chat yang sedang terbuka. */
+		this.pojok = false;
+		this.batasKanan = null;
 		this.diamPengguna = 0;
 		this.tenang = matchMedia('(prefers-reduced-motion:reduce)');
 		this.#dengar();
@@ -156,8 +159,8 @@ export class OtakEnco {
 		return {
 			lantai: 1,
 			y: this.tanah[0] ? Math.min(dasar, this.tanah[0].getBoundingClientRect().top) : dasar,
-			a: 0,
-			b: innerWidth
+			a: this.pojok ? Math.max(0, (this.batasKanan ?? innerWidth) - this.tBiasa * 2.2) : 0,
+			b: this.pojok ? this.batasKanan ?? innerWidth : innerWidth
 		};
 	}
 	#kotak(el) {
@@ -207,6 +210,20 @@ export class OtakEnco {
 			if (el && el.closest(ISI)) n++;
 		}
 		return n;
+	}
+	/** Titik berdiri paling kanan di lantai. */
+	#sudut(p) {
+		return this.#masuk(p, p.b);
+	}
+	#diSudut() {
+		return !!this.plat?.lantai && Math.abs(this.x - this.#sudut(this.plat)) < 8;
+	}
+	#adaTombol() {
+		return [-.2, .2].some(dx => document.elementsFromPoint(this.x + dx * this.t, this.y - this.t * .25).some(q => !this.d.contains(q) && q.closest('button,input,select,textarea,[role="tab"]')));
+	}
+	/** Masuk layar langsung di pojok (dashboard), bukan mendarat di tengah isian. */
+	kePojok() {
+		if (this.mode === 'udara') this.x = this.#sudut(this.#lantai());
 	}
 	#tempat(p) {
 		return this.#carikan(p).x;
@@ -413,13 +430,13 @@ export class OtakEnco {
 			panjang = this.plat ? Math.min(this.plat.b, innerWidth) - Math.max(this.plat.a, 0) : 0;
 		const pegang = (pose, benda, a, b, o) => Object.assign(() => [{ pose, benda, t: acak(a, b), ...o }], { benda });
 		// [nama, kelompok, nilai, langkah]. Kelompok bisa dimatikan pengurus di Settings.
-		return [['jalan', 'walk', (.5 + this.bosan * .5) * G, () => [this.#ke(this.plat, this.#tempat(this.plat)), {
+		return [['jalan', 'walk', this.intip ? 0 : (.5 + this.bosan * .5) * G, () => [this.#ke(this.plat, this.#tempat(this.plat)), {
 			pose: 'diam',
 			t: acak(1, 2.4)
 		}]], ['pindah', 'walk', tujuan ? (.4 + this.bosan * .9) * G : 0, () => [this.#ke(tujuan.p, tujuan.x), {
 			pose: 'diam',
 			t: acak(.8, 2)
-		}]], ['luncur', 'walk', this.plat?.lantai && panjang > 340 ? .2 * G : 0, () => {
+		}]], ['luncur', 'walk', !this.intip && this.plat?.lantai && panjang > 340 ? .2 * G : 0, () => {
 			const kiri = this.x > innerWidth / 2;
 			return [{
 				jalan: this.#masuk(this.plat, kiri ? acak(20, innerWidth * .3) : acak(innerWidth * .7, innerWidth - 20)),
@@ -801,8 +818,13 @@ export class OtakEnco {
 		p.addEventListener('pointerup', lepas);
 		p.addEventListener('pointercancel', lepas);
 		p.addEventListener('click', () => {
-			if (this.mode !== 'darat') return;
+			if (this.mode === 'dibawa' || this.mode === 'jatuh') return;
 			this.bangun();
+			if (this.saatKlik?.()) {
+				if (this.mode === 'darat') this.lakukan([{ pose: 'halo', t: 1.8, hadap: 0 }]);
+				return;
+			}
+			if (this.mode !== 'darat') return;
 			if (this.gelembung.querySelector('.eh-ajak:not(.eh-kabar)') && this.gelembung.classList.contains('ada')) return this.ucap('');
 			this.sentuh = this.jam - (this.sentuhT ?? -9) < 4 ? this.sentuh + 1 : 1;
 			this.sentuhT = this.jam;
@@ -1056,6 +1078,12 @@ export class OtakEnco {
 			this.cek = .35;
 			const g = this.mode === 'darat' && this.plat && !('jalan' in (this.kini || {})) ? this.#ganggu(this.plat, this.x) : 0;
 			this.d.classList.toggle('sopan', g > 0);
+			// Mengintip di pojok: tetap bisa ditekan seperti tombol chat, kecuali menutupi tombol dashboard
+			const jaga = !!this.intip && this.#diSudut() && !(this.pojok && this.#adaTombol());
+			this.d.classList.toggle('jaga', jaga);
+			if (this.pojok && this.mode === 'darat' && this.plat?.lantai && !('jalan' in (this.kini || {})) && this.x < this.#lantai().a) this.lakukan(this.#ke(this.#lantai(), this.#sudut(this.#lantai())));
+			const bisa = jaga || !g && !this.intip && this.y > this.t && this.y <= innerHeight + 4;
+			if (bisa !== this.bisa) this.saatBisa?.(this.bisa = bisa);
 			this.halang = g ? (this.halang || 0) + .35 : 0;
 			let pergi = 0;
 			if (this.hanyaLantai && this.plat && !this.plat.lantai) this.halang = 1;
@@ -1070,8 +1098,8 @@ export class OtakEnco {
 					};
 				}).sort((a, c) => a.g - c.g)[0];
 				const lantai = this.#lantai();
-				// Tidak ada tempat lapang: turun ke lantai dan mengintip dari sana, bukan berdiri di depan tulisan
-				const ke = b && !b.g ? b : this.plat?.lantai ? null : { p: lantai, x: this.#tempat(lantai) };
+				// Tidak ada tempat lapang: mengintip dari pojok kanan bawah, bukan berdiri di depan tulisan
+				const ke = b && !b.g ? b : this.#diSudut() ? null : { p: lantai, x: this.#sudut(lantai) };
 				if (ke) {
 					pergi = 1;
 					this.lakukan(this.#ke(ke.p, ke.x), {
@@ -1172,9 +1200,9 @@ export class OtakEnco {
 		});
 	}
 	#taruh() {
-		this.d.style.transform = `translate3d(${(this.x - this.W / 2).toFixed(1)}px,${(this.y - this.H + this.dasar + (this.sembul || 0) * this.t * .6).toFixed(1)}px,0) scale(${this.skala.toFixed(3)})`;
+		this.d.style.transform = `translate3d(${(this.x - this.W / 2).toFixed(1)}px,${(this.y - this.H + this.dasar + (this.sembul || 0) * this.t * .46).toFixed(1)}px,0) scale(${this.skala.toFixed(3)})`;
 		// Saat mengintip dari balik bilah menu, badannya dipotong tepat di garis bilah
-		const potong = this.adaBilah && this.plat?.lantai && (this.sembul || 0) > .02 ? Math.round(this.dasar + this.sembul * this.t * .6) : 0;
+		const potong = this.adaBilah && this.plat?.lantai && (this.sembul || 0) > .02 ? Math.round(this.dasar + this.sembul * this.t * .46) : 0;
 		if (potong !== this._p) {
 			this._p = potong;
 			this.d.style.clipPath = potong ? `inset(-400px -400px ${potong}px -400px)` : '';

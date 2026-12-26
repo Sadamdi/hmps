@@ -146,4 +146,8 @@ Recommended response untuk endpoint baru tetap mengikuti SOP API:
 - Some handlers build response objects through storage/service return values; inspect service/model before changing contracts.
 - Client-side payload may include transformed fields not visible from backend static scan.
 
+## Pemeriksaan isi gambar (4.102.0)
 
+- Kolom `image`, `thumbnail`, `photo`, dan `logo` hanya menerima gambar. Semua gambar dicoba dibuka dulu; yang rusak dibalas `400 UNSAFE_FILE_TYPE` dengan penjelasan.
+- Hasil simpan selalu WebP: JPG, PNG, WebP, GIF, AVIF, HEIC, TIFF, dan BMP tanpa kompresi (24/32 bit).
+- `POST /api/upload/filosofi` menyimpan `{key}-{waktu}.webp` dan menyisakan dua gambar sebelumnya. Gambar bawaan `{key}.png` tidak dihapus.

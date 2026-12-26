@@ -18,6 +18,10 @@
 .eh.piksel canvas {
 	image-rendering: pixelated;
 }
+/* Jendela chat terbuka: Enco berada di belakangnya, tidak menutupi kolom tulis */
+body:has([data-chat-panel]) .eh {
+	z-index: 39;
+}
 /* Di atas tombol atau teks: tembus pandang dan tidak menghalangi sentuhan */
 .eh.sopan canvas {
 	opacity: 0.32;
@@ -27,6 +31,9 @@
 }
 .eh.sopan .eh-pegang {
 	pointer-events: none;
+}
+.eh.jaga .eh-pegang {
+	pointer-events: auto;
 }
 .eh-pegang {
 	position: absolute;

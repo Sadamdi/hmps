@@ -6,6 +6,7 @@
 import fs from 'fs';
 import path from 'path';
 import type { NextFunction, Request, RequestHandler, Response } from 'express';
+import { isProcessableImage, isReadableImage } from '../image-processor';
 import { checkUploadFile, isAllowedExtension } from './upload-policy';
 
 /** Ekstensi web/skrip server yang ditolak di SETIAP segmen nama file (`a.php.jpg` ikut ditolak). */
@@ -92,6 +93,9 @@ export const ALLOWED_TYPES_HINT =
 	'Diizinkan: gambar (JPG, PNG, WebP, GIF, AVIF, HEIC), video (MP4, WebM, MOV), audio (MP3, M4A, WAV, OGG, FLAC), PDF, dokumen Office/ODF, RTF, teks (TXT, MD, CSV), arsip (ZIP, RAR, 7Z), serta PSD, BLEND, GLB, PKT. SVG, HTML, XML, skrip, dan file eksekusi tidak diizinkan.';
 export const UNSAFE_FILE_MESSAGE = 'Jenis file tidak diizinkan. ' + ALLOWED_TYPES_HINT;
 
+/** Kolom unggahan yang hanya boleh berisi gambar */
+const IMAGE_FIELDS = new Set(['image', 'thumbnail', 'photo', 'logo']);
+
 type MulterHandler = (req: Request, res: Response, cb: (err?: unknown) => void) => void;
 
 /**
@@ -100,7 +104,7 @@ type MulterHandler = (req: Request, res: Response, cb: (err?: unknown) => void) 
  */
 export function guardMulter(mw: RequestHandler): RequestHandler {
 	return (req: Request, res: Response, next: NextFunction) => {
-		(mw as unknown as MulterHandler)(req, res, (err?: unknown) => {
+		(mw as unknown as MulterHandler)(req, res, async (err?: unknown) => {
 			if (err) return next(err);
 			const r = req as Request & { file?: Express.Multer.File; files?: Express.Multer.File[] | Record<string, Express.Multer.File[]> };
 			const all: Express.Multer.File[] = [];
@@ -117,6 +121,12 @@ export function guardMulter(mw: RequestHandler): RequestHandler {
 					console.warn(`[upload-safety] ditolak: "${String(f.originalname).slice(0, 80)}" (${f.mimetype}) — ${reason} — dari ${req.ip}`);
 					return reject(res, `File "${String(f.originalname).slice(0, 60)}" ditolak: ${reason}. ${ALLOWED_TYPES_HINT}`);
 				}
+			}
+			// Berkas yang lolos jenisnya tetapi tidak bisa dibuka sebagai gambar dijelaskan di sini, bukan menjadi galat server
+			for (const f of all) {
+				const image = isProcessableImage(f.mimetype, f.originalname);
+				if (!image && IMAGE_FIELDS.has(f.fieldname)) return reject(res, `File "${String(f.originalname).slice(0, 60)}" bukan gambar. Pilih JPG, PNG, WebP, GIF, AVIF, HEIC, TIFF, atau BMP.`);
+				if (image && f.buffer?.length && !(await isReadableImage(f.buffer))) return reject(res, `Gambar "${String(f.originalname).slice(0, 60)}" rusak atau tidak bisa dibaca. Coba simpan ulang gambarnya lalu unggah lagi.`);
 			}
 			next();
 		});

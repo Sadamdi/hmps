@@ -161,6 +161,8 @@ export const securityMiddleware = {
 				imgSrc: ["'self'", 'data:', 'https:', 'blob:', 'https://*.google.com', 'https://*.googleapis.com', 'https://*.gstatic.com', 'https://*.ggpht.com'],
 				connectSrc: [
 					"'self'",
+					// Pratinjau PDF yang baru dipilih pengguna dan belum diunggah
+					'blob:',
 					'https://cdn.tiny.cloud',
 					'https://cloudflareinsights.com',
 					'https://static.cloudflareinsights.com',

@@ -41,6 +41,7 @@ export const DEFAULT_UI_CONFIG: UiConfig = {
 		],
 	},
 	structure: {
+		style: 'classic',
 		defaultView: 'cards',
 		views: ['cards', 'chart', 'list'],
 		grouping: 'tabs',
@@ -58,6 +59,7 @@ export const DEFAULT_UI_CONFIG: UiConfig = {
 		homeContent: 'heads',
 	},
 	profile: {
+		style: 'classic',
 		sections: [
 			{ id: 'video', visible: true },
 			{ id: 'about', visible: true },
@@ -90,7 +92,7 @@ export const DEFAULT_UI_CONFIG: UiConfig = {
 			works: ['Karya temanmu keren-keren.', 'Sudah lihat {karya}?'],
 			events: ['{event}: {hitung_event}.', 'Jangan sampai ketinggalan acaranya.'],
 			campus: ['Kampus kita di Malang, sejuk.', 'Buka tiap kelompok untuk lihat dosennya.'],
-			organization: ['Ini rumahnya para Pengurus.', 'Cari namamu di kolom pencarian.'],
+			organization: ['Ini rumahnya para Pengurus.', 'Sudah ketemu namamu?'],
 			dashboard: ['Semangat, {nama}!', 'Masih ada {tugas}.', 'Jangan lupa istirahat.'],
 		},
 	},

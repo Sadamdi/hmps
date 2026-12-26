@@ -15,7 +15,8 @@ import { VisionPanel } from '@/revamp/vision';
 export default function KelembagaanPage() {
 	const { basePath } = useTenant();
 	const { documentTitle, siteName, isTenant } = usePublicBrand();
-	const { isNew } = useUiConfig();
+	const ui = useUiConfig();
+	const isNew = ui.isNew && ui.config.structure.style === 'new';
 	const bp = basePath || '';
 
 	const scrollToSection = (sectionId: string) => {

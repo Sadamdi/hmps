@@ -76,6 +76,7 @@ import {
 import { useMemo, useState } from 'react';
 import { buildSimpleEncoPageData } from '@shared/dashboard-enco-context';
 import { Pagination } from '@/components/ui/pagination';
+import { PdfViewer } from '@/components/ui/pdf-viewer';
 import { BugFilterBar, type BugFilterBarState, type BugFilterSort } from '@/components/dashboard/bug-filter-bar';
 import type {
 	FeedbackItem,
@@ -722,7 +723,7 @@ function UniversalFilePreview({ url, name, mimeType, size }: { url: string; name
 				<div className="p-3 border-t">
 					{isImage && <img src={url} alt={name} className="max-w-full max-h-96 rounded" />}
 					{isVideo && <video src={url} controls className="max-w-full max-h-96 rounded" />}
-					{isPdf && <iframe src={url} title={name} className="w-full h-96 rounded border" />}
+					{isPdf && <PdfViewer src={url} title={name} className="h-96" />}
 					{isCode && (
 						codeLoading ? (
 							<div className="flex items-center gap-2 p-4 text-muted-foreground"><Loader2 className="h-4 w-4 animate-spin" /> Memuat...</div>

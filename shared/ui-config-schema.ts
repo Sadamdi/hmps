@@ -45,6 +45,8 @@ export const heroSchema = z.object({
 });
 
 export const structureSchema = z.object({
+	/** classic = halaman Kelembagaan sebelum tampilan baru; bentuk lain di bawah hanya berlaku untuk 'new' */
+	style: z.enum(['classic', 'new']).default('classic'),
 	/** Bentuk yang dibuka pertama kali */
 	defaultView: z.enum(['cards', 'chart', 'list']),
 	/** Bentuk yang boleh dipilih pengunjung */
@@ -70,6 +72,8 @@ export const structureSchema = z.object({
 });
 
 export const profileSchema = z.object({
+	/** classic = halaman Profil sebelum tampilan baru */
+	style: z.enum(['classic', 'new']).default('classic'),
 	sections: z
 		.array(z.object({ id: z.enum(['video', 'about', 'story', 'history', 'philosophy']), visible: z.boolean() }))
 		.max(5)

@@ -10,9 +10,9 @@ const spinner = (
 	</div>
 );
 
-/** Struktur organisasi sesuai sakelar tampilan. Berkas versi yang tidak dipakai tidak ikut diunduh. */
+/** Struktur organisasi sesuai sakelar tampilan dan gaya yang dipilih di dashboard Kelembagaan. Berkas versi yang tidak dipakai tidak ikut diunduh. */
 export default function StructureSwitch({ home = false }: { home?: boolean }) {
-	const { isNew, isLoading } = useUiConfig();
+	const { isNew, config, isLoading } = useUiConfig();
 	if (isLoading) return spinner;
-	return <Suspense fallback={spinner}>{isNew ? <Revamp home={home} /> : <Classic />}</Suspense>;
+	return <Suspense fallback={spinner}>{isNew && config.structure.style === 'new' ? <Revamp home={home} /> : <Classic />}</Suspense>;
 }

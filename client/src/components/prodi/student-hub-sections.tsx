@@ -1,4 +1,5 @@
 import { Input } from '@/components/ui/input';
+import { PdfViewer } from '@/components/ui/pdf-viewer';
 import {
 	Select,
 	SelectContent,
@@ -69,7 +70,9 @@ export function KalenderSection({ calendars }: { calendars: Record<string, any> 
 	useEffect(() => {
 		let cancelled = false;
 		const localCandidate =
-			data?.pdfUrl && String(data.pdfUrl).startsWith('/uploads/') ? String(data.pdfUrl) : '';
+			data?.pdfUrl && String(data.pdfUrl).startsWith('/uploads/')
+				? `${data.pdfUrl}?v=${Date.parse(data.syncedAt) || 0}`
+				: '';
 		const remoteFallback = data?.sourcePdfUrl || data?.announcementUrl || '';
 		(async () => {
 			if (localCandidate) {
@@ -95,7 +98,7 @@ export function KalenderSection({ calendars }: { calendars: Record<string, any> 
 		return () => {
 			cancelled = true;
 		};
-	}, [data?.pdfUrl, data?.sourcePdfUrl, data?.announcementUrl, effectiveYear]);
+	}, [data?.pdfUrl, data?.sourcePdfUrl, data?.announcementUrl, data?.syncedAt, effectiveYear]);
 
 	return (
 		<div className="space-y-6">
@@ -105,7 +108,7 @@ export function KalenderSection({ calendars }: { calendars: Record<string, any> 
 						<CalendarDays className="h-5 w-5 text-primary" /> Kalender Akademik UIN
 					</h2>
 					<p className="text-sm text-muted-foreground mt-1">
-						Kalender resmi universitas (berlaku untuk mahasiswa TI). PDF di-cache lokal setelah sync.
+						Kalender resmi universitas, berlaku juga untuk mahasiswa Teknik Informatika.
 					</p>
 				</div>
 				<Select
@@ -180,14 +183,7 @@ export function KalenderSection({ calendars }: { calendars: Record<string, any> 
 					</div>
 
 					{showPreview && previewHref && (
-						<div className="hidden md:block rounded-md border border-border overflow-hidden bg-muted/30">
-							<iframe title="Kalender PDF" src={previewHref} className="w-full h-[70vh]" />
-						</div>
-					)}
-					{showPreview && (
-						<p className="md:hidden text-xs text-muted-foreground">
-							Pratinjau PDF optimal di desktop. Di mobile, gunakan Unduh PDF.
-						</p>
+						<PdfViewer src={previewHref} title={data.title || `Kalender ${data.academicYear}`} />
 					)}
 				</div>
 			)}

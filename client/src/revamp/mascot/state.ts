@@ -15,7 +15,7 @@ const readHidden = () => {
 	}
 };
 
-let state = { phase: 'off' as MascotPhase, hidden: typeof window !== 'undefined' && readHidden() };
+let state = { phase: 'off' as MascotPhase, /** Enco 3D sedang bisa ditekan, jadi tombol chat cadangan tidak perlu tampil */ reachable: false, hidden: typeof window !== 'undefined' && readHidden() };
 const listeners = new Set<() => void>();
 
 const update = (patch: Partial<typeof state>) => {
@@ -25,6 +25,10 @@ const update = (patch: Partial<typeof state>) => {
 
 export const setMascotPhase = (phase: MascotPhase) => {
 	if (state.phase !== phase) update({ phase });
+};
+
+export const setMascotReachable = (reachable: boolean) => {
+	if (state.reachable !== reachable) update({ reachable });
 };
 
 /** Pilihan pengunjung sendiri, diingat di perangkatnya. */

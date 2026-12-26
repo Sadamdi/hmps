@@ -27,13 +27,22 @@ export class OtakEnco {
 	atas: number;
 	/** Dipanggil saat pengunjung menekan Enco; n = tekanan ke berapa secara beruntun */
 	saatSentuh?: (n: number) => void;
+	/** Dipanggil saat Enco ditekan; mengembalikan true bila sudah ditangani (chat dibuka) */
+	saatKlik?: () => boolean;
+	/** Apakah Enco sedang bisa ditekan, atau tertutup tulisan dan tombol */
+	saatBisa?: (reachable: boolean) => void;
+	bisa?: boolean;
 	kata: EncoMessages;
 	/** Kelompok kegiatan yang boleh dilakukan sendiri; null = semua */
 	boleh: string[] | null;
 	semangat: 'calm' | 'normal' | 'lively';
 	kabarBaru: EncoNews[];
-	/** Dashboard di HP: tidak naik ke kartu */
+	/** Tidak naik ke kartu */
 	hanyaLantai: boolean;
+	/** Menetap di pojok kanan bawah */
+	pojok: boolean;
+	batasKanan: number | null;
+	kePojok(): void;
 	/** Membuka tautan dari tombol di balon kata */
 	buka: ((href: string) => void) | null;
 	tBiasa: number;

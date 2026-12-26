@@ -1,4 +1,5 @@
 import { Button } from '@/components/ui/button';
+import { PdfViewer } from '@/components/ui/pdf-viewer';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { ExternalLink, X } from 'lucide-react';
 
@@ -76,6 +77,11 @@ function toBestPreviewSrc(item: EventAttachmentPreviewItem): string {
 	return toPreviewSrc(item.url);
 }
 
+function isPdfAttachment(item: EventAttachmentPreviewItem): boolean {
+	if (extractDriveFileId(item.url)) return false;
+	return (item.type || '').toLowerCase().includes('pdf') || /\.pdf(\?|#|$)/i.test(item.url);
+}
+
 function canInlinePreview(item: EventAttachmentPreviewItem): boolean {
 	if (isImageAttachment(item)) return true;
 	const lowerType = (item.type || '').toLowerCase();
@@ -138,6 +144,8 @@ export default function EventAttachmentPreviewDialog({
 									alt={preview.name}
 									className="max-w-full w-auto h-auto max-h-[min(85vh,900px)] object-contain"
 								/>
+							) : isPdfAttachment(preview) ? (
+								<PdfViewer src={toPreviewSrc(preview.url)} title={preview.name} openHref={preview.url} className="h-[75vh]" />
 							) : canInlinePreview(preview) ? (
 								<div className="w-full space-y-2">
 									<iframe

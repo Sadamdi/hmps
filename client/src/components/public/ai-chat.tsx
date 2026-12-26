@@ -2,11 +2,14 @@ import { Button } from '@/components/ui/button';
 import { useAuth } from '@/lib/auth';
 import { ALL_IMAGE_ACCEPT } from '@/lib/image-accept';
 import { useApiUrl, useTenant } from '@/lib/tenant-context';
+import { cn } from '@/lib/utils';
+import { setMascotHidden, useMascotState } from '@/revamp/mascot/state';
 import { sanitizeAiAssistantText } from '@shared/ai-response-sanitize';
 import {
 	ArrowRight,
 	Clock,
 	ExternalLink,
+	EyeOff,
 	PaperclipIcon,
 	Plus,
 	Send,
@@ -333,6 +336,12 @@ export default function AIChat({ pageContext }: AIChatProps) {
 		window.addEventListener('hmps:open-chat', open);
 		return () => window.removeEventListener('hmps:open-chat', open);
 	}, []);
+	const { phase: mascotPhase, reachable: mascotReachable } = useMascotState();
+	/** Enco 3D menggantikan tombol bulat selama ia bisa ditekan; tombolnya tetap ada untuk papan ketik. */
+	const viaMascot = mascotPhase === 'live' && mascotReachable && !isChatOpen;
+	useEffect(() => {
+		window.dispatchEvent(new CustomEvent('hmps:chat-toggled'));
+	}, [isChatOpen]);
 	const [chatList, setChatList] = useState<ChatSummary[]>([]);
 	const [activeChatId, setActiveChatId] = useState<string | null>(null);
 	const [messages, setMessages] = useState<Message[]>([INITIAL_MESSAGE]);
@@ -912,8 +921,12 @@ export default function AIChat({ pageContext }: AIChatProps) {
 		<div className="fixed bottom-6 right-3 sm:right-6 z-40 pb-[env(safe-area-inset-bottom)]">
 			{/* Toggle Button */}
 			<Button
-				className="ai-chat-btn relative overflow-hidden group h-12 w-12 sm:h-14 sm:w-14"
+				className={cn(
+					'ai-chat-btn relative overflow-hidden group h-12 w-12 sm:h-14 sm:w-14 transition-[opacity,transform,background-color] duration-200',
+					viaMascot && 'pointer-events-none scale-75 opacity-0 focus-visible:pointer-events-auto focus-visible:scale-100 focus-visible:opacity-100',
+				)}
 				onClick={() => setIsChatOpen(!isChatOpen)}
+				aria-expanded={isChatOpen}
 				aria-label={isChatOpen ? 'Tutup AI Chat' : 'Buka AI Chat'}>
 				<span className="absolute inset-0 translate-x-[-100%] group-hover:translate-x-[100%] transition-transform duration-700 bg-gradient-to-r from-transparent via-white/15 to-transparent pointer-events-none" />
 				{isChatOpen ? (
@@ -930,7 +943,7 @@ export default function AIChat({ pageContext }: AIChatProps) {
 
 			{/* Chat Window */}
 			{isChatOpen && (
-				<div className="absolute bottom-16 sm:bottom-20 right-0 w-[min(22rem,calc(100vw-1.5rem))] sm:w-96 bg-card border border-border/80 rounded-xl shadow-[0_24px_60px_rgba(0,0,0,0.55)] overflow-hidden animate-scale-in flex flex-col"
+				<div data-chat-panel className="absolute bottom-16 sm:bottom-20 right-0 w-[min(22rem,calc(100vw-1.5rem))] sm:w-96 bg-card border border-border/80 rounded-xl shadow-[0_24px_60px_rgba(0,0,0,0.55)] overflow-hidden animate-scale-in flex flex-col"
 					style={{ maxHeight: 'min(520px, 70vh)' }}>
 					{/* Header */}
 					<div className="bg-gradient-to-r from-[#1a3a6b] to-[#0e2a56] border-b border-border/70 px-4 py-3 flex items-center gap-3 flex-shrink-0">
@@ -961,6 +974,16 @@ export default function AIChat({ pageContext }: AIChatProps) {
 								title="Chat Baru">
 								<Plus className="h-4 w-4" />
 							</button>
+							{mascotPhase === 'live' ? (
+								<button
+									type="button"
+									onClick={() => setMascotHidden(true)}
+									className="p-1.5 rounded-lg text-cyan-300/70 hover:text-cyan-200 hover:bg-white/10 transition-colors"
+									aria-label="Sembunyikan Enco yang berjalan"
+									title="Sembunyikan Enco yang berjalan">
+									<EyeOff className="h-4 w-4" />
+								</button>
+							) : null}
 							<span className="w-2 h-2 rounded-full bg-teal-400 shadow-[0_0_6px_rgba(52,211,153,0.7)] ml-1" />
 						</div>
 					</div>

@@ -210,6 +210,7 @@ export function StructureDisplayEditor() {
 	return (
 		<div className="space-y-4">
 			<EditorCard title="Bentuk tampilan kepengurusan" description="Mengatur cara pengurus ditampilkan di halaman Kelembagaan dan di beranda. Nama, foto, jabatan, dan divisi tetap diatur di tab Struktur Organisasi.">
+				<Choice label="Gaya halaman" hint="Klasik memakai halaman sebelum tampilan baru. Pilihan di bawah hanya berlaku untuk gaya Baru." value={draft.style} disabled={off} options={[['classic', 'Klasik'], ['new', 'Baru']]} onChange={(style) => set({ style })} />
 				<Choice label="Bentuk yang dibuka pertama" value={draft.defaultView} disabled={off} options={VIEWS} onChange={(v) => set({ defaultView: v, views: draft.views.includes(v) ? draft.views : [...draft.views, v] })} />
 				<fieldset disabled={off}>
 					<legend className="text-[15px] font-medium">Bentuk yang bisa dipilih pengunjung</legend>
@@ -287,6 +288,7 @@ export function ProfileDisplayEditor() {
 		set({ stories: draft.stories.map((s, x) => (x === i ? { ...s, ...patch } : s)) });
 	return (
 		<EditorCard title="Tampilan halaman Profil" description="Mengatur urutan bagian, cerita singkat, dan bentuk sejarah. Isi tiap bagian tetap diatur di tab masing-masing.">
+			<Choice label="Gaya halaman" hint="Klasik memakai halaman sebelum tampilan baru. Pilihan di bawah hanya berlaku untuk gaya Baru." value={draft.style} disabled={off} options={[['classic', 'Klasik'], ['new', 'Baru']]} onChange={(style) => set({ style })} />
 			<div>
 				<h3 className="text-[15px] font-medium">Urutan bagian</h3>
 				<ul className="mt-2 divide-y rounded-lg border">

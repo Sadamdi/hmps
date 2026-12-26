@@ -96,10 +96,46 @@ function looksLikeHeic(input: Buffer): boolean {
 	return heicBrands.has(major);
 }
 
+/** Sharp tidak membaca BMP, jadi BMP tanpa kompresi (24/32 bit, bawaan Paint) dibuka di sini menjadi piksel mentah. */
+function decodeBmp(input: Buffer): ReturnType<typeof sharp> | null {
+	if (input.length < 54 || input.toString('latin1', 0, 2) !== 'BM') return null;
+	const offset = input.readUInt32LE(10);
+	const width = input.readInt32LE(18);
+	const rawHeight = input.readInt32LE(22);
+	const height = Math.abs(rawHeight);
+	const bits = input.readUInt16LE(28);
+	const compression = input.readUInt32LE(30);
+	if ((bits !== 24 && bits !== 32) || (compression !== 0 && !(compression === 3 && bits === 32))) return null;
+	const stride = Math.ceil((width * bits) / 32) * 4;
+	if (width < 1 || height < 1 || width * height > 100_000_000 || offset + stride * height > input.length) return null;
+	const step = bits / 8;
+	const out = Buffer.allocUnsafe(width * height * 3);
+	for (let y = 0, o = 0; y < height; y++) {
+		let i = offset + (rawHeight > 0 ? height - 1 - y : y) * stride;
+		for (let x = 0; x < width; x++, i += step) {
+			out[o++] = input[i + 2];
+			out[o++] = input[i + 1];
+			out[o++] = input[i];
+		}
+	}
+	return sharp(out, { raw: { width, height, channels: 3 } });
+}
+
+/** Apakah isi gambar benar-benar bisa dibuka? HEIC dilewati karena pembacanya lambat dan sudah diperiksa saat diproses. */
+export async function isReadableImage(input: Buffer): Promise<boolean> {
+	if (looksLikeHeic(input)) return true;
+	try {
+		await (decodeBmp(input) ?? sharp(input, { failOn: 'none' })).resize(16, 16, { fit: 'inside' }).raw().toBuffer();
+		return true;
+	} catch {
+		return false;
+	}
+}
+
 /**
  * Memproses gambar: konversi ke WebP, kompresi, dan resize jika perlu.
  * - Mendukung HEIC/HEIF via fallback `heic-convert` (pure-JS).
- * - Mendukung AVIF, JPEG, PNG, WebP, GIF, TIFF, BMP via sharp.
+ * - Mendukung AVIF, JPEG, PNG, WebP, GIF, TIFF via sharp, dan BMP lewat `decodeBmp`.
  * - Mengembalikan buffer gambar yang sudah diproses (WebP by default).
  */
 export async function processImage(
@@ -129,7 +165,7 @@ export async function processImage(
 		// `rotate()` tanpa argumen menerapkan auto-orientasi EXIF, sehingga foto portrait
 		// dari kamera HP (yang menyimpan piksel landscape + tag Orientation) tetap tampil
 		// dalam orientasi yang benar setelah dikonversi ke WebP/JPEG/PNG.
-		let processor = sharp(processableBuffer, { failOn: 'none' }).rotate();
+		let processor = decodeBmp(processableBuffer) ?? sharp(processableBuffer, { failOn: 'none' }).rotate();
 
 		// Metadata diambil dari processor yang sudah di-rotate agar width/height
 		// merefleksikan dimensi visual akhir (bukan piksel mentah pre-EXIF).

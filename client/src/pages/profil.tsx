@@ -31,7 +31,8 @@ interface Settings {
 export default function ProfilPage() {
 	const { isTenant, basePath } = useTenant();
 	const bp = basePath || '';
-	const { isNew } = useUiConfig();
+	const ui = useUiConfig();
+	const isNew = ui.isNew && ui.config.profile.style === 'new';
 	const [introExpanded, setIntroExpanded] = useState(false);
 
 	const scrollToSection = (sectionId: string) => {
@@ -385,7 +386,7 @@ export default function ProfilPage() {
 												className={`hidden md:flex flex-1 ${isLeft ? 'justify-end' : 'justify-end opacity-0 pointer-events-none'}`}>
 												{isLeft && (
 													<div className="max-w-sm w-full bg-card border border-border rounded-xl shadow-sm p-5 hover:shadow-md hover:border-primary/40 transition-all flex gap-4 items-start">
-														<div className="flex-shrink-0 w-20 h-20 rounded-lg overflow-hidden bg-muted border border-border">
+														<div className="flex-shrink-0 w-20 h-20 rounded-lg overflow-hidden bg-white border border-border">
 															<img
 																src={
 																	item.imageUrl ||
@@ -424,7 +425,7 @@ export default function ProfilPage() {
 												className={`hidden md:flex flex-1 ${!isLeft ? 'justify-start' : 'justify-start opacity-0 pointer-events-none'}`}>
 												{!isLeft && (
 													<div className="max-w-sm w-full bg-card border border-border rounded-xl shadow-sm p-5 hover:shadow-md hover:border-primary/40 transition-all flex gap-4 items-start">
-														<div className="flex-shrink-0 w-20 h-20 rounded-lg overflow-hidden bg-muted border border-border">
+														<div className="flex-shrink-0 w-20 h-20 rounded-lg overflow-hidden bg-white border border-border">
 															<img
 																src={
 																	item.imageUrl ||
@@ -455,7 +456,7 @@ export default function ProfilPage() {
 												<div className="absolute left-0 top-0 bottom-0 w-0.5 bg-primary/30" />
 												<div className="absolute left-[-2px] top-4 w-3 h-3 rounded-full bg-primary/80 border-2 border-background shadow" />
 												<div className="flex-1 bg-card border border-border rounded-xl shadow-sm p-4 flex gap-3 items-start">
-													<div className="flex-shrink-0 w-16 h-16 rounded-lg overflow-hidden bg-muted border border-border">
+													<div className="flex-shrink-0 w-16 h-16 rounded-lg overflow-hidden bg-white border border-border">
 														<img
 															src={
 																item.imageUrl ||

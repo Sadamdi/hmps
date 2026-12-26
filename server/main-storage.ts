@@ -1318,12 +1318,12 @@ function entriesForLevel(entries: any[], level: 's1' | 's2'): any[] {
 }
 
 /**
- * Laboratorium pengajaran yang kosong tanpa pernah disunting pengurus diisi kembali dari salinan resminya.
+ * Laboratorium pengajaran yang kosong diisi kembali dari salinan resminya, kecuali pengurus sendiri yang mengosongkannya.
  * Basis data yang belum pernah disinkronkan dibiarkan kosong.
  */
 async function restoreTeachingLabs(doc: any): Promise<void> {
 	const labs = doc.content?.laboratories;
-	if (!labs?.research?.length || labs.teaching?.length || doc.overrides?.laboratories?.teaching === true) return;
+	if (!labs?.research?.length || labs.teaching?.length || doc.overrides?.laboratories?.teachingCleared === true) return;
 	const { TEACHING_LABS } = await import('./data/prodi-teaching-labs');
 	doc.content.laboratories.teaching = TEACHING_LABS;
 	await ProdiContent.updateOne({ _id: doc._id }, { $set: { 'content.laboratories.teaching': TEACHING_LABS } });
@@ -1398,6 +1398,7 @@ async function updateProdiContent(data: any): Promise<any> {
 			: 1;
 	}
 	if (data.content) {
+		const hadTeachingLabs = Boolean((doc as any).content?.laboratories?.teaching?.length);
 		for (const section of Object.keys(data.content)) {
 			for (const field of Object.keys(data.content[section])) {
 				(doc as any).content[section][field] = data.content[section][field];
@@ -1406,6 +1407,8 @@ async function updateProdiContent(data: any): Promise<any> {
 				doc.overrides[section][field] = true;
 			}
 		}
+		const teaching = data.content.laboratories?.teaching;
+		if (Array.isArray(teaching)) doc.overrides.laboratories.teachingCleared = teaching.length === 0 && hadTeachingLabs;
 		doc.markModified('content');
 		doc.markModified('overrides');
 	}
@@ -1911,6 +1914,7 @@ const baseStorage = {
 	// ProdiContent functions
 	getProdiContent,
 	getProdiContentPublic,
+	restoreTeachingLabs,
 	updateProdiContent,
 	applyAutoSyncData,
 	setProdiSyncStatus,

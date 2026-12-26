@@ -154,3 +154,9 @@ Recommended response untuk endpoint baru tetap mengikuti SOP API:
 - `server/services/prodi-documents.ts` menyimpan berkas akreditasi dan sertifikat di disk server (`PRODI_DOC_CACHE_DIR`, bawaan folder sementara `hmps-prodi-docs`), jadi tetap terbuka saat situs sumber lambat. Simpanan disiapkan 90 detik setelah server menyala, lalu tiap hari.
 - Tautan resmi diperiksa tiap minggu. Hasilnya dibaca `GET /api/prodi/link-status` dan ditandai "Sudah dihapus" atau "Perlu izin" di halaman.
 - Sinkronisasi dengan hasil laboratorium kosong tidak lagi menghapus data tersimpan. Laboratorium pengajaran punya cadangan di `server/data/prodi-teaching-labs.ts`.
+
+## Pratinjau dokumen dan laboratorium (4.102.0)
+
+- PDF ditampilkan oleh `client/src/components/ui/pdf-viewer.tsx` (PDF.js, dimuat saat dibuka) di semua ukuran layar. `src` harus dari situs ini: `/uploads/...` atau `/api/prodi/preview?url=...`. Berkas Google Drive tetap memakai `/preview` milik Drive.
+- Laboratorium pengajaran yang kosong diisi kembali dari `server/data/prodi-teaching-labs.ts`, di halaman publik maupun dashboard, kecuali pengurus sengaja mengosongkannya (`overrides.laboratories.teachingCleared`).
+- Foto dosen, laboratorium, dan struktur prodi memakai nama tetap, jadi alamatnya diberi `?v=` setiap diganti.

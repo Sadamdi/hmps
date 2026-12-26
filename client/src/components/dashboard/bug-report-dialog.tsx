@@ -8,6 +8,7 @@ import {
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { PdfViewer } from '@/components/ui/pdf-viewer';
 import { useToast } from '@/hooks/use-toast';
 import { queryClient } from '@/lib/queryClient';
 import { Bug, Download, Eye, FileText, Loader2, Plus, Trash2, Upload, X } from 'lucide-react';
@@ -100,7 +101,7 @@ export default function BugReportDialog({ open, onOpenChange }: BugReportDialogP
 
 			if (isImageFile(file.type, file.name)) {
 				fp.previewUrl = URL.createObjectURL(file);
-			} else if (isVideoFile(file.type)) {
+			} else if (isVideoFile(file.type) || isPdfFile(file.type)) {
 				fp.previewUrl = URL.createObjectURL(file);
 			} else if (isCodeFile(file.name)) {
 				try {
@@ -360,11 +361,7 @@ export default function BugReportDialog({ open, onOpenChange }: BugReportDialogP
 							)}
 
 							{isPdfFile(previewFile.file.type) && previewFile.previewUrl && (
-								<iframe
-									src={URL.createObjectURL(previewFile.file)}
-									className="w-full h-[60vh] rounded-md border"
-									title="PDF Preview"
-								/>
+								<PdfViewer src={previewFile.previewUrl} title={previewFile.file.name} className="h-[60vh]" />
 							)}
 
 							{previewFile.textContent && (
