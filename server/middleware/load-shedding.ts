@@ -24,6 +24,8 @@ function shouldSkipLoadShed(req: Request): boolean {
 	const p = req.path || '';
 	if (req.method === 'OPTIONS') return true;
 	if (p.startsWith('/.well-known/')) return true;
+	// Satu halaman pengurus meminta puluhan gambar kecil sekaligus. Antreannya dibatasi sendiri di services/thumbnails.ts.
+	if (p.startsWith('/thumb/') && (req.method === 'GET' || req.method === 'HEAD')) return true;
 	return false;
 }
 

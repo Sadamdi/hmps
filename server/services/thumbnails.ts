@@ -17,6 +17,8 @@ const EXT = /\.(jpe?g|png|webp)$/i;
 const MAX_SOURCE_BYTES = 30 * 1024 * 1024;
 /** VPS kecil: paling banyak dua pengolahan sekaligus */
 const MAX_PARALLEL = 2;
+/** Permintaan yang boleh menunggu gambarnya jadi; selebihnya diminta mencoba lagi */
+const MAX_PENDING = 300;
 
 /** Tinggi hasil untuk gambar orang */
 const CUT_HEIGHT: Record<string, number> = { cut: 440, 'cut-s': 220 };
@@ -67,6 +69,7 @@ async function cutPerson(file: string, target: string, height: number) {
 }
 
 let running = 0;
+let pending = 0;
 const waiting: Array<() => void> = [];
 async function slot<T>(task: () => Promise<T>): Promise<T> {
 	if (running >= MAX_PARALLEL) await new Promise<void>((r) => waiting.push(r));
@@ -117,6 +120,7 @@ export function thumbnailHandler(roots: Record<string, string>, cacheDir: string
 			const key = crypto.createHash('sha1').update(`${rootName}/${relative}|${size}|${stat.size}|${Math.round(stat.mtimeMs)}`).digest('hex');
 			const target = path.join(cacheDir, key.slice(0, 2), `${key}.webp`);
 			if (!fs.existsSync(target)) {
+				if (pending >= MAX_PENDING) return res.status(503).setHeader('Retry-After', '3').end();
 				let job = inFlight.get(key);
 				if (!job) {
 					job = slot(async () => {
@@ -135,7 +139,12 @@ export function thumbnailHandler(roots: Record<string, string>, cacheDir: string
 					}).finally(() => inFlight.delete(key));
 					inFlight.set(key, job);
 				}
-				await job;
+				pending++;
+				try {
+					await job;
+				} finally {
+					pending--;
+				}
 			}
 			res.setHeader('Content-Type', 'image/webp');
 			res.setHeader('Cache-Control', 'public, max-age=604800, stale-while-revalidate=86400');

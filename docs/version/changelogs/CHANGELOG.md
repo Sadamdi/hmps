@@ -9,6 +9,10 @@ SemVer per **unit kerja**. Detail lengkap: [release/](../release/) · Template: 
 
 _Tidak ada._
 
+## [4.104.1] - 2026-12-26
+
+- Gambar kecil tidak lagi ditolak pembatas beban saat puluhan foto pengurus dibuat pertama kali. Detail: [release/4.104.1.md](../release/4.104.1.md).
+
 ## [4.104.0] - 2026-12-26
 
 Profil, Kelembagaan, dan kepala sembilan halaman memakai dunia kampus yang sama, dan semua ilustrasinya diatur di dashboard Ilustrasi dengan izin `ilustrasi.edit`. Detail: [release/4.104.0.md](../release/4.104.0.md).

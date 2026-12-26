@@ -16,7 +16,7 @@ export function cutout(src: string, size: 'cut' | 'cut-s'): string {
 }
 
 /** Jeda coba ulang: pembatas server menolak sesaat bila banyak gambar diminta bersamaan. */
-const RETRY_MS = [1500];
+const RETRY_MS = [1500, 4000, 9000];
 
 /** Versi kecil gagal dimuat → coba lagi beberapa kali; tetap gagal → pakai berkas asli. */
 export function initThumbFallback() {
