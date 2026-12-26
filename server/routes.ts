@@ -304,6 +304,32 @@ async function permissionsBeyond(req: Request, storage: any, granted: unknown, a
 	return (Array.isArray(granted) ? granted : []).map(String).filter((p) => !allowed.has(p));
 }
 
+/** ID konten dipakai sebagai nama folder unggahan: hanya huruf, angka, `-`, dan `_`. */
+const MEDIA_FOLDER_ID = /^[A-Za-z0-9_-]{1,80}$/;
+
+/** Unggah gambar/lampiran isi konten: butuh izin menulis modul itu, atau akses edit yang sudah disetujui. */
+function requireContentWriter(moduleName: 'berita' | 'events') {
+	return async (req: Request, res: any, next: any) => {
+		try {
+			const userId = String((req.user as UserWithRole)?._id || '');
+			const own: string[] = await resolveStorage(req).getUserPermissions(userId);
+			if (['create', 'edit', 'edit_others'].some((a) => own.includes(`${moduleName}.${a}`))) return next();
+			const SharingModel = (req as any).tenantModels?.PostSharing || PostSharing;
+			const shared = await SharingModel.countDocuments({
+				entityType: moduleName,
+				targetId: userId,
+				status: 'approved',
+				permission: 'edit',
+			});
+			if (shared > 0) return next();
+			return res.status(403).json({ message: 'Anda belum punya izin mengunggah berkas untuk konten ini' });
+		} catch (error) {
+			console.error('Content upload permission error:', error);
+			return res.status(500).json({ message: 'Internal server error' });
+		}
+	};
+}
+
 async function hasApprovedSharing(
 	entityType: string,
 	entityId: string,
@@ -3168,6 +3194,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 	app.post(
 		'/api/upload/content-image',
 		authenticate,
+		requireContentWriter('berita'),
 		uploadMiddleware.single('image'),
 		async (req, res) => {
 			try {
@@ -3182,10 +3209,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
 					return res.status(400).json({ message: 'Berita ID is required' });
 				}
 
+				if (!MEDIA_FOLDER_ID.test(String(beritaId))) {
+					return res.status(400).json({ message: 'ID konten tidak valid' });
+				}
+
 				const imageUrl = await uploadBeritaImage(
 					req.file,
 					undefined,
-					beritaId,
+					String(beritaId),
 					false,
 					tenantCtxFromReq(req),
 				);
@@ -3202,6 +3233,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 	app.post(
 		'/api/upload/berita-attachment',
 		authenticate,
+		requireContentWriter('berita'),
 		uploadMiddleware.single('file'),
 		async (req, res) => {
 			try {
@@ -3211,6 +3243,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
 				const beritaId = String(req.body.beritaId || '').trim();
 				if (!beritaId) {
 					return res.status(400).json({ message: 'Berita ID is required' });
+				}
+				if (!MEDIA_FOLDER_ID.test(beritaId)) {
+					return res.status(400).json({ message: 'ID konten tidak valid' });
 				}
 				const url = await uploadBeritaAttachment(
 					req.file,
@@ -3234,6 +3269,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 	app.post(
 		'/api/upload/berita-thumbnail',
 		authenticate,
+		requireContentWriter('berita'),
 		uploadMiddleware.single('image'),
 		async (req, res) => {
 			try {
@@ -3245,6 +3281,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
 				const beritaId = String(req.body.beritaId || '').trim();
 				const draftId = String(req.body.draftId || '').trim();
+
+				if ([beritaId, draftId].some((v) => v && !MEDIA_FOLDER_ID.test(v))) {
+					return res.status(400).json({ message: 'ID konten tidak valid' });
+				}
 
 				// Tentukan sub-folder: existing berita (beritaId valid) atau draft.
 				let subFolder: string;
@@ -3284,6 +3324,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 	app.post(
 		'/api/upload/event-content-image',
 		authenticate,
+		requireContentWriter('events'),
 		uploadMiddleware.single('image'),
 		async (req, res) => {
 			try {
@@ -3296,6 +3337,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
 				if (!eventId) {
 					return res.status(400).json({ message: 'Event ID is required' });
+				}
+
+				if ([eventId, parentEventId].some((v) => v && !MEDIA_FOLDER_ID.test(String(v)))) {
+					return res.status(400).json({ message: 'ID konten tidak valid' });
 				}
 
 				const { uploadEventContentImage } = await import('./upload');
@@ -3380,6 +3425,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
 			let events = await resolveStorage(req).getEventsByBeritaId(id);
 			if (!req.user || req.query.public === '1') {
 				events = events.filter((e: any) => e.published);
+			} else {
+				const visible = await Promise.all(
+					events.map((e: any) => e.published || checkEventPermission(req.user as UserWithRole, e, 'view', req)),
+				);
+				events = events.filter((_: any, i: number) => visible[i]);
 			}
 			res.json(events);
 		} catch (error) {
@@ -3422,7 +3472,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 			);
 
 			const base = await resolveStorage(req).getBeritaById(beritaId);
-			if (!base || (!base.published && !req.user)) {
+			if (!base || (!base.published && !(await canViewBerita(req.user as UserWithRole | undefined, base, req)))) {
 				return res.status(404).json({ message: 'Berita not found' });
 			}
 
@@ -3716,7 +3766,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 			);
 
 			const base = await resolveStorage(req).getBeritaById(beritaId);
-			if (!base || (!base.published && !req.user)) {
+			if (!base || (!base.published && !(await canViewBerita(req.user as UserWithRole | undefined, base, req)))) {
 				return res.status(404).json({ message: 'Berita not found' });
 			}
 
@@ -3752,7 +3802,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 		try {
 			const slug = req.params.slug;
 			const beritaItem = await resolveStorage(req).getBeritaBySlug(slug);
-			if (!beritaItem || (!beritaItem.published && !req.user))
+			if (!beritaItem || (!beritaItem.published && !(await canViewBerita(req.user as UserWithRole | undefined, beritaItem, req))))
 				return res.status(404).json({ message: 'Berita not found' });
 			// Use RecommendationService as well
 			const { RecommendationService } =
@@ -4790,9 +4840,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
 			const limit = Math.max(1, Math.min(6, parseInt(String(req.query.limit || '3'), 10) || 3));
 			const m = resolveModels(req);
 			const base: any = await m.Library.findById(id)
-				.select('title description fullDescription tags published')
+				.select('title description fullDescription tags published authorId')
 				.lean();
-			if (!base || (!base.published && !req.user)) {
+			if (!base || !(await canViewLibraryItem(req.user as UserWithRole | undefined, base, req))) {
 				return res.status(404).json({ message: 'Library item not found' });
 			}
 			const candidates: any[] = await m.Library.find({
@@ -9062,8 +9112,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
 	// Activity logging endpoint (tenant-aware)
 	app.post('/api/dashboard/log-activity', authenticate, async (req, res) => {
 		try {
+			const { type, action, title, description, entityId, entityTitle, metadata } = req.body || {};
 			const activityData = {
-				...req.body,
+				type,
+				action,
+				title: String(title || '').slice(0, 300),
+				description: description ? String(description).slice(0, 1000) : undefined,
+				entityId: entityId ? String(entityId).slice(0, 100) : undefined,
+				entityTitle: entityTitle ? String(entityTitle).slice(0, 300) : undefined,
+				metadata,
 				userId: (req.user as any)?._id,
 				userName: (req.user as any)?.name || (req.user as any)?.username,
 				userRole: (req.user as any)?.role,
@@ -10610,9 +10667,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
 			const limit = Math.max(1, Math.min(6, parseInt(String(req.query.limit || '3'), 10) || 3));
 			const m = resolveModels(req);
 			const base: any = await m.Event.findById(id)
-				.select('title description published yearId parentId')
+				.select('title description published yearId parentId createdBy')
 				.lean();
-			if (!base || (!base.published && !req.user)) {
+			if (!base || (!base.published && !(req.user && (await checkEventPermission(req.user as UserWithRole, base, 'view', req))))) {
 				return res.status(404).json({ message: 'Event not found' });
 			}
 			const candidates: any[] = await m.Event.find({
@@ -11345,6 +11402,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
 			const { beritaId, copyFiles } = req.body;
 			if (!beritaId)
 				return res.status(400).json({ message: 'beritaId required' });
+			const linkedBerita = await storage.getBeritaById(String(beritaId));
+			if (!linkedBerita) return res.status(404).json({ message: 'Berita not found' });
+			if (!(await canViewBerita(user, linkedBerita, req))) {
+				return res.status(403).json({ message: 'Anda belum punya akses ke berita ini' });
+			}
 			const event = await storage.attachBeritaToEvent(id, beritaId, {
 				copyFiles: copyFiles === true || copyFiles === 'true',
 			});
@@ -11415,6 +11477,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
 				return res.status(403).json({
 					message: 'You do not have permission to edit this event',
 				});
+			}
+			const linkedBerita = await storage.getBeritaById(String(beritaId));
+			if (!linkedBerita) return res.status(404).json({ message: 'Berita not found' });
+			if (!(await canViewBerita(user, linkedBerita, req))) {
+				return res.status(403).json({ message: 'Anda belum punya akses ke berita ini' });
 			}
 			const event = await storage.attachBeritaToEvent(eventId, beritaId, {
 				copyFiles: copyFiles === true || copyFiles === 'true',

@@ -1,6 +1,6 @@
 # HMPS Versions
 
-**Current version:** `4.100.1`  
+**Current version:** `4.100.2`  
 **Policy:** setiap selesai satu unit kerja, bump SemVer dan tulis release note **lengkap** dari [version-template.md](./version-template.md).
 
 ## Structure
@@ -25,7 +25,8 @@ docs/version/
 
 | Version | Date | Title | Bump | Commits | Status |
 |---------|------|-------|------|---------|--------|
-| [`4.100.1`](./release/4.100.1.md) | 2026-12-26 | Batas hak akses dashboard | PATCH | 1 | **Current** |
+| [`4.100.2`](./release/4.100.2.md) | 2026-12-26 | Hak akses unggahan dan tautan konten | PATCH | 1 | **Current** |
+| [`4.100.1`](./release/4.100.1.md) | 2026-12-26 | Batas hak akses dashboard | PATCH | 1 |  |
 | [`4.100.0`](./release/4.100.0.md) | 2026-12-26 | Prodi pulih, benda dan kegiatan Enco, kepala halaman bergambar | MINOR | 1 |  |
 | [`4.99.0`](./release/4.99.0.md) | 2026-12-26 | Tampilan baru aktif untuk semua | MINOR | 1 |  |
 | [`4.98.0`](./release/4.98.0.md) | 2026-12-26 | Situs komunitas dan keadaan khusus, navigasi komunitas diperbaiki | MINOR | 1 |  |

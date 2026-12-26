@@ -9,6 +9,10 @@ SemVer per **unit kerja**. Detail lengkap: [release/](../release/) · Template: 
 
 _Tidak ada._
 
+## [4.100.2] - 2026-12-26
+
+- Unggahan dari editor, tautan berita dengan event, konten terkait dari draf, dan tautan rekap pesanan toko kini mengikuti izin modulnya. Detail: [release/4.100.2.md](../release/4.100.2.md).
+
 ## [4.100.1] - 2026-12-26
 
 - Batas hak akses diperketat: isi konten baru terbuka setelah aksesnya disetujui, peran dan izin tidak bisa diberikan melebihi hak pemberinya, dan chat pembeli hanya untuk pemegang izin toko. Detail: [release/4.100.1.md](../release/4.100.1.md).

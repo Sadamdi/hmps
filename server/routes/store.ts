@@ -1546,7 +1546,10 @@ router.get('/admin/access-summary', authenticate, async (req, res) => {
 router.get('/admin/settings', authenticate, requireStoreDashboard, async (req, res) => {
 	try {
 		const doc: any = await ensureSettings(req);
-		res.json(doc);
+		if (hasPerm(await getEffectivePermissions(req), 'toko.manage')) return res.json(doc);
+		// Lembar rekap berisi data pesanan: tautannya hanya untuk pengelola toko
+		const { googleSheetId: _sheet, googleSheetSyncEnabled: _sync, ...rest } = doc;
+		res.json(rest);
 	} catch (e) {
 		console.error(e);
 		res.status(500).json({ message: 'Gagal memuat pengaturan' });
