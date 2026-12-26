@@ -5,6 +5,7 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 // Versi JavaScript murni: situs dan bingkai yang melarang WebAssembly tetap bisa menampilkan Enco
 import { createDecoder } from './decoder.js';
+import { Alat, TENDANG } from './props.js';
 const V = THREE.Vector3,
 	Q = THREE.Quaternion,
 	E = THREE.Euler;
@@ -244,6 +245,170 @@ export const POSE = {
 		muka: [.9, .6],
 		geser: [0, 0, 0]
 	}),
+	teropong: t => ({
+		R: [-.02, .02 + s(t * 1.3) * .02, .46, -.3, .3, .2, .9],
+		L: [.10, -.30, .02, 0, 1.0, 0, .9],
+		kepala: [.08 + s(t * 1.3) * .06, .06 + s(t * .9) * .22, .10],
+		dada: [.14, s(t * .9) * .12, 0],
+		pinggul: [0, -.06, 0, 0, 0, 0]
+	}),
+	umumkan: t => ({
+		R: [-.06, -.02, .48, -.2, .5, .2, .8],
+		L: [.40, .18 + s(t * 6) * .05, .10, 0, 0, .3, 0],
+		kepala: [-.08 + s(t * 7) * .03, .10, .04],
+		dada: [-.10 + s(t * 7) * .02, .05, 0],
+		muka: [.05, .45 + .4 * s(t * 14)],
+		geser: [0, Math.abs(s(t * 3.5)) * .03, 0]
+	}),
+	juara: t => {
+		const l = Math.abs(s(t * 4));
+		return {
+			L: [.04, -.16, .42, -.4, .2, 0, .5],
+			R: [.04, -.16, .42, -.4, .2, 0, .5],
+			kepala: [-.12, s(t * 4) * .08, 0],
+			dada: [-.08, 0, s(t * 4) * .05],
+			muka: [.7, .6],
+			geser: [0, l * .1, 0],
+			ekor: [.3 * l, 0]
+		};
+	},
+	kibar: t => ({
+		R: [.42, .10 + s(t * 3.5) * .05, .16, 0, 0, .2, 1],
+		L: [.10, -.30, .06, 0, 1.2, 0, 1],
+		kepala: [-.08, -.15, s(t * 3.5) * .06],
+		dada: [-.06, 0, s(t * 3.5) * .06],
+		pinggul: [s(t * 3.5) * .04, 0, 0, 0, 0, 0],
+		muka: [.1, .35]
+	}),
+	minum: t => {
+		const m = jepit(s(t * 1.6) * 1.6);
+		return {
+			R: [-.12, -.12 + m * .16, .44, -.3, .5, .2, .8],
+			L: [.24, -.42, .06, 0, 0, 0, .4],
+			kepala: [-.04 - m * .24, .05, 0],
+			muka: [m * .95, m * .3],
+			dada: [-m * .06, 0, 0]
+		};
+	},
+	timang: t => {
+		// Kaki yang gilirannya naik tepat saat bola turun
+		const n = t / TENDANG,
+			q = n % 1,
+			ganjil = Math.floor(n) % 2,
+			dekat = Math.max(0, 1 - Math.min(q, 1 - q) / .3),
+			kiri = (q < .5) === !!ganjil,
+			angkat = k => [.0, halus(k) * .34, halus(k) * .52, -.25 * k];
+		return {
+			KL: angkat(kiri ? dekat : 0),
+			KR: angkat(kiri ? 0 : dekat),
+			L: [.44, -.10 + s(t * 4) * .06, .06, 0, 0, .2, .1],
+			R: [.44, -.10 - s(t * 4) * .06, .06, 0, 0, .2, .1],
+			pinggul: [(kiri ? -1 : 1) * dekat * .05, -.04, 0, 0, 0, 0],
+			dada: [.06, 0, 0],
+			kepala: [.26 - 1.1 * q * (1 - q), (ganjil ? 1 : -1) * (.5 - q) * .3, 0],
+			muka: [0, .25]
+		};
+	},
+	pamer: t => ({
+		L: [.26, -.06, .40, 0, .3, .1, .9],
+		R: [.26, -.06, .40, 0, .3, .1, .9],
+		kepala: [.04, s(t * 1.2) * .10, s(t * 1.7) * .06],
+		dada: [-.06, 0, s(t * 1.7) * .03],
+		muka: [0, .1 + .2 * jepit(s(t * 5))]
+	}),
+	ketawa: t => {
+		const k = Math.abs(s(t * 9));
+		return {
+			L: [-.06, -.30, .34, 0, .9, 0, .3],
+			R: [-.06, -.30, .34, 0, .9, 0, .3],
+			kepala: [-.14 + k * .10, 0, s(t * 2) * .08],
+			dada: [.04 + k * .06, 0, 0],
+			muka: [1, .45 + k * .4],
+			geser: [0, k * .03, 0]
+		};
+	},
+	menguap: t => {
+		const m = halus(jepit(s(Math.min(t * 1.5, Math.PI)) * 1.3));
+		return {
+			R: [-.16, -.10 + m * .16, .38, 0, .8, .3, .2],
+			L: [.27 + m * .1, -.40 + m * .5, .02, 0, 0, m * .3, .4],
+			kepala: [-m * .22, 0, m * .08],
+			dada: [-m * .1, 0, 0],
+			muka: [m, m]
+		};
+	},
+	senam: t => {
+		const k = (1 - c(t * 7)) / 2;
+		return {
+			L: [.34 + k * .06, -.34 + k * .74, 0, 0, 0, k * .3, .3],
+			R: [.34 + k * .06, -.34 + k * .74, 0, 0, 0, k * .3, .3],
+			KL: [k * .16, 0, 0, 0],
+			KR: [k * .16, 0, 0, 0],
+			geser: [0, Math.abs(s(t * 7)) * .14, 0],
+			kepala: [-.05, 0, 0],
+			muka: [.1, .3]
+		};
+	},
+	pusing: t => ({
+		kepala: [s(t * 5) * .18, 0, c(t * 5) * .22],
+		dada: [s(t * 2.5) * .08, 0, c(t * 2.5) * .10],
+		L: [.38, -.20 + s(t * 5) * .06, .04, 0, 0, 0, 0],
+		R: [.38, -.20 - s(t * 5) * .06, .04, 0, 0, 0, 0],
+		muka: [.6, .25]
+	}),
+	berputar: t => ({
+		L: [.44, .02, .04, 0, 0, 0, 0],
+		R: [.44, .02, .04, 0, 0, 0, 0],
+		putar: [0, halus(t / .9) * TAU, 0],
+		geser: [0, Math.max(0, s(jepit(t / .9) * Math.PI)) * .25, 0],
+		muka: [.6, .5]
+	}),
+	luncur: t => ({
+		L: [.42, .02 + s(t * 3) * .06, -.04, 0, 0, .1, 0],
+		R: [.42, .02 - s(t * 3) * .06, .10, 0, 0, .1, 0],
+		pinggul: [s(t * 3) * .03, .12, 0, .06, 0, s(t * 3) * .04],
+		KL: [.14, .20, .02, 0],
+		KR: [.14, .20, .02, 0],
+		kepala: [-.06, 0, s(t * 3) * .05],
+		muka: [.1, .4],
+		ekor: [.3, 0]
+	}),
+	payung: t => ({
+		R: [.34, -.02, .34, 0, 0, .2, 1],
+		L: [.42, .06 + s(t * 3) * .08, .04, 0, 0, .1, 0],
+		KL: [.03, .06, .06 + s(t * 2.4) * .06, .2],
+		KR: [.03, .06, .06 - s(t * 2.4) * .06, .2],
+		kepala: [.10, s(t * 1.5) * .15, .06],
+		putar: [0, 0, s(t * 1.8) * .10],
+		muka: [0, .3]
+	}),
+	dekap: t => ({
+		pinggul: [0, -.42, 0, .04, 0, 0],
+		KL: [.12, 0, .44, -.8],
+		KR: [.12, 0, .44, -.8],
+		L: [-.02, -.26, .40, 0, .6, 0, .4],
+		R: [-.02, -.26, .40, 0, .6, 0, .4],
+		dada: [.14 + s(t * 1.3) * .03, 0, .05],
+		kepala: [.36 + s(t * 1.3) * .05, .1, .16],
+		muka: [1, .12 + .1 * s(t * 1.3)],
+		ekor: [.3, 0]
+	}),
+	peluk: t => ({
+		L: [.44, .06, .26, 0, -.4, .2, 0],
+		R: [.44, .06, .26, 0, -.4, .2, 0],
+		kepala: [-.10, 0, .12 + s(t * 2) * .05],
+		dada: [-.08, 0, 0],
+		muka: [.8, .3]
+	}),
+	ketuk: t => ({
+		R: [.30, -.34 + Math.abs(s(t * 9)) * .10, .20, 0, 0, 0, 1],
+		L: [.20, -.40, .02, 0, 0, 0, .6],
+		pinggul: [.05, -.16, 0, .16, 0, 0],
+		dada: [.24, -.1, 0],
+		kepala: [.24, -.1, .06],
+		KL: [.04, 0, 0, 0],
+		KR: [.04, 0, 0, 0]
+	}),
 	// Bagian gerak pindah tempat
 	ancang: () => ({
 		pinggul: [0, -.20, 0, .18, 0, 0],
@@ -356,6 +521,7 @@ export function muatEnco(alamat) {
 		}
 		return {
 			adegan: g.scene,
+			benda: alamat.benda,
 			logo,
 			punggung
 		};
@@ -400,6 +566,7 @@ export class Enco {
 		this.badan = aset.adegan;
 		this.akar.add(this.badan);
 		this.#siapkan(aset);
+		this.alat = new Alat(this.akar, aset.benda);
 		this.gambarBaju = [aset.logo, aset.punggung];
 		this.x = datar({});
 		this.v = new Float32Array(N);
@@ -524,6 +691,7 @@ export class Enco {
 	}
 	langkah(dt) {
 		dt = Math.min(dt, .05);
+		this.dt = dt;
 		this.jam += dt;
 		this.t += dt;
 		const T = this.sasar = datar(POSE[this.nama](this.t)),
@@ -590,6 +758,14 @@ export class Enco {
 		// FK badan
 		for (const n of ['spine', 'spine002', 'shoulderL', 'shoulderR']) this.#fk(b[n]);
 		const Qd = _qa.copy(b.spine002.userData.Qw).multiply(_qb.copy(b.spine002.userData.W).invert());
+		const bahu = this._bahu ||= {};
+		for (const sisi of ['L', 'R']) {
+			const A = b['upper_arm' + sisi];
+			A.quaternion.copy(A.userData.q0);
+			this.#fk(A);
+			(bahu[sisi] ||= new V()).copy(A.userData.Pw);
+		}
+		this.alat.langkah(this.dt || 0, this.t, Qd, b.spine002.userData.Pw, b.spine002.userData.pos, bahu);
 		for (const sisi of ['L', 'R']) {
 			const m = sisi === 'L' ? 1 : -1,
 				a = o(sisi),
@@ -597,9 +773,18 @@ export class Enco {
 			// Lengan berayun berlawanan dengan kaki
 			const ay = s(fy + Math.PI / 2) * .24 * lr * j,
 				T = _t.set(m * x[a], x[a + 1] + Math.abs(ay) * .18 + this.lari * j * .12, x[a + 2] + ay);
-			this.#ik('upper_arm' + sisi, 'forearm' + sisi, 'hand' + sisi, T, _k.set(m * .5, -.5, -.9), this.pl, Qd);
+			T.applyQuaternion(Qd).add(bahu[sisi]);
+			const g = this.alat.tangan[sisi],
+				w = g.ada ? halus(this.alat.w) : 0;
+			if (w) T.lerp(g.pergelangan, w);
+			this.#ik('upper_arm' + sisi, 'forearm' + sisi, 'hand' + sisi, T, _k.set(m * .5, -.5, -.9).applyQuaternion(Qd), this.pl);
 			this.putarTulang('hand' + sisi, x[a + 3], m * -x[a + 4], m * x[a + 5]);
-			this.#jari(sisi, m, jepit(campur(x[a + 6], .7, j * this.lari), 0, 1));
+			if (w) {
+				const H = b['hand' + sisi];
+				_qb.copy(H.parent.userData.Qw).invert().multiply(_q.copy(g.q).multiply(H.userData.W));
+				H.quaternion.slerp(_qb, w);
+			}
+			this.#jari(sisi, m, jepit(campur(campur(x[a + 6], .7, j * this.lari), g.kepal, w), 0, 1));
 			const kk = o('K' + sisi),
 				fk = ((this.fase + (sisi === 'L' ? 0 : .5)) % 1 + 1) % 1,
 				A = .20 * lr;
@@ -616,7 +801,7 @@ export class Enco {
 			}
 			const rest = b['foot' + sisi].userData.pos;
 			T.set(rest.x + m * campur(x[kk], -.05, j), rest.y + campur(x[kk + 1], ky, j), rest.z + campur(x[kk + 2], kz, j));
-			this.#ik('thigh' + sisi, 'shin' + sisi, 'foot' + sisi, T, _k.set(m * .15, 0, 1), this.pk, null);
+			this.#ik('thigh' + sisi, 'shin' + sisi, 'foot' + sisi, T, _k.set(m * .15, 0, 1), this.pk);
 			const ft = b['foot' + sisi],
 				fu = ft.userData;
 			_q.setFromEuler(_e.set(campur(x[kk + 3], kt, j), 0, 0)).multiply(fu.W);
@@ -650,7 +835,7 @@ export class Enco {
 	#akarP(p) {
 		return this._ap ||= p.position.clone();
 	}
-	#ik(a, d, h, T, kutub, [l1, l2], Qd) {
+	#ik(a, d, h, T, kutub, [l1, l2]) {
 		const A = this.b[a],
 			D = this.b[d],
 			H = this.b[h],
@@ -658,10 +843,6 @@ export class Enco {
 		A.quaternion.copy(ua.q0);
 		this.#fk(A);
 		const S = ua.Pw;
-		if (Qd) {
-			T.applyQuaternion(Qd).add(S);
-			kutub.applyQuaternion(Qd);
-		}
 		const arah = _d.copy(T).sub(S);
 		let L = arah.length();
 		L = jepit(L, Math.abs(l1 - l2) + .02, l1 + l2 - .004);
@@ -693,59 +874,21 @@ export class Enco {
 		this.putarTulang('thumb02' + sisi, 0, m * k * .5, -m * k * .3);
 		this.putarTulang('thumb03' + sisi, 0, m * k * .6, 0);
 	}
-	// Benda yang dipegang. Baju dan badan tidak ditambah apa pun.
+	/** Benda yang dipegang; tangan dihitung menuju titik pegangnya di #pasang. Baju dan badan tidak ditambah apa pun. */
 	benda(nama) {
-		if (this._benda === nama) return;
-		this._benda = nama;
-		this.alat ||= {};
-		for (const k in this.alat) this.alat[k].visible = false;
-		if (!nama) return;
-		if (!this.alat[nama]) {
-			const gr = new THREE.Group(),
-				kotak = (w, h, d, warna, x = 0, y = 0, z = 0, rx = 0, kasar = .6) => {
-					const o = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), new THREE.MeshStandardMaterial({
-						color: warna,
-						roughness: kasar
-					}));
-					o.position.set(x, y, z);
-					o.rotation.x = rx;
-					gr.add(o);
-					return o;
-				};
-			if (nama === 'laptop') {
-				kotak(.86, .035, .56, 0xc9d3e0, 0, 0, 0, 0, .35);
-				kotak(.86, .58, .03, 0xc9d3e0, 0, .28, .36, .28, .35);
-				kotak(.12, .12, .005, 0x81bfe8, 0, .28, .385, .28, .4);
-				gr.position.set(0, .66, .66);
-			}
-			if (nama === 'kardus') {
-				kotak(.92, .66, .62, 0xc08a55);
-				kotak(.16, .665, .625, 0xe0b987);
-				kotak(.26, .2, .01, 0xf1f6fa, .24, .08, .315);
-				gr.position.set(0, 1.12, .82);
-			}
-			if (nama === 'kamera') {
-				kotak(.52, .34, .2, 0x22262c);
-				kotak(.52, .1, .205, 0xb9c2cc, 0, .12, 0, 0, .3);
-				const l = new THREE.Mesh(new THREE.CylinderGeometry(.13, .15, .2, 24), new THREE.MeshStandardMaterial({
-					color: 0x11151b,
-					roughness: .25
-				}));
-				l.rotation.x = Math.PI / 2;
-				l.position.set(0, -.02, .18);
-				gr.add(l);
-				gr.position.set(0, 1.66, .86);
-			}
-			if (nama === 'koran') {
-				kotak(.5, .64, .02, 0xf4f1ea, -.25, 0, 0).rotation.y = .35;
-				kotak(.5, .64, .02, 0xe9e5db, .25, 0, 0).rotation.y = -.35;
-				kotak(.36, .08, .022, 0x122245, -.25, .2, -.012).rotation.y = .35;
-				gr.position.set(0, 1.2, .78);
-			}
-			this.alat[nama] = gr;
-			this.akar.add(gr);
-		}
-		this.alat[nama].visible = true;
+		this.alat.pakai(nama);
+	}
+	/** Mengunduh benda lebih dulu supaya langsung ada saat dipakai. */
+	siapkanBenda() {
+		return this.alat.muat();
+	}
+	bendaSiap(nama) {
+		return this.alat.siap(nama);
+	}
+	/** Tulisan di papan yang dipegang: satu baris besar, atau besar dan keterangan. */
+	tulis(teks) {
+		this.benda('papan');
+		this.alat.tulis(teks);
 	}
 	gambar() {
 		this.r.render(this.s, this.cam);
@@ -753,6 +896,7 @@ export class Enco {
 	/** Melepas memori kartu grafis saat Enco dimatikan. */
 	buang() {
 		janji = undefined;
+		this.alat.buang();
 		this.s.traverse(o => {
 			o.geometry?.dispose();
 			for (const m of [].concat(o.material || [])) {

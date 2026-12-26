@@ -1,3 +1,5 @@
+import { cn } from '@/lib/utils';
+import { useUiConfig } from '@/revamp/use-ui-config';
 import { Bell, X } from 'lucide-react';
 import { useCallback, useEffect, useState } from 'react';
 import { getGuestIdentity } from '@/lib/guest-identity';
@@ -29,6 +31,7 @@ function withTimeout<T>(promise: Promise<T>, ms: number, label: string): Promise
 }
 
 export default function NotificationPrompt({ showPrompt = true }: { showPrompt?: boolean }) {
+	const { isNew } = useUiConfig();
 	const [visible, setVisible] = useState(false);
 	const [minimized, setMinimized] = useState(false);
 	const [subscribing, setSubscribing] = useState(false);
@@ -184,6 +187,8 @@ export default function NotificationPrompt({ showPrompt = true }: { showPrompt?:
 
 	if (!showPrompt || !visible) return null;
 
+	// Tampilan baru punya tombol Notifikasi di header dan menu, jadi pil mengambang tidak dipakai
+	if (minimized && isNew) return null;
 	if (minimized) {
 		return (
 			<button
@@ -198,9 +203,12 @@ export default function NotificationPrompt({ showPrompt = true }: { showPrompt?:
 
 	return (
 		<div
-			className={`fixed right-4 top-[4.75rem] md:top-20 z-[70] rounded-xl border border-border bg-card p-4 shadow-2xl animate-in duration-300 ${
-				isMobile ? 'w-[min(92vw,22rem)] slide-in-from-right' : 'w-80 slide-in-from-top'
-			}`}
+			className={cn(
+				'fixed z-[70] rounded-xl border border-border bg-card p-4 shadow-2xl animate-in duration-300',
+				// Tampilan baru: di pojok kiri bawah, supaya tidak menutupi kepala halaman dan tombol chat
+				isNew ? 'bottom-4 left-4 slide-in-from-bottom' : cn('right-4 top-[4.75rem] md:top-20', isMobile ? 'slide-in-from-right' : 'slide-in-from-top'),
+				isMobile ? 'w-[min(92vw,22rem)]' : 'w-80',
+			)}
 		>
 			<div className="flex items-start gap-3">
 				<div className="rounded-full bg-primary/10 p-2">

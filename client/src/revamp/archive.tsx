@@ -9,6 +9,7 @@ import { Search, SlidersHorizontal, X } from 'lucide-react';
 import { useState, type ReactNode, type SyntheticEvent } from 'react';
 import { Link } from 'wouter';
 import { CampusPiece, type CampusPieceName } from './campus';
+import { PageScene, type PageSceneName } from './page-scene';
 import encoStill from './mascot/still.webp';
 
 export function fallbackImage(e: SyntheticEvent<HTMLImageElement>) {
@@ -26,13 +27,33 @@ export function PageHead({
 	line,
 	action,
 	campus,
+	scene,
 }: {
 	breadcrumb: BreadcrumbItem[];
 	title: string;
 	line?: ReactNode;
 	action?: ReactNode;
 	campus?: CampusPieceName;
+	/** Adegan Enco dan kampus di sisi kanan; di HP mengecil di samping judul. */
+	scene?: PageSceneName;
 }) {
+	if (scene) {
+		return (
+			<header className="ui-page-head has-scene">
+				<div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+					<PageBreadcrumb items={breadcrumb} />
+					<div className="ui-head-row">
+						<div className="min-w-0 flex-1 pb-5 sm:pb-7">
+							<h1 className="text-[28px] font-bold leading-tight text-foreground sm:text-[40px]">{title}</h1>
+							{line ? <div className="mt-2 max-w-2xl text-[15px] leading-6 text-muted-foreground">{line}</div> : null}
+							{action ? <div className="mt-4 flex flex-wrap gap-2">{action}</div> : null}
+						</div>
+						<PageScene name={scene} />
+					</div>
+				</div>
+			</header>
+		);
+	}
 	return (
 		<header className={cn('ui-page-head', campus && 'has-campus')}>
 			<div className="relative mx-auto flex max-w-7xl flex-wrap items-end justify-between gap-x-6 gap-y-4 px-4 pb-5 pt-6 sm:px-6 sm:pt-8 lg:px-8">

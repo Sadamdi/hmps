@@ -1,3 +1,4 @@
+import { PageHead } from '@/revamp/archive';
 import { softNavigate } from '@/lib/page-transitions';
 import { AboutVideoEmbed } from '@/components/public/about-video-embed';
 import { safeHtml } from '@/lib/safe-html';
@@ -126,6 +127,15 @@ export default function ProfilPage() {
 				scrollToSection={scrollToSection}
 			/>
 
+			{isNew ? (
+				<PageHead
+					scene="profile"
+					breadcrumb={[{ label: 'Beranda', href: '/' }, { label: 'Profil' }]}
+					title={siteName}
+					line={orgSubtitle || undefined}
+				/>
+			) : (
+				<>
 			{/* Breadcrumb bar */}
 			<div className="bg-card/70 border-b border-border/70">
 				<div className="max-w-7xl mx-auto px-4 sm:px-6 py-3">
@@ -152,6 +162,8 @@ export default function ProfilPage() {
 				</div>
 				<div className="absolute bottom-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-cyan-500/35 to-transparent" />
 			</header>
+				</>
+			)}
 
 			{isNew ? (
 				<Suspense fallback={<div className="min-h-screen" aria-busy="true" />}>

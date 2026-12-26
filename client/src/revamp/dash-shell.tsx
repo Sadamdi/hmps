@@ -234,7 +234,7 @@ export default function DashShell({ expanded, onExpandedChange, header, children
 				{children}
 			</div>
 
-			<nav aria-label="Menu cepat" className="ui-dash-bar">
+			<nav aria-label="Menu cepat" className="ui-dash-bar" data-enco-floor>
 				{bar.map((item) => (
 					<Link key={item.href} href={item.href} aria-current={item.active ? 'page' : undefined}>
 						<item.icon aria-hidden className="h-5 w-5" />

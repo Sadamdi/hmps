@@ -108,6 +108,7 @@ export default function LibraryPage() {
 				description="Koleksi foto dan video kegiatan Himpunan — buka satu untuk melihat seluruh dokumentasinya."
 				stats={stats}
 				compact={{
+					scene: 'gallery',
 					title: 'Galeri',
 					line: stats ? `${libraryItems.length} koleksi foto dan video kegiatan ${bp ? 'komunitas' : 'Himpunan'}` : undefined,
 				}}

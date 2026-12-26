@@ -2278,6 +2278,12 @@ process.on('unhandledRejection', (reason: any) => {
 				console.warn('   ⚠️ Antivirus File Scanner not started:', err.message);
 			});
 
+		import('./services/prodi-documents')
+			.then(async ({ startProdiDocuments }) => {
+				const { mainStorage } = await import('./main-storage');
+				startProdiDocuments(() => mainStorage.getProdiContentPublic());
+			})
+			.catch((err) => console.warn('   ⚠️ Salinan dokumen prodi tidak aktif:', err.message));
 		import('./services/upload-sweeper')
 			.then(({ startUploadSweeper }) => {
 				startUploadSweeper();

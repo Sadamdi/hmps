@@ -1,3 +1,4 @@
+import { MASCOT_ACTIVITIES, MASCOT_PLACEHOLDERS, type MascotActivity } from '@shared/mascot-facts';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
@@ -412,8 +413,22 @@ const MASCOT_TOPICS: [keyof UiConfig['mascot']['messages'], string, string][] = 
 	['gallery', 'Galeri', ''],
 	['store', 'Encoder Store', ''],
 	['works', 'Karya Mahasiswa', ''],
+	['events', 'Event', ''],
+	['campus', 'Prodi', ''],
+	['organization', 'Profil dan Kelembagaan', ''],
 	['dashboard', 'Dashboard', ''],
 ];
+
+const ACTIVITY_LABEL: Record<MascotActivity, [label: string, hint: string]> = {
+	walk: ['Berjalan', 'Pindah tempat, melompat ke kartu, dan naik papan luncur.'],
+	sit: ['Duduk santai', 'Duduk, minum, dan melihat sekeliling.'],
+	dance: ['Menari dan olahraga', 'Joget, berputar, senam, dan mengibarkan bendera.'],
+	play: ['Bermain', 'Memainkan bola dan memeriksa halaman dengan kaca pembesar.'],
+	work: ['Bekerja', 'Membaca, memotret, mengetik, atau mengangkat barang sesuai halamannya.'],
+	talk: ['Berbicara', 'Mengucapkan kalimat di bawah dan menanyakan isi kartu yang diinjaknya.'],
+	news: ['Mengabarkan isi situs', 'Mengangkat papan atau megafon berisi berita, event, karya, dan tugas terbaru.'],
+	sleep: ['Tidur', 'Tertidur saat halaman lama tidak disentuh.'],
+};
 
 /** Satu baris = satu kalimat. Baris kosong dibuang saat fokus pindah, supaya Enter tetap bisa dipakai saat mengetik. */
 function SentenceField({ label, hint, value, onChange, disabled }: { label: string; hint?: string; value: string[]; onChange: (v: string[]) => void; disabled?: boolean }) {
@@ -446,9 +461,44 @@ export function MascotEditor() {
 				<Choice label="Ukuran" value={draft.size} disabled={quiet} options={[['small', 'Kecil'], ['medium', 'Sedang'], ['large', 'Besar']]} onChange={(size) => set({ size })} />
 				<Choice label="Gaya" value={draft.look} disabled={quiet} options={[['smooth', 'Halus'], ['pixel', 'Piksel']]} onChange={(look) => set({ look })} />
 			</div>
+			<Choice
+				label="Semangat"
+				value={draft.energy}
+				disabled={quiet || draft.behavior === 'still'}
+				options={[['calm', 'Tenang'], ['normal', 'Biasa'], ['lively', 'Lincah']]}
+				onChange={(energy) => set({ energy })}
+			/>
+			<div>
+				<h3 className="text-[15px] font-medium">Yang boleh dilakukan Enco</h3>
+				<div className="mt-2 grid gap-x-8 lg:grid-cols-2">
+					{MASCOT_ACTIVITIES.map((id) => (
+						<Toggle
+							key={id}
+							label={ACTIVITY_LABEL[id][0]}
+							hint={ACTIVITY_LABEL[id][1]}
+							checked={draft.activities.includes(id)}
+							disabled={quiet || draft.behavior === 'still'}
+							onChange={(on) => set({ activities: MASCOT_ACTIVITIES.filter((a) => (a === id ? on : draft.activities.includes(a))) })}
+						/>
+					))}
+					<Toggle label="Menanggapi pengunjung" hint="Ikut bereaksi saat pengunjung mencari, mengisi formulir, menyalin, atau berganti tema." checked={draft.reacts} disabled={quiet} onChange={(reacts) => set({ reacts })} />
+				</div>
+			</div>
 			<div>
 				<h3 className="text-[15px] font-medium">Kalimat Enco</h3>
 				<p className="text-sm text-muted-foreground">Satu baris satu kalimat, paling banyak 12 kalimat dan 120 huruf per kalimat.</p>
+				<details className="mt-2 text-sm text-muted-foreground">
+					<summary className="min-h-8 cursor-pointer font-medium text-foreground">Penanda yang diisi otomatis</summary>
+					<dl className="mt-2 grid gap-x-6 gap-y-1.5 sm:grid-cols-[max-content_1fr]">
+						{MASCOT_PLACEHOLDERS.map(([key, text]) => (
+							<div key={key} className="contents">
+								<dt><code className="rounded bg-muted px-1.5 py-0.5 text-foreground">{`{${key}}`}</code></dt>
+								<dd>{text}</dd>
+							</div>
+						))}
+					</dl>
+					<p className="mt-2">Kalimat yang datanya belum ada dilewati.</p>
+				</details>
 				<div className="mt-3 grid gap-4 lg:grid-cols-2">
 					{MASCOT_TOPICS.map(([topic, label, hint]) => (
 						<SentenceField key={topic} label={label} hint={hint} value={draft.messages[topic]} disabled={quiet} onChange={(v) => set({ messages: { ...draft.messages, [topic]: v } })} />

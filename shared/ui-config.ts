@@ -1,5 +1,6 @@
 // Hanya tipe: tidak ada kode zod yang ikut ke berkas halaman publik
 import type { z } from 'zod';
+import { MASCOT_ACTIVITIES } from './mascot-facts';
 import type { UI_SECTION_SCHEMAS } from './ui-config-schema';
 
 /**
@@ -77,14 +78,20 @@ export const DEFAULT_UI_CONFIG: UiConfig = {
 		speech: true,
 		showOnMobile: true,
 		showInDashboard: true,
+		energy: 'normal',
+		activities: [...MASCOT_ACTIVITIES],
+		reacts: true,
 		messages: {
-			greetings: ['Halo! Aku Enco.', 'Hai, selamat datang!', 'Salam Satu Saudara Informatika!'],
-			general: ['Coba seret aku ke kartu lain.', 'Kalau didiamkan, aku ketiduran.'],
-			news: ['Aku lagi baca kabar terbaru.', 'Satu berita lagi, lalu istirahat.'],
-			store: ['Mau lihat merchandise?', 'Pesananmu kubantu angkat.'],
-			gallery: ['Senyum! Satu, dua, tiga.'],
-			works: ['Karya temanmu keren-keren.'],
-			dashboard: ['Semangat, Pengurus!', 'Jangan lupa istirahat.'],
+			greetings: ['{sapaan}! Aku Enco.', '{sapaan}, {nama}!', 'Hai, selamat datang!', 'Salam Satu Saudara Informatika!'],
+			general: ['Coba seret aku ke kartu lain.', 'Kalau didiamkan, aku ketiduran.', 'Selamat hari {hari}!', 'Tekan aku kalau mau tanya.'],
+			news: ['Aku lagi baca kabar terbaru.', 'Sudah ada {jumlah_berita} berita di sini.', 'Satu berita lagi, lalu istirahat.'],
+			store: ['Mau lihat merchandise?', 'Pesananmu kubantu angkat.', '{produk} baru masuk, lho.'],
+			gallery: ['Senyum! Satu, dua, tiga.', 'Fotonya bagus-bagus.'],
+			works: ['Karya temanmu keren-keren.', 'Sudah lihat {karya}?'],
+			events: ['{event}: {hitung_event}.', 'Jangan sampai ketinggalan acaranya.'],
+			campus: ['Kampus kita di Malang, sejuk.', 'Buka tiap kelompok untuk lihat dosennya.'],
+			organization: ['Ini rumahnya para Pengurus.', 'Cari namamu di kolom pencarian.'],
+			dashboard: ['Semangat, {nama}!', 'Masih ada {tugas}.', 'Jangan lupa istirahat.'],
 		},
 	},
 	decor: { campusHeadings: true, campusFooter: true, menuLabels: true, search: true },
@@ -121,6 +128,7 @@ export function resolveUiConfig(raw: unknown): UiConfig {
 	// Kelompok kalimat yang ditambahkan di versi berikutnya memakai bawaannya
 	config.mascot = {
 		...config.mascot,
+		activities: config.mascot.activities.filter((a) => MASCOT_ACTIVITIES.includes(a)),
 		messages: Object.fromEntries(
 			Object.entries(DEFAULT_UI_CONFIG.mascot.messages).map(([topic, fallback]) => {
 				const saved = (config.mascot.messages as Record<string, unknown>)[topic];

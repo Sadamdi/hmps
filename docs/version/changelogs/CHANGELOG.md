@@ -9,6 +9,10 @@ SemVer per **unit kerja**. Detail lengkap: [release/](../release/) · Template: 
 
 _Tidak ada._
 
+## [4.100.0] - 2026-12-26
+
+- Enco punya 17 benda yang benar-benar digenggam (termasuk Merah Putih), kegiatan yang bisa diatur, dan kabar dari isi situs. Prodi kembali memakai daftar buka-tutup, berkas resminya tetap terbuka, dan laboratorium terisi lagi. Kepala halaman publik punya adegan kampus, dan dashboard HP tidak lagi tertutup tombol mengambang. Detail: [release/4.100.0.md](../release/4.100.0.md).
+
 ## [4.99.0] - 2026-12-26
 
 - Tampilan baru aktif untuk semua pengunjung, pengurus, dan situs komunitas. Tampilan lama masih bisa dipilih di Settings, tab Tampilan. Detail: [release/4.99.0.md](../release/4.99.0.md).

@@ -216,6 +216,7 @@ export default function AllBerita() {
 						]
 			}
 			compact={{
+				scene: 'news',
 				title: 'Berita',
 				line: loading || error ? undefined : `${beritaList.length} berita${oldestYear ? ` sejak ${oldestYear}` : ''}`,
 			}}

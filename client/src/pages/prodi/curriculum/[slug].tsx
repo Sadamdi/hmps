@@ -9,7 +9,9 @@ import {
 	ExternalLink,
 	FileText,
 	Loader2,
+	type LucideIcon,
 } from 'lucide-react';
+import { LinkIssueNote, useProdiLinkIssues } from '@/components/prodi/link-issues';
 import { useEffect } from 'react';
 import { useParams } from 'wouter';
 
@@ -79,6 +81,53 @@ function findRpsResources(data: any, slug: string) {
 		if (found) return found;
 	}
 	return null;
+}
+
+type Resource = { label?: string; url: string };
+
+/** Berkas yang sudah dihapus tetap disebut tanpa tautan; yang dikunci tetap bisa dicoba dengan akun kampus. */
+function ResourceCard({ title, icon: Icon, items }: { title: string; icon: LucideIcon; items?: Resource[] }) {
+	const issues = useProdiLinkIssues();
+	const box = 'flex min-h-11 items-center gap-2 rounded-lg border border-border px-3 py-2.5 text-sm font-medium';
+	const locked = items?.some((m) => issues[m.url] === 'restricted');
+	return (
+		<section className="bg-card border rounded-xl p-6 md:p-8 shadow-sm">
+			<h2 className="text-lg font-semibold mb-4 flex items-center gap-2">
+				<Icon aria-hidden className="w-5 h-5 text-primary" />
+				{title}
+			</h2>
+			{items?.length ? (
+				<ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+					{items.map((m, i) => {
+						const issue = issues[m.url];
+						const body = (
+							<>
+								<Icon aria-hidden className="w-4 h-4 text-primary shrink-0" />
+								<span className="min-w-0 flex-1 break-words">{m.label || `Berkas ${i + 1}`}</span>
+								{issue ? <LinkIssueNote issue={issue} /> : <ExternalLink aria-hidden className="w-3.5 h-3.5 shrink-0 text-muted-foreground" />}
+							</>
+						);
+						return (
+							<li key={i}>
+								{issue === 'gone' ? (
+									<span className={`${box} border-dashed text-muted-foreground`}>{body}</span>
+								) : (
+									<a href={m.url} target="_blank" rel="noopener noreferrer" className={`${box} hover:bg-accent hover:text-accent-foreground transition-colors`}>
+										{body}
+									</a>
+								)}
+							</li>
+						);
+					})}
+				</ul>
+			) : (
+				<p className="text-sm text-muted-foreground">Belum tersedia.</p>
+			)}
+			{locked ? (
+				<p className="mt-4 text-sm text-muted-foreground">Berkas bertanda "Perlu izin" dikunci pemiliknya. Coba masuk dengan akun Google kampus.</p>
+			) : null}
+		</section>
+	);
 }
 
 export default function CurriculumSubjectPage() {
@@ -155,59 +204,8 @@ export default function CurriculumSubjectPage() {
 						)}
 					</div>
 
-					{/* Materi PPT */}
-					<div className="bg-card border rounded-xl p-6 md:p-8 shadow-sm">
-						<h2 className="text-lg font-semibold mb-4 flex items-center gap-2">
-							<BookOpen className="w-5 h-5 text-primary" />
-							Materi PPT
-						</h2>
-						{resources?.materiPpt?.length ? (
-							<div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3">
-								{resources.materiPpt.map((m: any, i: number) => (
-									<a
-										key={i}
-										href={m.url}
-										target="_blank"
-										rel="noopener noreferrer"
-										className="flex items-center gap-2 rounded-lg border border-border px-3 py-2.5 text-sm font-medium hover:bg-accent hover:text-accent-foreground transition-colors"
-									>
-										<BookOpen className="w-4 h-4 text-primary shrink-0" />
-										<span className="truncate">{m.label}</span>
-									</a>
-								))}
-							</div>
-						) : (
-							<p className="text-sm text-muted-foreground">Belum tersedia.</p>
-						)}
-					</div>
-
-					{/* Link File */}
-					<div className="bg-card border rounded-xl p-6 md:p-8 shadow-sm">
-						<h2 className="text-lg font-semibold mb-4 flex items-center gap-2">
-							<FileText className="w-5 h-5 text-primary" />
-							Link File
-						</h2>
-						{resources?.linkFile?.length ? (
-							<div className="flex flex-wrap gap-3">
-								{resources.linkFile.map((f: any, i: number) => (
-									<a
-										key={i}
-										href={f.url}
-										target="_blank"
-										rel="noopener noreferrer"
-										className="inline-flex items-center gap-2 rounded-lg border border-border px-4 py-2.5 text-sm font-medium hover:bg-accent hover:text-accent-foreground transition-colors"
-									>
-										<FileText className="w-4 h-4 text-primary shrink-0" />
-										{f.label}
-										<ExternalLink className="w-3.5 h-3.5 text-muted-foreground" />
-									</a>
-								))}
-							</div>
-						) : (
-							<p className="text-sm text-muted-foreground">Belum tersedia.</p>
-						)}
-					</div>
-
+					<ResourceCard title="Materi PPT" icon={BookOpen} items={resources?.materiPpt} />
+					<ResourceCard title="Link File" icon={FileText} items={resources?.linkFile} />
 				</div>
 			)}
 

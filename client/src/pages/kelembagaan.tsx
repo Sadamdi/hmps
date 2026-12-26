@@ -8,10 +8,14 @@ import VisionMission from '@/components/public/vision-mission';
 import { Suspense, useEffect } from 'react';
 import { useTenant } from '@/lib/tenant-context';
 import { usePublicBrand } from '@/hooks/use-public-brand';
+import { PageHead } from '@/revamp/archive';
+import { useUiConfig } from '@/revamp/use-ui-config';
+import { VisionPanel } from '@/revamp/vision';
 
 export default function KelembagaanPage() {
 	const { basePath } = useTenant();
 	const { documentTitle, siteName, isTenant } = usePublicBrand();
+	const { isNew } = useUiConfig();
 	const bp = basePath || '';
 
 	const scrollToSection = (sectionId: string) => {
@@ -38,6 +42,24 @@ export default function KelembagaanPage() {
 				scrollToSection={scrollToSection}
 			/>
 
+			{isNew ? (
+				<>
+					<PageHead
+						scene="organization"
+						breadcrumb={[{ label: 'Beranda', href: '/' }, { label: 'Kelembagaan' }]}
+						title="Visi, Misi & Struktur Organisasi"
+						line={isTenant ? `Landasan gerak dan kepengurusan ${siteName}` : 'Landasan gerak dan kepengurusan Himpunan Mahasiswa Teknik Informatika UIN Maulana Malik Ibrahim Malang'}
+						action={
+							<>
+								<a href="#vision-mission" className="ui-chip ui-press">Visi dan Misi</a>
+								<a href="#structure" className="ui-chip ui-press">Struktur Organisasi</a>
+							</>
+						}
+					/>
+					<VisionPanel />
+				</>
+			) : (
+				<>
 			{/* Breadcrumb bar */}
 			<div className="bg-card border-b border-border">
 				<div className="max-w-7xl mx-auto px-4 py-3">
@@ -67,6 +89,8 @@ export default function KelembagaanPage() {
 
 			{/* Visi dan Misi */}
 			<VisionMission showLink={false} />
+				</>
+			)}
 
 			{/* Struktur Organisasi */}
 			<Suspense

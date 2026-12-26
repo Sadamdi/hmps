@@ -2247,11 +2247,13 @@ export async function runProdiSyncScoped(
 			forceFields.push(...merged.forceFields);
 		}
 		if (doLabs) {
-			crawledContent.laboratories = {
-				teaching: teachingLabs || [],
-				research: researchLabs || [],
-			};
-			forceFields.push('laboratories.teaching', 'laboratories.research');
+			// Halaman sumber yang kosong atau gagal dibaca tidak menghapus laboratorium yang sudah tersimpan
+			crawledContent.laboratories = {};
+			for (const [type, labs] of [['teaching', teachingLabs], ['research', researchLabs]] as const) {
+				if (!labs?.length) continue;
+				crawledContent.laboratories[type] = labs;
+				forceFields.push(`laboratories.${type}`);
+			}
 		}
 		if (doAccreditation && accreditation) {
 			crawledContent.accreditation = accreditation;

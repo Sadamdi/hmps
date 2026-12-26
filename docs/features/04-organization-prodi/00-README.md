@@ -58,6 +58,7 @@ Organization & Prodi feature category for HMPS. This README is the local index f
 | `GET` | `/api/prodi/manage` |
 | `PUT` | `/api/prodi/manage` |
 | `GET` | `/api/prodi/preview` |
+| `GET` | `/api/prodi/link-status` |
 | `POST` | `/api/prodi/sync/run` |
 | `POST` | `/api/prodi/calendar/upload` |
 | `POST` | `/api/prodi/upload/photo/lab` |

@@ -1,3 +1,4 @@
+import type { PageSceneName } from '@/revamp/page-scene';
 import { PageBreadcrumb, type BreadcrumbItem } from '@/components/public/page-breadcrumb';
 import { useReducedMotion } from 'framer-motion';
 import { PageHead } from '@/revamp/archive';
@@ -21,7 +22,7 @@ type ArchiveHeaderProps = {
 	stats?: ArchiveStat[];
 	className?: string;
 	/** Judul pendek, satu baris keterangan, dan tombol untuk tampilan baru. */
-	compact?: { title: string; line?: ReactNode; action?: ReactNode };
+	compact?: { title: string; line?: ReactNode; action?: ReactNode; scene?: PageSceneName };
 };
 
 /** Count-up singkat sekali saat angka pertama kali tersedia. */

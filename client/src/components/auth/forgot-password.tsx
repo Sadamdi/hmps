@@ -356,7 +356,7 @@ export default function ForgotPassword() {
 
 	if (isNew) {
 		return (
-			<AuthFrame full heading="Tenang, bisa diatur ulang" failed={!!error} done={step === 'done'}>
+			<AuthFrame full crumbs={[{ label: 'Login', href: '/login' }, { label: 'Lupa Password' }]} heading="Tenang, bisa diatur ulang" failed={!!error} done={step === 'done'}>
 				<AuthTitle title={title} text={hint} />
 				{fields}
 				{step !== 'done' ? (

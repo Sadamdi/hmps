@@ -39,7 +39,8 @@ import {
 	writePublicJsonCache,
 } from './lib/public-json-cache';
 import { ShortJsonCache } from './lib/short-cache';
-import { guardServerFetchUrl, safeServerFetch } from './lib/server-fetch-guard';
+import { getMascotFacts } from './services/mascot-facts';
+import { getProdiDocument, getProdiLinkIssues, ProdiDocumentError, prodiDocumentErrorPage } from './services/prodi-documents';
 import {
 	attachLibraryDisplayFields,
 	removeLibraryFromAllRelations,
@@ -6748,64 +6749,34 @@ export async function registerRoutes(app: Express): Promise<Server> {
 	});
 
 	app.get('/api/prodi/preview', async (req, res) => {
+		const rawUrl = String(req.query?.url || '').trim();
+		// Di dalam bingkai pratinjau, kegagalan ditampilkan sebagai kalimat biasa, bukan JSON.
+		const wantsPage = ['iframe', 'document', 'frame'].includes(String(req.headers['sec-fetch-dest'] || ''));
+		const fail = (status: number, message: string) => {
+			res.setHeader('Cache-Control', 'no-store');
+			if (wantsPage) return res.status(status).type('html').send(prodiDocumentErrorPage(message, rawUrl));
+			return res.status(status).json({ message });
+		};
+		if (!rawUrl) return fail(400, 'Parameter url wajib diisi');
 		try {
-			const rawUrl = String(req.query?.url || '').trim();
-			if (!rawUrl) {
-				return res.status(400).json({ message: 'Parameter url wajib diisi' });
-			}
-
-			// SSRF guard: allowlist host, tolak IP literal, redirect divalidasi per hop.
-			const guard = guardServerFetchUrl(rawUrl);
-			if (!guard.ok) {
-				return res.status(guard.status).json({ message: guard.message });
-			}
-
-			const controller = new AbortController();
-			const timeout = setTimeout(() => controller.abort(), 15000);
-
-			try {
-				const upstream = await safeServerFetch(guard.url.toString(), {
-					signal: controller.signal,
-					userAgent: 'HMPS-Prodi-Preview/1.0',
-				});
-
-				if (!upstream.ok) {
-					return res.status(upstream.status).json({
-						message: `Gagal memuat dokumen sumber (${upstream.status})`,
-					});
-				}
-
-				const contentType =
-					upstream.headers.get('content-type') || 'application/octet-stream';
-				const contentDisposition =
-					upstream.headers.get('content-disposition') || 'inline';
-				const cacheControl =
-					upstream.headers.get('cache-control') || 'public, max-age=300';
-				const buffer = Buffer.from(await upstream.arrayBuffer());
-
-				res.setHeader('Content-Type', contentType);
-				res.setHeader(
-					'Content-Disposition',
-					contentDisposition.includes('attachment')
-						? contentDisposition.replace('attachment', 'inline')
-						: contentDisposition,
-				);
-				res.setHeader('Cache-Control', cacheControl);
-				res.setHeader('X-Content-Type-Options', 'nosniff');
-				return res.send(buffer);
-			} finally {
-				clearTimeout(timeout);
-			}
-		} catch (error: any) {
-			const aborted = error?.name === 'AbortError';
-			if (aborted) {
-				return res
-					.status(504)
-					.json({ message: 'Timeout saat mengambil dokumen preview' });
-			}
-			console.error('Prodi preview proxy error:', error);
-			return res.status(502).json({ message: 'Gagal memuat preview dokumen' });
+			const doc = await getProdiDocument(rawUrl);
+			const name = (new URL(rawUrl).pathname.split('/').pop() || 'dokumen').replace(/%20/g, ' ').replace(/[^\w. -]/g, '_');
+			res.setHeader('Content-Type', doc.type);
+			res.setHeader('Content-Disposition', `inline; filename="${name}"`);
+			res.setHeader('X-Content-Type-Options', 'nosniff');
+			return res.sendFile(doc.file, { maxAge: 24 * 60 * 60 * 1000, dotfiles: 'allow' }, (err) => {
+				if (err && !res.headersSent) fail(502, 'Gagal memuat dokumen. Coba lagi sebentar.');
+			});
+		} catch (error) {
+			if (error instanceof ProdiDocumentError) return fail(error.status, error.message);
+			console.error('Prodi preview error:', error);
+			return fail(502, 'Gagal memuat dokumen. Coba lagi sebentar.');
 		}
+	});
+
+	app.get('/api/prodi/link-status', (_req, res) => {
+		res.setHeader('Cache-Control', 'public, max-age=600');
+		res.json({ success: true, message: 'Tautan prodi yang sedang tidak bisa dibuka', data: getProdiLinkIssues() });
 	});
 
 	app.get(
@@ -8270,6 +8241,19 @@ export async function registerRoutes(app: Express): Promise<Server> {
 		} catch (error) {
 			console.error('Get dashboard stats error:', error);
 			res.status(500).json({ message: 'Internal server error' });
+		}
+	});
+
+	// Isi situs terbaru untuk kalimat Enco (publik, tenant-aware)
+	app.get('/api/mascot/facts', async (req, res) => {
+		try {
+			const isTenant = !!(req as any).isTenantRequest;
+			const data = await getMascotFacts(tenantCacheKey(req), resolveModels(req), isTenant);
+			res.setHeader('Cache-Control', 'public, max-age=300');
+			res.json({ success: true, message: 'OK', data });
+		} catch (error) {
+			console.error('Get mascot facts error:', error);
+			res.status(500).json({ success: false, message: 'Gagal memuat isi terbaru', error: { code: 'INTERNAL_ERROR', details: [] } });
 		}
 	});
 

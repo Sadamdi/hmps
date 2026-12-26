@@ -1,8 +1,17 @@
 import { useMobile } from '@/hooks/use-mobile';
+import { useToast } from '@/hooks/use-toast';
+import { useAuth } from '@/lib/auth';
+import { softNavigate } from '@/lib/page-transitions';
+import { useApiUrl, useTenant } from '@/lib/tenant-context';
+import type { MascotFacts } from '@shared/mascot-facts';
 import type { UiConfig } from '@shared/ui-config';
-import { useEffect, useRef, useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useLocation } from 'wouter';
+import { useDashboardTodo } from '../dash-todo';
 import type { OtakEnco } from './brain';
+import { fillMessages, readSite } from './facts';
+import { watchPage } from './page-events';
 import { setMascotHidden, setMascotPhase, useMascotState } from './state';
 
 type MascotConfig = UiConfig['mascot'];
@@ -20,6 +29,9 @@ const TOPICS: [RegExp, keyof MascotConfig['messages']][] = [
 	[/\/(toko|encoderstore|keranjang)(\/|$)/i, 'store'],
 	[/\/(library|galeri)(\/|$)/, 'gallery'],
 	[/\/(ruang-mahasiswa|karya)(\/|$)/, 'works'],
+	[/\/events(\/|$)/, 'events'],
+	[/\/prodi(\/|$)/, 'campus'],
+	[/\/(kelembagaan|profil)(\/|$)/, 'organization'],
 ];
 const topicOf = (path: string) => TOPICS.find(([re]) => re.test(path))?.[1] ?? 'general';
 
@@ -56,6 +68,32 @@ function whenIdle(run: () => void): () => void {
 	};
 }
 
+/** Isi situs untuk kalimat Enco. Baru diminta setelah Enco tampil, supaya tidak menambah beban halaman. */
+function useSiteNews(alive: boolean, messages: MascotConfig['messages'], inDashboard: boolean) {
+	const { basePath } = useTenant();
+	const { user } = useAuth();
+	const factsUrl = useApiUrl('/mascot/facts');
+	const storeUrl = useApiUrl('/store/public/settings');
+	const read = async (url: string) => {
+		const res = await fetch(url, { credentials: 'include' });
+		if (!res.ok) throw new Error(`HTTP ${res.status}`);
+		return res.json();
+	};
+	const { data: facts } = useQuery<MascotFacts>({ queryKey: [factsUrl], queryFn: async () => (await read(factsUrl)).data, enabled: alive, staleTime: 5 * 60_000, retry: false });
+	const { data: store } = useQuery<{ navbarPath?: string }>({ queryKey: [storeUrl], queryFn: () => read(storeUrl), enabled: alive, staleTime: 60_000, retry: false });
+	const { data: todo } = useDashboardTodo();
+	const name = user?.name?.trim().split(/\s+/)[0];
+	return useMemo(() => {
+		const storePath = `/${String(store?.navbarPath || '/toko').replace(/^\/+|\/+$/g, '')}`;
+		const site = readSite({ facts, name, todo: inDashboard ? todo : undefined, storePath, now: new Date() });
+		return {
+			lines: fillMessages(messages, site.values),
+			// Di dashboard hanya pekerjaan yang dikabarkan; di halaman publik hanya isi situs
+			news: site.news.filter((n) => n.id.startsWith('tugas') === inDashboard).map((n) => ({ ...n, href: n.href && `${basePath || ''}${n.href}` })),
+		};
+	}, [facts, store, todo, name, messages, inDashboard, basePath]);
+}
+
 export default function Mascot({ config }: { config: MascotConfig }) {
 	const [path] = useLocation();
 	const isMobile = useMobile();
@@ -64,6 +102,8 @@ export default function Mascot({ config }: { config: MascotConfig }) {
 	const [alive, setAlive] = useState(false);
 
 	const topic = topicOf(path);
+	const inDashboard = topic === 'dashboard';
+	const site = useSiteNews(alive, config.messages, inDashboard);
 	const shown = config.enabled && !hidden && (config.showOnMobile || !isMobile) && (config.showInDashboard || topic !== 'dashboard');
 	const height = HEIGHT[config.size][isMobile ? 'mobile' : 'desktop'];
 	const latest = useRef({ config, height, topic });
@@ -99,7 +139,9 @@ export default function Mascot({ config }: { config: MascotConfig }) {
 	useEffect(() => {
 		const enco = brain.current;
 		if (!alive || !enco) return;
-		enco.kata = config.speech ? config.messages : { greetings: config.messages.greetings };
+		enco.boleh = config.speech ? config.activities : config.activities.filter((a) => a !== 'talk' && a !== 'news');
+		enco.semangat = config.energy;
+		enco.buka = (href) => softNavigate(href);
 		enco.atur(config.behavior === 'still' ? 'diam' : 'bebas');
 		enco.piksel(config.look === 'pixel');
 		enco.tBiasa = height;
@@ -116,8 +158,30 @@ export default function Mascot({ config }: { config: MascotConfig }) {
 	}, [alive, config, height]);
 
 	useEffect(() => {
+		if (alive && brain.current) brain.current.hanyaLantai = inDashboard && isMobile;
+	}, [alive, inDashboard, isMobile]);
+
+	useEffect(() => {
 		if (alive) brain.current?.kabari('halaman', topic);
 	}, [alive, topic]);
+
+	useEffect(() => {
+		const enco = brain.current;
+		if (!alive || !enco) return;
+		enco.kata = config.speech ? site.lines : { greetings: site.lines.greetings };
+		enco.kabarBaru = site.news;
+	}, [alive, config.speech, site]);
+
+	useEffect(() => (alive && config.reacts ? watchPage(() => brain.current) : undefined), [alive, config.reacts]);
+
+	// Pemberitahuan di pojok layar: ikut senang bila berhasil, bingung bila gagal
+	const { toasts } = useToast();
+	const latestToast = toasts[0];
+	useEffect(() => {
+		if (!alive || !config.reacts || !latestToast) return;
+		const inCart = typeof latestToast.title === 'string' && /keranjang/i.test(latestToast.title);
+		brain.current?.kabari(latestToast.variant === 'destructive' ? 'salah' : inCart ? 'keranjang' : 'berhasil');
+	}, [alive, config.reacts, latestToast?.id]);
 
 	// Menutup mata saat password diketik, di halaman mana pun
 	useEffect(() => {

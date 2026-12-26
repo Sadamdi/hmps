@@ -194,7 +194,8 @@ DELETE /api/organization/members/:id
 
 ```text
 GET  /api/prodi
-GET  /api/prodi/preview
+GET  /api/prodi/preview                    # berkas resmi lewat simpanan server; halaman galat ramah bila sumbernya mati
+GET  /api/prodi/link-status                # tautan Prodi yang dihapus atau butuh izin pemiliknya
 GET  /api/prodi/manage
 GET  /api/prodi/curriculum/:year
 PUT  /api/prodi/manage
@@ -234,6 +235,7 @@ DELETE /api/home-images/:year/slot/:slot
 DELETE /api/home-images/:year/person/:slot
 GET    /api/stats
 GET    /api/dashboard/stats
+GET    /api/mascot/facts                   # isi terbaru untuk kalimat Enco; publik, tenant-aware, disimpan 5 menit
 GET    /api/dashboard/todo                  # pekerjaan menunggu sesuai izin; butuh dashboard.view
 GET    /api/dashboard/activities
 POST   /api/dashboard/log-activity

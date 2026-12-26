@@ -497,7 +497,7 @@ html[data-ui='new'] nav[aria-label='Breadcrumb'] a {
 		gap: 18px;
 	}
 }
-:is(.ui-photo-card, .ui-photo-row, .ui-tile, .ui-link-row, .ui-subject, .ui-more):focus-visible {
+:is(.ui-photo-card, .ui-photo-row, .ui-tile, .ui-link-row, .ui-more):focus-visible {
 	outline: 2px solid hsl(var(--ring));
 	outline-offset: 4px;
 }
@@ -510,9 +510,6 @@ html[data-ui='new'] nav[aria-label='Breadcrumb'] a {
 	a.ui-photo-card:hover :is(h2, h3),
 	.ui-photo-row:hover .font-semibold,
 	.ui-link-row:hover .font-semibold,
-	.ui-subject.is-link:hover .font-medium {
-		color: hsl(var(--primary));
-	}
 	.ui-more:hover {
 		text-decoration: underline;
 		text-underline-offset: 4px;
@@ -854,16 +851,6 @@ html[data-ui='new'] .ui-tabs > button[data-state='active'] {
 	max-width: 72ch;
 	font-size: 16px;
 }
-.ui-subject {
-	display: flex;
-	align-items: center;
-	gap: 14px;
-	min-height: 48px;
-	padding: 8px 0;
-	color: hsl(var(--foreground));
-	line-height: 1.4;
-}
-
 /* Kartu arsip lama yang masih dipakai (media sosial, beranda): huruf biasa, tanpa garis hias */
 html[data-ui='new'] :is(.archive-meta, .archive-index) {
 	font-family: inherit;
@@ -1965,4 +1952,153 @@ html[data-ui='new'] .dash-content [role='tablist'] > [role='tab'][data-state='ac
 	height: auto;
 	margin: 0 auto;
 	opacity: 1;
+}
+
+/* Perpindahan halaman: halaman baru muncul kotak demi kotak di atas halaman lama. Tujuh gambar topeng kecil,
+   jadi browser hanya melukis tujuh kali. Dashboard tetap memakai pudar biasa karena sering dibuka-tutup. */
+html[data-ui='new']:not(:has(.dash-content))::view-transition-old(root) {
+	animation: none;
+}
+html[data-ui='new']:not(:has(.dash-content))::view-transition-new(root) {
+	animation: ui-pixel-in 340ms steps(1, end) both;
+	mask-size: 320px 320px;
+}
+@keyframes ui-pixel-in {
+	0.0% {
+		mask-image: url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAUAAAAFAAQMAAAD3XjfpAAAABlBMVEUAAAAAAAClZ7nPAAAAAnRSTlMA/1uRIrUAAACWSURBVHja7dlBDoMwDATA/ID//5IfGIFUiZZYuC03zx64ZOC2ConH2BOxjlJAEJxniTget18AwXbw/M6xnLUOBMF0OVkAQfBVn8pPHAiCdw2btg4EwaRCtcKBYFc4O/NErYUg2BKKyL8x0gLB8cucc6nuSiDYCX4UKb90A0HQxgqCD8HKZQEIgiLy7fnmOsN5qxkINocb3DxLr+XoiXAAAAAASUVORK5CYII=);
+	}
+	14.29% {
+		mask-image: url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAUAAAAFAAQMAAAD3XjfpAAAABlBMVEUAAAAAAAClZ7nPAAAAAnRSTlMA/1uRIrUAAACySURBVHja7dpLEsIgDABQbtD737I3QG3R8okyOu54WbCAxzKTkDalR+Qz9jQLEATj2HI+lullEFwO1neex2VpT0EQrI/fZBgIgmGdOVq4D6UJBMEqo7by7BnSrq9KIAimV16Npn8cgSBYp1jTyYVFCgRBIcSfoiTXDoLgF3A2fgPBRWGdSM10oFtAEAwrjgoMgr/CybAABNeFzV81cXt37oEgeN8bhtLXN5yrp8sgCBZ4A0TXl13ht5ozAAAAAElFTkSuQmCC);
+	}
+	28.57% {
+		mask-image: url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAUAAAAFAAQMAAAD3XjfpAAAABlBMVEUAAAAAAAClZ7nPAAAAAnRSTlMA/1uRIrUAAAC9SURBVHja7drBDcMgDABANmD/LbMBVRsoYCAdoMcjQvh4WsaEVIZxpdRndeRS7gkIgg/jE87zFhAE7+S6NuFSU6pG3wEQBGuxOZScpTSBILg5xI37Wq6BIDhlVK9Aed/ztDUQBFty7UxsjkAQXFubca13PyAIrvD3AEHweXP/nP/mgCC4735AEPzC3d1aeDowXBaAIDiGQyRcT4MgGAtSnl+nleObNBD8Y9gvpcPJLp7kQBA8wuVMV0AQrPAFX6F5k/oDxwsAAAAASUVORK5CYII=);
+	}
+	42.86% {
+		mask-image: url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAUAAAAFAAQMAAAD3XjfpAAAABlBMVEUAAAAAAAClZ7nPAAAAAnRSTlMA/1uRIrUAAADOSURBVHja7drLFcQgCEBROqD/Lu2AnERm5JcK8lwZuVl6QFQsjCVyZj7UbE+AQGAbZ/GZaf4FCATuzbVixMPmv/jsDgCBQN9MJ5KST0tNQCDwrYgrWQkIBKZ9pGZFl5rutwYEAlOZFpsF6RcgEDjCspvGIg4IBPriKo2B3o8GAoHT93wO+jfYgEDgdJvTTj9AIFDPRY7lprS2pwM7CgQCvf+s8aIzHndqOQcEAvvJpnTZZB5A4IfhlJDKQ7T3zAUEfhW2h2lLaqYCAoEPuQDUmm1d+vry5gAAAABJRU5ErkJggg==);
+	}
+	57.14% {
+		mask-image: url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAUAAAAFAAQMAAAD3XjfpAAAABlBMVEUAAAAAAAClZ7nPAAAAAnRSTlMA/1uRIrUAAAC6SURBVHja7drJDcQgDABAOkj/XaYDVkJBdoxTwY4fKIbJ0+Ics417jNWMcc05VoAgmGPl0bnTFSAIJvh8XrmJvjQKguBTTCXfFRZTUypAEAQ/F3Gl4EAQrPNM3vPMvH7bFQaCYJln7iMFQbCFec/zoUEQTJUTw8cp2wBBsDuP7o4E6s8gCMYlzeu2EwTBb5gPBl4XOSVAEKywHY69EQiC3UubDp4Bgn8MuwmpfWkDgmDAw7zePoMgGPAH0M+ETyQV7GgAAAAASUVORK5CYII=);
+	}
+	71.43% {
+		mask-image: url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAUAAAAFAAQMAAAD3XjfpAAAABlBMVEUAAAAAAAClZ7nPAAAAAnRSTlMA/1uRIrUAAACySURBVHja7drLDcMgDABQb8D+W7IBlVICNJi2Azwfohi/HC1+iZZGjbgeEaW1uAIEwTVKFzPdxkAQHM01K7M8410AQbBPNiUbHDNVHW0FgmC7myuLdUIqIAj+hM8tEAiCG6xb2jsMBMEUfgsQBG9Yk8ZJzqNBEFwPoOd3x30QCILLJc3HbefhUBoEwX0Rl8F0tQeCoO0eCP4Dt9vO0/oNBMFHOfvTZnkDQXDCowFB8JG+ADA9z/1BuKoxAAAAAElFTkSuQmCC);
+	}
+	85.71% {
+		mask-image: url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAUAAAAFAAQMAAAD3XjfpAAAABlBMVEUAAAAAAAClZ7nPAAAAAnRSTlMA/1uRIrUAAACmSURBVHja7drBEYQgDADAdED/XdKBN6iHIxeV133cPGDQ9ZkJBGNJo0asc0RpQwsQBHdY21R2sT3sy+M7EAS/8BQ/pr8AQfAG1p5MvTSBIJjBywBBcA5OJxcIvhDWGJdHfQJBMO0BqK4g+AhrkjjpwQcEwbUJXa4K0tBFAEFwGW5Aa3KHA4KgHSkIgiD4Z3jzixoIgs/Jle3kQBA8JVeZLUgg+HL4AVZkue74wC0dAAAAAElFTkSuQmCC);
+	}
+	100% {
+		mask-image: none;
+	}
+}
+
+/* Adegan di kepala halaman: kampus di belakang, Enco di depan, keduanya berdiri di garis bawah kepala halaman */
+.ui-page-head.has-scene {
+	border-bottom: 1px solid hsl(var(--border));
+	padding-top: 24px;
+	margin-bottom: 20px;
+}
+.ui-head-row {
+	display: flex;
+	align-items: flex-end;
+	gap: 12px;
+}
+.ui-scene {
+	position: relative;
+	flex: none;
+	align-self: flex-end;
+	width: 92px;
+	height: 116px;
+	pointer-events: none;
+	user-select: none;
+}
+.ui-scene .ui-campus {
+	display: none;
+}
+.ui-scene-enco {
+	position: absolute;
+	right: 0;
+	bottom: -1px;
+	width: auto;
+	max-width: none;
+	height: 112px;
+}
+@media (min-width: 640px) {
+	.ui-scene {
+		width: 330px;
+		height: 196px;
+		margin-top: -44px;
+	}
+	.ui-scene .ui-campus {
+		position: absolute;
+		right: 0;
+		bottom: 0;
+		left: auto;
+		display: block;
+		width: 262px;
+		margin: 0;
+	}
+	.ui-scene-enco {
+		right: auto;
+		left: 0;
+		height: 150px;
+	}
+}
+
+/* Kelembagaan */
+.ui-vision {
+	border-radius: 20px;
+	background: hsl(var(--card));
+	border: 1px solid hsl(var(--border));
+	padding: 24px 20px 26px;
+}
+.ui-vision-text {
+	margin-top: 10px;
+	max-width: 46ch;
+	color: hsl(var(--foreground));
+	font-size: 21px;
+	font-weight: 600;
+	line-height: 1.42;
+	text-wrap: pretty;
+}
+.ui-mission {
+	display: grid;
+	margin-top: 8px;
+}
+.ui-mission > li {
+	display: flex;
+	gap: 18px;
+	padding: 18px 0;
+	border-bottom: 1px solid hsl(var(--border));
+}
+.ui-mission > li > p {
+	max-width: 58ch;
+	color: hsl(var(--foreground));
+	font-size: 16px;
+	line-height: 1.6;
+}
+.ui-mission-no {
+	flex: none;
+	width: 32px;
+	color: hsl(var(--primary));
+	font-size: 26px;
+	font-weight: 800;
+	line-height: 1;
+}
+@media (min-width: 768px) {
+	.ui-vision {
+		padding: 40px 44px 44px;
+	}
+	.ui-vision-text {
+		font-size: 30px;
+		line-height: 1.35;
+	}
+}
+@media (min-width: 1024px) {
+	.ui-mission {
+		grid-template-columns: 1fr 1fr;
+		column-gap: 56px;
+	}
+}
+/* Chat dibuka dari header dashboard, jadi tombol mengambangnya tidak menutupi isi dan tombol simpan */
+.ui-dash .ai-chat-btn[aria-label^='Buka'] {
+	display: none;
 }

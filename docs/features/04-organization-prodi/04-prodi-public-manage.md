@@ -149,4 +149,8 @@ Recommended response untuk endpoint baru tetap mengikuti SOP API:
 - Some handlers build response objects through storage/service return values; inspect service/model before changing contracts.
 - Client-side payload may include transformed fields not visible from backend static scan.
 
+## Berkas resmi dan tautan (v4.100.0)
 
+- `server/services/prodi-documents.ts` menyimpan berkas akreditasi dan sertifikat di disk server (`PRODI_DOC_CACHE_DIR`, bawaan folder sementara `hmps-prodi-docs`), jadi tetap terbuka saat situs sumber lambat. Simpanan disiapkan 90 detik setelah server menyala, lalu tiap hari.
+- Tautan resmi diperiksa tiap minggu. Hasilnya dibaca `GET /api/prodi/link-status` dan ditandai "Sudah dihapus" atau "Perlu izin" di halaman.
+- Sinkronisasi dengan hasil laboratorium kosong tidak lagi menghapus data tersimpan. Laboratorium pengajaran punya cadangan di `server/data/prodi-teaching-labs.ts`.

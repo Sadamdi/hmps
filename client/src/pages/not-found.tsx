@@ -5,12 +5,26 @@ import { isReservedTenantSlug } from "@shared/tenant-paths";
 import { NotFoundScene } from "@/revamp/trouble";
 import { useUiConfig } from "@/revamp/use-ui-config";
 import { useEffect, useState } from "react";
-import { useLocation } from "wouter";
+import { Link, useLocation } from "wouter";
 
 export default function NotFound({ redirectTo = '/' }: { redirectTo?: string | null }) {
   const { isNew } = useUiConfig();
+  if (isNew && /(^|\/)dashboard\//.test(window.location.pathname)) return <DashboardNotFound />;
   // Tampilan baru tidak memindahkan pengunjung otomatis: alamat yang salah bisa dibaca dan diperbaiki.
   return isNew ? <NotFoundScene community={redirectTo === null && !isReservedTenantSlug(window.location.pathname.split('/')[1])} /> : <ClassicNotFound redirectTo={redirectTo} />;
+}
+
+/** Di dalam dashboard cukup isinya saja: header dan menunya sudah disediakan rangka dashboard. */
+function DashboardNotFound() {
+  return (
+    <div className="mx-auto max-w-md py-16 text-center">
+      <h1 className="text-2xl font-bold text-foreground">Halaman ini tidak ada</h1>
+      <p className="mt-2 text-muted-foreground">Alamatnya mungkin berubah atau salah ketik. Pilih halaman lain dari menu.</p>
+      <Link href="/dashboard" className="mt-6 inline-flex min-h-11 items-center rounded-lg bg-primary px-5 font-semibold text-primary-foreground">
+        Ke Dashboard
+      </Link>
+    </div>
+  );
 }
 
 function ClassicNotFound({ redirectTo }: { redirectTo: string | null }) {

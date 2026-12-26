@@ -97,6 +97,7 @@ export default function KaryaIndexPage() {
 			{isNew ? (
 				<PageHead
 					breadcrumb={crumbs}
+					scene="works"
 					title="Karya Mahasiswa TI"
 					line="Jelajahi proyek mahasiswa Teknik Informatika UIN Malang: web, mobile, AI, game, IoT, dan desain."
 					action={

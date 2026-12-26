@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { MASCOT_ACTIVITIES } from './mascot-facts';
 
 /**
  * Validasi pengaturan tampilan. Hanya untuk server dan editor dashboard:
@@ -92,7 +93,13 @@ export const mascotSchema = z.object({
 	speech: z.boolean(),
 	showOnMobile: z.boolean(),
 	showInDashboard: z.boolean(),
-	/** Kalimat per jenis halaman; kosong = memakai kalimat umum */
+	/** Seberapa sering dan cepat Enco berganti kegiatan */
+	energy: z.enum(['calm', 'normal', 'lively']),
+	/** Kegiatan yang boleh dilakukan sendiri */
+	activities: z.array(z.enum(MASCOT_ACTIVITIES)).max(MASCOT_ACTIVITIES.length).transform((v) => Array.from(new Set(v))),
+	/** Menanggapi yang dilakukan pengunjung: mencari, mengisi formulir, menyalin, berganti tema */
+	reacts: z.boolean(),
+	/** Kalimat per jenis halaman; kosong = memakai kalimat umum. Boleh memakai penanda seperti {berita}. */
 	messages: z.object({
 		greetings: sentences,
 		general: sentences,
@@ -100,6 +107,9 @@ export const mascotSchema = z.object({
 		store: sentences,
 		gallery: sentences,
 		works: sentences,
+		events: sentences,
+		campus: sentences,
+		organization: sentences,
 		dashboard: sentences,
 	}),
 });

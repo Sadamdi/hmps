@@ -1317,9 +1317,22 @@ function entriesForLevel(entries: any[], level: 's1' | 's2'): any[] {
 	);
 }
 
+/**
+ * Laboratorium pengajaran yang kosong tanpa pernah disunting pengurus diisi kembali dari salinan resminya.
+ * Basis data yang belum pernah disinkronkan dibiarkan kosong.
+ */
+async function restoreTeachingLabs(doc: any): Promise<void> {
+	const labs = doc.content?.laboratories;
+	if (!labs?.research?.length || labs.teaching?.length || doc.overrides?.laboratories?.teaching === true) return;
+	const { TEACHING_LABS } = await import('./data/prodi-teaching-labs');
+	doc.content.laboratories.teaching = TEACHING_LABS;
+	await ProdiContent.updateOne({ _id: doc._id }, { $set: { 'content.laboratories.teaching': TEACHING_LABS } });
+}
+
 async function getProdiContentPublic(): Promise<any> {
 	await ensureCurriculumByYearMigrated();
 	const doc = await getProdiContent();
+	await restoreTeachingLabs(doc);
 	const content = doc.content ? JSON.parse(JSON.stringify(doc.content)) : {};
 	const entries: any[] = doc.curriculumByYear ?? [];
 	const s1Entries = entriesForLevel(entries, 's1');

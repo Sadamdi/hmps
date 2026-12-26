@@ -91,6 +91,7 @@ export default function EventsYearPicker() {
 							]
 				}
 				compact={{
+					scene: 'events',
 					title: 'Event',
 					line: published ? `${published.length} kegiatan dalam ${eventsByYear.size} tahun` : undefined,
 					action: (

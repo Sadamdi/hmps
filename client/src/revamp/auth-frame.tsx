@@ -1,3 +1,4 @@
+import { PageBreadcrumb, type BreadcrumbItem } from '@/components/public/page-breadcrumb';
 import { usePublicBrand } from '@/hooks/use-public-brand';
 import { cn } from '@/lib/utils';
 import { useState, type FocusEvent, type ReactNode } from 'react';
@@ -25,6 +26,7 @@ export function AuthFrame({
 	done = false,
 	full = false,
 	strip = false,
+	crumbs,
 	children,
 }: {
 	heading: string;
@@ -34,6 +36,8 @@ export function AuthFrame({
 	full?: boolean;
 	/** Formulir panjang: gambar menjadi pita di atas supaya kolom isian lebar. */
 	strip?: boolean;
+	/** Jejak halaman di atas formulir, untuk halaman tanpa header situs. */
+	crumbs?: BreadcrumbItem[];
 	children: ReactNode;
 }) {
 	const { config } = useUiConfig();
@@ -67,7 +71,10 @@ export function AuthFrame({
 					</div>
 					</div>
 				</div>
-				<div className="ui-auth-body">{children}</div>
+				<div className="ui-auth-body">
+					{crumbs ? <PageBreadcrumb className="mb-5" items={[{ label: 'Beranda', href: '/' }, ...crumbs]} /> : null}
+					{children}
+				</div>
 			</div>
 		</div>
 	);

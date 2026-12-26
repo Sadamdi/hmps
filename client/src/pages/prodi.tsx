@@ -40,7 +40,7 @@ import {
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { PageHead, PhotoCard } from '@/revamp/archive';
-import { LecturerGallery, SemesterCards } from '@/revamp/prodi';
+import { LinkIssueNote, useProdiLinkIssues } from '@/components/prodi/link-issues';
 import { useUiConfig } from '@/revamp/use-ui-config';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link } from 'wouter';
@@ -134,6 +134,11 @@ function isAbsoluteHttpUrl(url: string): boolean {
 	}
 }
 
+/** Berkas dari situs jurusan dibuka lewat salinan di server ini karena situs asalnya sering lambat. */
+function toDocumentHref(url: string): string {
+	return extractGoogleDriveFileId(url) ? url : `/api/prodi/preview?url=${encodeURIComponent(url)}`;
+}
+
 /**
  * PDF/ dokumen di iframe: Safari mobile merender PDF dalam iframe sangat buruk/lebih sering diblok.
  * Untuk URL http(s) publik selain Drive, di HP/tablet kita pakai Google Docs Viewer (iframe ke docs.google.com)
@@ -148,7 +153,7 @@ function toAccreditationIframeSrc(
 		return `https://drive.google.com/file/d/${driveId}/preview`;
 	}
 	if (preferGoogleDocsViewerForPublicHttp && isAbsoluteHttpUrl(url)) {
-		return `https://docs.google.com/viewer?url=${encodeURIComponent(url)}&embedded=true`;
+		return `https://docs.google.com/viewer?url=${encodeURIComponent(new URL(toDocumentHref(url), window.location.origin).toString())}&embedded=true`;
 	}
 	const resolved = resolveDrivePreviewUrl(url);
 	return `/api/prodi/preview?url=${encodeURIComponent(resolved)}`;
@@ -282,7 +287,7 @@ export default function ProdiPage() {
 							</Link>
 						</>
 					}
-					campus="saintek"
+					scene="prodi"
 				/>
 			) : (
 				<>
@@ -378,7 +383,7 @@ export default function ProdiPage() {
 							{profile && <ProfileSection data={profile} />}
 						</TabsContent>
 						<TabsContent value="dosen" className="data-[state=active]:animate-in data-[state=active]:fade-in-0 data-[state=active]:duration-300">
-							{lecturers && (isNew ? <LecturerGallery data={lecturers} /> : <LecturersSection data={lecturers} />)}
+							{lecturers && <LecturersSection data={lecturers} />}
 						</TabsContent>
 						<TabsContent value="kurikulum" className="data-[state=active]:animate-in data-[state=active]:fade-in-0 data-[state=active]:duration-300">
 							{(curriculum || data?.curriculumByLevel) && (
@@ -578,17 +583,18 @@ function ProfileSection({ data }: { data: any }) {
 }
 
 function LecturersSection({ data }: { data: any }) {
-	const [expandedGroups, setExpandedGroups] = useState<Record<string, boolean>>({});
-
-	const toggleGroup = (name: string) => {
-		setExpandedGroups(prev => ({ ...prev, [name]: !prev[name] }));
-	};
+	const [open, setOpen] = useState<Record<string, boolean>>({});
+	const groups: { name: string; note: string; people: any[] }[] = [
+		...(data.groups ?? []).map((g: any) => ({ name: g.name, note: `${g.lecturers?.length ?? 0} dosen`, people: g.lecturers ?? [] })),
+		{ name: 'Staff', note: `${data.staff?.length ?? 0} orang`, people: data.staff ?? [] },
+	].filter((g) => g.people.length > 0);
+	const allOpen = groups.every((g) => open[g.name]);
 
 	return (
 		<div className="space-y-8">
 			{data.headAndSecretary?.length > 0 && (
 				<SectionCard title="Ketua & Sekretaris Jurusan">
-					<div className="grid gap-4 sm:grid-cols-2">
+					<div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
 						{data.headAndSecretary.map((p: any, i: number) => (
 							<LecturerCard key={i} lecturer={p} />
 						))}
@@ -596,35 +602,41 @@ function LecturersSection({ data }: { data: any }) {
 				</SectionCard>
 			)}
 
-			{data.groups?.map((group: any, i: number) => (
-				<div key={i} className="border rounded-lg overflow-hidden">
-					<button
-						onClick={() => toggleGroup(group.name)}
-						className="w-full flex items-center justify-between p-4 bg-card hover:bg-accent/50 transition-colors text-left">
-						<div>
-							<h3 className="font-semibold text-foreground">{group.name}</h3>
-							<p className="text-sm text-muted-foreground">{group.lecturers?.length ?? 0} dosen</p>
-						</div>
-						<ChevronDown className={`h-5 w-5 text-muted-foreground transition-transform ${expandedGroups[group.name] ? 'rotate-180' : ''}`} />
-					</button>
-					{expandedGroups[group.name] && (
-						<div className="p-4 border-t grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-							{group.lecturers?.map((lec: any, j: number) => (
-								<LecturerCard key={j} lecturer={lec} />
-							))}
-						</div>
-					)}
-				</div>
-			))}
-
-			{data.staff?.length > 0 && (
-				<SectionCard title="Staff">
-					<div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-						{data.staff.map((s: any, i: number) => (
-							<LecturerCard key={i} lecturer={s} />
-						))}
+			{groups.length > 0 && (
+				<div className="space-y-3">
+					<div className="flex justify-end">
+						<button
+							type="button"
+							onClick={() => setOpen(Object.fromEntries(groups.map((g) => [g.name, !allOpen])))}
+							className="inline-flex min-h-11 items-center text-sm font-semibold text-primary hover:underline">
+							{allOpen ? 'Tutup semua' : 'Buka semua'}
+						</button>
 					</div>
-				</SectionCard>
+					{groups.map((g, i) => {
+						const expanded = !!open[g.name];
+						return (
+							<section key={g.name} className="overflow-hidden rounded-lg border bg-card">
+								<h3>
+									<button
+										type="button"
+										aria-expanded={expanded}
+										aria-controls={`dosen-${i}`}
+										onClick={() => setOpen((prev) => ({ ...prev, [g.name]: !prev[g.name] }))}
+										className="flex w-full items-center justify-between gap-3 p-4 text-left transition-colors hover:bg-accent/50">
+										<span className="min-w-0">
+											<span className="block font-semibold text-foreground">{g.name}</span>
+											<span className="block text-sm text-muted-foreground">{g.note}</span>
+										</span>
+										<ChevronDown aria-hidden className={`h-5 w-5 shrink-0 text-muted-foreground transition-transform ${expanded ? 'rotate-180' : ''}`} />
+									</button>
+								</h3>
+								<div id={`dosen-${i}`} hidden={!expanded} className={expanded ? 'grid gap-4 border-t p-4 sm:grid-cols-2 lg:grid-cols-3 animate-in fade-in-0 duration-200' : undefined}>
+									{expanded ? g.people.map((lec: any, j: number) => <LecturerCard key={j} lecturer={lec} />) : null}
+								</div>
+							</section>
+						);
+					})}
+				</div>
 			)}
 		</div>
 	);
@@ -740,6 +752,8 @@ function CurriculumSection({
 			: level === 's1'
 				? data
 				: null;
+	const issues = useProdiLinkIssues();
+	const curriculumUrl = issues[displayData?.curriculumUrl] ? '' : displayData?.curriculumUrl;
 	const periodText =
 		displayData?.periodLabel ||
 		(effectiveYear ? formatRange(effectiveYear) : '');
@@ -817,12 +831,12 @@ function CurriculumSection({
 				</SectionCard>
 			)}
 
-			{(displayData?.curriculumUrl || displayData?.officialUrl || displayData?.guidebookUrl) && (
+			{(curriculumUrl || displayData?.officialUrl || displayData?.guidebookUrl) && (
 				<SectionCard title="Referensi Resmi">
 					<div className="flex flex-wrap gap-3">
-						{displayData?.curriculumUrl && (
+						{curriculumUrl && (
 							<a
-								href={displayData.curriculumUrl}
+								href={curriculumUrl}
 								target="_blank"
 								rel="noopener noreferrer"
 								className="inline-flex items-center gap-2 rounded-lg border border-border px-4 py-2.5 text-sm font-medium hover:bg-accent hover:text-accent-foreground transition-colors"
@@ -902,7 +916,7 @@ function CurriculumSection({
 
 			{displayData?.semesters?.length > 0 && (
 				<SectionCard title={`Distribusi Mata Kuliah Per Semester${periodText ? ` — Kurikulum ${periodText}` : ''}`}>
-					{isNew ? <SemesterCards semesters={displayData.semesters} /> : <SemesterTabs semesters={displayData.semesters} />}
+					<SemesterTabs semesters={displayData.semesters} />
 				</SectionCard>
 			)}
 
@@ -1011,6 +1025,7 @@ function AccreditationSection({ data }: { data: any }) {
 		{ key: 's2', label: 'Master (S2)' },
 		{ key: 's3', label: 'Doctoral (S3)' },
 	] as const;
+	const issues = useProdiLinkIssues();
 	const isImageUrl = (url: string): boolean => /\.(png|jpe?g|webp|gif)(\?|$)/i.test(url);
 	const active = levels.find((x) => x.key === selectedLevel) || levels[0];
 	const levelData = data?.[active.key];
@@ -1036,7 +1051,7 @@ function AccreditationSection({ data }: { data: any }) {
 					</Select>
 				</div>
 
-				{levelData?.sourceUrl && (
+				{levelData?.sourceUrl && !issues[levelData.sourceUrl] && (
 					<a
 						href={levelData.sourceUrl}
 						target="_blank"
@@ -1072,7 +1087,9 @@ function AccreditationSection({ data }: { data: any }) {
 												{item.title}
 											</td>
 											<td className="p-2">
-												{item.downloadUrl ? (
+												{issues[item.downloadUrl] === 'gone' ? (
+													<LinkIssueNote issue="gone" />
+												) : item.downloadUrl ? (
 													<div className="flex flex-wrap gap-3 items-center">
 														<button
 															type="button"
@@ -1140,12 +1157,12 @@ function AccreditationSection({ data }: { data: any }) {
 
 						{preview?.url && (
 							<a
-								href={preview.url}
+								href={toDocumentHref(preview.url)}
 								target="_blank"
 								rel="noopener noreferrer"
-								className="inline-flex shrink-0 items-center gap-1 text-sm text-primary hover:underline"
+								className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 self-start rounded-lg border border-border px-4 text-sm font-semibold text-foreground hover:bg-accent"
 							>
-								Buka di tab baru
+								Buka berkas di tab baru
 								<ExternalLink className="w-3.5 h-3.5" />
 							</a>
 						)}

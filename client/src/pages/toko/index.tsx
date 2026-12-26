@@ -1,3 +1,4 @@
+import { PageScene } from '@/revamp/page-scene';
 import { useUiConfig } from '@/revamp/use-ui-config';
 import { ArchiveTools, ChipRow, EmptyState } from '@/revamp/archive';
 import { thumb } from '@/lib/thumb';
@@ -237,9 +238,12 @@ export default function TokoIndexPage() {
 
 					{isNew ? (
 						<div className="space-y-4">
-							<div>
-								<h1 className="text-3xl font-bold text-foreground sm:text-[40px] sm:leading-tight">{storeLabel}</h1>
-								{hero?.subtitle ? <p className="mt-1.5 text-[15px] text-muted-foreground">{hero.subtitle}</p> : null}
+							<div className="ui-head-row border-b border-border">
+								<div className="min-w-0 flex-1 pb-5 sm:pb-7">
+									<h1 className="text-3xl font-bold text-foreground sm:text-[40px] sm:leading-tight">{storeLabel}</h1>
+									{hero?.subtitle ? <p className="mt-1.5 text-[15px] text-muted-foreground">{hero.subtitle}</p> : null}
+								</div>
+								<PageScene name="store" />
 							</div>
 							<ArchiveTools searchValue={q} onSearchChange={setQ} searchPlaceholder="Cari produk...">
 								<ChipRow

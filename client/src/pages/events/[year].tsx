@@ -146,6 +146,7 @@ export default function EventsYearPage() {
 				description="Semua kegiatan dan acara tahun ini, tersusun per bulan."
 				stats={stats}
 				compact={{
+					scene: 'events',
 					title: `Event ${displayYear || ''}`.trim(),
 					line: stats ? `${events.length} kegiatan di ${activeMonths.length} bulan` : undefined,
 				}}

@@ -164,3 +164,11 @@ Recommended response untuk endpoint baru tetap mengikuti SOP API:
 
 - `GET /api/dashboard/todo` menghitung karya, shortlink, bukti bayar, chat toko, feedback, dan laporan bug yang menunggu. Tiap bagian hanya dihitung bila pengguna punya izinnya (`server/services/dashboard-todo.ts`).
 - Menu dashboard dan syarat izinnya ada di `client/src/hooks/use-dashboard-nav.ts`, dipakai tampilan lama dan baru.
+
+## Enco: kegiatan, kabar, dan benda (v4.100.0)
+
+- Bagian `mascot` punya `energy` (`calm`, `normal`, `lively`), `activities` (kelompok kegiatan yang boleh), dan `reacts` (menanggapi pengunjung). Kalimat bisa memuat penanda seperti `{berita}` atau `{event}`; kalimat yang datanya belum ada dilewati. Daftar penanda: `shared/mascot-facts.ts`.
+- Isi penanda dari `GET /api/mascot/facts` (hanya konten terbit, disimpan lima menit per situs). Di dashboard Enco mengabarkan pekerjaan dari `GET /api/dashboard/todo`.
+- Reaksi halaman ada di `mascot/page-events.ts` dan hanya memakai peristiwa browser; isi ketikan tidak dibaca.
+- Benda ada di `mascot/props.js`. Tiap benda punya titik pegang, lalu kedua tangan dihitung menuju titik itu. `props.glb` diunduh lima detik setelah Enco tampil, atau saat dibutuhkan bila mode hemat data aktif.
+- Sumber model `props.glb` (semuanya CC0): Poly Haven untuk kamera, megafon, kaca pembesar, kardus, dan bantal; Quaternius lewat Poly Pizza untuk buku. Benda lain dirakit di kode.

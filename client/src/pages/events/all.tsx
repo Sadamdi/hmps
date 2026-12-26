@@ -117,7 +117,7 @@ export default function EventsAllPage() {
 				title="Semua Event"
 				description="Seluruh kegiatan dan acara yang telah dipublikasikan, dari yang terbaru."
 				stats={stats}
-				compact={{ title: 'Semua Event', line: stats ? `${events.length} kegiatan dalam ${years.length} tahun` : undefined }}
+				compact={{ scene: 'events', title: 'Semua Event', line: stats ? `${events.length} kegiatan dalam ${years.length} tahun` : undefined }}
 			/>
 			<main className="flex-1 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-12 sm:pb-16">
 				<ArchiveFilterBar

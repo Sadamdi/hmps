@@ -1,3 +1,4 @@
+import { EncoAvatar } from '@/components/public/enco-avatar';
 import type { DashTools } from '@/revamp/dash-shell';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -389,6 +390,16 @@ export default function Header({ title, onMobileMenuToggle, tools }: HeaderProps
 							<Moon className="h-4 w-4 text-slate-600" />
 						)}
 					</button>
+
+					{tools ? (
+						<button
+							type="button"
+							onClick={() => window.dispatchEvent(new CustomEvent('hmps:open-chat'))}
+							aria-label="Tanya Enco"
+							className="grid h-10 w-10 place-items-center rounded-lg hover:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+							<EncoAvatar size={28} state="idle" alt="" />
+						</button>
+					) : null}
 
 					<DropdownMenu
 						onOpenChange={(open) => {

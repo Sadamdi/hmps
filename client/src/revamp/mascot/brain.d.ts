@@ -1,11 +1,23 @@
 /** Kalimat per halaman; kunci = topik yang dikirim lewat kabari('halaman', topik). */
 export type EncoMessages = Record<string, string[]>;
 
-export type EncoEvent = 'halaman' | 'sandi' | 'isi' | 'salah' | 'berhasil' | 'keranjang' | 'memuat' | 'kosong' | 'hapus' | 'tunjuk';
+export type EncoEvent =
+	| 'halaman' | 'sandi' | 'isi' | 'salah' | 'berhasil' | 'keranjang' | 'memuat' | 'kosong' | 'hapus' | 'tunjuk'
+	| 'mencari' | 'menulis' | 'salin' | 'malam' | 'siang' | 'luring' | 'daring' | 'kembali' | 'bawah';
+
+/** Kabar yang disampaikan sekali per kunjungan, dengan papan tulisan atau megafon. */
+export interface EncoNews {
+	id: string;
+	teks: string;
+	/** Tulisan di papan: baris besar dan keterangan. Tanpa ini Enco memakai megafon. */
+	papan?: [string, string];
+	href?: string;
+	tombol?: string;
+}
 
 export class OtakEnco {
 	static buat(options: {
-		alamat: { model: string; logo: string; punggung: string };
+		alamat: { model: string; logo: string; punggung: string; benda: string };
 		/** Tinggi badan dalam piksel */
 		tinggi: number;
 		kata: EncoMessages;
@@ -16,6 +28,14 @@ export class OtakEnco {
 	/** Dipanggil saat pengunjung menekan Enco; n = tekanan ke berapa secara beruntun */
 	saatSentuh?: (n: number) => void;
 	kata: EncoMessages;
+	/** Kelompok kegiatan yang boleh dilakukan sendiri; null = semua */
+	boleh: string[] | null;
+	semangat: 'calm' | 'normal' | 'lively';
+	kabarBaru: EncoNews[];
+	/** Dashboard di HP: tidak naik ke kartu */
+	hanyaLantai: boolean;
+	/** Membuka tautan dari tombol di balon kata */
+	buka: ((href: string) => void) | null;
 	tBiasa: number;
 	besar(height: number): void;
 	piksel(on: boolean): void;

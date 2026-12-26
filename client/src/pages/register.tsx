@@ -597,7 +597,7 @@ export default function RegisterPage() {
 	if (!registrationEnabled) {
 		if (isNew) {
 			return (
-				<AuthFrame full heading="Pendaftaran sedang ditutup">
+				<AuthFrame full crumbs={[{ label: 'Daftar' }]} heading="Pendaftaran sedang ditutup">
 					<AuthTitle title="Registrasi Tidak Tersedia" text="Pendaftaran komunitas sedang tidak diaktifkan oleh administrator." />
 					<Button variant="outline" className="h-12 w-full" onClick={() => navigate('/login')}>
 						Ke halaman login
@@ -1370,7 +1370,7 @@ export default function RegisterPage() {
 
 	if (isNew) {
 		return (
-			<AuthFrame full strip={step !== 'code'} heading="Rumah baru untuk komunitasmu" done={step === 'success'}>
+			<AuthFrame full crumbs={[{ label: 'Daftar' }]} strip={step !== 'code'} heading="Rumah baru untuk komunitasmu" done={step === 'success'}>
 				<AuthTitle
 					title={step === 'success' ? 'Pendaftaran Berhasil!' : 'Daftarkan Komunitas'}
 					text={

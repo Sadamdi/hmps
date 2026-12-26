@@ -357,12 +357,12 @@ export default function RevampStructure({ home = false, preview }: { home?: bool
 		<section id="structure" className="ui-section scroll-mt-20 py-16 sm:py-20">
 			<div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
 				<PublicSectionHeader
-					eyebrow="Kelembagaan"
+					eyebrow={home ? 'Kelembagaan' : 'Pengurus'}
 					icon={<Network />}
 					title="Struktur Organisasi"
 					description={`Kepengurusan ${siteName}${period ? ` ${period}` : ''}`}
 					className="mb-8"
-					campus={{ name: 'rektorat', side: 'right' }}
+					campus={home ? { name: 'rektorat', side: 'right' } : undefined}
 				/>
 
 				{failed ? (

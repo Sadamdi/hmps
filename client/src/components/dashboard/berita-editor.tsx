@@ -1058,7 +1058,7 @@ export default function BeritaEditor({
 								value={newTag}
 								onChange={(e) => setNewTag(e.target.value)}
 								onKeyPress={handleTagKeyPress}
-								className="flex-1"
+								className="min-w-0 flex-1"
 							/>
 							<Button
 								type="button"
@@ -1258,7 +1258,7 @@ export default function BeritaEditor({
 						className="space-y-4 pt-4">
 						{/* Simplified toolbar - hanya Image upload */}
 						<div className="border rounded-md p-3 bg-gray-50">
-							<div className="flex items-center gap-2">
+							<div className="flex flex-wrap items-center gap-2">
 								<Label className="text-sm font-medium">Quick Tools:</Label>
 								<Button
 									type="button"
@@ -1283,7 +1283,7 @@ export default function BeritaEditor({
 									onChange={handleContentImageUpload}
 								/>
 
-								<div className="text-xs text-gray-500 ml-4">
+								<div className="text-xs text-gray-500 sm:ml-4">
 									Format teks lewat toolbar di atas. Tombol gambar ini menyisipkan gambar di posisi kursor.
 								</div>
 							</div>
@@ -1328,7 +1328,7 @@ export default function BeritaEditor({
 	{/* Linked Events Section */}
 	{beritaId && (
 		<div className="border rounded-lg p-4 space-y-3">
-			<div className="flex items-center justify-between">
+			<div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
 				<div className="flex items-center gap-2 min-w-0">
 					<CalendarDays className="h-4 w-4 text-primary shrink-0" />
 					<div className="min-w-0">
@@ -1336,7 +1336,7 @@ export default function BeritaEditor({
 						<p className="text-[11px] text-muted-foreground leading-tight mt-0.5">Relasi dua arah — perubahan di sini juga terlihat di detail event. Di komunitas, hanya berlaku untuk data komunitas tersebut.</p>
 					</div>
 				</div>
-				<div className="flex items-center gap-2">
+				<div className="flex flex-wrap items-center gap-2">
 					<Button
 						type="button"
 						variant="outline"

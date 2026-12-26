@@ -50,6 +50,7 @@ Study program profile, lecturers, curriculum, lab, and sync data.
 | `GET` | `/api/prodi/manage` | - | - |
 | `PUT` | `/api/prodi/manage` | - | `#/components/schemas/GenericRequestBody` |
 | `GET` | `/api/prodi/preview` | - | - |
+| `GET` | `/api/prodi/link-status` | - | - |
 | `POST` | `/api/prodi/sync/run` | - | `#/components/schemas/GenericRequestBody` |
 | `POST` | `/api/prodi/upload/photo/lab` | - | `#/components/schemas/GenericRequestBody` |
 | `POST` | `/api/prodi/upload/photo/member` | - | `#/components/schemas/GenericRequestBody` |

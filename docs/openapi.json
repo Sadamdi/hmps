@@ -2,7 +2,7 @@
   "openapi": "3.0.3",
   "info": {
     "title": "HMPS API",
-    "version": "4.99.0",
+    "version": "4.100.0",
     "description": "Dokumentasi API otomatis (Swagger UI) dengan reusable error response, security scheme, dan contoh payload."
   },
   "servers": [
@@ -7981,6 +7981,40 @@
           },
           "503": {
             "$ref": "#/components/responses/ServiceUnavailable"
+          }
+        }
+      }
+    },
+    "/api/mascot/facts": {
+      "get": {
+        "tags": [
+          "public"
+        ],
+        "summary": "GET /api/mascot/facts",
+        "description": "Isi situs terbaru yang sudah terbit untuk kalimat Enco. Disimpan lima menit per situs; berlaku juga di /api/c/{slug}.",
+        "operationId": "get_api_mascot_facts",
+        "responses": {
+          "200": {
+            "description": "Berhasil",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SuccessResponse"
+                },
+                "examples": {
+                  "default": {
+                    "value": {
+                      "success": true,
+                      "message": "OK",
+                      "data": {"news": {"id": "...", "title": "Judul berita", "slug": "judul-berita", "at": "2026-12-26T00:00:00.000Z"}, "newsCount": 1, "event": null, "album": null, "work": null, "product": null}
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Gagal memuat"
           }
         }
       }
@@ -23351,6 +23385,40 @@
                 }
               }
             }
+          }
+        }
+      }
+    },
+    "/api/prodi/link-status": {
+      "get": {
+        "tags": [
+          "public"
+        ],
+        "summary": "GET /api/prodi/link-status",
+        "description": "Tautan resmi Prodi yang sudah dihapus (gone) atau butuh izin pemiliknya (restricted), dari pemeriksaan mingguan.",
+        "operationId": "get_api_prodi_link_status",
+        "responses": {
+          "200": {
+            "description": "Berhasil",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SuccessResponse"
+                },
+                "examples": {
+                  "default": {
+                    "value": {
+                      "success": true,
+                      "message": "OK",
+                      "data": {"https://example.com/berkas": "gone"}
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Gagal memuat"
           }
         }
       }
