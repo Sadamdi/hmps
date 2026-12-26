@@ -1,6 +1,6 @@
 # HMPS Versions
 
-**Current version:** `4.103.0`  
+**Current version:** `4.104.0`  
 **Policy:** setiap selesai satu unit kerja, bump SemVer dan tulis release note **lengkap** dari [version-template.md](./version-template.md).
 
 ## Structure
@@ -25,7 +25,8 @@ docs/version/
 
 | Version | Date | Title | Bump | Commits | Status |
 |---------|------|-------|------|---------|--------|
-| [`4.103.0`](./release/4.103.0.md) | 2026-12-26 | Enco bebas ditaruh, tombol bisa digeser, animasi halaman dashboard | MINOR | 1 | **Current** |
+| [`4.104.0`](./release/4.104.0.md) | 2026-12-26 | Dunia kampus: lambang 3D, jalan sejarah, gedung pengurus, dashboard Ilustrasi | MINOR | 1 | **Current** |
+| [`4.103.0`](./release/4.103.0.md) | 2026-12-26 | Enco bebas ditaruh, tombol bisa digeser, animasi halaman dashboard | MINOR | 1 |  |
 | [`4.102.0`](./release/4.102.0.md) | 2026-12-26 | PDF di semua layar, Enco sebagai tombol chat, halaman klasik kembali | MINOR | 1 |  |
 | [`4.101.0`](./release/4.101.0.md) | 2026-12-26 | Kelola akses oleh owner situs | MINOR | 1 |  |
 | [`4.100.2`](./release/4.100.2.md) | 2026-12-26 | Hak akses unggahan dan tautan konten | PATCH | 1 |  |

@@ -152,7 +152,7 @@ const fileAccessGuard = async (req: any, res: any, next: any) => {
 
 // Versi kecil gambar publik (dibuat saat diminta; berkas asli tidak diubah)
 app.get(
-	/^\/thumb\/(\d{3,4})\/(uploads|attached_assets)\/(.+)$/,
+	/^\/thumb\/(\d{3,4}|cut|cut-s)\/(uploads|attached_assets)\/(.+)$/,
 	thumbnailHandler({ uploads: uploadDir, attached_assets: assetsDir }, path.resolve(process.cwd(), '.cache', 'thumbs'), async (url) => {
 		try {
 			const { FileUpload } = await import('../db/models');

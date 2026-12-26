@@ -6,8 +6,11 @@ import { cn } from '@/lib/utils';
 import { parseGoogleDriveFileId, parseYouTubeVideoId } from '@/lib/youtube-embed';
 import type { AboutPageLambangItem, AboutPageTrackRecordItem } from '@shared/schema';
 import type { UiConfig } from '@shared/ui-config';
-import { useMemo, useState, type CSSProperties, type ReactNode } from 'react';
+import { lazy, Suspense, useMemo, useState, type CSSProperties, type ReactNode } from 'react';
 import { useUiConfig } from './use-ui-config';
+
+const HistorySection = lazy(() => import('./world/sections').then((m) => ({ default: m.HistorySection })));
+const EmblemSection = lazy(() => import('./world/sections').then((m) => ({ default: m.EmblemSection })));
 
 export interface ProfileSettings {
 	aboutUs?: string;
@@ -146,12 +149,16 @@ export default function RevampProfile({ settings, preview }: { settings: Profile
 				</ol>
 			</section>
 		) : null,
-		history: history.length ? (
+		history: history.length && saved.history.style !== 'classic' ? (
+			<Suspense fallback={<div className="min-h-[640px]" aria-busy="true" />}><HistorySection records={history} /></Suspense>
+		) : history.length ? (
 			<Section id="sejarah" eyebrow="Sejarah" title="Rekam Jejak Ketua Himpunan & Divisi">
 				<History rows={history} config={config} />
 			</Section>
 		) : null,
-		philosophy: symbols.length ? (
+		philosophy: symbols.length && saved.emblem.style !== 'classic' ? (
+			<Suspense fallback={<div className="min-h-[560px]" aria-busy="true" />}><EmblemSection items={symbols} /></Suspense>
+		) : symbols.length ? (
 			<Section id="filosofi" eyebrow="Filosofi" title={`Filosofi Lambang ${siteName}`}>
 				<ul className="grid gap-3 sm:gap-5 md:grid-cols-2">
 					{symbols.map((item, i) => <Symbol key={`${item.key}-${i}`} item={item} />)}

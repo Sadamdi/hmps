@@ -2,24 +2,19 @@ import { QuerySectionError } from '@/components/public/query-section-error';
 import { PublicSectionHeader } from '@/components/public/section-header';
 import { SimpleSelect } from '@/components/public/SimpleSelect';
 import { usePublicBrand } from '@/hooks/use-public-brand';
-import { apiRequest } from '@/lib/queryClient';
-import { useTenant } from '@/lib/tenant-context';
 import { thumb } from '@/lib/thumb';
 import { cn } from '@/lib/utils';
 import type { UiConfig } from '@shared/ui-config';
-import { useQuery } from '@tanstack/react-query';
 import { ArrowRight, ChevronRight, LayoutGrid, List, Network, Search, X } from 'lucide-react';
 import { useDeferredValue, useEffect, useMemo, useState, type CSSProperties, type ReactNode } from 'react';
 import {
-	buildGroups,
 	groupSize,
 	memberKey,
 	searchMembers,
-	sortPeriods,
-	type OrgDivision,
 	type OrgGroup,
 	type OrgMember,
 } from './organization';
+import { useOrganization } from './use-organization';
 import { useUiConfig } from './use-ui-config';
 
 type StructureConfig = UiConfig['structure'];
@@ -275,11 +270,9 @@ function Skeleton({ config }: { config: StructureConfig }) {
 const readParam = (key: string) => (typeof window === 'undefined' ? null : new URLSearchParams(window.location.search).get(key));
 
 export default function RevampStructure({ home = false, preview }: { home?: boolean; /** Pratinjau dashboard: pakai nilai yang belum disimpan */ preview?: StructureConfig }) {
-	const { slug, isTenant } = useTenant();
 	const { siteName, publicPath, basePath } = usePublicBrand();
 	const { config: saved } = useUiConfig();
 	const config = preview ?? saved.structure;
-	const scope = isTenant && slug ? slug : 'main';
 	const [pickedPeriod, setPickedPeriod] = useState('');
 	const [pickedView, setPickedView] = useState<View | null>(() => {
 		if (preview) return null;
@@ -290,51 +283,13 @@ export default function RevampStructure({ home = false, preview }: { home?: bool
 	const [query, setQuery] = useState('');
 	const search = useDeferredValue(query);
 
-	const periodsQuery = useQuery<string[]>({
-		queryKey: [scope, '/api/organization/periods'],
-		queryFn: async () => (await apiRequest('GET', '/api/organization/periods')).json(),
-	});
-	const periods = useMemo(() => sortPeriods(Array.isArray(periodsQuery.data) ? periodsQuery.data : []), [periodsQuery.data]);
-	const period = [pickedPeriod, config.defaultPeriod].find((p) => p && periods.includes(p)) || periods[0] || '';
-	const encoded = encodeURIComponent(period);
-
-	const membersQuery = useQuery<OrgMember[]>({
-		queryKey: [scope, '/api/organization/members', period],
-		queryFn: async () => (await apiRequest('GET', `/api/organization/members?period=${encoded}`)).json(),
-		enabled: !!period,
-		placeholderData: (previous) => previous,
-	});
-	const divisionsQuery = useQuery<OrgDivision[]>({
-		queryKey: [scope, '/api/organization/divisions', period],
-		queryFn: async () => (await (await apiRequest('GET', `/api/organization/divisions/${encoded}`)).json()).data,
-		enabled: !!period,
-		placeholderData: (previous) => previous,
-	});
-	const positionsQuery = useQuery<{ name: string; order: number }[]>({
-		queryKey: [scope, '/api/organization/positions', period],
-		queryFn: async () => (await apiRequest('GET', `/api/organization/positions/${encoded}`)).json(),
-		enabled: !!period,
-		placeholderData: (previous) => previous,
-	});
-
-	const groups = useMemo(
-		() =>
-			buildGroups(
-				Array.isArray(membersQuery.data) ? membersQuery.data : [],
-				Array.isArray(divisionsQuery.data) ? divisionsQuery.data : [],
-				Array.isArray(positionsQuery.data) ? positionsQuery.data : [],
-				config,
-			),
-		[membersQuery.data, divisionsQuery.data, positionsQuery.data, config],
-	);
+	const { periods, period, groups, loading, failed, retry, retrying } = useOrganization(config, pickedPeriod);
 	const found = useMemo(() => searchMembers(groups, search), [groups, search]);
 
 	const compact = home && config.homeContent !== 'full';
 	const view = pickedView && config.views.includes(pickedView) ? pickedView : config.defaultView;
 	const active = groups.find((g) => g.id === pickedGroup) || groups[0];
 	const searching = !compact && config.showSearch && search.trim().length > 0;
-	const loading = periodsQuery.isLoading || (!!period && (membersQuery.isLoading || divisionsQuery.isLoading));
-	const failed = periodsQuery.isError || membersQuery.isError;
 
 	// Datang dengan #structure: isi dimuat belakangan, jadi posisi gulir disesuaikan setelah datanya ada
 	const ready = !loading && groups.length > 0;
@@ -368,11 +323,8 @@ export default function RevampStructure({ home = false, preview }: { home?: bool
 				{failed ? (
 					<QuerySectionError
 						message="Gagal memuat struktur organisasi. Coba lagi."
-						onRetry={() => {
-							void periodsQuery.refetch();
-							if (period) void membersQuery.refetch();
-						}}
-						isRetrying={periodsQuery.isFetching || membersQuery.isFetching}
+						onRetry={retry}
+						isRetrying={retrying}
 					/>
 				) : loading ? (
 					<Skeleton config={config} />

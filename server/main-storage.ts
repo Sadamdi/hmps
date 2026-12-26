@@ -2787,6 +2787,13 @@ async function initializeDefaultPermissions() {
 			},
 
 			{
+				name: 'ilustrasi.edit',
+				displayName: 'Kelola Ilustrasi',
+				description: 'Mengatur semua ilustrasi halaman publik dan mengunggah gambarnya',
+				category: 'ilustrasi',
+			},
+
+			{
 				name: 'social_feed.view',
 				displayName: 'View Social Feed Settings',
 				description: 'Melihat konfigurasi feed YouTube/Instagram beranda',
@@ -3009,12 +3016,14 @@ async function initializeDefaultPermissions() {
 		// Upsert: tambahkan permission yang belum ada (tidak hapus yang sudah ada)
 		let addedCount = 0;
 		let addedRolesEditOther = false;
+		let addedIllustrations = false;
 		for (const perm of defaultPermissions) {
 			const exists = await Permission.findOne({ name: perm.name });
 			if (!exists) {
 				await Permission.create({ ...perm, isActive: true });
 				addedCount++;
 				if (perm.name === 'roles.edit_other') addedRolesEditOther = true;
+				if (perm.name === 'ilustrasi.edit') addedIllustrations = true;
 			}
 		}
 		if (addedCount > 0) {
@@ -3060,6 +3069,15 @@ async function initializeDefaultPermissions() {
 					},
 				);
 			}
+		}
+
+		// Ilustrasi: sekali saja saat izinnya baru ada, supaya pencabutan lewat Role Management tidak ditimpa.
+		// Divisi Medinfo mendapatnya dari server/division-permissions.ts.
+		if (addedIllustrations) {
+			await Role.updateMany(
+				{ $or: [{ name: { $in: ['admin', 'chair', 'vice_chair', 'medinfo'] } }, { permissions: 'home_settings.edit' }] },
+				{ $addToSet: { permissions: 'ilustrasi.edit' }, $set: { updatedAt: new Date() } },
+			);
 		}
 
 		// Social feed dikelola owner (otomatis semua), admin, ketua, wakil, dan Medinfo
@@ -3341,6 +3359,7 @@ async function initializeDefaultRoles() {
 				level: 3,
 				permissions: [
 					'dashboard.view',
+					'ilustrasi.edit',
 					'dashboard.activities',
 					'dashboard.stats',
 					'users.view',
@@ -3391,6 +3410,7 @@ async function initializeDefaultRoles() {
 				level: 4,
 				permissions: [
 					'dashboard.view',
+					'ilustrasi.edit',
 					'dashboard.activities',
 					'dashboard.stats',
 					'users.view',

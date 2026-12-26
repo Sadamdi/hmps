@@ -521,6 +521,10 @@ export function buildPageContextPrompt(context?: PageContext): string {
 		lines.push(
 			'- Pengguna sedang berada di halaman Dashboard Profil. Jelaskan cara mengelola konten Tentang Kami (teks intro), Sejarah/Rekam Jejak (ketua himpunan per tahun + divisi), dan Filosofi Lambang (gambar + deskripsi tiap elemen lambang).',
 		);
+	} else if (pathMod.startsWith('/dashboard/ilustrasi')) {
+		lines.push(
+			'- Pengguna sedang berada di halaman Dashboard Ilustrasi. Jelaskan cara memilih gambar yang mau diatur (Lambang, Sejarah, Visi dan misi, Pengurus, atau kepala halaman tiap menu), mengganti gaya, tempat, dan gaya Enco, mengunggah gambar sendiri, melihat pratinjau, lalu menekan Simpan. Izinnya: Kelola Ilustrasi, atau izin edit halaman yang bersangkutan.',
+		);
 	} else if (pathMod.startsWith('/dashboard/kelembagaan')) {
 		lines.push(
 			'- Pengguna sedang berada di halaman Dashboard Kelembagaan. Jelaskan cara mengelola visi-misi, nama-nama divisi, foto/nama ketua/wakil ketua, kepala divisi, serta anggota organisasi melalui tab Anggota, Jabatan, dan Divisi.',

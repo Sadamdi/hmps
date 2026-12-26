@@ -4,7 +4,11 @@ import { HIMATIF_MISSION, HIMATIF_VISION } from "@shared/himatif-defaults";
 import { parseVisionMission } from "@shared/vision-mission";
 import { useQuery } from "@tanstack/react-query";
 import { Check, Target } from "lucide-react";
+import { lazy, Suspense } from "react";
 import { Link } from "wouter";
+import { useUiConfig } from "@/revamp/use-ui-config";
+
+const Illustrated = lazy(() => import("@/revamp/world/sections").then((m) => ({ default: m.VisionSection })));
 
 interface Settings {
   siteName: string;
@@ -47,7 +51,19 @@ interface VisionMissionProps {
   showLink?: boolean;
 }
 
-export default function VisionMission({ showLink = true }: VisionMissionProps) {
+/** Visi dan misi sesuai gaya yang dipilih di dashboard Ilustrasi. */
+export default function VisionMission(props: VisionMissionProps) {
+  const { isNew, config, isLoading } = useUiConfig();
+  if (isLoading) return <div id="vision-mission" className="min-h-[640px]" aria-busy="true" />;
+  if (!isNew || config.vision.style === "classic") return <ClassicVisionMission {...props} />;
+  return (
+    <Suspense fallback={<div id="vision-mission" className="min-h-[640px]" aria-busy="true" />}>
+      <Illustrated />
+    </Suspense>
+  );
+}
+
+function ClassicVisionMission({ showLink = true }: VisionMissionProps) {
   const { data: settings } = useQuery<Settings>({
     queryKey: ["/api/settings"],
   });

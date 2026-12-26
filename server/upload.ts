@@ -77,6 +77,7 @@ export type UploadCategory =
 	| 'events' // Thumbnail dan attachment event
 	| 'feedback' // Media saran/kritik
 	| 'store' // Gambar produk toko
+	| 'ilustrasi' // Gambar ilustrasi halaman publik
 	| 'general'; // File umum lainnya
 
 // Membuat subfolder jika belum ada

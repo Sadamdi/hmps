@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { MASCOT_ACTIVITIES } from './mascot-facts';
+import { ART_IMAGE, PLACES, POSES, ROOMS } from './world';
 
 /**
  * Validasi pengaturan tampilan. Hanya untuk server dan editor dashboard:
@@ -129,6 +130,64 @@ export const decorSchema = z.object({
 	search: z.boolean(),
 });
 
+/* ---------- Ilustrasi ---------- */
+
+const artImage = z.string().trim().max(300).refine((v) => v === '' || ART_IMAGE.test(v), 'Unggah gambarnya dari halaman Ilustrasi');
+const flag = z.boolean();
+
+export const emblemSchema = z.object({
+	/** model = lambang 3D; parts = lambang datar dengan bagian yang menyala; classic = kartu sebelum ada ilustrasi */
+	style: z.enum(['model', 'parts', 'classic']),
+	/** Berayun pelan saat tidak disentuh */
+	sway: flag,
+	/** Tombol untuk melepas bagian-bagiannya */
+	explode: flag,
+});
+
+export const historySchema = z.object({
+	/** scene = peta kampus berjalan; classic = pohon sejarah sebelum ada ilustrasi */
+	style: z.enum(['scene', 'classic']),
+	/** Bentuk yang bisa dipilih pengunjung; yang pertama langsung terbuka */
+	modes: z.array(z.enum(['walk', 'map', 'list'])).min(1, 'Pilih minimal satu bentuk').max(3).transform((v) => Array.from(new Set(v))),
+	/** journey = dari malam ke siang mengikuti tahun; theme = mengikuti tema situs */
+	sky: z.enum(['journey', 'theme', 'day', 'night']),
+	enco: flag,
+	/** Tempat, catatan, dan foto tiap tahun. Nama ketua dan divisi tetap dari tab Sejarah. */
+	years: z
+		.array(z.object({ year: text(20).min(1), place: z.enum(PLACES), note: text(90), photo: artImage }))
+		.max(60)
+		.refine((v) => new Set(v.map((y) => y.year)).size === v.length, 'Tahun tidak boleh ganda'),
+});
+
+export const visionArtSchema = z.object({
+	style: z.enum(['photos', 'board', 'tour', 'classic']),
+	enco: flag,
+	/** Foto besar di belakang visi; kosong = foto bawaan */
+	cover: artImage,
+	coverPose: z.enum(POSES),
+	/** Satu isian per poin misi, sesuai urutannya. Kalimat misi tetap dari tab Visi & Misi. */
+	items: z.array(z.object({ title: text(40), photo: artImage, caption: text(60), pose: z.enum(POSES), place: z.enum(PLACES) })).max(12),
+});
+
+export const teamSchema = z.object({
+	style: z.enum(['building', 'group', 'cards', 'chart', 'classic']),
+	/** Logo divisi di dinding ruang */
+	logos: flag,
+	/** Pilihan periode untuk pengunjung */
+	periods: flag,
+	/** Ruang tiap divisi; divisi yang tidak ada di sini dicocokkan dari namanya */
+	rooms: z.array(z.object({ division: text(80).min(1), room: z.enum(ROOMS) })).max(40),
+});
+
+export const pageArtSchema = z.object({
+	/** scene = kepala halaman bergambar; plain = kepala halaman tanpa gambar */
+	style: z.enum(['scene', 'plain']),
+	place: z.enum(PLACES),
+	pose: z.enum(POSES),
+	/** Gambar sendiri menggantikan pemandangan kampus */
+	image: artImage,
+});
+
 export const UI_SECTION_SCHEMAS = {
 	display: displaySchema,
 	hero: heroSchema,
@@ -136,4 +195,17 @@ export const UI_SECTION_SCHEMAS = {
 	profile: profileSchema,
 	mascot: mascotSchema,
 	decor: decorSchema,
+	emblem: emblemSchema,
+	history: historySchema,
+	vision: visionArtSchema,
+	team: teamSchema,
+	page_news: pageArtSchema,
+	page_gallery: pageArtSchema,
+	page_events: pageArtSchema,
+	page_works: pageArtSchema,
+	page_store: pageArtSchema,
+	page_prodi: pageArtSchema,
+	page_profile: pageArtSchema,
+	page_organization: pageArtSchema,
+	page_communities: pageArtSchema,
 } as const;

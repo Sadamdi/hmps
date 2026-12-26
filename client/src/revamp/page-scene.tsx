@@ -1,39 +1,43 @@
+import { useTheme } from '@/lib/theme';
 import { cn } from '@/lib/utils';
-import { CampusPiece, type CampusPieceName } from './campus';
-import encoCarry from './scene/enco-carry.webp';
-import encoFlag from './scene/enco-flag.webp';
-import encoPhoto from './scene/enco-photo.webp';
-import encoRead from './scene/enco-read.webp';
-import encoSalute from './scene/enco-salute.webp';
-import encoStudy from './scene/enco-study.webp';
-import encoWave from './scene/enco-wave.webp';
-import encoWork from './scene/enco-work.webp';
+import type { UiConfig } from '@shared/ui-config';
+import type { PageArt, Place } from '@shared/world';
+import type { ReactNode } from 'react';
 import { useUiConfig } from './use-ui-config';
+import './world/banner.css';
+import { POSE_IMAGE } from './world/poses';
+import { Strip } from './world/strip';
 
-/** Satu adegan per jenis halaman: Enco sedang melakukan isi halamannya di depan bagian kampus yang sesuai. */
-const SCENES = {
-	news: { enco: encoRead, width: 246, campus: 'desk' },
-	gallery: { enco: encoPhoto, width: 261, campus: 'gate' },
-	events: { enco: encoFlag, width: 379, campus: 'gate' },
-	organization: { enco: encoSalute, width: 267, campus: 'rektorat' },
-	profile: { enco: encoWave, width: 314, campus: 'rektorat' },
-	prodi: { enco: encoStudy, width: 254, campus: 'saintek' },
-	works: { enco: encoWork, width: 261, campus: 'desk' },
-	store: { enco: encoCarry, width: 256, campus: 'store' },
-} as const satisfies Record<string, { enco: string; width: number; campus: CampusPieceName }>;
+export type PageSceneName = PageArt extends `page_${infer Name}` ? Name : never;
 
-export type PageSceneName = keyof typeof SCENES;
+/** Tetangga di kiri tempat utama; tidak sama dengan tempat utamanya. */
+const neighbours = (place: Place): Place[] => {
+	const [a, b] = (['garden', 'gate', 'flags'] as Place[]).filter((p) => p !== place);
+	return [b, 'path', a, 'path', place, 'path'];
+};
 
-export function PageScene({ name, className }: { name: PageSceneName; className?: string }) {
+/** Kepala halaman bergambar: langit mengikuti tema, kampus dan Enco di sisi kanan, tulisan di sisi kiri. */
+export function PageBanner({ name, children, preview, className }: { name: PageSceneName; children: ReactNode; /** Pratinjau dashboard: nilai yang belum disimpan */ preview?: UiConfig[PageArt]; className?: string }) {
 	const { config } = useUiConfig();
-	const scene = SCENES[name];
-	const showEnco = config.mascot.enabled;
-	const showCampus = config.decor.campusHeadings;
-	if (!showEnco && !showCampus) return null;
+	const { theme } = useTheme();
+	const art = preview ?? config[`page_${name}`];
+	const night = theme === 'dark';
+	if (art.style !== 'scene') return <div className={cn('w-banner is-plain', className)}>{children}</div>;
+	const showEnco = art.pose !== 'none' && config.mascot.enabled && !art.image;
 	return (
-		<div aria-hidden="true" className={cn('ui-scene', className)}>
-			{showCampus ? <CampusPiece name={scene.campus} /> : null}
-			{showEnco ? <img src={scene.enco} width={scene.width} height={440} alt="" decoding="async" draggable={false} className="ui-scene-enco" /> : null}
+		<div className={cn('w-banner', night && 'is-night', className)}>
+			<div aria-hidden="true" className="w-banner-art">
+				{art.image ? (
+					<img src={art.image} alt="" decoding="async" draggable={false} className="w-banner-own" />
+				) : (
+					<>
+						<i className="w-banner-orb" />
+						<Strip places={neighbours(art.place)} night={night} />
+						{showEnco ? <img src={POSE_IMAGE[art.pose as keyof typeof POSE_IMAGE]} height={440} alt="" decoding="async" draggable={false} className="w-banner-enco" /> : null}
+					</>
+				)}
+			</div>
+			<div className="w-banner-text">{children}</div>
 		</div>
 	);
 }

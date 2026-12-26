@@ -80,7 +80,7 @@ const MAIN_SPECS: ModelFieldSpec[] = [
 const TENANT_SPECS: ModelFieldSpec[] = [
 	{ modelName: 'Settings', fields: [
 		'logoUrl', 'chairpersonPhoto', 'viceChairpersonPhoto',
-		'divisionLogos', 'divisionHeads', 'aboutPageLambang',
+		'divisionLogos', 'divisionHeads', 'aboutPageLambang', 'uiConfig',
 	]},
 	{ modelName: 'HomeImages', fields: ['bennerfull', 'orang', 'desktopBackground', 'banners', 'people'] },
 	{ modelName: 'Berita', fields: ['image', 'content', 'attachments'] },

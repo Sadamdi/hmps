@@ -15,6 +15,7 @@ export type DashboardEncoModule =
 	| 'feedback'
 	| 'roles'
 	| 'prodi'
+	| 'ilustrasi'
 	| 'settings'
 	| 'toko';
 
@@ -45,6 +46,7 @@ export type DashboardEncoSurface =
 	| 'roles.main'
 	| 'prodi.permissions_loading'
 	| 'prodi.main'
+	| 'ilustrasi.main'
 	| 'toko.permissions_loading'
 	| 'toko.tab_products'
 	| 'toko.tab_settings'

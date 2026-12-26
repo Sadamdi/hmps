@@ -17,6 +17,7 @@ export default function KelembagaanPage() {
 	const { documentTitle, siteName, isTenant } = usePublicBrand();
 	const ui = useUiConfig();
 	const isNew = ui.isNew && ui.config.structure.style === 'new';
+	const banner = ui.isNew && ui.config.page_organization.style === 'scene';
 	const bp = basePath || '';
 
 	const scrollToSection = (sectionId: string) => {
@@ -43,22 +44,19 @@ export default function KelembagaanPage() {
 				scrollToSection={scrollToSection}
 			/>
 
-			{isNew ? (
-				<>
-					<PageHead
-						scene="organization"
-						breadcrumb={[{ label: 'Beranda', href: '/' }, { label: 'Kelembagaan' }]}
-						title="Visi, Misi & Struktur Organisasi"
-						line={isTenant ? `Landasan gerak dan kepengurusan ${siteName}` : 'Landasan gerak dan kepengurusan Himpunan Mahasiswa Teknik Informatika UIN Maulana Malik Ibrahim Malang'}
-						action={
-							<>
-								<a href="#vision-mission" className="ui-chip ui-press">Visi dan Misi</a>
-								<a href="#structure" className="ui-chip ui-press">Struktur Organisasi</a>
-							</>
-						}
-					/>
-					<VisionPanel />
-				</>
+			{isNew || banner ? (
+				<PageHead
+					scene="organization"
+					breadcrumb={[{ label: 'Beranda', href: '/' }, { label: 'Kelembagaan' }]}
+					title="Visi, Misi & Struktur Organisasi"
+					line={isTenant ? `Landasan gerak dan kepengurusan ${siteName}` : 'Landasan gerak dan kepengurusan Himpunan Mahasiswa Teknik Informatika UIN Maulana Malik Ibrahim Malang'}
+					action={
+						<>
+							<a href="#vision-mission" className="ui-chip ui-press">Visi dan Misi</a>
+							<a href="#structure" className="ui-chip ui-press">Struktur Organisasi</a>
+						</>
+					}
+				/>
 			) : (
 				<>
 			{/* Breadcrumb bar */}
@@ -88,10 +86,10 @@ export default function KelembagaanPage() {
 				<div className="absolute bottom-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-cyan-500/35 to-transparent" />
 			</div>
 
-			{/* Visi dan Misi */}
-			<VisionMission showLink={false} />
 				</>
 			)}
+
+			{isNew && ui.config.vision.style === 'classic' ? <VisionPanel /> : <VisionMission showLink={false} />}
 
 			{/* Struktur Organisasi */}
 			<Suspense

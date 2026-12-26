@@ -9,6 +9,10 @@ SemVer per **unit kerja**. Detail lengkap: [release/](../release/) · Template: 
 
 _Tidak ada._
 
+## [4.104.0] - 2026-12-26
+
+Profil, Kelembagaan, dan kepala sembilan halaman memakai dunia kampus yang sama, dan semua ilustrasinya diatur di dashboard Ilustrasi dengan izin `ilustrasi.edit`. Detail: [release/4.104.0.md](../release/4.104.0.md).
+
 ## [4.103.0] - 2026-12-26
 
 Enco menetap di mana pun ditaruh dan punya sebelas tingkah baru, tombol chat dan menu HP bisa digeser, dan pindah halaman dashboard ikut beranimasi. Detail: [release/4.103.0.md](../release/4.103.0.md).

@@ -12,8 +12,9 @@ import { apiRequest } from '@/lib/queryClient';
 import { useTenant } from '@/lib/tenant-context';
 import { cn } from '@/lib/utils';
 import {
-	DEFAULT_UI_CONFIG,
+	defaultUiConfig,
 	UI_SECTION_PERMISSION,
+	type ArtSection,
 	type UiConfig,
 	type UiSection,
 } from '@shared/ui-config';
@@ -21,6 +22,7 @@ import { UI_SECTION_SCHEMAS } from '@shared/ui-config-schema';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { ArrowDown, ArrowUp, Loader2, Plus, RotateCcw, Trash2 } from 'lucide-react';
 import { lazy, Suspense, useEffect, useId, useMemo, useState, type ReactNode } from 'react';
+import { Link } from 'wouter';
 import { buildGroups, sortPeriods, type OrgDivision, type OrgMember } from './organization';
 import { useUiConfig } from './use-ui-config';
 
@@ -30,11 +32,12 @@ const StructurePreview = lazy(async () => {
 });
 
 /** Draf satu bagian pengaturan + penyimpanannya. Izin yang sama diperiksa ulang oleh server. */
-function useSection<K extends UiSection>(section: K) {
+export function useSection<K extends UiSection>(section: K) {
 	const { config, isLoading } = useUiConfig();
 	const { hasSpecificPermission } = useAuth();
 	const { toast } = useToast();
 	const client = useQueryClient();
+	const { isTenant } = useTenant();
 	const saved = config[section];
 	const savedKey = JSON.stringify(saved);
 	const [draft, setDraft] = useState<UiConfig[K]>(saved);
@@ -54,19 +57,19 @@ function useSection<K extends UiSection>(section: K) {
 	return {
 		draft,
 		set: (patch: Partial<UiConfig[K]>) => setDraft((d) => ({ ...d, ...patch })),
-		reset: () => setDraft(DEFAULT_UI_CONFIG[section]),
+		reset: () => setDraft(defaultUiConfig(isTenant)[section]),
 		dirty: JSON.stringify(draft) !== savedKey,
 		error: check.success ? '' : check.error.issues[0]?.message || 'Isian belum lengkap',
-		canEdit: hasSpecificPermission(UI_SECTION_PERMISSION[section]),
+		canEdit: UI_SECTION_PERMISSION[section].some(hasSpecificPermission),
 		save: () => mutation.mutate(),
 		saving: mutation.isPending,
 		isLoading,
 	};
 }
 
-type SectionState = Pick<ReturnType<typeof useSection>, 'dirty' | 'error' | 'canEdit' | 'save' | 'saving' | 'reset'>;
+export type SectionState = Pick<ReturnType<typeof useSection>, 'dirty' | 'error' | 'canEdit' | 'save' | 'saving' | 'reset'>;
 
-function SaveBar({ state }: { state: SectionState }) {
+export function SaveBar({ state }: { state: SectionState }) {
 	if (!state.canEdit) return <p className="text-sm text-muted-foreground">Akun ini hanya bisa melihat pengaturan ini.</p>;
 	return (
 		<div className="flex flex-wrap items-center gap-3 border-t pt-4">
@@ -84,7 +87,7 @@ function SaveBar({ state }: { state: SectionState }) {
 	);
 }
 
-function Toggle({ label, hint, checked, onChange, disabled }: { label: string; hint?: string; checked: boolean; onChange: (v: boolean) => void; disabled?: boolean }) {
+export function Toggle({ label, hint, checked, onChange, disabled }: { label: string; hint?: string; checked: boolean; onChange: (v: boolean) => void; disabled?: boolean }) {
 	const id = useId();
 	return (
 		<div className="flex min-h-11 items-center justify-between gap-4 py-1.5">
@@ -97,7 +100,7 @@ function Toggle({ label, hint, checked, onChange, disabled }: { label: string; h
 	);
 }
 
-function Choice<T extends string | number>({ label, hint, value, options, onChange, disabled }: { label: string; hint?: string; value: T; options: [T, string][]; onChange: (v: T) => void; disabled?: boolean }) {
+export function Choice<T extends string | number>({ label, hint, value, options, onChange, disabled }: { label: string; hint?: string; value: T; options: [T, string][]; onChange: (v: T) => void; disabled?: boolean }) {
 	return (
 		<fieldset disabled={disabled} className="min-w-0">
 			<legend className="text-[15px] font-medium">{label}</legend>
@@ -121,7 +124,7 @@ function Choice<T extends string | number>({ label, hint, value, options, onChan
 	);
 }
 
-function Field({ label, hint, children }: { label: string; hint?: string; children: (id: string) => ReactNode }) {
+export function Field({ label, hint, children }: { label: string; hint?: string; children: (id: string) => ReactNode }) {
 	const id = useId();
 	return (
 		<div className="min-w-0">
@@ -133,7 +136,7 @@ function Field({ label, hint, children }: { label: string; hint?: string; childr
 }
 
 /** Naik/turun dengan tombol: bekerja dengan jari, tetikus, dan papan ketik. */
-function MoveButtons({ index, count, label, onMove, disabled }: { index: number; count: number; label: string; onMove: (to: number) => void; disabled?: boolean }) {
+export function MoveButtons({ index, count, label, onMove, disabled }: { index: number; count: number; label: string; onMove: (to: number) => void; disabled?: boolean }) {
 	return (
 		<span className="flex">
 			<Button type="button" variant="ghost" size="icon" className="h-11 w-11" aria-label={`Naikkan ${label}`} disabled={disabled || index === 0} onClick={() => onMove(index - 1)}>
@@ -146,13 +149,23 @@ function MoveButtons({ index, count, label, onMove, disabled }: { index: number;
 	);
 }
 
-function move<T>(items: T[], from: number, to: number): T[] {
+export function move<T>(items: T[], from: number, to: number): T[] {
 	const next = [...items];
 	next.splice(to, 0, ...next.splice(from, 1));
 	return next;
 }
 
-function EditorCard({ title, description, children }: { title: string; description: string; children: ReactNode }) {
+/** Penunjuk ke halaman Ilustrasi dari tab Tampilan. */
+function ArtLink({ section, children }: { section: ArtSection; children: ReactNode }) {
+	const { basePath } = useTenant();
+	return (
+		<p className="rounded-lg border bg-muted/50 px-4 py-3 text-sm">
+			{children} <Link href={`${basePath || ''}/dashboard/ilustrasi?bagian=${section}`} className="font-semibold text-primary hover:underline">Buka Ilustrasi</Link>
+		</p>
+	);
+}
+
+export function EditorCard({ title, description, children }: { title: string; description: string; children: ReactNode }) {
 	return (
 		<Card>
 			<CardHeader>
@@ -173,7 +186,7 @@ const VIEWS: [UiConfig['structure']['defaultView'], string][] = [
 ];
 
 /** Semua kelompok periode terbaru, termasuk yang disembunyikan, agar bisa diurutkan dan ditampilkan lagi. */
-function useGroupLabels() {
+export function useGroupLabels() {
 	const { slug, isTenant } = useTenant();
 	const scope = isTenant && slug ? slug : 'main';
 	const { data: periods = [] } = useQuery<string[]>({
@@ -209,8 +222,9 @@ export function StructureDisplayEditor() {
 
 	return (
 		<div className="space-y-4">
+			<ArtLink section="team">Gedung, foto bersama, dan gambar visi misi diatur di halaman Ilustrasi.</ArtLink>
 			<EditorCard title="Bentuk tampilan kepengurusan" description="Mengatur cara pengurus ditampilkan di halaman Kelembagaan dan di beranda. Nama, foto, jabatan, dan divisi tetap diatur di tab Struktur Organisasi.">
-				<Choice label="Gaya halaman" hint="Klasik memakai halaman sebelum tampilan baru. Pilihan di bawah hanya berlaku untuk gaya Baru." value={draft.style} disabled={off} options={[['classic', 'Klasik'], ['new', 'Baru']]} onChange={(style) => set({ style })} />
+				<Choice label="Gaya halaman" hint="Dipakai bila ilustrasi Pengurus di halaman Ilustrasi memakai gaya Klasik. Pilihan di bawah hanya berlaku untuk gaya Baru." value={draft.style} disabled={off} options={[['classic', 'Klasik'], ['new', 'Baru']]} onChange={(style) => set({ style })} />
 				<Choice label="Bentuk yang dibuka pertama" value={draft.defaultView} disabled={off} options={VIEWS} onChange={(v) => set({ defaultView: v, views: draft.views.includes(v) ? draft.views : [...draft.views, v] })} />
 				<fieldset disabled={off}>
 					<legend className="text-[15px] font-medium">Bentuk yang bisa dipilih pengunjung</legend>
@@ -288,6 +302,7 @@ export function ProfileDisplayEditor() {
 		set({ stories: draft.stories.map((s, x) => (x === i ? { ...s, ...patch } : s)) });
 	return (
 		<EditorCard title="Tampilan halaman Profil" description="Mengatur urutan bagian, cerita singkat, dan bentuk sejarah. Isi tiap bagian tetap diatur di tab masing-masing.">
+			<ArtLink section="history">Lambang 3D, jalan sejarah, dan kepala halaman diatur di halaman Ilustrasi.</ArtLink>
 			<Choice label="Gaya halaman" hint="Klasik memakai halaman sebelum tampilan baru. Pilihan di bawah hanya berlaku untuk gaya Baru." value={draft.style} disabled={off} options={[['classic', 'Klasik'], ['new', 'Baru']]} onChange={(style) => set({ style })} />
 			<div>
 				<h3 className="text-[15px] font-medium">Urutan bagian</h3>

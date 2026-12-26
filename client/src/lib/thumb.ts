@@ -9,6 +9,12 @@ export function thumb<T extends string | null | undefined>(src: T, width: ThumbW
 	return (m ? `/thumb/${width}${m[1]}${m[2] || ''}` : src) as T;
 }
 
+/** Orang yang sudah dipotong pas untuk ilustrasi pengurus: `cut` tinggi 440 piksel, `cut-s` tinggi 220 piksel. */
+export function cutout(src: string, size: 'cut' | 'cut-s'): string {
+	const m = LOCAL.exec(src);
+	return m ? `/thumb/${size}${m[1]}${m[2] || ''}` : src;
+}
+
 /** Jeda coba ulang: pembatas server menolak sesaat bila banyak gambar diminta bersamaan. */
 const RETRY_MS = [1500];
 
@@ -19,7 +25,7 @@ export function initThumbFallback() {
 		'error',
 		(e) => {
 			const img = e.target;
-			if (!(img instanceof HTMLImageElement) || !/\/thumb\/\d+\//.test(img.src)) return;
+			if (!(img instanceof HTMLImageElement) || !/\/thumb\/(?:\d+|cut(?:-s)?)\//.test(img.src)) return;
 			// Hentikan penanganan error komponen: gambar masih punya cadangan
 			e.stopImmediatePropagation();
 			img.removeAttribute('srcset');
@@ -35,7 +41,7 @@ export function initThumbFallback() {
 				return;
 			}
 			delete img.dataset.thumbTries;
-			img.src = failed.replace(/\/thumb\/\d+(?=\/)/, '');
+			img.src = failed.replace(/\/thumb\/(?:\d+|cut(?:-s)?)(?=\/)/, '');
 		},
 		true,
 	);

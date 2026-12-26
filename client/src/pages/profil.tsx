@@ -19,6 +19,8 @@ import { useTenant } from '@/lib/tenant-context';
 import { usePublicBrand } from '@/hooks/use-public-brand';
 
 const RevampProfile = lazy(() => import('@/revamp/profile'));
+const HistorySection = lazy(() => import('@/revamp/world/sections').then((m) => ({ default: m.HistorySection })));
+const EmblemSection = lazy(() => import('@/revamp/world/sections').then((m) => ({ default: m.EmblemSection })));
 
 interface Settings {
 	aboutUs?: string;
@@ -33,6 +35,8 @@ export default function ProfilPage() {
 	const bp = basePath || '';
 	const ui = useUiConfig();
 	const isNew = ui.isNew && ui.config.profile.style === 'new';
+	const banner = ui.isNew && ui.config.page_profile.style === 'scene';
+	const illustrated = { history: ui.isNew && ui.config.history.style !== 'classic', emblem: ui.isNew && ui.config.emblem.style !== 'classic' };
 	const [introExpanded, setIntroExpanded] = useState(false);
 
 	const scrollToSection = (sectionId: string) => {
@@ -128,7 +132,7 @@ export default function ProfilPage() {
 				scrollToSection={scrollToSection}
 			/>
 
-			{isNew ? (
+			{isNew || banner ? (
 				<PageHead
 					scene="profile"
 					breadcrumb={[{ label: 'Beranda', href: '/' }, { label: 'Profil' }]}
@@ -227,7 +231,11 @@ export default function ProfilPage() {
 			)}
 
 			{/* ===== SEJARAH — Rekam Jejak Ketua & Divisi (Pohon vertikal) ===== */}
-			{trackRecord.length > 0 && (
+			{trackRecord.length > 0 && illustrated.history ? (
+				<Suspense fallback={<div id="sejarah" className="min-h-[640px]" aria-busy="true" />}>
+					<HistorySection records={trackRecord} />
+				</Suspense>
+			) : trackRecord.length > 0 && (
 				<section
 					id="sejarah"
 					className="relative py-16 overflow-hidden scroll-mt-20">
@@ -353,7 +361,11 @@ export default function ProfilPage() {
 			)}
 
 			{/* ===== FILOSOFI — Lambang (Pohon daun kiri-kanan) ===== */}
-			{lambang.length > 0 && (
+			{lambang.length > 0 && illustrated.emblem ? (
+				<Suspense fallback={<div id="filosofi" className="min-h-[560px]" aria-busy="true" />}>
+					<EmblemSection items={lambang} />
+				</Suspense>
+			) : lambang.length > 0 && (
 				<section
 					id="filosofi"
 					className="relative py-16 section-tint-bg overflow-hidden scroll-mt-20">

@@ -58,6 +58,10 @@ Flow umum:
 
 - `PUT /api/settings/home-config` body fields observed: `blocks`
 - `PUT /api/settings/ui/:section` (`display`, `hero`, `structure`, `profile`, `mascot`, `decor`): bentuk isian di `shared/ui-config-schema.ts`, izin dan nilai bawaan di `shared/ui-config.ts`. Nilai lama yang rusak kembali ke bawaan per kolom. `structure.style` dan `profile.style` memilih halaman klasik (bawaan) atau baru untuk Kelembagaan dan Profil.
+- Ilustrasi memakai endpoint yang sama. Bagian: `emblem`, `history`, `vision`, `team`, dan kepala halaman `page_news`, `page_gallery`, `page_events`, `page_works`, `page_store`, `page_prodi`, `page_profile`, `page_organization`, `page_communities`. Tempat, gaya Enco, dan ruang divisi terdaftar di `shared/world.ts`. Editornya di `/dashboard/ilustrasi`.
+- `POST /api/settings/ui/:section/image` (multipart `file`, gambar saja): mengunggah ke folder `ilustrasi` situs atau komunitas yang sedang dibuka. Gambar baru dipakai setelah bagiannya disimpan, dan gambar yang diganti dihapus dari server.
+- Izin ilustrasi: `ilustrasi.edit` untuk semua bagian (Owner, Admin, Ketua, Wakil Ketua, peran Medinfo, dan otomatis semua anggota Divisi Medinfo). Tanpa izin itu, pemegang izin halamannya tetap bisa mengatur bagiannya sendiri: `profil.edit`, `kelembagaan.edit`, `prodi.edit`, `toko.manage`, `karya.manage`, atau `home_settings.edit`. Daftarnya di `UI_SECTION_PERMISSION`.
+- Situs komunitas memakai gaya klasik untuk lambang, sejarah, visi misi, dan pengurus sampai diganti sendiri. Saat situs memakai tampilan lama, tidak ada ilustrasi yang tampil.
 - `decor.search` menampilkan pencarian berita, event, dan galeri di header (Ctrl+K); saat mati, tombol dan pintasannya hilang.
 - `PUT /api/settings/home-image-slots` body fields observed: `slots`
 - `PUT /api/settings/middleware` body fields observed: `updatedBy`

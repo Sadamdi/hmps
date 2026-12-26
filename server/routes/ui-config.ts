@@ -1,7 +1,11 @@
-import { isUiSection, resolveUiConfig, UI_SECTION_PERMISSION } from '@shared/ui-config';
+import { isArtSection, isUiSection, resolveUiConfig, UI_SECTION_PERMISSION } from '@shared/ui-config';
 import { UI_SECTION_SCHEMAS } from '@shared/ui-config-schema';
-import { Router, type Request } from 'express';
-import { authenticate, requirePermission } from '../auth';
+import { artImages } from '@shared/world';
+import { Router, type NextFunction, type Request, type Response } from 'express';
+import { authenticate } from '../auth';
+import { isProcessableImage } from '../image-processor';
+import { uploadLimiter, validateFileUpload } from '../security';
+import { deleteFile, tenantCtxFromReq, uploadHandler, uploadMiddleware } from '../upload';
 
 interface UiConfigRouteDeps {
 	resolveStorage: (req: Request) => any;
@@ -19,14 +23,48 @@ const fail = (code: string, message: string, details: unknown[] = []) => ({
 export function createUiConfigRouter({ resolveStorage, refreshSettingsCache }: UiConfigRouteDeps): Router {
 	const router = Router();
 
+	/** Cukup punya salah satu izin bagian itu. Izin dibaca ulang dari database situs atau komunitas yang sedang dibuka. */
+	const requireSection = async (req: Request, res: Response, next: NextFunction) => {
+		const { section } = req.params;
+		if (!isUiSection(section)) return res.status(404).json(fail('UNKNOWN_SECTION', 'Bagian pengaturan tidak dikenal'));
+		try {
+			const own: string[] = await resolveStorage(req).getUserPermissions(String((req.user as { _id?: unknown })?._id || ''));
+			if (UI_SECTION_PERMISSION[section].some((p) => own.includes(p))) return next();
+			return res.status(403).json(fail('FORBIDDEN', 'Akun ini belum punya izin mengatur bagian ini'));
+		} catch (error) {
+			console.error('Ui section permission error:', error);
+			return res.status(500).json(fail('INTERNAL_ERROR', 'Gagal memeriksa izin. Coba lagi.'));
+		}
+	};
+
+	// Gambar untuk satu ilustrasi. Berkasnya baru dipakai setelah pengaturannya disimpan.
+	router.post(
+		'/api/settings/ui/:section/image',
+		authenticate,
+		requireSection,
+		uploadLimiter,
+		uploadMiddleware.single('file'),
+		validateFileUpload,
+		async (req: Request, res: Response) => {
+			if (!isArtSection(req.params.section)) return res.status(404).json(fail('UNKNOWN_SECTION', 'Bagian ini tidak memakai gambar'));
+			if (!req.file) return res.status(400).json(fail('VALIDATION_ERROR', 'Pilih gambarnya dulu'));
+			if (!isProcessableImage(req.file.mimetype, req.file.originalname)) {
+				return res.status(400).json(fail('VALIDATION_ERROR', 'Berkas harus berupa gambar (JPG, PNG, WebP, atau HEIC)'));
+			}
+			try {
+				const url = await uploadHandler(req.file, false, 'ilustrasi', undefined, undefined, tenantCtxFromReq(req));
+				return res.status(201).json({ success: true, message: 'Gambar terunggah', data: { url } });
+			} catch (error) {
+				console.error('Upload illustration error:', error);
+				return res.status(500).json(fail('INTERNAL_ERROR', 'Gagal mengunggah gambar. Coba lagi.'));
+			}
+		},
+	);
+
 	router.put(
 		'/api/settings/ui/:section',
 		authenticate,
-		(req, res, next) => {
-			const { section } = req.params;
-			if (!isUiSection(section)) return res.status(404).json(fail('UNKNOWN_SECTION', 'Bagian pengaturan tidak dikenal'));
-			return requirePermission(UI_SECTION_PERMISSION[section])(req, res, next);
-		},
+		requireSection,
 		async (req, res) => {
 			const { section } = req.params;
 			if (!isUiSection(section)) return res.status(404).json(fail('UNKNOWN_SECTION', 'Bagian pengaturan tidak dikenal'));
@@ -41,10 +79,23 @@ export function createUiConfigRouter({ resolveStorage, refreshSettingsCache }: U
 				);
 			}
 			try {
-				const updated = await resolveStorage(req).updateSettings({ [`uiConfig.${section}`]: parsed.data });
+				const storage = resolveStorage(req);
+				const plain = (doc: any) => (typeof doc?.toObject === 'function' ? doc.toObject() : doc);
+				const { isTenant, tenantSlug } = tenantCtxFromReq(req);
+				const folder = isTenant ? `/uploads/community/${tenantSlug}/ilustrasi/` : '/uploads/ilustrasi/';
+				if (artImages(parsed.data).some((url) => !url.startsWith(folder))) {
+					return res.status(400).json(fail('VALIDATION_ERROR', 'Gambar harus diunggah dari situs ini'));
+				}
+				const before = isArtSection(section) ? artImages(plain(await storage.getSettings())?.uiConfig?.[section]) : [];
+				const updated = await storage.updateSettings({ [`uiConfig.${section}`]: parsed.data });
 				await refreshSettingsCache(req, updated);
-				const lean = typeof updated?.toObject === 'function' ? updated.toObject() : updated;
-				return res.json({ success: true, message: 'Pengaturan tampilan disimpan', data: resolveUiConfig(lean?.uiConfig) });
+				const lean = plain(updated);
+				// Gambar yang diganti dihapus, kecuali masih dipakai ilustrasi lain
+				const used = new Set(artImages(lean?.uiConfig));
+				for (const url of before) {
+					if (url.startsWith(folder) && !used.has(url)) await deleteFile(url).catch((e) => console.warn('Hapus ilustrasi lama gagal:', e?.message));
+				}
+				return res.json({ success: true, message: 'Pengaturan tampilan disimpan', data: resolveUiConfig(lean?.uiConfig, isTenant) });
 			} catch (error) {
 				console.error('Update ui config error:', error);
 				return res.status(500).json(fail('INTERNAL_ERROR', 'Gagal menyimpan. Coba lagi.'));

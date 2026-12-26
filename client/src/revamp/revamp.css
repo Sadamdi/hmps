@@ -2000,59 +2000,6 @@ html[data-ui='new'][data-vt='dash']::view-transition-new(dash-content) {
 	}
 }
 
-/* Adegan di kepala halaman: kampus di belakang, Enco di depan, keduanya berdiri di garis bawah kepala halaman */
-.ui-page-head.has-scene {
-	border-bottom: 1px solid hsl(var(--border));
-	padding-top: 24px;
-	margin-bottom: 20px;
-}
-.ui-head-row {
-	display: flex;
-	align-items: flex-end;
-	gap: 12px;
-}
-.ui-scene {
-	position: relative;
-	flex: none;
-	align-self: flex-end;
-	width: 92px;
-	height: 116px;
-	pointer-events: none;
-	user-select: none;
-}
-.ui-scene .ui-campus {
-	display: none;
-}
-.ui-scene-enco {
-	position: absolute;
-	right: 0;
-	bottom: -1px;
-	width: auto;
-	max-width: none;
-	height: 112px;
-}
-@media (min-width: 640px) {
-	.ui-scene {
-		width: 330px;
-		height: 196px;
-		margin-top: -44px;
-	}
-	.ui-scene .ui-campus {
-		position: absolute;
-		right: 0;
-		bottom: 0;
-		left: auto;
-		display: block;
-		width: 262px;
-		margin: 0;
-	}
-	.ui-scene-enco {
-		right: auto;
-		left: 0;
-		height: 150px;
-	}
-}
-
 /* Kelembagaan */
 .ui-vision {
 	border-radius: 20px;

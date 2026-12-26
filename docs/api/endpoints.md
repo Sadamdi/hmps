@@ -217,6 +217,7 @@ GET    /api/settings
 PUT    /api/settings
 PUT    /api/settings/home-config
 PUT    /api/settings/ui/:section
+POST   /api/settings/ui/:section/image      # gambar ilustrasi, multipart `file`
 PUT    /api/settings/home-image-slots
 POST   /api/settings/reset
 GET    /api/settings/middleware   # mainOnly + owner only (+ middleware.manage)

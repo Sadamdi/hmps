@@ -66,6 +66,7 @@ const DashboardRoles = lazy(() => import('@/pages/dashboard/roles'));
 const DashboardSettings = lazy(() => import('@/pages/dashboard/settings'));
 const DashboardProfil = lazy(() => import('@/pages/dashboard/profil'));
 const DashboardKelembagaan = lazy(() => import('@/pages/dashboard/kelembagaan'));
+const DashboardIlustrasi = lazy(() => import('@/pages/dashboard/ilustrasi'));
 const DashboardProdi = lazy(() => import('@/pages/dashboard/prodi'));
 const DashboardEvents = lazy(() => import('@/pages/dashboard/events'));
 const DashboardFeedback = lazy(() => import('@/pages/dashboard/feedback'));
@@ -141,6 +142,7 @@ function DashboardArea() {
 					<Route path="/dashboard/settings" component={DashboardSettings} />
 					<Route path="/dashboard/profil" component={DashboardProfil} />
 					<Route path="/dashboard/kelembagaan" component={DashboardKelembagaan} />
+					<Route path="/dashboard/ilustrasi" component={DashboardIlustrasi} />
 					<Route path="/dashboard/prodi" component={DashboardProdi} />
 					<Route path="/dashboard/events" component={DashboardEvents} />
 					<Route path="/dashboard/karya" component={DashboardKarya} />

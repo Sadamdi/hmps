@@ -1,4 +1,5 @@
 import { useAuth } from '@/lib/auth';
+import { ART_SECTIONS, UI_SECTION_PERMISSION } from '@shared/ui-config';
 import { useApiUrl, useTenant } from '@/lib/tenant-context';
 import { useQuery } from '@tanstack/react-query';
 import {
@@ -12,6 +13,7 @@ import {
 	KeyRound,
 	LayoutDashboard,
 	MessageSquareText,
+	Palette,
 	Settings,
 	Shield,
 	ShoppingBag,
@@ -41,6 +43,7 @@ const NAV: NavEntry[] = [
 	{ label: 'Galeri', icon: Image, href: '/dashboard/library', group: 'konten', anyOf: ['library.view', 'library.view_others', 'library.edit', 'library.create'] },
 	{ label: 'Profil', icon: Info, href: '/dashboard/profil', group: 'organisasi', anyOf: ['profil.view', 'profil.edit'] },
 	{ label: 'Kelembagaan', icon: Building2, href: '/dashboard/kelembagaan', group: 'organisasi', anyOf: ['kelembagaan.view', 'kelembagaan.edit'] },
+	{ label: 'Ilustrasi', icon: Palette, href: '/dashboard/ilustrasi', group: 'konten', anyOf: Array.from(new Set(ART_SECTIONS.flatMap((s) => [...UI_SECTION_PERMISSION[s]]))) },
 	{ label: 'Prodi', icon: BookOpen, href: '/dashboard/prodi', group: 'organisasi', anyOf: ['prodi.view', 'prodi.edit'], mainOnly: true },
 	{ label: 'Events', icon: Calendar, href: '/dashboard/events', group: 'konten', anyOf: ['events.view'] },
 	{ label: 'Feedback', icon: MessageSquareText, href: '/dashboard/feedback', group: 'layanan', anyOf: ['feedback.view', 'feedback.manage'] },

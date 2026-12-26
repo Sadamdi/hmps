@@ -1,4 +1,5 @@
 import { useAuth } from '@/lib/auth';
+import { useTenant } from '@/lib/tenant-context';
 import { isNewUiActive, resolveUiConfig } from '@shared/ui-config';
 import { useQuery } from '@tanstack/react-query';
 import { useMemo } from 'react';
@@ -11,6 +12,7 @@ export function useUiConfig() {
 		staleTime: 5 * 60 * 1000,
 	});
 	const { user } = useAuth();
-	const config = useMemo(() => resolveUiConfig(data?.uiConfig), [data?.uiConfig]);
+	const { isTenant } = useTenant();
+	const config = useMemo(() => resolveUiConfig(data?.uiConfig, isTenant), [data?.uiConfig, isTenant]);
 	return { config, isNew: data ? isNewUiActive(config.display.version, !!user) : hasUiHint(), isLoading };
 }

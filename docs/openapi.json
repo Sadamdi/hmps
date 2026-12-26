@@ -2,7 +2,7 @@
   "openapi": "3.0.3",
   "info": {
     "title": "HMPS API",
-    "version": "4.103.0",
+    "version": "4.104.0",
     "description": "Dokumentasi API otomatis (Swagger UI) dengan reusable error response, security scheme, dan contoh payload."
   },
   "servers": [
@@ -8006,7 +8006,19 @@
                     "value": {
                       "success": true,
                       "message": "OK",
-                      "data": {"news": {"id": "...", "title": "Judul berita", "slug": "judul-berita", "at": "2026-12-26T00:00:00.000Z"}, "newsCount": 1, "event": null, "album": null, "work": null, "product": null}
+                      "data": {
+                        "news": {
+                          "id": "...",
+                          "title": "Judul berita",
+                          "slug": "judul-berita",
+                          "at": "2026-12-26T00:00:00.000Z"
+                        },
+                        "newsCount": 1,
+                        "event": null,
+                        "album": null,
+                        "work": null,
+                        "product": null
+                      }
                     }
                   }
                 }
@@ -8047,7 +8059,12 @@
                     "value": {
                       "success": true,
                       "message": "OK",
-                      "data": [{ "key": "karya", "count": 1 }]
+                      "data": [
+                        {
+                          "key": "karya",
+                          "count": 1
+                        }
+                      ]
                     }
                   }
                 }
@@ -23410,7 +23427,9 @@
                     "value": {
                       "success": true,
                       "message": "OK",
-                      "data": {"https://example.com/berkas": "gone"}
+                      "data": {
+                        "https://example.com/berkas": "gone"
+                      }
                     }
                   }
                 }
@@ -36959,7 +36978,7 @@
           "settings"
         ],
         "summary": "PUT /api/settings/ui/{section}",
-        "description": "Simpan satu bagian pengaturan tampilan. display, hero, mascot, dan decor: home_settings.edit; structure: kelembagaan.edit; profile: profil.edit. Bentuk isian: shared/ui-config-schema.ts.",
+        "description": "Simpan satu bagian pengaturan tampilan. Cukup punya salah satu izin bagian itu (UI_SECTION_PERMISSION di shared/ui-config.ts); ilustrasi.edit berlaku untuk semua bagian ilustrasi. Bentuk isian: shared/ui-config-schema.ts. Gambar harus berasal dari endpoint image situs yang sama.",
         "parameters": [
           {
             "name": "section",
@@ -36973,7 +36992,20 @@
                 "structure",
                 "profile",
                 "mascot",
-                "decor"
+                "decor",
+                "emblem",
+                "history",
+                "vision",
+                "team",
+                "page_news",
+                "page_gallery",
+                "page_events",
+                "page_works",
+                "page_store",
+                "page_prodi",
+                "page_profile",
+                "page_organization",
+                "page_communities"
               ]
             }
           }
@@ -37086,6 +37118,164 @@
           },
           "500": {
             "description": "Gagal menyimpan",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean"
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "data": {}
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "cookieAuth": []
+          }
+        ]
+      }
+    },
+    "/api/settings/ui/{section}/image": {
+      "post": {
+        "tags": [
+          "settings"
+        ],
+        "summary": "POST /api/settings/ui/{section}/image",
+        "description": "Unggah satu gambar ilustrasi (JPG, PNG, WebP, atau HEIC). Izinnya sama dengan menyimpan bagian itu. Gambar baru dipakai setelah bagiannya disimpan.",
+        "parameters": [
+          {
+            "name": "section",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "emblem",
+                "history",
+                "vision",
+                "team",
+                "page_news",
+                "page_gallery",
+                "page_events",
+                "page_works",
+                "page_store",
+                "page_prodi",
+                "page_profile",
+                "page_organization",
+                "page_communities"
+              ]
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "file"
+                ],
+                "properties": {
+                  "file": {
+                    "type": "string",
+                    "format": "binary"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Terunggah, alamatnya di data.url",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean"
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "data": {}
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bukan gambar atau berkas kosong",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean"
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "data": {}
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Belum masuk",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean"
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "data": {}
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Tidak punya izin bagian ini",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean"
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "data": {}
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Bagian tidak dikenal",
             "content": {
               "application/json": {
                 "schema": {

@@ -2,6 +2,7 @@
 import type { z } from 'zod';
 import { MASCOT_ACTIVITIES } from './mascot-facts';
 import type { UI_SECTION_SCHEMAS } from './ui-config-schema';
+import { PLACES, POSES, ROOMS, type Place, type Pose } from './world';
 
 /**
  * Pengaturan tampilan situs yang diubah dari dashboard (`settings.uiConfig`).
@@ -14,15 +15,45 @@ import type { UI_SECTION_SCHEMAS } from './ui-config-schema';
 export type UiSection = keyof typeof UI_SECTION_SCHEMAS;
 export type UiConfig = { [K in UiSection]: z.output<(typeof UI_SECTION_SCHEMAS)[K]> };
 
-/** Izin yang diperiksa SERVER saat menyimpan; dashboard memakai peta yang sama untuk menampilkan editor. */
-export const UI_SECTION_PERMISSION: Record<UiSection, string> = {
-	display: 'home_settings.edit',
-	hero: 'home_settings.edit',
-	structure: 'kelembagaan.edit',
-	profile: 'profil.edit',
-	mascot: 'home_settings.edit',
-	decor: 'home_settings.edit',
+/** Boleh mengatur semua ilustrasi dan mengunggah gambarnya. */
+export const ART_PERMISSION = 'ilustrasi.edit';
+
+/**
+ * Izin yang diperiksa SERVER saat menyimpan (cukup salah satu); dashboard memakai peta yang sama untuk menampilkan editor.
+ * Ilustrasi juga boleh diatur oleh pengelola halamannya sendiri.
+ */
+export const UI_SECTION_PERMISSION: Record<UiSection, readonly string[]> = {
+	display: ['home_settings.edit'],
+	hero: ['home_settings.edit'],
+	structure: ['kelembagaan.edit'],
+	profile: ['profil.edit'],
+	mascot: ['home_settings.edit'],
+	decor: ['home_settings.edit'],
+	emblem: [ART_PERMISSION, 'profil.edit'],
+	history: [ART_PERMISSION, 'profil.edit'],
+	vision: [ART_PERMISSION, 'kelembagaan.edit'],
+	team: [ART_PERMISSION, 'kelembagaan.edit'],
+	page_news: [ART_PERMISSION, 'home_settings.edit'],
+	page_gallery: [ART_PERMISSION, 'home_settings.edit'],
+	page_events: [ART_PERMISSION, 'home_settings.edit'],
+	page_works: [ART_PERMISSION, 'karya.manage'],
+	page_store: [ART_PERMISSION, 'toko.manage'],
+	page_prodi: [ART_PERMISSION, 'prodi.edit'],
+	page_profile: [ART_PERMISSION, 'profil.edit'],
+	page_organization: [ART_PERMISSION, 'kelembagaan.edit'],
+	page_communities: [ART_PERMISSION, 'home_settings.edit'],
 };
+
+/** Bagian ilustrasi, sesuai urutan di dashboard. */
+export const ART_SECTIONS = [
+	'emblem', 'history', 'vision', 'team',
+	'page_news', 'page_gallery', 'page_events', 'page_works', 'page_store', 'page_prodi', 'page_profile', 'page_organization', 'page_communities',
+] as const satisfies readonly UiSection[];
+export type ArtSection = (typeof ART_SECTIONS)[number];
+export const isArtSection = (value: string): value is ArtSection => (ART_SECTIONS as readonly string[]).includes(value);
+
+const pageArt = (place: Place, pose: Pose): UiConfig['page_news'] => ({ style: 'scene', place, pose, image: '' });
+const year = (value: string, place: Place, note = '') => ({ year: value, place, note, photo: '' });
 
 export const DEFAULT_UI_CONFIG: UiConfig = {
 	display: { version: 'new' },
@@ -97,7 +128,64 @@ export const DEFAULT_UI_CONFIG: UiConfig = {
 		},
 	},
 	decor: { campusHeadings: true, campusFooter: true, menuLabels: true, search: true },
+	emblem: { style: 'model', sway: true, explode: true },
+	history: {
+		style: 'scene',
+		modes: ['walk', 'list'],
+		sky: 'journey',
+		enco: true,
+		years: [
+			year('2013', 'villa', 'Berdiri 18 Mei di Pasuruan'),
+			year('2014', 'gate'),
+			year('2015', 'saintek'),
+			year('2016', 'garden'),
+			year('2017', 'mosque'),
+			year('2018', 'flags', 'Nama divisi mulai tetap'),
+			year('2019', 'rektorat'),
+			year('2020', 'laptop'),
+			year('2021', 'hall', 'MUBES: Jurusan jadi Program Studi, lambang diperbarui'),
+			year('2022', 'gallery'),
+			year('2023', 'court'),
+			year('2024', 'stage', 'STATIK, IT Incubation, dan SPARTIVAL'),
+			year('2025', 'bazaar', 'Studi banding, makrab, dan IT Incubation'),
+			year('2026', 'arena', 'Website baru dan lomba robot sumo R.O.A.R'),
+		],
+	},
+	vision: {
+		style: 'photos',
+		enco: true,
+		cover: '',
+		coverPose: 'point',
+		items: [
+			{ title: 'Solidaritas', photo: '', caption: 'Malam Keakraban 2026', pose: 'cheer', place: 'stage' },
+			{ title: 'Kolaborasi', photo: '', caption: 'Studi Banding 2025', pose: 'wave', place: 'rektorat' },
+			{ title: 'Transparansi', photo: '', caption: 'Rapat Kerja 2026', pose: 'laptop', place: 'hall' },
+		],
+	},
+	team: { style: 'building', logos: true, periods: true, rooms: [] },
+	page_news: pageArt('board', 'read'),
+	page_gallery: pageArt('gallery', 'photo'),
+	page_events: pageArt('stage', 'flag'),
+	page_works: pageArt('laptop', 'work'),
+	page_store: pageArt('store', 'carry'),
+	page_prodi: pageArt('saintek', 'study'),
+	page_profile: pageArt('gate', 'wave'),
+	page_organization: pageArt('rektorat', 'salute'),
+	page_communities: pageArt('flags', 'cheer'),
 };
+
+/** Situs komunitas mulai tanpa isi khas himpunan pusat: bagian profil dan pengurus tetap klasik sampai dipilih sendiri. */
+const COMMUNITY_DEFAULTS: Partial<UiConfig> = {
+	emblem: { ...DEFAULT_UI_CONFIG.emblem, style: 'classic' },
+	history: { ...DEFAULT_UI_CONFIG.history, style: 'classic', years: [] },
+	vision: { ...DEFAULT_UI_CONFIG.vision, style: 'classic', items: [] },
+	team: { ...DEFAULT_UI_CONFIG.team, style: 'classic' },
+	page_news: pageArt('gallery', 'read'),
+	page_store: pageArt('bazaar', 'carry'),
+	page_events: pageArt('court', 'flag'),
+};
+
+export const defaultUiConfig = (community = false): UiConfig => (community ? { ...DEFAULT_UI_CONFIG, ...COMMUNITY_DEFAULTS } : DEFAULT_UI_CONFIG);
 
 export const isUiSection = (value: string): value is UiSection =>
 	Object.prototype.hasOwnProperty.call(UI_SECTION_PERMISSION, value);
@@ -110,11 +198,12 @@ const sameKind = (value: unknown, fallback: unknown) =>
  * Gabungkan isi database dengan nilai bawaan, kolom demi kolom.
  * Kolom yang belum ada atau salah jenis jatuh ke bawaan tanpa menggugurkan kolom lain.
  */
-export function resolveUiConfig(raw: unknown): UiConfig {
+export function resolveUiConfig(raw: unknown, community = false): UiConfig {
+	const base = defaultUiConfig(community);
 	const source = raw && typeof raw === 'object' ? (raw as Record<string, unknown>) : {};
 	const out = {} as Record<UiSection, unknown>;
 	for (const section of Object.keys(DEFAULT_UI_CONFIG) as UiSection[]) {
-		const defaults = DEFAULT_UI_CONFIG[section] as Record<string, unknown>;
+		const defaults = base[section] as Record<string, unknown>;
 		const saved = source[section] && typeof source[section] === 'object' ? (source[section] as Record<string, unknown>) : {};
 		out[section] = Object.fromEntries(
 			Object.entries(defaults).map(([key, fallback]) => [key, sameKind(saved[key], fallback) ? saved[key] : fallback]),
@@ -126,6 +215,26 @@ export function resolveUiConfig(raw: unknown): UiConfig {
 	config.structure = { ...config.structure, views: views.length ? views : DEFAULT_UI_CONFIG.structure.views };
 	if (!config.structure.views.includes(config.structure.defaultView)) {
 		config.structure = { ...config.structure, defaultView: config.structure.views[0] };
+	}
+	// Tempat, gaya Enco, atau ruang yang tidak dikenal diganti yang netral, jangan sampai gambarnya kosong
+	const place = (v: unknown): Place => (PLACES.includes(v as Place) ? (v as Place) : 'path');
+	const pose = (v: unknown): Pose => (POSES.includes(v as Pose) ? (v as Pose) : 'wave');
+	const modes = config.history.modes.filter((m) => ['walk', 'map', 'list'].includes(m));
+	config.history = {
+		...config.history,
+		modes: modes.length ? modes : base.history.modes,
+		years: config.history.years.filter((y) => y?.year).map((y) => ({ ...y, place: place(y.place) })),
+	};
+	config.vision = {
+		...config.vision,
+		coverPose: pose(config.vision.coverPose),
+		items: config.vision.items.filter(Boolean).map((i) => ({ ...i, place: place(i.place), pose: pose(i.pose) })),
+	};
+	config.team = { ...config.team, rooms: config.team.rooms.filter((r) => ROOMS.includes(r?.room)) };
+	for (const section of ART_SECTIONS) {
+		if (!section.startsWith('page_')) continue;
+		const page = section as 'page_news';
+		config[page] = { ...config[page], place: place(config[page].place), pose: pose(config[page].pose) };
 	}
 	// Kelompok kalimat yang ditambahkan di versi berikutnya memakai bawaannya
 	config.mascot = {

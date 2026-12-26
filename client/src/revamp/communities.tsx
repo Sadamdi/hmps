@@ -29,7 +29,7 @@ export function CommunitiesPage({
 					breadcrumb={[{ label: 'Beranda', href: '/' }, { label: 'Semua Komunitas' }]}
 					title="Semua Komunitas"
 					line="Tiap komunitas punya situs sendiri: berita, event, galeri, dan tokonya."
-					campus="gate"
+					scene="communities"
 					action={
 						canRegister ? (
 							<Button asChild variant="outline" className="ui-press h-11 rounded-[10px] px-5">

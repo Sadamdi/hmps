@@ -1220,6 +1220,7 @@ export function createTenantStorage(models: TenantModels) {
 			{ name: 'settings.animations', displayName: 'Manage Animations', description: 'Mengatur animasi halaman publik', category: 'settings' },
 			{ name: 'home_settings.view', displayName: 'View Home Settings', description: 'Melihat pengaturan beranda', category: 'home_settings' },
 			{ name: 'home_settings.edit', displayName: 'Edit Home Settings', description: 'Mengubah pengaturan beranda', category: 'home_settings' },
+			{ name: 'ilustrasi.edit', displayName: 'Kelola Ilustrasi', description: 'Mengatur ilustrasi halaman publik dan mengunggah gambarnya', category: 'ilustrasi' },
 			{ name: 'profil.view', displayName: 'View Profil', description: 'Melihat konten profil', category: 'profil' },
 			{ name: 'profil.edit', displayName: 'Edit Profil', description: 'Mengedit konten profil', category: 'profil' },
 			{ name: 'kelembagaan.view', displayName: 'View Kelembagaan', description: 'Melihat konten kelembagaan', category: 'kelembagaan' },
@@ -1244,17 +1245,23 @@ export function createTenantStorage(models: TenantModels) {
 		];
 
 		let addedCount = 0;
+		let addedIllustrations = false;
 		for (const perm of defaultPermissions) {
 			const exists = await Permission.findOne({ name: perm.name });
 			if (!exists) {
 				await Permission.create({ ...perm, isActive: true });
 				addedCount++;
+				if (perm.name === 'ilustrasi.edit') addedIllustrations = true;
 			}
 		}
 
 		const allPermsDb = await Permission.find({ isActive: true });
 		const allPermNames = allPermsDb.map((p: any) => p.name);
 		await Role.updateOne({ name: 'owner' }, { permissions: allPermNames, updatedAt: new Date() });
+		// Sekali saja saat izinnya baru ada: peran yang sudah boleh mengatur beranda ikut boleh mengatur ilustrasi
+		if (addedIllustrations) {
+			await Role.updateMany({ permissions: 'home_settings.edit' }, { $addToSet: { permissions: 'ilustrasi.edit' }, $set: { updatedAt: new Date() } });
+		}
 	}
 
 	async function initializeDefaultRoles(createdById?: string) {
