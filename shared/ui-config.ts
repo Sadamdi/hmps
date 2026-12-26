@@ -2,7 +2,7 @@
 import type { z } from 'zod';
 import { MASCOT_ACTIVITIES } from './mascot-facts';
 import type { UI_SECTION_SCHEMAS } from './ui-config-schema';
-import { PLACES, POSES, ROOMS, type Place, type Pose } from './world';
+import { PLACES, POSES, ROOMS, TIMES, type Place, type Pose } from './world';
 
 /**
  * Pengaturan tampilan situs yang diubah dari dashboard (`settings.uiConfig`).
@@ -29,16 +29,19 @@ export const UI_SECTION_PERMISSION: Record<UiSection, readonly string[]> = {
 	profile: ['profil.edit'],
 	mascot: ['home_settings.edit'],
 	decor: ['home_settings.edit'],
+	sky: [ART_PERMISSION, 'home_settings.edit'],
 	emblem: [ART_PERMISSION, 'profil.edit'],
 	history: [ART_PERMISSION, 'profil.edit'],
 	vision: [ART_PERMISSION, 'kelembagaan.edit'],
 	team: [ART_PERMISSION, 'kelembagaan.edit'],
+	guide: [ART_PERMISSION, 'prodi.edit'],
 	page_news: [ART_PERMISSION, 'home_settings.edit'],
 	page_gallery: [ART_PERMISSION, 'home_settings.edit'],
 	page_events: [ART_PERMISSION, 'home_settings.edit'],
 	page_works: [ART_PERMISSION, 'karya.manage'],
 	page_store: [ART_PERMISSION, 'toko.manage'],
 	page_prodi: [ART_PERMISSION, 'prodi.edit'],
+	page_guide: [ART_PERMISSION, 'prodi.edit'],
 	page_profile: [ART_PERMISSION, 'profil.edit'],
 	page_organization: [ART_PERMISSION, 'kelembagaan.edit'],
 	page_communities: [ART_PERMISSION, 'home_settings.edit'],
@@ -46,8 +49,8 @@ export const UI_SECTION_PERMISSION: Record<UiSection, readonly string[]> = {
 
 /** Bagian ilustrasi, sesuai urutan di dashboard. */
 export const ART_SECTIONS = [
-	'emblem', 'history', 'vision', 'team',
-	'page_news', 'page_gallery', 'page_events', 'page_works', 'page_store', 'page_prodi', 'page_profile', 'page_organization', 'page_communities',
+	'sky', 'emblem', 'history', 'vision', 'team', 'guide',
+	'page_news', 'page_gallery', 'page_events', 'page_works', 'page_store', 'page_prodi', 'page_guide', 'page_profile', 'page_organization', 'page_communities',
 ] as const satisfies readonly UiSection[];
 export type ArtSection = (typeof ART_SECTIONS)[number];
 export const isArtSection = (value: string): value is ArtSection => (ART_SECTIONS as readonly string[]).includes(value);
@@ -128,11 +131,11 @@ export const DEFAULT_UI_CONFIG: UiConfig = {
 		},
 	},
 	decor: { campusHeadings: true, campusFooter: true, menuLabels: true, search: true },
+	sky: { mode: 'clock', starts: { morning: '04:30', day: '10:00', evening: '15:00', night: '18:00' }, pick: true },
 	emblem: { style: 'model', sway: true, explode: true },
 	history: {
 		style: 'scene',
 		modes: ['walk', 'list'],
-		sky: 'journey',
 		enco: true,
 		years: [
 			year('2013', 'villa', 'Berdiri 18 Mei di Pasuruan'),
@@ -152,23 +155,25 @@ export const DEFAULT_UI_CONFIG: UiConfig = {
 		],
 	},
 	vision: {
-		style: 'photos',
+		style: 'campus',
 		enco: true,
 		cover: '',
 		coverPose: 'point',
 		items: [
-			{ title: 'Solidaritas', photo: '', caption: 'Malam Keakraban 2026', pose: 'cheer', place: 'stage' },
-			{ title: 'Kolaborasi', photo: '', caption: 'Studi Banding 2025', pose: 'wave', place: 'rektorat' },
-			{ title: 'Transparansi', photo: '', caption: 'Rapat Kerja 2026', pose: 'laptop', place: 'hall' },
+			{ title: 'Solidaritas', photo: '', caption: 'Malam Keakraban 2026', pose: 'cheer', friends: ['wave', 'flag'], place: 'stage' },
+			{ title: 'Kolaborasi', photo: '', caption: 'Studi Banding 2025', pose: 'laptop', friends: ['carry'], place: 'rektorat' },
+			{ title: 'Transparansi', photo: '', caption: 'Rapat Kerja 2026', pose: 'point', friends: ['read'], place: 'board' },
 		],
 	},
-	team: { style: 'building', logos: true, periods: true, rooms: [] },
+	team: { style: 'building', views: ['chart', 'building', 'cards'], logos: true, periods: true, rooms: [] },
+	guide: { title: '', line: '', intro: '', hiddenFacts: [], facts: [], blocks: [] },
 	page_news: pageArt('board', 'read'),
 	page_gallery: pageArt('gallery', 'photo'),
 	page_events: pageArt('stage', 'flag'),
 	page_works: pageArt('laptop', 'work'),
 	page_store: pageArt('store', 'carry'),
 	page_prodi: pageArt('saintek', 'study'),
+	page_guide: pageArt('gate', 'point'),
 	page_profile: pageArt('gate', 'wave'),
 	page_organization: pageArt('rektorat', 'salute'),
 	page_communities: pageArt('flags', 'cheer'),
@@ -228,9 +233,23 @@ export function resolveUiConfig(raw: unknown, community = false): UiConfig {
 	config.vision = {
 		...config.vision,
 		coverPose: pose(config.vision.coverPose),
-		items: config.vision.items.filter(Boolean).map((i) => ({ ...i, place: place(i.place), pose: pose(i.pose) })),
+		items: config.vision.items.filter(Boolean).map((i) => ({ ...i, place: place(i.place), pose: pose(i.pose), friends: (Array.isArray(i.friends) ? i.friends : []).map(pose) })),
 	};
-	config.team = { ...config.team, rooms: config.team.rooms.filter((r) => ROOMS.includes(r?.room)) };
+	config.team = {
+		...config.team,
+		views: config.team.views.filter((v) => ['building', 'group', 'cards', 'chart'].includes(v)),
+		rooms: config.team.rooms.filter((r) => ROOMS.includes(r?.room)),
+	};
+	const starts = { ...base.sky.starts };
+	for (const time of TIMES) if (/^\d\d:\d\d$/.test(config.sky.starts[time] ?? '')) starts[time] = config.sky.starts[time];
+	config.sky = { ...config.sky, starts };
+	config.guide = {
+		...config.guide,
+		facts: config.guide.facts.filter((f) => f?.value && f.label),
+		blocks: config.guide.blocks
+			.filter((b) => b?.id)
+			.map((b) => ({ ...b, items: Array.isArray(b.items) ? b.items : [], links: Array.isArray(b.links) ? b.links : [], place: place(b.place), pose: pose(b.pose) })),
+	};
 	for (const section of ART_SECTIONS) {
 		if (!section.startsWith('page_')) continue;
 		const page = section as 'page_news';

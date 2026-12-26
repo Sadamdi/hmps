@@ -1,4 +1,3 @@
-import { useTheme } from '@/lib/theme';
 import { cutout, thumb } from '@/lib/thumb';
 import { cn } from '@/lib/utils';
 import type { AboutPageTrackRecordItem } from '@shared/schema';
@@ -6,6 +5,7 @@ import type { UiConfig } from '@shared/ui-config';
 import { PLACES, type Place } from '@shared/world';
 import { useEffect, useMemo, useRef, useState, type RefObject } from 'react';
 import { useOrganization } from '../use-organization';
+import { SkyOrb, useSky } from './sky';
 import { useWalkingEnco } from './walking-enco';
 import './world.css';
 
@@ -108,13 +108,6 @@ function useMouseDrag(ref: RefObject<HTMLElement>, axis: 'x' | 'y') {
 	}, [ref, axis]);
 }
 
-/** Bagian malam dan siang yang perlu dimuat, dan titik terangnya langit. */
-function useSky(sky: HistoryConfig['sky']) {
-	const { theme } = useTheme();
-	const mode = sky === 'theme' ? (theme === 'dark' ? 'night' : 'day') : sky;
-	return { mode, light: (progress: number) => (mode === 'journey' ? clamp((progress - 0.3) / 0.36) : mode === 'day' ? 1 : 0) };
-}
-
 interface ViewProps {
 	years: Year[];
 	config: HistoryConfig;
@@ -130,7 +123,7 @@ function WalkView({ years, config, chairPhoto }: ViewProps) {
 	const enco = useRef<HTMLImageElement>(null);
 	const activeRef = useRef(0);
 	const step = useWalkingEnco(enco);
-	const { mode, light } = useSky(config.sky);
+	const { night, sky } = useSky();
 	const n = years.length;
 	useMouseDrag(scroller, 'x');
 
@@ -147,9 +140,7 @@ function WalkView({ years, config, chairPhoto }: ViewProps) {
 		// Muat dalam satu layar: tidak ada yang digeser, Enco berdiri di tahun yang dipilih
 		const progress = max ? clamp(el.scrollLeft / max) : activeRef.current / Math.max(1, n - 1);
 		const position = progress * (n - 1);
-		const t = light(progress);
 		if (enco.current) enco.current.style.left = `${(pad + position + 0.5) * tile.offsetWidth - el.scrollLeft}px`;
-		box.style.setProperty('--day', String(t));
 		box.style.setProperty('--p', String(progress));
 		const next = Math.round(position);
 		if (next !== activeRef.current) {
@@ -173,7 +164,7 @@ function WalkView({ years, config, chairPhoto }: ViewProps) {
 		sizes.observe(el);
 		return () => sizes.disconnect();
 	}, [n]);
-	useEffect(() => paintRef.current(), [mode, pad]);
+	useEffect(() => paintRef.current(), [pad]);
 
 	const pick = (i: number) => {
 		if (range()) return jump(i);
@@ -182,14 +173,11 @@ function WalkView({ years, config, chairPhoto }: ViewProps) {
 		paintRef.current();
 	};
 	const cells: (Year | null)[] = [...Array(pad).fill(null), ...years, ...Array(pad).fill(null)];
-	const image = (place: Place, time: 'day' | 'night', eager: boolean) => (
-		<img key={time} src={WALK[`./img/walk/${place}-${time}.webp`]} alt="" width={735} height={612} loading={eager ? undefined : 'lazy'} decoding="async" draggable={false} className={`is-${time}`} />
-	);
-
 	return (
 		<>
-			<div ref={stage} className={cn('w-walk', `is-${mode}`)}>
-				<div aria-hidden className="w-sky"><i className="is-day" /><i className="is-stars" /><i className="is-moon" /><i className="is-sun" /></div>
+			<div ref={stage} className={cn('w-walk', sky)}>
+				{night ? <i aria-hidden className="w-stars" /> : null}
+				<SkyOrb still />
 				<svg aria-hidden viewBox="0 0 2400 300" preserveAspectRatio="none" className="w-hills">
 					<path d="M0 300V210L160 170 300 120 420 60 470 50 540 96 700 170 880 190 1040 130 1160 80 1220 74 1300 128 1500 200 1700 160 1850 96 1920 90 2010 140 2200 200 2400 170V300Z" />
 					<path d="M0 300V240L200 220 420 180 600 214 800 240 1000 206 1200 190 1420 236 1640 220 1860 184 2100 226 2400 214V300Z" />
@@ -213,11 +201,9 @@ function WalkView({ years, config, chairPhoto }: ViewProps) {
 					<div className="w-walk-world">
 						{cells.map((y, c) => {
 							const i = c - pad;
-							const at = i / Math.max(1, n - 1);
 							return (
 								<div key={c} className="w-walk-year">
-									{mode !== 'day' && (mode === 'night' || at < 0.9) ? image(y?.place ?? 'path', 'night', c < 4) : null}
-									{mode !== 'night' && (mode === 'day' || at > 0.08) ? image(y?.place ?? 'path', 'day', c < 4 && mode === 'day') : null}
+									<img src={WALK[`./img/walk/${y?.place ?? 'path'}-${night ? 'night' : 'day'}.webp`]} alt="" width={735} height={612} loading={c < 4 ? undefined : 'lazy'} decoding="async" draggable={false} className="w-graded" />
 									{y ? <article className={cn('w-sign', i === active && 'is-active')}><Sign item={y} chairPhoto={i === n - 1 ? chairPhoto : ''} /></article> : null}
 								</div>
 							);
@@ -239,10 +225,9 @@ function MapView({ years, config, chairPhoto }: ViewProps) {
 	const activeRef = useRef(0);
 	const lastTop = useRef(0);
 	const step = useWalkingEnco(enco);
-	const { mode } = useSky(config.sky);
+	const { night, sky } = useSky();
 	const n = years.length;
 	const EYE = 0.62;
-	const dawn = Math.floor(n * 0.36);
 	useMouseDrag(scroller, 'y');
 
 	const tile = () => scroller.current?.querySelector<HTMLElement>('.w-map-year')?.offsetHeight || 1;
@@ -284,16 +269,13 @@ function MapView({ years, config, chairPhoto }: ViewProps) {
 		return () => sizes.disconnect();
 	}, [n]);
 
-	const times = (i: number): ('day' | 'night')[] => (mode === 'journey' ? (i < dawn ? ['night'] : i === dawn ? ['day', 'night'] : ['day']) : [mode]);
 	return (
-		<div className="w-map">
+		<div className={cn('w-map', sky)}>
 			<div className="w-map-frame">
 				<div ref={scroller} tabIndex={0} role="region" aria-label="Peta sejarah, gulir ke bawah" className="w-map-scroll" onScroll={paint}>
 					{years.map((y, i) => (
 						<div key={`${y.year}-${i}`} className="w-map-year">
-							{times(i).map((time) => (
-								<img key={time} src={MAP[`./img/map/${y.place}-${i % 2 ? 'b' : 'a'}-${time}.webp`]} alt="" width={840} height={720} loading={i > 1 ? 'lazy' : undefined} decoding="async" draggable={false} />
-							))}
+							<img src={MAP[`./img/map/${y.place}-${i % 2 ? 'b' : 'a'}-${night ? 'night' : 'day'}.webp`]} alt="" width={840} height={720} loading={i > 1 ? 'lazy' : undefined} decoding="async" draggable={false} className="w-graded" />
 							<b style={i % 2 ? { right: '7%' } : { left: '7%' }}>{y.year}</b>
 						</div>
 					))}

@@ -3,9 +3,10 @@
  * canonical ke alamat sendiri, dan status 404 untuk halaman yang tidak ada.
  * React mengganti isi #root saat mount; bila JS gagal, isi ini tampil setelah 5 detik.
  */
-import { resolveUiConfig } from '@shared/ui-config';
+import { type UiConfig, resolveUiConfig } from '@shared/ui-config';
 import type { NextFunction, Request, Response } from 'express';
-import { buildProdiGuide, PRODI_GUIDE_PATH } from '@shared/prodi-guide';
+import { addPagePreloads } from './page-preload';
+import { applyGuideConfig, buildProdiGuide, PRODI_GUIDE_PATH } from '@shared/prodi-guide';
 import { MAIN_PAGE_SEO } from '@shared/seo-titles';
 import { MAIN_STORE_PATH } from '@shared/store-path';
 import { isReservedTenantSlug, SITE_ORIGIN } from '@shared/tenant-paths';
@@ -73,6 +74,7 @@ const MAIN_LINKS: Link[] = [
 type Index = {
 	at: number;
 	newUi: boolean;
+	guideConfig: UiConfig['guide'];
 	berita: Link[];
 	events: (Link & { year: number; slug: string; id: string; description: string })[];
 	years: number[];
@@ -180,7 +182,7 @@ async function loadIndex(): Promise<Index> {
 			db.StoreProduct.find(pub).select('slug name shortDescription descriptionHtml').lean(),
 			Promise.resolve(null),
 			db.Community.find({ status: 'active' }).select('slug name').lean(),
-			db.Settings.findOne().select('aboutUs visionMission aboutPageIntro uiConfig.display').lean(),
+			db.Settings.findOne().select('aboutUs visionMission aboutPageIntro uiConfig.display uiConfig.guide').lean(),
 			db.ProdiContent.findOne().select('content curriculumByYear').lean(),
 			db.Organization.find({}).select('name position period').lean(),
 		]);
@@ -193,6 +195,7 @@ async function loadIndex(): Promise<Index> {
 		cache = {
 			at: Date.now(),
 			newUi: resolveUiConfig(st.uiConfig).display.version === 'new',
+			guideConfig: resolveUiConfig(st.uiConfig).guide,
 			berita: (berita as any[]).filter((b) => b.slug).map((b) => ({ href: `/berita/${b.slug}`, label: String(b.title) })),
 			years: Array.from(new Set(yearMap.values())).sort((a, b) => b - a),
 			events: (events as any[]).flatMap((e) => {
@@ -267,7 +270,7 @@ async function resolvePage(segs: string[]): Promise<PageSeo> {
 	}
 
 	if (a === 'prodi' && b === PRODI_GUIDE_PATH.split('/')[2] && n === 2) {
-		const g = buildProdiGuide(idx.prodiContent, idx.communityLinks.map((l) => ({ slug: l.href.slice(1), name: l.label })));
+		const g = applyGuideConfig(buildProdiGuide(idx.prodiContent, idx.communityLinks.map((l) => ({ slug: l.href.slice(1), name: l.label }))), idx.guideConfig);
 		return {
 			title: 'Kuliah di Teknik Informatika UIN Malang: Panduan Calon Mahasiswa | Himatif Encoder',
 			description: g.description,
@@ -558,7 +561,9 @@ export function seoHtmlMiddleware(req: Request, res: Response, next: NextFunctio
 				const html = applyPageSeo(body, p, page);
 				// Tampilan baru untuk semua: tandai sejak HTML pertama agar warna lama tidak sempat terlihat (situs utama saja)
 				const isMainSite = !segs.length || isReservedTenantSlug(segs[0]);
-				send(cache?.newUi && isMainSite ? html.replace('<html lang="id">', '<html lang="id" data-ui="new">') : html);
+				if (!isMainSite) return send(html);
+				const ready = addPagePreloads(html, segs);
+				send(cache?.newUi ? ready.replace('<html lang="id">', '<html lang="id" data-ui="new">') : ready);
 			})
 			.catch(next);
 		return res;

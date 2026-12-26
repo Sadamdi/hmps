@@ -7,62 +7,42 @@ import { buildGroups, sortPeriods, type OrgDivision, type OrgMember } from './or
 
 type GroupConfig = Pick<UiConfig['structure'], 'groupOrder' | 'hiddenGroups' | 'defaultPeriod'>;
 
+interface Overview {
+	periods: string[];
+	period: string;
+	members: OrgMember[];
+	divisions: OrgDivision[];
+	positions: { name: string; order: number }[];
+}
+const EMPTY: Overview = { periods: [], period: '', members: [], divisions: [], positions: [] };
+
 /** Pengurus satu periode yang sudah tersusun per divisi; dipakai semua bentuk halaman Kelembagaan. */
 export function useOrganization(config: GroupConfig, pickedPeriod = '') {
 	const { slug, isTenant } = useTenant();
 	const scope = isTenant && slug ? slug : 'main';
-	const periodsQuery = useQuery<string[]>({
-		queryKey: [scope, '/api/organization/periods'],
-		queryFn: async () => (await apiRequest('GET', '/api/organization/periods')).json(),
-	});
-	const periods = useMemo(() => sortPeriods(Array.isArray(periodsQuery.data) ? periodsQuery.data : []), [periodsQuery.data]);
-	const period = [pickedPeriod, config.defaultPeriod].find((p) => p && periods.includes(p)) || periods[0] || '';
-	const encoded = encodeURIComponent(period);
-
-	const membersQuery = useQuery<OrgMember[]>({
-		queryKey: [scope, '/api/organization/members', period],
-		queryFn: async () => (await apiRequest('GET', `/api/organization/members?period=${encoded}`)).json(),
-		enabled: !!period,
+	const wanted = pickedPeriod || config.defaultPeriod;
+	const query = useQuery<Overview>({
+		// Berawalan kunci anggota supaya ikut diperbarui setelah pengurus diubah di dashboard
+		queryKey: [scope, '/api/organization/members', 'overview', wanted],
+		queryFn: async () => (await (await apiRequest('GET', `/api/organization/overview${wanted ? `?period=${encodeURIComponent(wanted)}` : ''}`)).json()).data,
 		placeholderData: (previous) => previous,
 	});
-	const divisionsQuery = useQuery<OrgDivision[]>({
-		queryKey: [scope, '/api/organization/divisions', period],
-		queryFn: async () => (await (await apiRequest('GET', `/api/organization/divisions/${encoded}`)).json()).data,
-		enabled: !!period,
-		placeholderData: (previous) => previous,
-	});
-	const positionsQuery = useQuery<{ name: string; order: number }[]>({
-		queryKey: [scope, '/api/organization/positions', period],
-		queryFn: async () => (await apiRequest('GET', `/api/organization/positions/${encoded}`)).json(),
-		enabled: !!period,
-		placeholderData: (previous) => previous,
-	});
+	const data = query.data ?? EMPTY;
+	const periods = useMemo(() => sortPeriods(data.periods), [data.periods]);
 
 	const { groupOrder, hiddenGroups } = config;
-	const groups = useMemo(
-		() =>
-			buildGroups(
-				Array.isArray(membersQuery.data) ? membersQuery.data : [],
-				Array.isArray(divisionsQuery.data) ? divisionsQuery.data : [],
-				Array.isArray(positionsQuery.data) ? positionsQuery.data : [],
-				{ groupOrder, hiddenGroups },
-			),
-		[membersQuery.data, divisionsQuery.data, positionsQuery.data, groupOrder, hiddenGroups],
-	);
-	const logos = useMemo(() => new Map((Array.isArray(divisionsQuery.data) ? divisionsQuery.data : []).map((d) => [d.displayName, d.logo])), [divisionsQuery.data]);
+	const groups = useMemo(() => buildGroups(data.members, data.divisions, data.positions, { groupOrder, hiddenGroups }), [data, groupOrder, hiddenGroups]);
+	const logos = useMemo(() => new Map(data.divisions.map((d) => [d.displayName, d.logo])), [data.divisions]);
 
 	return {
 		periods,
-		period,
+		period: data.period,
 		groups,
 		/** Logo divisi menurut namanya (kosong bila belum diunggah di tab Divisi) */
 		logos,
-		loading: periodsQuery.isLoading || (!!period && (membersQuery.isLoading || divisionsQuery.isLoading)),
-		failed: periodsQuery.isError || membersQuery.isError,
-		retry: () => {
-			void periodsQuery.refetch();
-			if (period) void membersQuery.refetch();
-		},
-		retrying: periodsQuery.isFetching || membersQuery.isFetching,
+		loading: query.isLoading,
+		failed: query.isError,
+		retry: () => void query.refetch(),
+		retrying: query.isFetching,
 	};
 }

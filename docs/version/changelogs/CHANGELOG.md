@@ -9,6 +9,10 @@ SemVer per **unit kerja**. Detail lengkap: [release/](../release/) · Template: 
 
 _Tidak ada._
 
+## [4.105.0] - 2026-12-27
+
+Ilustrasi mengikuti jam pengunjung, pengurus bisa dilihat sebagai struktur, gedung, atau kartu, visi misi dan panduan calon mahasiswa tampil baru dan diatur di dashboard, dan halaman memuat lebih sedikit berkas. Detail: [release/4.105.0.md](../release/4.105.0.md).
+
 ## [4.104.1] - 2026-12-26
 
 - Gambar kecil tidak lagi ditolak pembatas beban saat puluhan foto pengurus dibuat pertama kali. Detail: [release/4.104.1.md](../release/4.104.1.md).

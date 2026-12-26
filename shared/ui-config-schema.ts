@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { MASCOT_ACTIVITIES } from './mascot-facts';
-import { ART_IMAGE, PLACES, POSES, ROOMS } from './world';
+import { ART_IMAGE, clockMinutes, PLACES, POSES, ROOMS, TIMES } from './world';
 
 /**
  * Validasi pengaturan tampilan. Hanya untuk server dan editor dashboard:
@@ -135,6 +135,19 @@ export const decorSchema = z.object({
 const artImage = z.string().trim().max(300).refine((v) => v === '' || ART_IMAGE.test(v), 'Unggah gambarnya dari halaman Ilustrasi');
 const flag = z.boolean();
 
+const clock = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/, 'Jam harus berformat 05:30');
+
+export const skySchema = z.object({
+	/** clock = mengikuti jam di perangkat pengunjung; theme = siang di tema terang, malam di tema gelap; selain itu suasananya tetap */
+	mode: z.enum(['clock', 'theme', ...TIMES]),
+	/** Jam mulai tiap suasana */
+	starts: z
+		.object({ morning: clock, day: clock, evening: clock, night: clock })
+		.refine((s) => TIMES.every((t, i) => !i || clockMinutes(s[t]) > clockMinutes(s[TIMES[i - 1]])), 'Jam harus berurutan: pagi, siang, sore, lalu malam'),
+	/** Pengunjung boleh menekan matahari atau bulan untuk melihat suasana lain */
+	pick: flag,
+});
+
 export const emblemSchema = z.object({
 	/** model = lambang 3D; parts = lambang datar dengan bagian yang menyala; classic = kartu sebelum ada ilustrasi */
 	style: z.enum(['model', 'parts', 'classic']),
@@ -149,8 +162,6 @@ export const historySchema = z.object({
 	style: z.enum(['scene', 'classic']),
 	/** Bentuk yang bisa dipilih pengunjung; yang pertama langsung terbuka */
 	modes: z.array(z.enum(['walk', 'map', 'list'])).min(1, 'Pilih minimal satu bentuk').max(3).transform((v) => Array.from(new Set(v))),
-	/** journey = dari malam ke siang mengikuti tahun; theme = mengikuti tema situs */
-	sky: z.enum(['journey', 'theme', 'day', 'night']),
 	enco: flag,
 	/** Tempat, catatan, dan foto tiap tahun. Nama ketua dan divisi tetap dari tab Sejarah. */
 	years: z
@@ -160,17 +171,23 @@ export const historySchema = z.object({
 });
 
 export const visionArtSchema = z.object({
-	style: z.enum(['photos', 'board', 'tour', 'classic']),
+	/** campus = satu pemandangan kampus, satu tempat tiap misi; bentuk lain memakai foto atau mading */
+	style: z.enum(['campus', 'photos', 'board', 'tour', 'classic']),
 	enco: flag,
 	/** Foto besar di belakang visi; kosong = foto bawaan */
 	cover: artImage,
 	coverPose: z.enum(POSES),
 	/** Satu isian per poin misi, sesuai urutannya. Kalimat misi tetap dari tab Visi & Misi. */
-	items: z.array(z.object({ title: text(40), photo: artImage, caption: text(60), pose: z.enum(POSES), place: z.enum(PLACES) })).max(12),
+	items: z
+		.array(z.object({ title: text(40), photo: artImage, caption: text(60), pose: z.enum(POSES), /** Enco lain di tempat yang sama */ friends: z.array(z.enum(POSES)).max(2).default([]), place: z.enum(PLACES) }))
+		.max(12),
 });
 
 export const teamSchema = z.object({
+	/** Bentuk yang terbuka lebih dulu */
 	style: z.enum(['building', 'group', 'cards', 'chart', 'classic']),
+	/** Bentuk yang bisa dipilih pengunjung, sesuai urutannya */
+	views: z.array(z.enum(['building', 'group', 'cards', 'chart'])).max(4).transform((v) => Array.from(new Set(v))),
 	/** Logo divisi di dinding ruang */
 	logos: flag,
 	/** Pilihan periode untuk pengunjung */
@@ -188,6 +205,38 @@ export const pageArtSchema = z.object({
 	image: artImage,
 });
 
+const link = z.object({ label: text(80).min(1), href: text(300).refine(isSafeUiHref, 'Tautan harus diawali /, #, atau https://') });
+
+/** Panduan calon mahasiswa. Isian kosong berarti memakai kalimat yang disusun otomatis dari data prodi. */
+export const guideSchema = z.object({
+	title: text(120),
+	line: text(240),
+	intro: text(700),
+	/** Angka otomatis yang disembunyikan, menurut keterangannya */
+	hiddenFacts: names,
+	/** Angka atau fakta tambahan */
+	facts: z.array(z.object({ value: text(24).min(1), label: text(60).min(1) })).max(6),
+	/** Bagian sesuai urutan tampilnya. Bagian otomatis yang belum ada di sini muncul di akhir. */
+	blocks: z
+		.array(
+			z.object({
+				id: z.string().regex(/^[a-z0-9-]{1,40}$/),
+				visible: flag,
+				heading: text(140),
+				text: text(3000),
+				/** Satu butir satu baris; kosong = butir otomatis */
+				items: z.array(text(300).min(1)).max(40),
+				/** Tambahan di samping tautan otomatis */
+				links: z.array(link).max(8),
+				place: z.enum(PLACES),
+				pose: z.enum(POSES),
+				image: artImage,
+			}),
+		)
+		.max(24)
+		.refine((v) => new Set(v.map((b) => b.id)).size === v.length, 'Bagian tidak boleh ganda'),
+});
+
 export const UI_SECTION_SCHEMAS = {
 	display: displaySchema,
 	hero: heroSchema,
@@ -195,16 +244,19 @@ export const UI_SECTION_SCHEMAS = {
 	profile: profileSchema,
 	mascot: mascotSchema,
 	decor: decorSchema,
+	sky: skySchema,
 	emblem: emblemSchema,
 	history: historySchema,
 	vision: visionArtSchema,
 	team: teamSchema,
+	guide: guideSchema,
 	page_news: pageArtSchema,
 	page_gallery: pageArtSchema,
 	page_events: pageArtSchema,
 	page_works: pageArtSchema,
 	page_store: pageArtSchema,
 	page_prodi: pageArtSchema,
+	page_guide: pageArtSchema,
 	page_profile: pageArtSchema,
 	page_organization: pageArtSchema,
 	page_communities: pageArtSchema,

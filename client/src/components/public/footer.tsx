@@ -17,6 +17,7 @@ import {
 import { useTenant } from '@/lib/tenant-context';
 import { cn } from '@/lib/utils';
 import { CampusSkyline } from '@/revamp/campus';
+import { useSky } from '@/revamp/world/sky';
 import { setMascotHidden, useMascotState } from '@/revamp/mascot/state';
 import encoStill from '@/revamp/mascot/still.webp';
 import { useUiConfig } from '@/revamp/use-ui-config';
@@ -399,6 +400,7 @@ export default function Footer() {
 	const { config: ui, isNew } = useUiConfig();
 	const mascot = useMascotState();
 	const skyline = isNew && ui.decor.campusFooter;
+	const { sky } = useSky();
 	/** Tempat Enco berdiri: di tanah kampus bila siluetnya tampil, selain itu di tepi atas footer */
 	const footerStage = isNew ? (
 		<>
@@ -813,7 +815,7 @@ export default function Footer() {
 				<div
 					className={
 						skyline
-							? 'ui-footer-ground text-center text-xs md:text-sm'
+							? cn('ui-footer-ground text-center text-xs md:text-sm', sky)
 							: cn('border-t border-border text-center text-muted-foreground dark:text-slate-300/70 text-sm', isNew ? 'mt-8 pt-6' : 'mt-12 pt-8')
 					}
 					{...(skyline ? {} : { 'data-aos': 'fade-up', 'data-aos-delay': '500' })}>

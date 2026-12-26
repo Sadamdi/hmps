@@ -103,27 +103,43 @@ export function createUiConfigRouter({ resolveStorage, refreshSettingsCache }: U
 		},
 	);
 
+	const publicDivisions = async (storage: any, period: string) =>
+		((await storage.getAllDivisions(period)) as any[])
+			.filter((d) => d.isActive !== false)
+			.map((d) => ({
+				name: d.name,
+				displayName: d.displayName,
+				description: d.description || '',
+				color: d.color || '',
+				logo: d.logo || '',
+				positions: Array.from(d.positions || []),
+				sortOrder: d.sortOrder ?? 0,
+			}));
+
+	/** Semua data struktur organisasi satu periode sekaligus, supaya halaman tidak menunggu empat permintaan berurutan. */
+	router.get('/api/organization/overview', async (req, res) => {
+		const wanted = String(req.query.period || '').trim();
+		if (wanted && !/^\d{4}-\d{4}$/.test(wanted)) return res.status(400).json(fail('VALIDATION_ERROR', 'Periode harus berformat YYYY-YYYY'));
+		try {
+			const storage = resolveStorage(req);
+			const periods = ((await storage.getOrganizationPeriods()) as string[]).slice().sort((a, b) => b.localeCompare(a));
+			const period = periods.includes(wanted) ? wanted : periods[0] || '';
+			const [members, divisions, positions] = period
+				? await Promise.all([storage.getOrganizationMembersByPeriod(period), publicDivisions(storage, period), storage.getPositionsByPeriod(period)])
+				: [[], [], []];
+			return res.json({ success: true, message: 'OK', data: { periods, period, members, divisions, positions } });
+		} catch (error) {
+			console.error('Get organization overview error:', error);
+			return res.status(500).json(fail('INTERNAL_ERROR', 'Gagal memuat struktur organisasi'));
+		}
+	});
+
 	// Data divisi untuk halaman publik: urutan, warna, dan keterangan yang diatur di tab Divisi.
 	router.get('/api/organization/divisions/:period', async (req, res) => {
 		const period = String(req.params.period || '').trim();
 		if (!/^\d{4}-\d{4}$/.test(period)) return res.status(400).json(fail('VALIDATION_ERROR', 'Periode harus berformat YYYY-YYYY'));
 		try {
-			const divisions: any[] = await resolveStorage(req).getAllDivisions(period);
-			return res.json({
-				success: true,
-				message: 'OK',
-				data: divisions
-					.filter((d) => d.isActive !== false)
-					.map((d) => ({
-						name: d.name,
-						displayName: d.displayName,
-						description: d.description || '',
-						color: d.color || '',
-						logo: d.logo || '',
-						positions: Array.from(d.positions || []),
-						sortOrder: d.sortOrder ?? 0,
-					})),
-			});
+			return res.json({ success: true, message: 'OK', data: await publicDivisions(resolveStorage(req), period) });
 		} catch (error) {
 			console.error('Get public divisions error:', error);
 			return res.status(500).json(fail('INTERNAL_ERROR', 'Gagal memuat divisi'));

@@ -25,5 +25,14 @@ export default defineConfig({
 	build: {
 		outDir: path.resolve(rootDir, 'dist/public'),
 		emptyOutDir: true,
+		// Dibaca server untuk memanggil berkas halaman lebih awal (server/services/page-preload.ts)
+		manifest: true,
+		rollupOptions: {
+			output: {
+				// Ratusan berkas kecil membuat halaman menunggu antrean: ikon disatukan, potongan mungil digabung
+				manualChunks: (id) => (/[\\/]node_modules[\\/]lucide-react[\\/]/.test(id) ? 'icons' : undefined),
+				experimentalMinChunkSize: 24_000,
+			},
+		},
 	},
 });

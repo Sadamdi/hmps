@@ -1,5 +1,4 @@
 import { useTenant } from '@/lib/tenant-context';
-import { useTheme } from '@/lib/theme';
 import { thumb } from '@/lib/thumb';
 import { cn } from '@/lib/utils';
 import type { UiConfig } from '@shared/ui-config';
@@ -14,6 +13,7 @@ import mission1 from './img/photo/mission-1.webp';
 import mission2 from './img/photo/mission-2.webp';
 import mission3 from './img/photo/mission-3.webp';
 import { POSE_IMAGE } from './poses';
+import { SkyOrb, useSky } from './sky';
 import { Strip } from './strip';
 import './world.css';
 
@@ -30,13 +30,15 @@ function Enco({ pose, className }: { pose: Pose; className?: string }) {
 
 /** Foto kegiatan, atau pemandangan kampus bila fotonya belum ada. */
 function Picture({ item, className }: { item: Item; className?: string }) {
-	const { theme } = useTheme();
+	const { night, sky } = useSky();
 	return item.photo ? (
 		<img src={thumb(item.photo, 960)} alt={item.caption} width={900} height={600} loading="lazy" decoding="async" className={className} />
 	) : (
-		<div className={cn('w-scene', theme === 'dark' && 'is-night', className)}><Strip places={['path', item.place, 'path']} night={theme === 'dark'} /></div>
+		<div className={cn('w-scene', sky, className)}><Strip places={['path', item.place, 'path']} night={night} /></div>
 	);
 }
+
+const TILES = import.meta.glob<string>('./img/walk/*.webp', { eager: true, query: '?url', import: 'default' });
 
 interface ViewProps {
 	visi: string;
@@ -46,12 +48,55 @@ interface ViewProps {
 	community: boolean;
 }
 
+/**
+ * Satu pemandangan kampus: papan visi di langitnya, dan satu tempat dengan beberapa Enco untuk tiap misi.
+ * Di layar lebar petaknya bersambung; di HP tiap misi menjadi pemandangan sendiri.
+ */
+function Campus({ visi, items, config }: ViewProps) {
+	const { night, sky } = useSky();
+	const tile = (place: string) => TILES[`./img/walk/${place}-${night ? 'night' : 'day'}.webp`];
+	const rows: Item[][] = [];
+	for (let i = 0; i < items.length; i += 3) rows.push(items.slice(i, i + 3));
+	return (
+		<div className={cn('w-vista', sky)}>
+			{night ? <i aria-hidden className="w-stars" /> : null}
+			<SkyOrb />
+			<div className="w-vista-head">
+				<div className="w-vista-board">
+					{config.enco ? <Enco pose={config.coverPose} className="w-vista-peek" /> : null}
+					<div><h3>Visi</h3><p>{visi}</p></div>
+				</div>
+			</div>
+			{rows.map((row, r) => (
+					<ol key={r} className="w-vista-row" start={r * 3 + 1}>
+						{row.map((m, i) => (
+							<li key={i}>
+								<div aria-hidden className="w-vista-place">
+									<img src={tile(m.place)} alt="" width={735} height={612} loading="lazy" decoding="async" draggable={false} className="w-graded" />
+									{config.enco ? (
+										<div className="w-vista-crew">
+											{m.friends.map((pose, k) => <Enco key={k} pose={pose} />)}
+											<Enco pose={m.pose} className="is-main" />
+										</div>
+									) : null}
+								</div>
+								<div className="w-vista-text"><h3>{m.title}</h3><p>{m.text}</p></div>
+							</li>
+						))}
+						{/* Baris yang belum penuh disambung jalan kampus supaya tidak bolong */}
+						{Array.from({ length: 3 - row.length }, (_, k) => <li key={`isi-${k}`} aria-hidden className="is-filler"><div className="w-vista-place"><img src={tile('path')} alt="" width={735} height={612} loading="lazy" draggable={false} className="w-graded" /></div><div className="w-vista-text" /></li>)}
+					</ol>
+			))}
+		</div>
+	);
+}
+
 function Photos({ visi, items, config, coverPhoto }: ViewProps) {
-	const { theme } = useTheme();
+	const { night, sky } = useSky();
 	return (
 		<>
 			<div className="w-cover">
-				{coverPhoto ? <img src={thumb(coverPhoto, 1280)} alt="" width={1280} height={853} decoding="async" className="w-cover-photo" /> : <div className={cn('w-scene w-cover-photo', theme === 'dark' && 'is-night')}><Strip places={['path', 'gate', 'path', 'saintek', 'path']} night={theme === 'dark'} /></div>}
+				{coverPhoto ? <img src={thumb(coverPhoto, 1280)} alt="" width={1280} height={853} decoding="async" className="w-cover-photo" /> : <div className={cn('w-scene w-cover-photo', sky)}><Strip places={['path', 'gate', 'path', 'saintek', 'path']} night={night} /></div>}
 				<div className="w-cover-text"><h3>Visi</h3><p>{visi}</p></div>
 				{config.enco ? <Enco pose={config.coverPose} className="w-cover-enco" /> : null}
 			</div>
@@ -72,7 +117,6 @@ function Photos({ visi, items, config, coverPhoto }: ViewProps) {
 }
 
 function Board({ visi, items, config, community }: ViewProps) {
-	const { theme } = useTheme();
 	const own = items.filter((m) => m.photo && !DEFAULT_PHOTOS.includes(m.photo)).map((m) => [m.photo, m.caption] as const);
 	const photos = own.length ? own : community ? [] : BOARD_PHOTOS;
 	return (
@@ -84,20 +128,19 @@ function Board({ visi, items, config, community }: ViewProps) {
 				{items.map((m, i) => <article key={i} className={`w-note is-${i % 3}`}><h3>{m.title}</h3><p>{m.text}</p></article>)}
 				{photos.slice(1, 4).map(([src, text]) => <figure key={src}><img src={thumb(src, 640)} alt="" loading="lazy" /><figcaption>{text}</figcaption></figure>)}
 			</div>
-			{config.enco ? <Enco pose="read" className={cn('w-board-enco', theme)} /> : null}
+			{config.enco ? <Enco pose="read" className="w-board-enco" /> : null}
 		</div>
 	);
 }
 
 function Tour({ visi, items, config }: ViewProps) {
-	const { theme } = useTheme();
+	const { night, sky } = useSky();
 	const [at, setAt] = useState(0);
-	const night = theme === 'dark';
 	const stops = [{ title: 'Visi', text: visi, place: 'gate' as const, pose: config.coverPose }, ...items.map((m) => ({ ...m, title: m.title }))];
 	const stop = stops[at] ?? stops[0];
 	return (
 		<div className="w-tour" style={{ '--x': `${[72, 26, 50, 24][at % 4]}%` } as CSSProperties}>
-			<div className={cn('w-scene', night && 'is-night')}>
+			<div className={cn('w-scene', sky)}>
 				{stops.map((s, i) => <Strip key={i} places={['path', s.place, 'path']} night={night} className={cn('w-tour-stop', i === at && 'is-active')} />)}
 				<button type="button" aria-label="Lanjut ke bagian berikutnya" onClick={() => setAt((at + 1) % stops.length)}>
 					{config.enco ? <Enco key={at} pose={stop.pose === 'none' ? 'wave' : stop.pose} /> : null}
@@ -115,9 +158,9 @@ function Tour({ visi, items, config }: ViewProps) {
 export default function VisionArt({ visi, misi, config }: { visi: string; misi: string[]; config: VisionConfig }) {
 	const { isTenant } = useTenant();
 	const items: Item[] = misi.map((text, i) => {
-		const saved = config.items[i] ?? { title: '', photo: '', caption: '', pose: 'cheer' as const, place: 'garden' as const };
+		const saved = config.items[i] ?? { title: '', photo: '', caption: '', pose: 'cheer' as const, friends: [], place: 'garden' as const };
 		return { ...saved, text, title: saved.title || `Misi ${i + 1}`, photo: saved.photo || (isTenant ? '' : DEFAULT_PHOTOS[i] ?? '') };
 	});
-	const View = config.style === 'board' ? Board : config.style === 'tour' ? Tour : Photos;
+	const View = config.style === 'board' ? Board : config.style === 'tour' ? Tour : config.style === 'photos' ? Photos : Campus;
 	return <View visi={visi} items={items} config={config} coverPhoto={config.cover || (isTenant ? '' : cover)} community={isTenant} />;
 }

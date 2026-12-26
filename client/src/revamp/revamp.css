@@ -347,6 +347,7 @@ html[data-ui='new'] header.events-navbar-header button {
 .ui-footer {
 	--skyline: calc(100vw * 240 / 780);
 	position: relative;
+	isolation: isolate;
 	padding: 32px 0 28px;
 	background: hsl(var(--card));
 	color: hsl(var(--card-foreground));
@@ -362,12 +363,20 @@ html[data-ui='new'] header.events-navbar-header button {
 	/* Sisi kiri dan kanan disisakan untuk tombol ke atas dan tombol chat */
 	padding: 10px 76px 16px;
 	/* Sama dengan warna tanah di gambar, supaya tidak ada sambungan */
-	background: #428037;
+	background: var(--ground);
 	color: #fff;
 }
-.dark .ui-footer-ground {
-	background: #164127;
-	color: #e6efe9;
+/* Cahaya langit di balik kampus; memudar ke warna footer supaya tetap menyatu */
+.ui-footer-ground::before {
+	content: '';
+	position: absolute;
+	inset: auto 0 100%;
+	z-index: -1;
+	height: calc(var(--skyline) * 0.96);
+	background: var(--sky);
+	-webkit-mask-image: linear-gradient(#0000, #000 60%);
+	mask-image: linear-gradient(#0000, #000 60%);
+	pointer-events: none;
 }
 .ui-skyline {
 	position: absolute;

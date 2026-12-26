@@ -1,4 +1,4 @@
-import { buildProdiGuide, PRODI_GUIDE_PATH, type GuideLink } from '@shared/prodi-guide';
+import { applyGuideConfig, buildProdiGuide, PRODI_GUIDE_PATH, type GuideLink } from '@shared/prodi-guide';
 import Footer from '@/components/public/footer';
 import Navbar from '@/components/public/navbar';
 import { PageBreadcrumb } from '@/components/public/page-breadcrumb';
@@ -20,9 +20,13 @@ import {
 } from 'lucide-react';
 import { PageHead } from '@/revamp/archive';
 import { useUiConfig } from '@/revamp/use-ui-config';
-import { useEffect, useMemo } from 'react';
+import { lazy, Suspense, useEffect, useMemo } from 'react';
 import { Link } from 'wouter';
 
+const Guide = lazy(() => import('@/revamp/world/guide'));
+
+const H1 = 'Kuliah di Teknik Informatika UIN Malang';
+const LINE = 'S1 Teknik Informatika, UIN Maulana Malik Ibrahim Malang. Dirangkum Himatif Encoder dari data situs resmi prodi.';
 const TITLE = 'Kuliah di Teknik Informatika UIN Malang: Panduan Calon Mahasiswa | Himatif Encoder';
 
 const BLOCK_ICON: Record<string, LucideIcon> = {
@@ -55,10 +59,10 @@ function GuideLinkItem({ link }: { link: GuideLink }) {
 }
 
 export default function ProdiGuidePage() {
-	const { isNew } = useUiConfig();
+	const { isNew, config } = useUiConfig();
 	const { data: prodi, isLoading } = useQuery<any>({ queryKey: ['/api/prodi'] });
 	const { data: communities = [] } = useQuery<{ slug: string; name: string }[]>({ queryKey: ['/api/communities'] });
-	const guide = useMemo(() => (prodi ? buildProdiGuide(prodi, communities) : null), [prodi, communities]);
+	const guide = useMemo(() => (prodi ? applyGuideConfig(buildProdiGuide(prodi, communities), config.guide) : null), [prodi, communities, config.guide]);
 
 	useEffect(() => {
 		document.title = TITLE;
@@ -77,9 +81,9 @@ export default function ProdiGuidePage() {
 			{isNew ? (
 				<PageHead
 					breadcrumb={[{ label: 'Beranda', href: '/' }, { label: 'Prodi', href: '/prodi' }, { label: 'Panduan calon mahasiswa' }]}
-					title="Kuliah di Teknik Informatika UIN Malang"
-					line="S1 Teknik Informatika, UIN Maulana Malik Ibrahim Malang. Dirangkum Himatif Encoder dari data situs resmi prodi."
-					campus="rektorat"
+					title={config.guide.title || H1}
+					line={config.guide.line || LINE}
+					scene="guide"
 				/>
 			) : (
 				<>
@@ -98,10 +102,10 @@ export default function ProdiGuidePage() {
 						Panduan calon mahasiswa
 					</span>
 					<h1 className="text-3xl md:text-4xl font-bold text-foreground mb-2 tracking-tight">
-						Kuliah di Teknik Informatika UIN Malang
+						{config.guide.title || H1}
 					</h1>
 					<p className="text-base text-muted-foreground max-w-2xl mx-auto">
-						S1 Teknik Informatika, UIN Maulana Malik Ibrahim Malang. Dirangkum Himatif Encoder dari data situs resmi prodi.
+						{config.guide.line || LINE}
 					</p>
 					<div className="mx-auto mt-5 w-32 h-px bg-gradient-to-r from-transparent via-primary/60 to-transparent" />
 				</div>
@@ -110,11 +114,13 @@ export default function ProdiGuidePage() {
 				</>
 			)}
 
-			<main className={isNew ? 'ui-guide mx-auto max-w-7xl px-4 pb-14 pt-6 sm:px-6 lg:px-8' : 'max-w-5xl mx-auto px-4 py-10'}>
+			<main className={isNew ? 'mx-auto max-w-7xl px-4 pb-14 sm:px-6 lg:px-8' : 'max-w-5xl mx-auto px-4 py-10'}>
 				{isLoading || !guide ? (
 					<div className="py-24 flex justify-center">
 						<Loader2 className="h-8 w-8 animate-spin text-primary" />
 					</div>
+				) : isNew ? (
+					<Suspense fallback={<div aria-busy="true" className="min-h-screen" />}><Guide stats={guide.stats} intro={guide.intro} sections={guide.sections} /></Suspense>
 				) : (
 					<div className="space-y-8 animate-in fade-in-0 duration-300">
 						{guide.stats.length > 0 && (
@@ -133,7 +139,7 @@ export default function ProdiGuidePage() {
 						<div className="grid gap-5 md:grid-cols-2">
 							{guide.blocks.map((b) => {
 								const Icon = BLOCK_ICON[b.id] || HelpCircle;
-								const wide = b.id === 'profil' || b.id === 'daftar' || b.id === 'mahasiswa' || (isNew && b.id === 'akreditasi');
+								const wide = b.id === 'profil' || b.id === 'daftar' || b.id === 'mahasiswa';
 								return (
 									<section
 										key={b.id}

@@ -16,11 +16,8 @@
 	position: relative;
 	overflow: hidden;
 	margin-bottom: 20px;
-	background: linear-gradient(#cfe6fb, #f2f8fe 78%);
+	background: var(--sky);
 	border-bottom: 1px solid hsl(var(--border));
-}
-.w-banner.is-night {
-	background: linear-gradient(#070d2c, #132a66 80%);
 }
 .w-banner.is-plain {
 	padding-block: 24px;
@@ -29,6 +26,20 @@
 .w-banner-text {
 	position: relative;
 	padding: 20px 0 calc(var(--s) - 22px);
+}
+/* Tulisan membentang di atas matahari; hanya isinya yang menerima tekanan */
+.w-banner-text,
+.w-banner-text * {
+	pointer-events: none;
+}
+.w-banner-text :is(a, button, input, select, textarea, label, h1, h1 + div) {
+	pointer-events: auto;
+}
+.w-banner > .w-orb {
+	z-index: 0;
+	top: 16px;
+	right: 8%;
+	translate: 0 calc(var(--orb-y) * 0.5);
 }
 .w-banner-text nav[aria-label='Breadcrumb'] {
 	margin-bottom: 10px;
@@ -61,36 +72,11 @@
 	height: var(--s);
 	object-fit: cover;
 }
-.w-banner-orb {
-	position: absolute;
-	top: 16px;
-	right: 8%;
-	width: 34px;
-	height: 34px;
-	border-radius: 50%;
-	background: #ffd45c;
-	box-shadow: 0 0 0 7px #ffe39a80;
-}
-.is-night > .w-banner-art > .w-banner-orb {
-	background: #f6ebc8;
-	box-shadow: inset -9px -4px 0 #d8caa0;
-}
-.w-banner.is-night > .w-banner-art::before {
-	content: '';
-	position: absolute;
-	inset: 0;
-	background-image: radial-gradient(1.5px 1.5px at 12% 18%, #fff, #0000), radial-gradient(1.5px 1.5px at 31% 9%, #cfe4ff, #0000), radial-gradient(2px 2px at 47% 26%, #fff, #0000), radial-gradient(1.5px 1.5px at 66% 12%, #fff, #0000), radial-gradient(1.5px 1.5px at 83% 30%, #cfe4ff, #0000);
-	background-size: 420px 260px;
-}
 @media (min-width: 768px) {
 	.w-banner {
 		--s: 168px;
 		min-height: 268px;
 		margin-bottom: 28px;
-		background: linear-gradient(#cfe6fb, #eaf4fd);
-	}
-	.w-banner.is-night {
-		background: linear-gradient(#070d2c, #17306f);
 	}
 	.w-banner.is-plain {
 		min-height: 0;
@@ -119,10 +105,11 @@
 		width: 58%;
 		height: 100%;
 	}
-	.w-banner-orb {
+	.w-banner > .w-orb {
 		top: 26px;
-		width: 44px;
-		height: 44px;
+		right: 21%;
+		font-size: 44px;
+		translate: 0 var(--orb-y);
 	}
 }
 @media (min-width: 1100px) {

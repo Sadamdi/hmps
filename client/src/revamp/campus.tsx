@@ -1,4 +1,3 @@
-import { useTheme } from '@/lib/theme';
 import { cn } from '@/lib/utils';
 import deskDark from './campus/desk-dark.webp';
 import deskLight from './campus/desk-light.webp';
@@ -14,8 +13,9 @@ import skylineMobileDark from './campus/skyline-mobile-dark.webp';
 import skylineMobileLight from './campus/skyline-mobile-light.webp';
 import storeDark from './campus/store-dark.webp';
 import storeLight from './campus/store-light.webp';
+import { useSky } from './world/sky';
 
-/** Potongan kampus UIN Malang: gambar malam dan siang mengikuti tema, tinggi asli untuk mencegah halaman bergeser. */
+/** Potongan kampus UIN Malang: gambar malam dan siang mengikuti suasana situs, tinggi asli untuk mencegah halaman bergeser. */
 const PIECES = {
 	saintek: { dark: saintekDark, light: saintekLight, height: 306 },
 	rektorat: { dark: rektoratDark, light: rektoratLight, height: 358 },
@@ -27,11 +27,11 @@ const PIECES = {
 export type CampusPieceName = keyof typeof PIECES;
 
 export function CampusPiece({ name, side = 'right', className }: { name: CampusPieceName; side?: 'left' | 'right'; className?: string }) {
-	const { theme } = useTheme();
+	const { night, sky } = useSky();
 	const piece = PIECES[name];
 	return (
 		<img
-			src={theme === 'dark' ? piece.dark : piece.light}
+			src={night ? piece.dark : piece.light}
 			width={520}
 			height={piece.height}
 			alt=""
@@ -39,15 +39,14 @@ export function CampusPiece({ name, side = 'right', className }: { name: CampusP
 			loading="lazy"
 			decoding="async"
 			draggable={false}
-			className={cn('ui-campus', side === 'left' ? 'is-left' : 'is-right', className)}
+			className={cn('ui-campus w-graded', sky, side === 'left' ? 'is-left' : 'is-right', className)}
 		/>
 	);
 }
 
 /** Siluet kampus memanjang di dasar footer. */
 export function CampusSkyline() {
-	const { theme } = useTheme();
-	const dark = theme === 'dark';
+	const { night: dark } = useSky();
 	return (
 		<picture aria-hidden="true">
 			<source media="(max-width: 767px)" srcSet={dark ? skylineMobileDark : skylineMobileLight} width={780} height={240} />
@@ -59,7 +58,7 @@ export function CampusSkyline() {
 				loading="lazy"
 				decoding="async"
 				draggable={false}
-				className="ui-skyline"
+				className="ui-skyline w-graded"
 			/>
 		</picture>
 	);

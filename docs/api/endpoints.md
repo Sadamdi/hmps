@@ -177,6 +177,7 @@ DELETE /api/organization/periods/:period
 GET    /api/organization/positions
 GET    /api/organization/positions/:period
 GET    /api/organization/divisions/:period
+GET    /api/organization/overview?period=   # periode, anggota, divisi, jabatan sekaligus (publik)
 POST   /api/organization/positions
 POST   /api/organization/positions/copy
 POST   /api/organization/structure/copy

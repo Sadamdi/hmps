@@ -57,8 +57,9 @@ import {
 	Users,
 } from 'lucide-react';
 import { buildSimpleEncoPageData } from '@shared/dashboard-enco-context';
+import RevampStyles from '@/revamp/styles';
 import { DEFAULT_SCHOLARSHIPS, type ProdiScholarship } from '@shared/prodi-student-hub';
-import { useCallback, useEffect, useMemo, useRef, useState, type ChangeEvent } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState, type ChangeEvent } from 'react';
 import { cn } from '@/lib/utils';
 import {
 	AccreditationEditor,
@@ -70,6 +71,8 @@ import {
 	ScholarshipEditor,
 	StudentHubResourceEditor,
 } from './prodi-editors';
+
+const GuideEditor = lazy(() => import('@/revamp/world/guide-editor'));
 
 export default function DashboardProdi() {
 	usePermissionGuardAny(['prodi.view', 'prodi.edit', 'prodi.sync']);
@@ -394,6 +397,9 @@ export default function DashboardProdi() {
 						<TabsTrigger value="profil" className="gap-2">
 							<GraduationCap className="h-4 w-4" /> Profil
 						</TabsTrigger>
+						<TabsTrigger value="panduan" className="gap-2">
+							<BookOpen className="h-4 w-4" /> Panduan calon mahasiswa
+						</TabsTrigger>
 						<TabsTrigger value="dosen" className="gap-2">
 							<Users className="h-4 w-4" /> Dosen
 						</TabsTrigger>
@@ -452,6 +458,12 @@ export default function DashboardProdi() {
 							onChange={(field, val) => updateField('profile', field, val)}
 							readOnly={!canEdit}
 						/>
+					</TabsContent>
+
+					{/* Izin dan penyimpanannya sama dengan dashboard Ilustrasi */}
+					<TabsContent value="panduan" className="space-y-4 mt-6">
+						<RevampStyles />
+						<Suspense fallback={<div aria-busy="true" className="h-64 animate-pulse rounded-xl bg-muted" />}><GuideEditor /></Suspense>
 					</TabsContent>
 
 					<TabsContent value="dosen" className="space-y-6 mt-6">

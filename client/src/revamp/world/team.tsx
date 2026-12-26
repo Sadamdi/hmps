@@ -7,11 +7,13 @@ import { cutout, thumb } from '@/lib/thumb';
 import { cn } from '@/lib/utils';
 import type { UiConfig } from '@shared/ui-config';
 import { defaultLogo, guessRoom, ROOM_COLOR, type Room } from '@shared/world';
-import { ArrowLeft, Network } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Building2, Contact, Network, Users } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { groupSize, memberKey, type OrgGroup, type OrgMember } from '../organization';
+import { Link } from 'wouter';
 import { useOrganization } from '../use-organization';
 import { useUiConfig } from '../use-ui-config';
+import { useSky } from './sky';
 import { Strip } from './strip';
 import './world.css';
 
@@ -69,9 +71,10 @@ function NamePlate({ member }: { member?: OrgMember }) {
 	return <div aria-live="polite" className="w-nameplate">{member ? <><b>{member.name}</b>{member.position}</> : null}</div>;
 }
 
-function DivisionTabs({ divisions, active, onPick }: { divisions: Division[]; active: string; onPick: (id: string) => void }) {
+function DivisionTabs({ divisions, active, onPick, all }: { divisions: Division[]; active: string; onPick: (id: string) => void; /** Tambahkan pilihan semua divisi */ all?: boolean }) {
 	return (
 		<div role="group" aria-label="Pilih divisi" className="ui-chips w-divisions">
+			{all ? <button type="button" aria-pressed={!active} onClick={() => onPick('')} className={cn('ui-chip ui-press', !active && 'is-active')}>Semua</button> : null}
 			{divisions.map((d) => (
 				<button key={d.id} type="button" aria-pressed={d.id === active} onClick={() => onPick(d.id)} className={cn('ui-chip ui-press', d.id === active && 'is-active')}>
 					<Logo division={d} />
@@ -103,8 +106,37 @@ function Crew({ division, picked, onPick }: { division: Division; picked?: OrgMe
 	);
 }
 
+/** Kartu semua orang di satu divisi; menekannya membalik kartu. */
+function Cards({ division: d, period }: { division: Division; period: string }) {
+	const [flipped, setFlipped] = useState<Set<string>>(new Set());
+	return (
+		<ul className="w-deck" style={vars({ '--w': ROOM_COLOR[d.room] })}>
+			{d.people.map((m, i) => {
+				const key = memberKey(m, i);
+				const back = flipped.has(key);
+				return (
+					<li key={key}>
+						<button
+							type="button"
+							aria-pressed={back}
+							aria-label={`${m.name}, ${m.position}. Tekan untuk membalik.`}
+							onClick={() => setFlipped((old) => { const next = new Set(old); if (!next.delete(key)) next.add(key); return next; })}
+							className={cn('w-card', back && 'is-flipped', i === 0 && 'is-gold')}>
+							<span className="w-face">
+								<span data-person className="w-card-art" style={{ backgroundImage: `url(${roomImage(d.room)})` }}><Logo division={d} /><Person member={m} /></span>
+								<span className="w-card-name"><b>{m.name}</b><span>{role(m.position)}</span></span>
+							</span>
+							<span aria-hidden className="w-face is-back"><Logo division={d} /><b>{d.label}</b><span>{m.position}</span><span>Periode {period}</span></span>
+						</button>
+					</li>
+				);
+			})}
+		</ul>
+	);
+}
+
 /** Gedung sekretariat dilihat dari dalam; tiap divisi punya ruang yang bisa dimasuki. */
-function Building({ divisions, siteLogo }: { divisions: Division[]; siteLogo: string }) {
+function Building({ divisions, siteLogo, period }: { divisions: Division[]; siteLogo: string; period: string }) {
 	const [open, setOpen] = useState(() => new URLSearchParams(window.location.search).get('divisi') || '');
 	const inside = divisions.find((d) => d.id === open);
 	const [picked, setPicked] = useState<OrgMember>();
@@ -126,7 +158,9 @@ function Building({ divisions, siteLogo }: { divisions: Division[]; siteLogo: st
 				<div className="w-room is-open" style={roomStyle(inside)}><Logo division={inside} /><Crew division={inside} picked={person} onPick={setPicked} /></div>
 				<NamePlate member={person} />
 				{inside.description ? <p className="mx-auto mt-4 max-w-2xl text-center text-muted-foreground">{inside.description}</p> : null}
-				<div className="mt-4 flex justify-center">
+				<h3 className="mb-4 mt-8 text-center text-xl font-bold">Semua anggota {inside.label}, {inside.people.length} orang</h3>
+				<Cards key={inside.id} division={inside} period={period} />
+				<div className="mt-6 flex justify-center">
 					<button type="button" onClick={() => enter('')} className="w-button ui-press"><ArrowLeft aria-hidden className="h-4 w-4" /> Kembali ke gedung</button>
 				</div>
 			</div>
@@ -157,6 +191,7 @@ function Building({ divisions, siteLogo }: { divisions: Division[]; siteLogo: st
 /** Satu foto bersama di depan Saintek. */
 function GroupPhoto({ divisions }: { divisions: Division[] }) {
 	const box = useRef<HTMLDivElement>(null);
+	const { night, sky } = useSky();
 	const [perRow, setPerRow] = useState(20);
 	const [only, setOnly] = useState('');
 	const everyone = useMemo(() => divisions.flatMap((d) => d.people.map((m) => ({ m, d: d.id }))), [divisions]);
@@ -181,8 +216,8 @@ function GroupPhoto({ divisions }: { divisions: Division[] }) {
 					if (only !== id) setPicked(divisions.find((d) => d.id === id)?.people[0]);
 				}}
 			/>
-			<div className="w-crowd" style={vars({ '--n': rows.length })}>
-				<Strip places={['path', 'garden', 'saintek', 'path', 'flags', 'path']} night={false} />
+			<div className={cn('w-crowd', sky)} style={vars({ '--n': rows.length })}>
+				<Strip places={['path', 'garden', 'saintek', 'path', 'flags', 'path']} night={night} />
 				{[...rows].reverse().map((row, i) => (
 					<div key={i} className="w-crew" style={vars({ '--i': rows.length - 1 - i, zIndex: i + 1 })}>
 						{row.map(({ m, d }, k) => (
@@ -198,36 +233,21 @@ function GroupPhoto({ divisions }: { divisions: Division[] }) {
 	);
 }
 
-/** Kartu koleksi per divisi yang bisa dibalik. */
+/** Kartu semua pengurus, dikelompokkan per divisi; bisa disaring ke satu divisi. */
 function CardDeck({ divisions, period }: { divisions: Division[]; period: string }) {
-	const [open, setOpen] = useState('');
-	const [flipped, setFlipped] = useState<Set<string>>(new Set());
-	const d = divisions.find((x) => x.id === open) ?? divisions[0];
+	const [only, setOnly] = useState('');
+	const shown = divisions.filter((d) => !only || d.id === only);
 	return (
 		<>
-			<DivisionTabs divisions={divisions} active={d.id} onPick={setOpen} />
-			<ul className="w-deck" style={vars({ '--w': ROOM_COLOR[d.room] })}>
-				{d.people.map((m, i) => {
-					const key = `${d.id}-${memberKey(m, i)}`;
-					const back = flipped.has(key);
-					return (
-						<li key={key}>
-							<button
-								type="button"
-								aria-pressed={back}
-								aria-label={`${m.name}, ${m.position}. Tekan untuk membalik.`}
-								onClick={() => setFlipped((old) => { const next = new Set(old); if (!next.delete(key)) next.add(key); return next; })}
-								className={cn('w-card', back && 'is-flipped', i === 0 && 'is-gold')}>
-								<span className="w-face">
-									<span data-person className="w-card-art" style={{ backgroundImage: `url(${roomImage(d.room)})` }}><Logo division={d} /><Person member={m} /></span>
-									<span className="w-card-name"><b>{m.name}</b><span>{role(m.position)}</span></span>
-								</span>
-								<span aria-hidden className="w-face is-back"><Logo division={d} /><b>{d.label}</b><span>{m.position}</span><span>Periode {period}</span></span>
-							</button>
-						</li>
-					);
-				})}
-			</ul>
+			<DivisionTabs divisions={divisions} active={only} onPick={setOnly} all />
+			<div className="space-y-10">
+				{shown.map((d) => (
+					<section key={d.id} aria-label={d.label}>
+						<h3 className="mb-4 flex items-center gap-3 text-xl font-bold"><Logo division={d} className="h-9 w-9" />{d.label}<span className="text-[15px] font-medium text-muted-foreground">{d.people.length} orang</span></h3>
+						<Cards division={d} period={period} />
+					</section>
+				))}
+			</div>
 		</>
 	);
 }
@@ -276,10 +296,17 @@ function PictureChart({ divisions }: { divisions: Division[] }) {
 	);
 }
 
-const HINT: Record<Exclude<UiConfig['team']['style'], 'classic'>, string> = {
+type View = UiConfig['team']['views'][number];
+const VIEW: Record<View, { label: string; Icon: typeof Network }> = {
+	chart: { label: 'Struktur', Icon: Network },
+	building: { label: 'Gedung', Icon: Building2 },
+	cards: { label: 'Kartu', Icon: Contact },
+	group: { label: 'Foto bersama', Icon: Users },
+};
+const HINT: Record<View, string> = {
 	building: 'Tekan satu ruang untuk masuk, lalu tekan orangnya untuk tahu namanya.',
 	group: 'Tekan orangnya untuk tahu namanya, atau pilih satu divisi.',
-	cards: 'Tekan kartunya untuk membalik.',
+	cards: 'Semua pengurus per divisi. Tekan kartunya untuk membalik.',
 	chart: 'Tekan logo divisi untuk melihat orangnya.',
 };
 
@@ -308,11 +335,30 @@ export default function Team({ home = false, preview }: { home?: boolean; previe
 		return () => window.clearTimeout(t);
 	}, [ready, home, preview]);
 
-	const style = config.style === 'classic' ? 'building' : config.style;
+	const first = config.style === 'classic' ? 'building' : config.style;
+	const views: View[] = config.views.includes(first) ? config.views : [first, ...config.views];
+	const [picked, setPicked] = useState<string>(() => new URLSearchParams(window.location.search).get('tampilan') ?? '');
+	const style = views.find((v) => v === picked) ?? first;
+	const show = (view: View) => {
+		setPicked(view);
+		if (home || preview) return;
+		// Alamatnya ikut berganti supaya bentuk yang sedang dibuka bisa dibagikan
+		const url = new URL(window.location.href);
+		url.searchParams.set('tampilan', view);
+		window.history.replaceState(window.history.state, '', url);
+	};
 	return (
 		<section id="structure" className="scroll-mt-20 py-14 sm:py-20">
 			<div className="mx-auto max-w-6xl px-4 sm:px-6">
 				<PublicSectionHeader eyebrow="Struktur" icon={<Network />} title="Struktur Organisasi" description={`Kepengurusan ${siteName}${period ? ` ${period}` : ''}. ${HINT[style]}`} className="!mb-6" />
+				{views.length > 1 ? (
+					<div role="group" aria-label="Bentuk struktur organisasi" className="w-modes">
+						{views.map((v) => {
+							const { label, Icon } = VIEW[v];
+							return <button key={v} type="button" aria-pressed={v === style} onClick={() => show(v)} className={cn('ui-chip ui-press', v === style && 'is-active')}><Icon aria-hidden className="h-4 w-4" />{label}</button>;
+						})}
+					</div>
+				) : null}
 				{config.periods && periods.length > 1 ? (
 					<div className="mx-auto mb-6 w-48">
 						<SimpleSelect value={period} onChange={setPickedPeriod} options={periods.map((p) => ({ value: p, label: p }))} className="h-11 rounded-lg bg-card" contentClassName="z-[39]" />
@@ -331,8 +377,13 @@ export default function Team({ home = false, preview }: { home?: boolean; previe
 				) : style === 'chart' ? (
 					<PictureChart key={period} divisions={divisions} />
 				) : (
-					<Building key={period} divisions={divisions} siteLogo={logoUrl} />
+					<Building key={period} divisions={divisions} siteLogo={logoUrl} period={period} />
 				)}
+				{home && ready ? (
+					<div className="mt-8 flex justify-center">
+						<Link href="/kelembagaan?tampilan=cards#structure" className="w-button ui-press">Lihat semua pengurus <ArrowRight aria-hidden className="h-4 w-4" /></Link>
+					</div>
+				) : null}
 			</div>
 		</section>
 	);

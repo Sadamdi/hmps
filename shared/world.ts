@@ -28,6 +28,21 @@ export const PLACE_LABEL: Record<Place, string> = {
 	path: 'Jalan kampus',
 };
 
+/** Suasana satu hari. Urutannya sama dengan urutan jamnya. */
+export const TIMES = ['morning', 'day', 'evening', 'night'] as const;
+export type Time = (typeof TIMES)[number];
+export const TIME_LABEL: Record<Time, string> = { morning: 'Pagi', day: 'Siang', evening: 'Sore', night: 'Malam' };
+
+/** Jam `HH:MM` menjadi menit sejak tengah malam. */
+export const clockMinutes = (hhmm: string) => Number(hhmm.slice(0, 2)) * 60 + Number(hhmm.slice(3, 5));
+
+/** Suasana pada menit tertentu; sebelum jam pagi masih dihitung malam. */
+export function timeAt(minutes: number, starts: Record<Time, string>): Time {
+	let now: Time = 'night';
+	for (const time of TIMES) if (minutes >= clockMinutes(starts[time])) now = time;
+	return now;
+}
+
 export const POSES = ['wave', 'point', 'cheer', 'read', 'laptop', 'think', 'photo', 'flag', 'salute', 'study', 'work', 'carry', 'none'] as const;
 export type Pose = (typeof POSES)[number];
 
@@ -99,6 +114,7 @@ export const PAGE_ART = {
 	page_works: 'Karya Mahasiswa',
 	page_store: 'Toko',
 	page_prodi: 'Prodi',
+	page_guide: 'Panduan calon mahasiswa',
 	page_profile: 'Profil',
 	page_organization: 'Kelembagaan',
 	page_communities: 'Komunitas',

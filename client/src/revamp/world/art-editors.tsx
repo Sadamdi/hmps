@@ -3,19 +3,20 @@ import { Input } from '@/components/ui/input';
 import { useToast } from '@/hooks/use-toast';
 import { apiErrorText, apiRequest } from '@/lib/queryClient';
 import { useTenant } from '@/lib/tenant-context';
-import { useTheme } from '@/lib/theme';
 import { thumb } from '@/lib/thumb';
 import { cn } from '@/lib/utils';
 import type { AboutPageLambangItem, AboutPageTrackRecordItem } from '@shared/schema';
 import type { ArtSection, UiConfig } from '@shared/ui-config';
 import { parseVisionMission } from '@shared/vision-mission';
-import { guessRoom, PAGE_ART, PLACE_LABEL, PLACES, POSE_LABEL, POSES, ROOM_LABEL, ROOMS, type PageArt, type Place, type Pose, type Room } from '@shared/world';
+import { guessRoom, PAGE_ART, PLACE_LABEL, PLACES, POSE_LABEL, POSES, ROOM_LABEL, ROOMS, TIME_LABEL, TIMES, type PageArt, type Place, type Pose, type Room } from '@shared/world';
 import { useQuery } from '@tanstack/react-query';
 import { ImagePlus, Loader2, X } from 'lucide-react';
 import { lazy, Suspense, useId, useRef, useState, type ReactNode } from 'react';
 import { Choice, EditorCard, Field, MoveButtons, move, SaveBar, Toggle, useGroupLabels, useSection } from '../editors';
 import { PageBanner, type PageSceneName } from '../page-scene';
+import GuideEditor from './guide-editor';
 import { POSE_IMAGE } from './poses';
+import { TimePicker, useSky } from './sky';
 import { stripImage } from './strip';
 
 const sections = () => import('./sections');
@@ -29,18 +30,18 @@ const useSettings = () => useQuery<Settings>({ queryKey: ['/api/settings'] }).da
 
 const SELECT = 'h-11 w-full rounded-md border border-input bg-background px-3 text-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-60 sm:text-sm';
 
-function Select<T extends string>({ id, label, value, options, onChange, disabled }: { id?: string; label?: string; value: T; options: [T, string][]; onChange: (v: T) => void; disabled?: boolean }) {
+export function Select<T extends string>({ id, label, value, options, onChange, disabled }: { id?: string; label?: string; value: T; options: [T, string][]; onChange: (v: T) => void; disabled?: boolean }) {
 	return (
 		<select id={id} aria-label={label} value={value} disabled={disabled} onChange={(e) => onChange(e.target.value as T)} className={SELECT}>
 			{options.map(([v, text]) => <option key={v} value={v}>{text}</option>)}
 		</select>
 	);
 }
-const PLACE_OPTIONS = PLACES.map((p) => [p, PLACE_LABEL[p]] as [Place, string]);
-const POSE_OPTIONS = POSES.map((p) => [p, POSE_LABEL[p]] as [Pose, string]);
+export const PLACE_OPTIONS = PLACES.map((p) => [p, PLACE_LABEL[p]] as [Place, string]);
+export const POSE_OPTIONS = POSES.map((p) => [p, POSE_LABEL[p]] as [Pose, string]);
 
 /** Unggah satu gambar ilustrasi. Gambar lama dihapus server setelah pengaturannya disimpan. */
-function ImageField({ section, label, hint, value, onChange, disabled }: { section: ArtSection; label: string; hint?: string; value: string; onChange: (url: string) => void; disabled?: boolean }) {
+export function ImageField({ section, label, hint, value, onChange, disabled }: { section: ArtSection; label: string; hint?: string; value: string; onChange: (url: string) => void; disabled?: boolean }) {
 	const id = useId();
 	const input = useRef<HTMLInputElement>(null);
 	const { toast } = useToast();
@@ -80,14 +81,15 @@ function ImageField({ section, label, hint, value, onChange, disabled }: { secti
 
 /** Pilihan bergambar: gambar dan namanya jadi satu tombol. */
 function PictureChoice<T extends string>({ label, value, options, onChange, disabled, contain }: { label: string; value: T; options: { value: T; label: string; image?: string }[]; onChange: (v: T) => void; disabled?: boolean; contain?: boolean }) {
+	const { sky } = useSky();
 	return (
 		<fieldset disabled={disabled} className="min-w-0">
 			<legend className="text-[15px] font-medium">{label}</legend>
 			<div className="mt-2 grid grid-cols-[repeat(auto-fill,minmax(112px,1fr))] gap-2">
 				{options.map((o) => (
 					<button key={o.value} type="button" aria-pressed={o.value === value} onClick={() => onChange(o.value)} className={cn('overflow-hidden rounded-xl border-2 bg-card text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-60', o.value === value ? 'border-primary' : 'border-border hover:border-input')}>
-						<span className="block h-[76px] bg-gradient-to-b from-[#a7d2f5] to-[#e6f3fd] dark:from-[#0a1238] dark:to-[#1c3a86]">
-							{o.image ? <img src={o.image} alt="" loading="lazy" className={cn('h-full w-full', contain ? 'object-contain p-1' : 'object-cover object-bottom')} /> : null}
+						<span className={cn('block h-[76px] bg-[image:var(--sky)]', sky)}>
+							{o.image ? <img src={o.image} alt="" loading="lazy" className={cn('h-full w-full', contain ? 'object-contain p-1' : 'w-graded object-cover object-bottom')} /> : null}
 						</span>
 						<span className={cn('block px-2 py-1.5 text-[13px] font-medium leading-4', o.value === value && 'text-primary')}>{o.label}</span>
 					</button>
@@ -98,23 +100,72 @@ function PictureChoice<T extends string>({ label, value, options, onChange, disa
 }
 
 function PlaceChoice({ value, onChange, disabled }: { value: Place; onChange: (v: Place) => void; disabled?: boolean }) {
-	const { theme } = useTheme();
-	return <PictureChoice label="Tempat" value={value} disabled={disabled} onChange={onChange} options={PLACES.map((p) => ({ value: p, label: PLACE_LABEL[p], image: stripImage(p, theme === 'dark') }))} />;
+	const { night } = useSky();
+	return <PictureChoice label="Tempat" value={value} disabled={disabled} onChange={onChange} options={PLACES.map((p) => ({ value: p, label: PLACE_LABEL[p], image: stripImage(p, night) }))} />;
 }
 function PoseChoice({ value, onChange, disabled }: { value: Pose; onChange: (v: Pose) => void; disabled?: boolean }) {
 	return <PictureChoice label="Gaya Enco" contain value={value} disabled={disabled} onChange={onChange} options={POSES.map((p) => ({ value: p, label: POSE_LABEL[p], image: p === 'none' ? undefined : POSE_IMAGE[p] }))} />;
 }
 
 /** Pratinjau langsung dari nilai yang belum disimpan. */
-function Preview({ children }: { children: ReactNode }) {
+export function Preview({ children, times = true }: { children: ReactNode; /** Tampilkan pilihan pagi sampai malam */ times?: boolean }) {
 	return (
 		<div className="overflow-hidden rounded-xl border bg-background" data-preview>
-			<p className="border-b px-4 py-2 text-sm font-medium text-muted-foreground">Pratinjau</p>
+			<div className="flex flex-wrap items-center justify-between gap-x-4 border-b px-4 py-1">
+				<p className="text-sm font-medium text-muted-foreground">Pratinjau</p>
+				{times ? <TimePicker /> : null}
+			</div>
 			<Suspense fallback={<p className="p-10 text-center text-muted-foreground">Memuat pratinjau...</p>}>{children}</Suspense>
 		</div>
 	);
 }
 const ClassicNote = ({ where }: { where: string }) => <p className="p-10 text-center text-muted-foreground">Memakai tampilan lama tanpa ilustrasi. Isinya diatur di {where}.</p>;
+
+/** Pilihan yang bisa dinyalakan dan diurutkan; minimal satu tetap menyala. */
+function OrderedChoice<T extends string>({ title, hint, all, value, onChange, disabled }: { title: string; hint: string; all: [T, string][]; value: T[]; onChange: (v: T[]) => void; disabled?: boolean }) {
+	const ordered = [...value, ...all.map(([v]) => v).filter((v) => !value.includes(v))];
+	return (
+		<div>
+			<h3 className="text-[15px] font-medium">{title}</h3>
+			<p className="text-sm text-muted-foreground">{hint}</p>
+			<ul className="mt-2 divide-y rounded-lg border">
+				{ordered.map((v) => {
+					const on = value.includes(v);
+					const label = all.find(([x]) => x === v)?.[1] ?? v;
+					return (
+						<li key={v} className="flex items-center gap-2 px-3 py-1">
+							<span className="min-w-0 flex-1"><Toggle label={label} checked={on} disabled={disabled || (on && value.length === 1)} onChange={(yes) => onChange(yes ? [...value, v] : value.filter((x) => x !== v))} /></span>
+							<MoveButtons index={on ? value.indexOf(v) : 0} count={on ? value.length : 1} label={label} disabled={disabled} onMove={(to) => onChange(move(value, value.indexOf(v), to))} />
+						</li>
+					);
+				})}
+			</ul>
+		</div>
+	);
+}
+
+function SkyEditor() {
+	const state = useSection('sky');
+	const { draft, set } = state;
+	const off = !state.canEdit;
+	return (
+		<>
+			<Preview>
+				<PageBanner name="profile" className="!mb-0"><div className="px-4 sm:px-8"><div className="w-banner-body"><h2 className="text-[28px] font-bold leading-tight sm:text-[36px]">Suasana kampus</h2></div></div></PageBanner>
+			</Preview>
+			<EditorCard title="Suasana" description="Pagi, siang, sore, dan malam untuk semua ilustrasi: kepala halaman, sejarah, visi misi, dan footer.">
+				<Choice label="Suasana mengikuti" value={draft.mode} disabled={off} options={[['clock', 'Jam pengunjung'], ['theme', 'Tema terang atau gelap'], ...TIMES.map((t) => [t, `Selalu ${TIME_LABEL[t].toLowerCase()}`] as [typeof t, string])]} onChange={(mode) => set({ mode })} />
+				{draft.mode === 'clock' ? (
+					<div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+						{TIMES.map((t) => <Field key={t} label={`${TIME_LABEL[t]} mulai`}>{(id) => <Input id={id} type="time" required className="h-11" value={draft.starts[t]} disabled={off} onChange={(e) => set({ starts: { ...draft.starts, [t]: e.target.value } })} />}</Field>)}
+					</div>
+				) : null}
+				<Toggle label="Pengunjung bisa mengganti suasana" hint="Dengan menekan matahari atau bulan. Hanya berlaku selama halaman dibuka." checked={draft.pick} disabled={off} onChange={(pick) => set({ pick })} />
+				<SaveBar state={state} />
+			</EditorCard>
+		</>
+	);
+}
 
 function EmblemEditor() {
 	const state = useSection('emblem');
@@ -123,7 +174,7 @@ function EmblemEditor() {
 	const items = useSettings().aboutPageLambang ?? [];
 	return (
 		<>
-			<Preview>{draft.style === 'classic' ? <ClassicNote where="Profil, tab Filosofi" /> : <EmblemPreview items={items} preview={draft} />}</Preview>
+			<Preview times={false}>{draft.style === 'classic' ? <ClassicNote where="Profil, tab Filosofi" /> : <EmblemPreview items={items} preview={draft} />}</Preview>
 			<EditorCard title="Lambang" description="Bagian Filosofi di halaman Profil. Arti tiap bagian diatur di Profil, tab Filosofi.">
 				<Choice label="Bentuk" value={draft.style} disabled={off} options={[['model', 'Lambang 3D'], ['parts', 'Lambang datar'], ['classic', 'Klasik']]} onChange={(style) => set({ style })} />
 				<div className="grid gap-x-8 lg:grid-cols-2">
@@ -141,10 +192,9 @@ const MODES: [UiConfig['history']['modes'][number], string][] = [['walk', 'Jalan
 function HistoryEditor() {
 	const state = useSection('history');
 	const { draft, set } = state;
-	const { theme } = useTheme();
+	const { night, sky } = useSky();
 	const off = !state.canEdit;
 	const records = useSettings().aboutPageTrackRecord ?? [];
-	const ordered = [...draft.modes, ...MODES.map(([m]) => m).filter((m) => !draft.modes.includes(m))];
 	const years = [...records].sort((a, b) => parseInt(a.year, 10) - parseInt(b.year, 10));
 	const entry = (year: string) => draft.years.find((y) => y.year === year);
 	const setYear = (year: string, patch: Partial<UiConfig['history']['years'][number]>) => {
@@ -156,23 +206,7 @@ function HistoryEditor() {
 			<Preview>{draft.style === 'classic' ? <ClassicNote where="Profil, tab Sejarah" /> : <HistoryPreview records={records} preview={draft} />}</Preview>
 			<EditorCard title="Sejarah" description="Bagian Sejarah di halaman Profil. Tahun, ketua, dan divisi diatur di Profil, tab Sejarah.">
 				<Choice label="Gaya" value={draft.style} disabled={off} options={[['scene', 'Bergambar'], ['classic', 'Klasik']]} onChange={(style) => set({ style })} />
-				<div>
-					<h3 className="text-[15px] font-medium">Bentuk yang bisa dipilih pengunjung</h3>
-					<p className="text-sm text-muted-foreground">Yang paling atas langsung terbuka.</p>
-					<ul className="mt-2 divide-y rounded-lg border">
-						{ordered.map((m) => {
-							const on = draft.modes.includes(m);
-							const label = MODES.find(([v]) => v === m)?.[1] ?? m;
-							return (
-								<li key={m} className="flex items-center gap-2 px-3 py-1">
-									<span className="min-w-0 flex-1"><Toggle label={label} checked={on} disabled={off || (on && draft.modes.length === 1)} onChange={(v) => set({ modes: v ? [...draft.modes, m] : draft.modes.filter((x) => x !== m) })} /></span>
-									<MoveButtons index={on ? draft.modes.indexOf(m) : 0} count={on ? draft.modes.length : 1} label={label} disabled={off} onMove={(to) => set({ modes: move(draft.modes, draft.modes.indexOf(m), to) })} />
-								</li>
-							);
-						})}
-					</ul>
-				</div>
-				<Choice label="Suasana" value={draft.sky} disabled={off} options={[['journey', 'Malam ke siang'], ['theme', 'Ikut tema situs'], ['day', 'Siang'], ['night', 'Malam']]} onChange={(sky) => set({ sky })} />
+				<OrderedChoice title="Bentuk yang bisa dipilih pengunjung" hint="Yang paling atas langsung terbuka." all={MODES} value={draft.modes} disabled={off} onChange={(modes) => set({ modes })} />
 				<Toggle label="Enco ikut berjalan" checked={draft.enco} disabled={off} onChange={(enco) => set({ enco })} />
 				<div>
 					<h3 className="text-[15px] font-medium">Tempat tiap tahun</h3>
@@ -182,7 +216,7 @@ function HistoryEditor() {
 							return (
 								<li key={r.year} className="grid gap-3 p-3 md:grid-cols-[88px_minmax(0,1fr)_minmax(0,1.4fr)_auto] md:items-end">
 									<div className="flex items-center gap-3 md:block">
-										<img src={stripImage(e?.place ?? 'garden', theme === 'dark')} alt="" className="h-14 w-[70px] rounded-md bg-gradient-to-b from-[#a7d2f5] to-[#e6f3fd] object-cover object-bottom dark:from-[#0a1238] dark:to-[#1c3a86]" />
+										<span className={cn('block h-14 w-[70px] overflow-hidden rounded-md bg-[image:var(--sky)]', sky)}><img src={stripImage(e?.place ?? 'garden', night)} alt="" className="w-graded h-full w-full object-cover object-bottom" /></span>
 										<b className="text-lg leading-7">{r.year}</b>
 									</div>
 									<Field label="Tempat">{(id) => <Select id={id} value={e?.place ?? 'garden'} disabled={off} options={PLACE_OPTIONS} onChange={(place) => setYear(r.year, { place })} />}</Field>
@@ -206,17 +240,18 @@ function VisionEditor() {
 	const off = !state.canEdit;
 	const { misi } = parseVisionMission(useSettings().visionMission ?? '');
 	const count = Math.min(12, Math.max(misi.length, 1));
-	const blank = { title: '', photo: '', caption: '', pose: 'cheer' as Pose, place: 'garden' as Place };
+	const blank = { title: '', photo: '', caption: '', pose: 'cheer' as Pose, friends: [] as Pose[], place: 'garden' as Place };
+	const photos = draft.style === 'photos';
 	const items = Array.from({ length: count }, (_, i) => draft.items[i] ?? blank);
 	const setItem = (i: number, patch: Partial<(typeof items)[number]>) => set({ items: items.map((m, x) => (x === i ? { ...m, ...patch } : m)) });
 	return (
 		<>
 			<Preview>{draft.style === 'classic' ? <ClassicNote where="Kelembagaan, tab Visi & Misi" /> : <VisionPreview preview={draft} />}</Preview>
 			<EditorCard title="Visi dan misi" description="Tampil di halaman Kelembagaan dan beranda. Kalimatnya diatur di Kelembagaan, tab Visi & Misi.">
-				<Choice label="Gaya" value={draft.style} disabled={off} options={[['photos', 'Foto kegiatan'], ['board', 'Mading'], ['tour', 'Keliling kampus'], ['classic', 'Klasik']]} onChange={(style) => set({ style })} />
+				<Choice label="Gaya" value={draft.style} disabled={off} options={[['campus', 'Pemandangan kampus'], ['photos', 'Foto kegiatan'], ['board', 'Mading'], ['tour', 'Keliling kampus'], ['classic', 'Klasik']]} onChange={(style) => set({ style })} />
 				<Toggle label="Enco" checked={draft.enco} disabled={off} onChange={(enco) => set({ enco })} />
 				<div className="grid gap-6 lg:grid-cols-2">
-					<ImageField section="vision" label="Foto besar di belakang visi" hint="Paling bagus foto mendatar minimal 1280 piksel. Kosong memakai foto bawaan." value={draft.cover} disabled={off} onChange={(cover) => set({ cover })} />
+					{photos ? <ImageField section="vision" label="Foto besar di belakang visi" hint="Paling bagus foto mendatar minimal 1280 piksel. Kosong memakai foto bawaan." value={draft.cover} disabled={off} onChange={(cover) => set({ cover })} /> : null}
 					<Field label="Gaya Enco di samping visi">{(id) => <Select id={id} value={draft.coverPose} disabled={off} options={POSE_OPTIONS} onChange={(coverPose) => set({ coverPose })} />}</Field>
 				</div>
 				<ol className="space-y-3">
@@ -225,11 +260,14 @@ function VisionEditor() {
 							<p className="text-sm text-muted-foreground"><b className="text-foreground">Misi {i + 1}.</b> {misi[i] ?? ''}</p>
 							<div className="grid gap-3 md:grid-cols-2 lg:grid-cols-4">
 								<Field label="Judul">{(id) => <Input id={id} className="h-11" value={m.title} maxLength={40} placeholder={`Misi ${i + 1}`} disabled={off} onChange={(e) => setItem(i, { title: e.target.value })} />}</Field>
-								<Field label="Keterangan foto">{(id) => <Input id={id} className="h-11" value={m.caption} maxLength={60} disabled={off} onChange={(e) => setItem(i, { caption: e.target.value })} />}</Field>
+								{photos || draft.style === 'board' ? <Field label="Keterangan foto">{(id) => <Input id={id} className="h-11" value={m.caption} maxLength={60} disabled={off} onChange={(e) => setItem(i, { caption: e.target.value })} />}</Field> : null}
 								<Field label="Gaya Enco">{(id) => <Select id={id} value={m.pose} disabled={off} options={POSE_OPTIONS} onChange={(pose) => setItem(i, { pose })} />}</Field>
+								{draft.style === 'campus' ? [0, 1].map((k) => (
+									<Field key={k} label={`Teman Enco ${k + 1}`}>{(id) => <Select id={id} value={m.friends[k] ?? 'none'} disabled={off} options={POSE_OPTIONS} onChange={(pose) => setItem(i, { friends: [0, 1].map((x) => (x === k ? pose : m.friends[x] ?? 'none')).filter((p) => p !== 'none') })} />}</Field>
+								)) : null}
 								<Field label="Tempat">{(id) => <Select id={id} value={m.place} disabled={off} options={PLACE_OPTIONS} onChange={(place) => setItem(i, { place })} />}</Field>
 							</div>
-							<ImageField section="vision" label="Foto kegiatan" value={m.photo} disabled={off} onChange={(photo) => setItem(i, { photo })} />
+							{photos || draft.style === 'board' ? <ImageField section="vision" label="Foto kegiatan" value={m.photo} disabled={off} onChange={(photo) => setItem(i, { photo })} /> : null}
 						</li>
 					))}
 				</ol>
@@ -238,6 +276,8 @@ function VisionEditor() {
 		</>
 	);
 }
+
+const VIEWS: [UiConfig['team']['views'][number], string][] = [['chart', 'Struktur'], ['building', 'Gedung'], ['cards', 'Kartu per orang'], ['group', 'Foto bersama']];
 
 function TeamEditor() {
 	const state = useSection('team');
@@ -249,7 +289,8 @@ function TeamEditor() {
 		<>
 			<Preview>{draft.style === 'classic' ? <ClassicNote where="Kelembagaan, tab Tampilan" /> : <TeamPreview preview={draft} />}</Preview>
 			<EditorCard title="Pengurus" description="Tampil di halaman Kelembagaan dan beranda. Orang, foto, jabatan, dan logo divisi diatur di Kelembagaan, tab Struktur Organisasi.">
-				<Choice label="Gaya" value={draft.style} disabled={off} options={[['building', 'Gedung'], ['group', 'Foto bersama'], ['cards', 'Kartu koleksi'], ['chart', 'Bagan bergambar'], ['classic', 'Klasik']]} onChange={(style) => set({ style })} />
+				<Choice label="Bentuk yang terbuka lebih dulu" value={draft.style} disabled={off} options={[...VIEWS, ['classic', 'Klasik']]} onChange={(style) => set({ style })} />
+				{draft.style === 'classic' ? null : <OrderedChoice title="Bentuk yang bisa dipilih pengunjung" hint="Kalau hanya satu, tombol pilihannya tidak tampil." all={VIEWS} value={draft.views} disabled={off} onChange={(views) => set({ views })} />}
 				<div className="grid gap-x-8 lg:grid-cols-2">
 					<Toggle label="Logo divisi" checked={draft.logos} disabled={off} onChange={(logos) => set({ logos })} />
 					<Toggle label="Pilihan periode" checked={draft.periods} disabled={off} onChange={(periods) => set({ periods })} />
@@ -275,7 +316,7 @@ function TeamEditor() {
 	);
 }
 
-const PAGE_TITLE: Record<PageArt, string> = { ...PAGE_ART, page_events: 'Event Himpunan', page_works: 'Karya Mahasiswa TI', page_store: 'Encoder Store', page_prodi: 'S1 Teknik Informatika', page_organization: 'Visi, Misi & Struktur Organisasi', page_communities: 'Semua Komunitas' };
+const PAGE_TITLE: Record<PageArt, string> = { ...PAGE_ART, page_events: 'Event Himpunan', page_works: 'Karya Mahasiswa TI', page_store: 'Encoder Store', page_prodi: 'S1 Teknik Informatika', page_guide: 'Kuliah di Teknik Informatika UIN Malang', page_organization: 'Visi, Misi & Struktur Organisasi', page_communities: 'Semua Komunitas' };
 
 function PageEditor({ section }: { section: PageArt }) {
 	const state = useSection(section);
@@ -289,7 +330,7 @@ function PageEditor({ section }: { section: PageArt }) {
 					<div className="px-4 sm:px-8"><div className="w-banner-body"><p className="mb-2 text-sm text-muted-foreground">Beranda / {PAGE_ART[section]}</p><h2 className="text-[28px] font-bold leading-tight sm:text-[36px]">{PAGE_TITLE[section]}</h2></div></div>
 				</PageBanner>
 			</Preview>
-			<EditorCard title={`Kepala halaman ${PAGE_ART[section]}`} description="Pemandangan di balik judul halaman. Siang dan malamnya mengikuti tema pengunjung.">
+			<EditorCard title={`Kepala halaman ${PAGE_ART[section]}`} description="Pemandangan di balik judul halaman. Pagi sampai malamnya diatur di Suasana.">
 				<Choice label="Gaya" value={draft.style} disabled={off} options={[['scene', 'Bergambar'], ['plain', 'Polos']]} onChange={(style) => set({ style })} />
 				<PlaceChoice value={draft.place} disabled={off || plain || !!draft.image} onChange={(place) => set({ place })} />
 				<PoseChoice value={draft.pose} disabled={off || plain || !!draft.image} onChange={(pose) => set({ pose })} />
@@ -303,6 +344,8 @@ function PageEditor({ section }: { section: PageArt }) {
 export function ArtEditor({ section }: { section: ArtSection }) {
 	const { isTenant } = useTenant();
 	const key = `${isTenant}-${section}`;
+	if (section === 'sky') return <SkyEditor key={key} />;
+	if (section === 'guide') return <GuideEditor key={key} />;
 	if (section === 'emblem') return <EmblemEditor key={key} />;
 	if (section === 'history') return <HistoryEditor key={key} />;
 	if (section === 'vision') return <VisionEditor key={key} />;

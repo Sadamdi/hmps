@@ -1,20 +1,22 @@
 import DashboardLayout from '@/components/dashboard/dashboard-layout';
 import { useAuth } from '@/lib/auth';
 import { useTenant } from '@/lib/tenant-context';
-import { useTheme } from '@/lib/theme';
 import { cn } from '@/lib/utils';
 import RevampStyles from '@/revamp/styles';
 import { useUiConfig } from '@/revamp/use-ui-config';
 import { ArtEditor } from '@/revamp/world/art-editors';
 import { POSE_IMAGE } from '@/revamp/world/poses';
+import { useSky } from '@/revamp/world/sky';
 import { stripImage } from '@/revamp/world/strip';
 import { ART_SECTIONS, isArtSection, UI_SECTION_PERMISSION, type ArtSection } from '@shared/ui-config';
 import { buildSimpleEncoPageData } from '@shared/dashboard-enco-context';
 import { PAGE_ART, type PageArt, type Place, type Pose } from '@shared/world';
 import { useEffect, useMemo, useRef, useState } from 'react';
 
-const TITLE: Record<ArtSection, string> = { emblem: 'Lambang', history: 'Sejarah', vision: 'Visi dan misi', team: 'Pengurus', ...PAGE_ART };
-const COVER: Record<'emblem' | 'history' | 'vision' | 'team', [Place, Exclude<Pose, 'none'>]> = {
+const TITLE: Record<ArtSection, string> = { sky: 'Suasana', guide: 'Isi panduan calon mahasiswa', emblem: 'Lambang', history: 'Sejarah', vision: 'Visi dan misi', team: 'Pengurus', ...PAGE_ART };
+const COVER: Record<'sky' | 'emblem' | 'history' | 'vision' | 'team' | 'guide', [Place, Exclude<Pose, 'none'>]> = {
+	sky: ['garden', 'wave'],
+	guide: ['gate', 'study'],
 	emblem: ['flags', 'point'],
 	history: ['villa', 'wave'],
 	vision: ['hall', 'cheer'],
@@ -25,12 +27,12 @@ const GROUPS: [string, (s: ArtSection) => boolean][] = [
 	['Kepala halaman', (s) => s.startsWith('page_')],
 ];
 /** Halaman yang tidak ada di situs komunitas */
-const MAIN_ONLY: ArtSection[] = ['page_works', 'page_prodi', 'page_communities'];
+const MAIN_ONLY: ArtSection[] = ['guide', 'page_guide', 'page_works', 'page_prodi', 'page_communities'];
 
 export default function DashboardIlustrasi() {
 	const { hasSpecificPermission } = useAuth();
 	const { isTenant } = useTenant();
-	const { theme } = useTheme();
+	const { night, sky } = useSky();
 	const { config, isNew, isLoading } = useUiConfig();
 	const editor = useRef<HTMLDivElement>(null);
 	const allowed = useMemo(
@@ -50,8 +52,8 @@ export default function DashboardIlustrasi() {
 	const cover = (s: ArtSection) => {
 		const [place, pose, image] = s in COVER ? [...COVER[s as keyof typeof COVER], ''] : [config[s as PageArt].place, config[s as PageArt].pose, config[s as PageArt].image];
 		return (
-			<span className="relative block h-20 overflow-hidden bg-gradient-to-b from-[#a7d2f5] to-[#e6f3fd] dark:from-[#0a1238] dark:to-[#1c3a86]">
-				<img src={image || stripImage(place as Place, theme === 'dark')} alt="" loading="lazy" className="h-full w-full object-cover object-bottom" />
+			<span className={cn('relative block h-20 overflow-hidden bg-[image:var(--sky)]', sky)}>
+				<img src={image || stripImage(place as Place, night)} alt="" loading="lazy" className="w-graded h-full w-full object-cover object-bottom" />
 				{!image && pose !== 'none' ? <img src={POSE_IMAGE[pose as Exclude<Pose, 'none'>]} alt="" loading="lazy" className="absolute bottom-0 right-1 h-12 w-auto" /> : null}
 			</span>
 		);

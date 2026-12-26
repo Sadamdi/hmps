@@ -1,6 +1,6 @@
 # HMPS Versions
 
-**Current version:** `4.104.1`  
+**Current version:** `4.105.0`  
 **Policy:** setiap selesai satu unit kerja, bump SemVer dan tulis release note **lengkap** dari [version-template.md](./version-template.md).
 
 ## Structure
@@ -25,7 +25,8 @@ docs/version/
 
 | Version | Date | Title | Bump | Commits | Status |
 |---------|------|-------|------|---------|--------|
-| [`4.104.1`](./release/4.104.1.md) | 2026-12-26 | Foto pengurus tidak lagi ditolak saat pertama dimuat | PATCH | 1 | **Current** |
+| [`4.105.0`](./release/4.105.0.md) | 2026-12-27 | Suasana mengikuti jam, tiga bentuk pengurus, panduan bisa diatur, halaman lebih ringan | MINOR | 1 | **Current** |
+| [`4.104.1`](./release/4.104.1.md) | 2026-12-26 | Foto pengurus tidak lagi ditolak saat pertama dimuat | PATCH | 1 |  |
 | [`4.104.0`](./release/4.104.0.md) | 2026-12-26 | Dunia kampus: lambang 3D, jalan sejarah, gedung pengurus, dashboard Ilustrasi | MINOR | 1 |  |
 | [`4.103.0`](./release/4.103.0.md) | 2026-12-26 | Enco bebas ditaruh, tombol bisa digeser, animasi halaman dashboard | MINOR | 1 |  |
 | [`4.102.0`](./release/4.102.0.md) | 2026-12-26 | PDF di semua layar, Enco sebagai tombol chat, halaman klasik kembali | MINOR | 1 |  |

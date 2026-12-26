@@ -24,7 +24,7 @@ const PUBLIC_READ = [
 	'events/by-year/\\d{4}',
 	`events/${ID}(/related)?`,
 	'prodi',
-	'organization/(periods|members|positions)',
+	'organization/(periods|members|positions|overview)',
 	'organization/members/' + ID,
 	'organization/positions/[0-9-]+',
 	'karya/public/(projects|students|categories|tags)',

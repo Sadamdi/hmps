@@ -1,4 +1,5 @@
-import { getGoogleDriveEmbedSrcFromUrl, getYouTubeEmbedSrcFromUrl } from '@/lib/youtube-embed';
+import { getGoogleDriveEmbedSrcFromUrl, getYouTubeEmbedSrcFromUrl, parseYouTubeVideoId } from '@/lib/youtube-embed';
+import { Play } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 
 type Props = {
@@ -36,6 +37,9 @@ export function AboutVideoEmbed({
 		? getGoogleDriveEmbedSrcFromUrl(aboutVideoGdriveUrl.trim())
 		: null;
 
+	// Pemutar YouTube dan Drive berukuran beberapa MB, jadi baru dimuat setelah tombol putar ditekan
+	const [playing, setPlaying] = useState(false);
+	const videoId = parseYouTubeVideoId(aboutVideoUrl ?? '');
 	const hasYoutube = !!ytSrc;
 	const hasGdrive = !!gdriveSrc;
 	const canRender = hasYoutube || hasGdrive;
@@ -54,12 +58,12 @@ export function AboutVideoEmbed({
 		// Fallback otomatis jika YouTube tidak benar-benar siap:
 		// - frame gagal load total (ERR_BLOCKED_BY_CLIENT), atau
 		// - frame load tapi player tidak mengirim onReady (interstitial/challenge).
-		if (!(hasYoutube && hasGdrive) || source !== 'youtube' || youtubePlayerReady) return;
+		if (!playing || !(hasYoutube && hasGdrive) || source !== 'youtube' || youtubePlayerReady) return;
 		const t = window.setTimeout(() => {
 			if (!youtubePlayerReady) setSource('gdrive');
 		}, youtubeFrameLoaded ? 3500 : 2200);
 		return () => window.clearTimeout(t);
-	}, [hasYoutube, hasGdrive, source, youtubeFrameLoaded, youtubePlayerReady]);
+	}, [playing, hasYoutube, hasGdrive, source, youtubeFrameLoaded, youtubePlayerReady]);
 
 	useEffect(() => {
 		if (!hasYoutube || source !== 'youtube') return;
@@ -95,10 +99,16 @@ export function AboutVideoEmbed({
 		>
 			<div className="bg-card/90 border border-border/70 backdrop-blur-sm rounded-xl shadow-sm overflow-hidden">
 				<div className="aspect-video w-full">
+					{!playing ? (
+						<button type="button" onClick={() => setPlaying(true)} aria-label="Putar video profil" className="group relative block h-full w-full bg-slate-900 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-inset focus-visible:ring-primary">
+							{videoId ? <img src={`https://i.ytimg.com/vi/${videoId}/hqdefault.jpg`} alt="" width={480} height={360} loading="lazy" decoding="async" className="h-full w-full object-cover" /> : null}
+							<span className="absolute inset-0 m-auto flex h-16 w-16 items-center justify-center rounded-full bg-white text-slate-900 shadow-lg transition-transform group-hover:scale-105 group-active:scale-95"><Play aria-hidden className="ml-1 h-7 w-7 fill-current" /></span>
+						</button>
+					) : (
 					<iframe
 						ref={source === 'youtube' ? youtubeIframeRef : undefined}
 						title="Video profil"
-						src={effectiveSrc}
+						src={source === 'youtube' ? `${effectiveSrc}${effectiveSrc.includes('?') ? '&' : '?'}autoplay=1` : effectiveSrc}
 						className="h-full w-full"
 						allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
 						allowFullScreen
@@ -115,6 +125,7 @@ export function AboutVideoEmbed({
 							}
 						}}
 					/>
+					)}
 				</div>
 				<div className="border-t border-border/70 px-4 py-3 flex flex-wrap items-center justify-between gap-3 text-xs sm:text-sm">
 					<div className="text-muted-foreground">Sumber: YouTube</div>

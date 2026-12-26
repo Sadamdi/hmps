@@ -1,0 +1,103 @@
+/* Langit dan cahaya tiap suasana. --grade mewarnai gambar siang menjadi pagi atau sore. */
+.w-time {
+	--sky: linear-gradient(#8fc7f5, #cfe6fb 60%, #eaf4fd);
+	--grade: none;
+	--hill: #7fa9c9;
+	--orb: #ffd45c;
+	--orb-glow: 0 0 0 8px #ffe39a80;
+	--orb-y: 0px;
+	--ground: #428037;
+}
+.w-time.is-morning {
+	--sky: linear-gradient(#a9d5f2, #d8e6f0 34%, #fde3c6 58%, #ffd2a6);
+	--grade: sepia(0.22) saturate(1.12) brightness(1.03) hue-rotate(-8deg);
+	--hill: #a9b9c4;
+	--orb: #ffcf6b;
+	--orb-glow: 0 0 0 8px #fff0c680;
+	--orb-y: 30px;
+	--ground: #4b8a37;
+}
+.w-time.is-evening {
+	--sky: linear-gradient(#cdb2dc, #f0b3b0 34%, #ffbf86 62%, #ffd79a);
+	--grade: sepia(0.42) saturate(1.5) brightness(0.88) hue-rotate(-16deg) contrast(1.05);
+	--hill: #b98a9c;
+	--orb: #ff9d4d;
+	--orb-glow: 0 0 0 8px #ffd9a073;
+	--orb-y: 40px;
+	--ground: #5a702a;
+}
+.w-time.is-night {
+	--sky: linear-gradient(#070d2c, #17306f);
+	--hill: #22396b;
+	--orb: #f6ebc8;
+	--orb-glow: inset -0.22em -0.1em 0 #d8caa0;
+	--ground: #164127;
+}
+.w-graded,
+.w-time .w-strip img {
+	filter: var(--grade, none);
+}
+
+.w-orb {
+	position: absolute;
+	z-index: 2;
+	display: block;
+	width: 1em;
+	height: 1em;
+	font-size: 34px;
+	border-radius: 50%;
+	background: var(--orb);
+	box-shadow: var(--orb-glow);
+	translate: 0 var(--orb-y);
+	transition: translate 0.7s cubic-bezier(0.77, 0, 0.175, 1), background-color 0.4s;
+}
+button.w-orb::before {
+	content: '';
+	position: absolute;
+	inset: 50% auto auto 50%;
+	width: 48px;
+	height: 48px;
+	translate: -50% -50%;
+}
+button.w-orb:active {
+	scale: 0.95;
+}
+button.w-orb:focus-visible {
+	outline: 3px solid #f0641e;
+	outline-offset: 4px;
+}
+
+/* Bintang hanya malam hari */
+.w-stars {
+	position: absolute;
+	inset: 0;
+	background-image: radial-gradient(1.5px 1.5px at 12% 18%, #fff, #0000), radial-gradient(1.5px 1.5px at 31% 9%, #cfe4ff, #0000), radial-gradient(2px 2px at 47% 26%, #fff, #0000), radial-gradient(1.5px 1.5px at 66% 12%, #fff, #0000), radial-gradient(1.5px 1.5px at 83% 30%, #cfe4ff, #0000);
+	background-size: 420px 260px;
+	pointer-events: none;
+}
+
+/* Tulisan di atas langit mengikuti terangnya langit, bukan tema halaman. Malam memakai kelas .dark bawaan. */
+html .w-daylight {
+	color-scheme: light;
+	--background: 216 60% 98%;
+	--foreground: 222 47% 11%;
+	--card: 0 0% 100%;
+	--card-foreground: 222 47% 11%;
+	--primary: 224 76% 42%;
+	--primary-foreground: 0 0% 100%;
+	--secondary: 0 0% 100%;
+	--secondary-foreground: 222 47% 20%;
+	--muted: 215 46% 95%;
+	--muted-foreground: 220 32% 25%;
+	--accent: 192 82% 28%;
+	--accent-foreground: 0 0% 100%;
+	--border: 214 32% 80%;
+	--input: 214 28% 68%;
+	--ring: 224 76% 42%;
+	color: hsl(var(--foreground));
+}
+@media (prefers-reduced-motion: reduce) {
+	.w-orb {
+		transition: none;
+	}
+}

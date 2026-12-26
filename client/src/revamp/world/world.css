@@ -168,43 +168,11 @@
 }
 .w-walk {
 	--t: min(280px, 40svh);
-	--day: 0;
 	--p: 0;
 	position: relative;
 	height: calc(var(--t) + 172px);
 	overflow: hidden;
-	background: linear-gradient(#070d2c, #17306f 70%, #2f4f9a);
-}
-.w-sky,
-.w-sky i {
-	position: absolute;
-	inset: 0;
-}
-.w-sky .is-day {
-	background: linear-gradient(#4d9fe0, #a9d6f5 60%, #fbe7c4);
-	opacity: var(--day);
-}
-.w-sky .is-stars {
-	background-image: radial-gradient(2px 2px at 12% 18%, #fff, #0000), radial-gradient(2px 2px at 31% 9%, #cfe4ff, #0000), radial-gradient(3px 3px at 47% 26%, #fff, #0000), radial-gradient(2px 2px at 66% 12%, #fff, #0000), radial-gradient(2px 2px at 83% 30%, #cfe4ff, #0000), radial-gradient(3px 3px at 92% 8%, #fff, #0000);
-	background-size: 420px 260px;
-	opacity: calc(1 - var(--day) * 1.6);
-}
-.w-sky .is-moon,
-.w-sky .is-sun {
-	inset: 34px 12% auto auto;
-	width: 56px;
-	height: 56px;
-	border-radius: 50%;
-	background: #f6ebc8;
-	box-shadow: inset -14px -6px 0 #d8caa0;
-	transform: translateY(calc(var(--day) * (var(--t) + 200px)));
-}
-.w-sky .is-sun {
-	width: 68px;
-	height: 68px;
-	background: #ffd45c;
-	box-shadow: 0 0 0 12px #ffe39a66;
-	transform: translateY(calc((1 - var(--day)) * (var(--t) + 200px)));
+	background: var(--sky);
 }
 .w-hills {
 	position: absolute;
@@ -212,7 +180,7 @@
 	left: 0;
 	width: 135%;
 	height: calc(var(--t) * 0.6);
-	color: color-mix(in srgb, #7fa9c9 calc(var(--day) * 100%), #22396b);
+	color: var(--hill);
 	transform: translate3d(calc(var(--p) * -18%), 0, 0);
 }
 .w-hills path {
@@ -256,11 +224,10 @@
 	height: var(--t);
 	pointer-events: none;
 }
-.w-walk-year > .is-night {
-	opacity: calc(1 - var(--day));
-}
-.w-walk-year > .is-day {
-	opacity: min(1, var(--day) * 4);
+.w-walk > .w-orb {
+	top: 34px;
+	right: 12%;
+	font-size: 58px;
 }
 .w-walk .w-sign {
 	position: absolute;
@@ -348,10 +315,6 @@
 	width: 100%;
 	height: calc(100% + 0.5px);
 	pointer-events: none;
-}
-.w-map-year img + img {
-	-webkit-mask-image: linear-gradient(#000, #0000);
-	mask-image: linear-gradient(#000, #0000);
 }
 .w-map-year > b {
 	position: absolute;
@@ -460,10 +423,7 @@
 	--s: 170px;
 	position: relative;
 	overflow: hidden;
-	background: linear-gradient(#a7d2f5, #e6f3fd);
-}
-.w-scene.is-night {
-	background: linear-gradient(#0a1238, #1c3a86);
+	background: var(--sky);
 }
 .w-scene .w-strip {
 	position: absolute;
@@ -552,6 +512,142 @@
 .w-missions p {
 	padding: 6px 20px 0;
 	color: hsl(var(--muted-foreground));
+	line-height: 1.6;
+}
+/* Pemandangan kampus dengan papan visi; petaknya bersambung di layar lebar */
+.w-vista {
+	position: relative;
+	overflow: hidden;
+	border: 1px solid hsl(var(--border));
+	border-radius: 24px;
+	background: var(--sky);
+}
+.w-vista > .w-orb {
+	z-index: 0;
+	top: 18px;
+	right: 22px;
+	translate: 0 calc(var(--orb-y) * 0.4);
+}
+.w-vista-head {
+	position: relative;
+	padding: 100px 14px 0;
+	pointer-events: none;
+}
+.w-vista-board {
+	position: relative;
+	max-width: 900px;
+	margin: auto;
+}
+/* Dua tiang papan, ujung bawahnya tertutup pepohonan */
+.w-vista-board::before,
+.w-vista-board::after {
+	content: '';
+	position: absolute;
+	top: 40%;
+	left: 12%;
+	width: 14px;
+	height: calc(60% + 150px);
+	background: linear-gradient(90deg, #8a5a35, #a87046 45%, #75492a);
+}
+.w-vista-board::after {
+	right: 12%;
+	left: auto;
+}
+.w-vista-board > div {
+	position: relative;
+	z-index: 1;
+	padding: 18px 20px 20px;
+	border: 6px solid #a87046;
+	border-radius: 16px;
+	background: #fbf6e9;
+	color: #14203c;
+	box-shadow: 0 10px 0 -4px #6b4327;
+	pointer-events: auto;
+}
+.w-vista-board h3,
+.w-vista-text h3 {
+	font-size: 24px;
+	font-weight: 700;
+	line-height: 1.25;
+}
+.w-vista-board p {
+	margin-top: 6px;
+	font-size: 17px;
+	line-height: 1.55;
+	text-wrap: pretty;
+}
+/* Enco mengintip dari balik papan */
+.w-vista-peek {
+	position: absolute;
+	bottom: calc(100% - 46px);
+	left: 8%;
+	width: auto;
+	max-width: none;
+	height: 124px;
+}
+.w-vista-row {
+	position: relative;
+	margin-top: -34px;
+	pointer-events: none;
+}
+.w-vista-row + .w-vista-row {
+	margin-top: 0;
+}
+.w-vista-row > li {
+	position: relative;
+}
+.w-vista-row > li + li .w-vista-place {
+	background: var(--sky);
+}
+.w-vista-row > .is-filler {
+	display: none;
+}
+.w-vista-place {
+	position: relative;
+	overflow: hidden;
+	aspect-ratio: 1.36;
+}
+.w-vista-place > img {
+	position: absolute;
+	bottom: 0;
+	left: 0;
+	width: calc(100% + 0.5px);
+	max-width: none;
+}
+.w-vista-crew {
+	position: absolute;
+	inset: auto 0 5px;
+	display: flex;
+	align-items: flex-end;
+	justify-content: center;
+	height: 46%;
+}
+.w-vista-crew > img {
+	width: auto;
+	max-width: none;
+	height: 82%;
+	margin-inline: -5px;
+	transition: translate 0.32s cubic-bezier(0.34, 1.5, 0.64, 1);
+}
+.w-vista-crew > .is-main {
+	z-index: 1;
+	order: 1;
+	height: 100%;
+}
+.w-vista-crew > :nth-child(2):not(.is-main) {
+	order: 2;
+}
+.w-vista-text {
+	position: relative;
+	padding: 18px 20px 24px;
+	background: hsl(var(--card));
+	color: hsl(var(--card-foreground));
+	pointer-events: auto;
+}
+.w-vista-text p {
+	margin-top: 6px;
+	color: hsl(var(--muted-foreground));
+	font-size: 16px;
 	line-height: 1.6;
 }
 .w-board {
@@ -719,8 +815,22 @@
 }
 
 /* ---------- Pengurus ---------- */
+/* Garis penghubung bagan: inti, pengurus harian, lalu divisi */
+.w-chart > * + * {
+	position: relative;
+	margin-top: 24px;
+}
+.w-chart > * + *::before {
+	content: '';
+	position: absolute;
+	bottom: 100%;
+	left: 50%;
+	width: 2px;
+	height: 24px;
+	background: hsl(var(--input));
+}
 .w-divisions {
-	margin-bottom: 16px;
+	margin-bottom: 24px;
 }
 .w-divisions .w-logo {
 	width: 24px;
@@ -892,7 +1002,7 @@
 	height: calc(var(--h) + var(--g) * (var(--n) - 1) + 120px);
 	overflow: hidden;
 	border-radius: 24px 24px 0 0;
-	background: linear-gradient(#5ca8e4, #a9d6f5 60%, #6fb64f 61%);
+	background: var(--sky);
 }
 .w-crowd > .w-strip {
 	position: absolute;
@@ -1030,7 +1140,6 @@
 	align-items: flex-end;
 	justify-content: center;
 	height: 236px;
-	margin-bottom: 14px;
 	padding: 0 12px;
 	border-radius: 24px 24px 0 0;
 	background-position: 50% 70%;
@@ -1123,7 +1232,6 @@
 	display: grid;
 	grid-template-columns: repeat(3, minmax(0, 1fr));
 	gap: 10px;
-	margin-top: 14px;
 }
 .w-branches button {
 	padding: 14px 6px 12px;
@@ -1152,7 +1260,6 @@
 	color: #fff;
 }
 .w-branch {
-	margin-top: 14px;
 	padding: 14px 10px;
 	border: 2px solid var(--w);
 	border-radius: 20px;
@@ -1165,6 +1272,12 @@
 }
 
 @media (hover: hover) {
+	.w-vista-row > li:hover .w-vista-crew > img {
+		translate: 0 -12px;
+	}
+	.w-vista-row > li:hover .w-vista-crew > :first-child:not(.is-main) {
+		transition-delay: 0.07s;
+	}
 	button.w-room:hover {
 		outline: 4px solid var(--orange);
 		outline-offset: -4px;
@@ -1262,6 +1375,50 @@
 		right: 26px;
 		bottom: 0;
 		height: 270px;
+	}
+	.w-vista > .w-orb {
+		top: 34px;
+		right: 4%;
+		font-size: 56px;
+		translate: 0 calc(var(--orb-y) * 0.4);
+	}
+	.w-vista-head {
+		padding: 124px 32px 0;
+	}
+	.w-vista-board > div {
+		padding: 24px 32px 28px;
+		border-width: 8px;
+	}
+	.w-vista-board h3 {
+		font-size: 30px;
+	}
+	.w-vista-board p {
+		font-size: 20px;
+	}
+	.w-vista-peek {
+		height: 150px;
+	}
+	.w-vista-row {
+		display: grid;
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+		margin-top: -56px;
+	}
+	.w-vista-row > li {
+		display: grid;
+		grid-row: span 2;
+		grid-template-rows: subgrid;
+	}
+	.w-vista-row > li + li .w-vista-place {
+		background: none;
+	}
+	.w-vista-row > .is-filler {
+		display: grid;
+	}
+	.w-vista-place {
+		aspect-ratio: 1.2;
+	}
+	.w-vista-text {
+		padding: 22px 26px 30px;
 	}
 	.w-missions {
 		grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
@@ -1392,6 +1549,7 @@
 }
 @media (prefers-reduced-motion: reduce) {
 	.w-face,
+	.w-vista-crew > img,
 	.w-crew button,
 	.w-tour-stop,
 	.w-walk .w-sign {
