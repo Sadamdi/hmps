@@ -129,10 +129,10 @@ Recommended response untuk endpoint baru tetap mengikuti SOP API:
 |---------|----------------------|
 | Permintaan atau undangan belum disetujui | Hanya melihat judul |
 | Akses `view` disetujui | Melihat isi, termasuk draf |
-| Akses `edit` disetujui | Melihat, mengubah, dan menghapus; menayangkan tetap butuh izin terbit |
+| Akses `edit` disetujui | Melihat dan mengubah; menghapus dan menayangkan tetap butuh izin modulnya |
 | Kedaluwarsa (3 hari) atau dicabut | Tidak ada akses |
 
-- Hanya pemilik konten yang mengundang, menyetujui, dan mencabut. Penerima bisa melepas aksesnya sendiri, tetapi tidak bisa meneruskannya.
+- Pemilik konten dan owner situs yang mengundang, menyetujui, dan mencabut. Bila akun pembuatnya sudah tidak ada, permintaan masuk ke owner situs. Penerima bisa melepas aksesnya sendiri, tetapi tidak bisa meneruskannya.
 - Akses ke event induk berlaku juga untuk sub-event di bawahnya.
 - Produk toko memakai `StoreProductShare` dan dikelola pemegang `toko.manage`. Berbagi satu produk tidak membuka chat, pesanan, pelanggan, atau ulasan.
 

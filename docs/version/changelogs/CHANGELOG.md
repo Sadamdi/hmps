@@ -9,6 +9,10 @@ SemVer per **unit kerja**. Detail lengkap: [release/](../release/) · Template: 
 
 _Tidak ada._
 
+## [4.101.0] - 2026-12-26
+
+- Owner situs bisa mengurus akses konten milik siapa pun, akses edit yang dibagikan tidak lagi bisa menghapus, dan gambar dari dashboard ikut sinkron media. Detail: [release/4.101.0.md](../release/4.101.0.md).
+
 ## [4.100.2] - 2026-12-26
 
 - Unggahan dari editor, tautan berita dengan event, konten terkait dari draf, dan tautan rekap pesanan toko kini mengikuti izin modulnya. Detail: [release/4.100.2.md](../release/4.100.2.md).

@@ -1,6 +1,6 @@
 import type { Request } from 'express';
 import { Router } from 'express';
-import { authenticate } from '../auth';
+import { authenticate, buildRoleLevelMap, isTopRole } from '../auth';
 import { Berita, Event, Library, PostSharing, UserNotification, User } from '../../db/models';
 import { mainStorage } from '../main-storage';
 import { getPublisherDisplayName } from '../user-display';
@@ -93,25 +93,6 @@ async function getEntityOwnerIds(
 	return ownerIds;
 }
 
-async function getEntityBaseOwnerIds(
-	storage: any,
-	entityType: SharingEntityType,
-	entityId: string,
-): Promise<string[]> {
-	const ownerIds: string[] = [];
-	if (entityType === 'berita') {
-		const item = await storage.getBeritaById(entityId);
-		if (item?.authorId) ownerIds.push(String(item.authorId));
-	} else if (entityType === 'events') {
-		const item = await storage.getEventById(entityId);
-		if (item?.createdBy) ownerIds.push(String(item.createdBy));
-	} else if (entityType === 'library') {
-		const item = await storage.getLibraryItemById(entityId);
-		if (item?.authorId) ownerIds.push(String(item.authorId));
-	}
-	return ownerIds;
-}
-
 async function getEntityTitle(
 	storage: any,
 	entityType: SharingEntityType,
@@ -152,6 +133,28 @@ async function getPrimaryContentOwnerId(
 	}
 	const item = await storage.getLibraryItemById(entityId);
 	return item?.authorId ? String(item.authorId) : null;
+}
+
+/** Yang mengelola akses: pemilik konten asli, atau owner situs (termasuk saat akun pembuatnya sudah tidak ada). */
+async function canManageShares(storage: any, user: AuthUser, primaryOwnerId: string | null): Promise<boolean> {
+	if (primaryOwnerId && String(user._id) === primaryOwnerId) return true;
+	return isTopRole(user.role || '', await buildRoleLevelMap(storage));
+}
+
+async function entityExists(storage: any, entityType: SharingEntityType, entityId: string): Promise<boolean> {
+	if (!/^[a-f0-9]{24}$/i.test(entityId)) return false;
+	if (entityType === 'berita') return !!(await storage.getBeritaById(entityId));
+	if (entityType === 'events') return !!(await storage.getEventById(entityId));
+	return !!(await storage.getLibraryItemById(entityId));
+}
+
+/** Penerima permintaan akses. Bila akun pembuat konten sudah tidak ada, owner situs yang diberi tahu. */
+async function requestRecipients(m: any, storage: any, ownerIds: string[], primaryOwnerId: string | null): Promise<string[]> {
+	if (primaryOwnerId && (await m.User.exists({ _id: primaryOwnerId }))) return ownerIds;
+	const levels = await buildRoleLevelMap(storage);
+	const topRoles = Array.from(new Set(['owner', ...Array.from(levels.keys()).filter((name) => isTopRole(name, levels))]));
+	const owners = await m.User.find({ role: { $in: topRoles } }, '_id').lean();
+	return Array.from(new Set([...ownerIds.filter((id) => id !== primaryOwnerId), ...owners.map((o: any) => String(o._id))]));
 }
 
 async function createNotification(NotifModel: any, data: {
@@ -236,20 +239,17 @@ router.post('/:entityType/:entityId/invite', authenticate, async (req, res) => {
 			etInv,
 			entityId,
 		);
-		if (
-			!primaryOwnerIdInv ||
-			String(user._id) !== primaryOwnerIdInv
-		) {
+		if (!(await canManageShares(storage, user, primaryOwnerIdInv))) {
 			return res.status(403).json({
-				message: 'Hanya pemilik konten asli yang dapat mengundang',
+				message: 'Hanya pemilik konten asli atau owner situs yang dapat mengundang',
 			});
 		}
-
-		const ownerIds = await getEntityOwnerIds(
-			storage, m.PostSharing,
-			etInv,
-			entityId,
-		);
+		if (!(await entityExists(storage, etInv, entityId))) {
+			return res.status(404).json({ message: 'Konten tidak ditemukan' });
+		}
+		if (primaryOwnerIdInv && String(targetUserId) === primaryOwnerIdInv) {
+			return res.status(400).json({ message: 'Pemilik konten sudah punya akses penuh' });
+		}
 
 		if (targetUserId === String(user._id)) {
 			return res.status(400).json({ message: 'Cannot invite yourself' });
@@ -270,17 +270,6 @@ router.post('/:entityType/:entityId/invite', authenticate, async (req, res) => {
 			status: 'approved',
 		}).sort({ createdAt: -1 });
 		if (existingApproved.length > 0) {
-			const baseOwnerIds = await getEntityBaseOwnerIds(
-				storage,
-				entityType as SharingEntityType,
-				entityId,
-			);
-			if (!baseOwnerIds.includes(String(user._id))) {
-				return res.status(403).json({
-					message: 'Only the original owner can change granted access',
-				});
-			}
-
 			const now = new Date();
 			const primary = existingApproved[0];
 			primary.permission = permission;
@@ -450,10 +439,19 @@ router.post(
 				});
 			}
 
+			if (!(await entityExists(storage, etReq, entityId))) {
+				return res.status(404).json({ message: 'Konten tidak ditemukan' });
+			}
 			const ownerIds = await getEntityOwnerIds(
 				storage, m.PostSharing,
 				entityType as SharingEntityType,
 				entityId,
+			);
+			const recipients = await requestRecipients(
+				m,
+				storage,
+				ownerIds,
+				await getPrimaryContentOwnerId(storage, etReq, entityId),
 			);
 			if (ownerIds.includes(String(user._id))) {
 				return res
@@ -501,7 +499,7 @@ router.post(
 					entityId,
 				);
 
-				for (const ownerId of ownerIds) {
+				for (const ownerId of recipients) {
 					await createNotification(m.UserNotification, {
 						userId: ownerId,
 						type: 'sharing_request_updated',
@@ -547,8 +545,7 @@ router.post(
 				return res.status(409).json({ message: 'You already have access' });
 			}
 
-			const primaryOwnerId = ownerIds[0];
-			if (!primaryOwnerId) {
+			if (recipients.length === 0) {
 				return res.status(404).json({ message: 'No owner found' });
 			}
 
@@ -570,7 +567,7 @@ router.post(
 				entityId,
 			);
 
-			for (const ownerId of ownerIds) {
+			for (const ownerId of recipients) {
 				await createNotification(m.UserNotification, {
 					userId: ownerId,
 					type: 'sharing_request',
@@ -651,12 +648,11 @@ router.post('/decision/:sharingId', authenticate, async (req, res) => {
 			}
 		} else {
 			if (
-				!primaryOwnerIdDec ||
-				String(user._id) !== primaryOwnerIdDec
+				!(await canManageShares(storage, user, primaryOwnerIdDec))
 			) {
 				return res
 					.status(403)
-					.json({ message: 'Only the content owner can approve/decline requests' });
+					.json({ message: 'Hanya pemilik konten atau owner situs yang bisa memutuskan permintaan' });
 			}
 		}
 
@@ -792,13 +788,9 @@ router.delete(
 				etDel,
 				entityId,
 			);
-			const isPrimaryOwnerDel =
-				primaryOwnerIdDel != null &&
-				String(user._id) === primaryOwnerIdDel;
-
-			if (!isSelf && !isPrimaryOwnerDel) {
+			if (!isSelf && !(await canManageShares(storage, user, primaryOwnerIdDel))) {
 				return res.status(403).json({
-					message: 'Only the owner or the user themselves can revoke access',
+					message: 'Hanya pemilik konten, owner situs, atau penerima akses yang bisa mencabut',
 				});
 			}
 
@@ -1051,7 +1043,8 @@ router.get('/:entityType/:entityId', authenticate, async (req, res) => {
 			primaryOwnerId != null && uid === primaryOwnerId;
 		const isInOwnerIds = ownerIds.includes(uid);
 		const isCoOwnerViaRole = hasEditOthers && !isPrimaryOwner;
-		const canInvite = isPrimaryOwner;
+		const canManage = await canManageShares(storage, user, primaryOwnerId);
+		const canInvite = canManage;
 		const canRequestAccess = !isPrimaryOwner && !isCoOwnerViaRole;
 		const isOwner = isInOwnerIds || isCoOwnerViaRole;
 
@@ -1087,7 +1080,7 @@ router.get('/:entityType/:entityId', authenticate, async (req, res) => {
 		const approvedShares = Array.from(approvedMap.values());
 
 		let pendingShares: any[] = [];
-		if (isPrimaryOwner) {
+		if (canManage) {
 			pendingShares = await m.PostSharing.find({
 				entityType,
 				entityId,
@@ -1163,6 +1156,7 @@ router.get('/:entityType/:entityId', authenticate, async (req, res) => {
 			isPrimaryOwner,
 			isCoOwnerViaRole,
 			canInvite,
+			canManageShares: canManage,
 			canRequestAccess,
 		});
 	} catch (error) {

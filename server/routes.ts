@@ -405,13 +405,8 @@ async function checkBeritaPermission(
 					permissions.includes('berita.delete_others')
 				)
 					return true;
-				return hasApprovedSharing(
-					'berita',
-					beritaId,
-					user._id.toString(),
-					'edit',
-					req,
-				);
+				// Akses edit yang dibagikan hanya untuk mengubah, bukan menghapus
+				return false;
 			case 'publish':
 				return permissions.includes('berita.publish');
 			default:
@@ -468,13 +463,8 @@ async function checkEventPermission(
 					permissions.includes('events.delete_others')
 				)
 					return true;
-				return hasApprovedSharing(
-					'events',
-					eventId,
-					user._id.toString(),
-					'edit',
-					req,
-				);
+				// Akses edit yang dibagikan hanya untuk mengubah, bukan menghapus
+				return false;
 			case 'publish':
 				return permissions.includes('events.publish');
 			default:
@@ -544,13 +534,8 @@ async function checkLibraryPermission(
 					permissions.includes('library.delete_others')
 				)
 					return true;
-				return hasApprovedSharing(
-					'library',
-					itemId,
-					user._id.toString(),
-					'edit',
-					req,
-				);
+				// Akses edit yang dibagikan hanya untuk mengubah, bukan menghapus
+				return false;
 			default:
 				return false;
 		}

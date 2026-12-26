@@ -160,11 +160,9 @@ export default function DashboardLibrary() {
 
 	const canDeleteLibraryItem = (item: LibraryItem) => {
 		const isOwner = user?._id === item.authorId;
-		const hasSharedEdit = item._sharingPermission === 'edit';
 		return (
 			(hasSpecificPermission('library.delete') && isOwner) ||
-			hasSpecificPermission('library.delete_others') ||
-			hasSharedEdit
+			hasSpecificPermission('library.delete_others')
 		);
 	};
 

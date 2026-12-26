@@ -25,6 +25,11 @@ MEDIA_PATHS=(
 	uploads
 	attached_assets/community
 	attached_assets/benner
+	# Gambar yang diunggah dari dashboard (logo, profil, filosofi)
+	attached_assets/general
+	attached_assets/organization
+	attached_assets/content
+	attached_assets/filosofi
 )
 
 # Cooldown antar commit media (detik). Default 24 jam.

@@ -145,11 +145,9 @@ export default function DashboardEvents() {
 	};
 	const canDeleteEvent = (ev: EventWithSharing) => {
 		const isOwner = user?._id === ev.createdBy;
-		const hasSharedEdit = ev._sharingPermission === 'edit';
 		return (
 			(hasSpecificPermission('events.delete') && isOwner) ||
-			hasSpecificPermission('events.delete_others') ||
-			hasSharedEdit
+			hasSpecificPermission('events.delete_others')
 		);
 	};
 	const canViewEvent = (ev: EventWithSharing) => {

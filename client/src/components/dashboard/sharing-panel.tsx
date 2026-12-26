@@ -241,11 +241,13 @@ export default function SharingPanel({
 		sharingData?.canRequestAccess !== undefined
 			? sharingData.canRequestAccess === true
 			: !isOwner;
-	/** Untuk API lama tanpa isPrimaryOwner, perilaku setara isOwner. */
-	const effectivePrimaryOwner =
-		sharingData?.isPrimaryOwner !== undefined
-			? isPrimaryOwner
-			: isOwner;
+	/** Pemilik konten atau owner situs: mengundang, memutuskan permintaan, dan mencabut akses. */
+	const canManageAccess =
+		sharingData?.canManageShares !== undefined
+			? sharingData.canManageShares === true
+			: sharingData?.isPrimaryOwner !== undefined
+				? isPrimaryOwner
+				: isOwner;
 	const approved = sharingData?.approved || [];
 	const pending = sharingData?.pending || [];
 	const owners = sharingData?.owners || [];
@@ -317,7 +319,7 @@ export default function SharingPanel({
 							</div>
 						</div>
 
-						{/* Undang: hanya pemilik konten asli */}
+						{/* Undang: pemilik konten asli atau owner situs */}
 						{canInvite && (
 							<div className="space-y-3">
 								<Label className="text-xs uppercase tracking-wider text-muted-foreground">
@@ -409,7 +411,7 @@ export default function SharingPanel({
 												View (lihat saja)
 											</SelectItem>
 											<SelectItem value="edit">
-												Edit (edit & delete)
+												Edit (ubah, tanpa hapus)
 											</SelectItem>
 										</SelectContent>
 									</Select>
@@ -461,7 +463,7 @@ export default function SharingPanel({
 												targetUserId ===
 													user?._id) ||
 											(p.kind === 'request' &&
-												effectivePrimaryOwner);
+												canManageAccess);
 
 										return (
 											<div
@@ -565,7 +567,7 @@ export default function SharingPanel({
 												: a.targetId;
 
 										const canRevoke =
-											effectivePrimaryOwner ||
+											canManageAccess ||
 											targetUserId === user?._id;
 
 										return (

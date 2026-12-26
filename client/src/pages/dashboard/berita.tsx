@@ -126,11 +126,9 @@ export default function DashboardBerita() {
 
 	const canDeleteBerita = (item: BeritaData) => {
 		const isOwner = user?._id === item.authorId;
-		const hasSharedEdit = item._sharingPermission === 'edit';
 		return (
 			(hasSpecificPermission('berita.delete') && isOwner) ||
-			hasSpecificPermission('berita.delete_others') ||
-			hasSharedEdit
+			hasSpecificPermission('berita.delete_others')
 		);
 	};
 
