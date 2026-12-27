@@ -8,7 +8,7 @@
 **Tenant-Aware**: Yes  
 **Permission Scope**: Public; mengubah: `home_settings.edit`  
 **Since version**: 4.94.0  
-**Last documented version**: 4.110.0  
+**Last documented version**: 4.114.0  
 
 ---
 
@@ -26,6 +26,27 @@ Enco hadir dalam dua bentuk dari model yang sama: Enco 3D yang hidup di atas hal
 | `brain.js` | Memilih kegiatan, berpindah, menanggapi kejadian halaman |
 | `perch.js` | Menemukan elemen yang bisa dinangkringi |
 | `scenes.ts`, `scene-lines.ts` | Merangkai adegan dan kalimat dari isi halaman |
+| `picks.ts` | Memilih rekomendasi untuk pengunjung ini |
+
+### Rekomendasi
+
+Enco menawarkan berita, event, galeri, karya, dan produk satu per satu, dengan papan atau megafon dan tombol untuk membukanya.
+
+| Alasan | Syaratnya |
+|--------|-----------|
+| Sedang berlangsung, Segera | dari tanggal event |
+| Baru | berita 14 hari, yang lain 30 hari |
+| Naik daun | lebih dari 35 hari, dan pembaca 30 hari terakhir naik 1,35 kali lebih cepat daripada isi sejenis |
+| Populer | seperlima teratas di jenisnya menurut pembaca 60 hari |
+| Jarang dilirik | isinya lengkap, tetapi pembacanya di bawah 60 persen dari yang biasa |
+
+- **Pembaca** = pengunjung berbeda di `page_visits`. Pengunjung yang membuka lebih dari 40 halaman isi dianggap perayap dan tidak dihitung. Hitungannya disimpan 30 menit (`server/services/mascot-picks.ts`).
+- **Pilihannya dibuat di perangkat pengunjung**: jenis dan tag yang pernah dibuka, halaman yang sedang dibuka, serta bobot acak per kunjungan. Yang sudah dibaca tidak ditawarkan, yang sudah ditawarkan turun, jenis dan alasan bergantian. Catatan minat ada di `localStorage` (`hmps-enco-minat`) dan tidak dikirim ke server.
+- **Dashboard**: `GET /api/mascot/tips` memberi saran sesuai izin pengguna (draf, berita yang lama kosong, event yang dekat dan belum lengkap, event tanpa foto, stok habis, sumber prodi yang mati, isi yang naik atau sepi). Saran untuk halaman yang sedang dibuka didahulukan.
+
+### Gerak karangan sendiri
+
+`racik()` di `model.js` menyusun gerak baru tiap kali: lengan kiri, lengan kanan, badan, dan kepala diambil dari pose berbeda yang lengannya selalu di luar badan. Muncul sekitar satu dari tujuh adegan, dan bisa dipakai di adegan buatan pengurus.
 
 ### Nangkring di elemen mana pun
 
@@ -53,4 +74,8 @@ Enco hadir dalam dua bentuk dari model yang sama: Enco 3D yang hidup di atas hal
 
 ## Pengaturan
 
-`uiConfig.mascot`: tampil atau tidak, HP, dashboard, ukuran, kelincahan, kelompok kegiatan, kalimat per halaman, dan adegan buatan pengurus. Adegan memakai daftar gerak di `shared/enco-moves.ts`.
+`uiConfig.mascot`: tampil atau tidak, HP, dashboard, ukuran, kelincahan, kelompok kegiatan, kalimat per halaman, adegan buatan pengurus, dan rekomendasi (`suggest`: jenis isi, alasan, seberapa sering, saran di dashboard). Adegan memakai daftar gerak di `shared/enco-moves.ts`.
+
+## Uji
+
+`npx tsx ops/verify/verify-enco-picks.mts` (17 pemeriksaan, tanpa database).

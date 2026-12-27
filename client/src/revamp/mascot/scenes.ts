@@ -151,7 +151,8 @@ export function nextScene(kind: PageKind, options: SceneOptions): EncoScene | nu
 	let best: { act: EncoMoveId; open: EncoMoveId | null; end: EncoMoveId | null; gait: EncoGait; key: string } | undefined;
 	for (let i = 0; i < 14; i++) {
 		// Separuh kegiatan sesuai halamannya, separuh lagi apa saja
-		const act = suited.length && Math.random() < 0.5 ? pick(suited) : pick(acts);
+		// Kira-kira satu dari tujuh memakai gerak yang dikarang saat itu juga
+		const act = may('improv') && Math.random() < 0.15 ? 'improv' : suited.length && Math.random() < 0.5 ? pick(suited) : pick(acts);
 		const open = Math.random() < 0.6 ? pick(OPENERS) : null;
 		const end = Math.random() < 0.75 ? pick(ENDINGS) : null;
 		const gait = options.corner || !options.allowed.includes('walk') ? 'stay' : pick(GAITS);

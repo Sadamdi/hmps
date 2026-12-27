@@ -41,6 +41,7 @@ import {
 } from './lib/public-json-cache';
 import { ShortJsonCache } from './lib/short-cache';
 import { getMascotFacts } from './services/mascot-facts';
+import { getMascotPicks, getMascotTips } from './services/mascot-picks';
 import { getProdiDocument, getProdiLinkIssues, ProdiDocumentError, prodiDocumentErrorPage } from './services/prodi-documents';
 import {
 	attachLibraryDisplayFields,
@@ -8335,6 +8336,32 @@ export async function registerRoutes(app: Express): Promise<Server> {
 		} catch (error) {
 			console.error('Get mascot facts error:', error);
 			res.status(500).json({ success: false, message: 'Gagal memuat isi terbaru', error: { code: 'INTERNAL_ERROR', details: [] } });
+		}
+	});
+
+	// Bahan rekomendasi Enco (publik, tenant-aware). Pilihannya dibuat di perangkat pengunjung.
+	app.get('/api/mascot/picks', async (req, res) => {
+		try {
+			const data = await getMascotPicks(tenantCacheKey(req), resolveModels(req), !!(req as any).isTenantRequest);
+			res.setHeader('Cache-Control', 'public, max-age=600');
+			res.json({ success: true, message: 'OK', data });
+		} catch (error) {
+			console.error('Get mascot picks error:', error);
+			res.status(500).json({ success: false, message: 'Gagal memuat rekomendasi', error: { code: 'INTERNAL_ERROR', details: [] } });
+		}
+	});
+
+	// Saran Enco di dashboard, hanya tentang menu yang boleh dikerjakan pengguna (tenant-aware)
+	app.get('/api/mascot/tips', authenticate, async (req, res) => {
+		try {
+			const user = req.user as UserWithRole;
+			const permissions = await resolveStorage(req).getUserPermissions(String(user._id));
+			const data = await getMascotTips({ key: tenantCacheKey(req), models: resolveModels(req), permissions, isTenant: !!(req as any).isTenantRequest, userId: String(user._id), isOwner: user.role === 'owner' });
+			res.setHeader('Cache-Control', 'private, no-store');
+			res.json({ success: true, message: 'OK', data });
+		} catch (error) {
+			console.error('Get mascot tips error:', error);
+			res.status(500).json({ success: false, message: 'Gagal memuat saran', error: { code: 'INTERNAL_ERROR', details: [] } });
 		}
 	});
 

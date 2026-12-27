@@ -9,6 +9,10 @@ SemVer per **unit kerja**. Detail lengkap: [release/](../release/) · Template: 
 
 _Tidak ada._
 
+## [4.114.0] - 2026-12-27
+
+Rekomendasi per pengunjung, saran dashboard sesuai izin, gerak karangan Detail: [release/4.114.0.md](../release/4.114.0.md).
+
 ## [4.113.0] - 2026-12-27
 
 Tab KKM, editor portal dan panduan, sinkron prodi yang tahan sumber mati, dan suntingan admin yang tidak tertimpa Detail: [release/4.113.0.md](../release/4.113.0.md).

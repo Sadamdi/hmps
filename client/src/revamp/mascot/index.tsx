@@ -6,13 +6,15 @@ import { useAuth } from '@/lib/auth';
 import { softNavigate } from '@/lib/page-transitions';
 import { useApiUrl, useTenant } from '@/lib/tenant-context';
 import type { MascotFacts } from '@shared/mascot-facts';
+import type { MascotPick, MascotTip } from '@shared/mascot-picks';
 import type { UiConfig } from '@shared/ui-config';
 import { useQuery } from '@tanstack/react-query';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useLocation } from 'wouter';
 import { useDashboardTodo } from '../dash-todo';
-import type { EncoScene, OtakEnco } from './brain';
+import type { EncoNews, EncoScene, OtakEnco } from './brain';
 import { fillMessages, readSite } from './facts';
+import { learn, markTold, nextPick, PACE, pickNews } from './picks';
 import { watchPage } from './page-events';
 import { nextScene, pageKind, reaction } from './scenes';
 import { setMascotHidden, setMascotPhase, setMascotReachable, useMascotState } from './state';
@@ -92,10 +94,74 @@ function useSiteNews(alive: boolean, messages: MascotConfig['messages'], inDashb
 		const site = readSite({ facts, name, todo: inDashboard ? todo : undefined, storePath, now: new Date() });
 		return {
 			lines: fillMessages(messages, site.values),
+			storePath,
 			// Di dashboard hanya pekerjaan yang dikabarkan; di halaman publik hanya isi situs
 			news: site.news.filter((n) => n.id.startsWith('tugas') === inDashboard).map((n) => ({ ...n, href: n.href && `${basePath || ''}${n.href}` })),
 		};
 	}, [facts, store, todo, name, messages, inDashboard, basePath]);
+}
+
+/** Kabar yang sedang ditawarkan: satu per satu, diganti yang baru setelah jedanya. */
+function useSuggestions(alive: boolean, config: MascotConfig, path: string, topic: string, storePath: string, brain: { current: OtakEnco | null }): EncoNews | null {
+	const { basePath } = useTenant();
+	const inDashboard = topic === 'dashboard';
+	const { suggest } = config;
+	const on = alive && config.speech && (inDashboard ? suggest.dashboard : suggest.enabled);
+	const picksUrl = useApiUrl('/mascot/picks');
+	const tipsUrl = useApiUrl('/mascot/tips');
+	const read = async (url: string) => {
+		const res = await fetch(url, { credentials: 'include' });
+		if (!res.ok) throw new Error(`HTTP ${res.status}`);
+		return (await res.json()).data;
+	};
+	const { data: picks } = useQuery<MascotPick[]>({ queryKey: [picksUrl], queryFn: () => read(picksUrl), enabled: on && !inDashboard, staleTime: 30 * 60_000, retry: false });
+	const { data: tips } = useQuery<MascotTip[]>({ queryKey: [tipsUrl], queryFn: () => read(tipsUrl), enabled: on && inDashboard, staleTime: 5 * 60_000, retry: false });
+	const [offer, setOffer] = useState<EncoNews | null>(null);
+	const told = useRef(new Set<string>());
+	const local = basePath && path.startsWith(basePath) ? path.slice(basePath.length) || '/' : path;
+	const latest = useRef({ local, topic });
+	latest.current = { local, topic };
+
+	useEffect(() => {
+		if (picks) learn(picks, local, topic);
+	}, [picks, local, topic]);
+
+	useEffect(() => {
+		setOffer(null);
+		const enco = brain.current;
+		if (!on || !enco || !(inDashboard ? tips : picks)) return;
+		let timer = 0;
+		let current: { news: EncoNews; done: () => void } | null = null;
+		const make = () => {
+			if (inDashboard) {
+				// Saran untuk halaman yang sedang dibuka didahulukan
+				const left = (tips ?? []).filter((t) => !told.current.has(t.id));
+				const tip = left.find((t) => latest.current.local.startsWith(`/dashboard/${t.area}`)) ?? left[0];
+				// Sudah di halamannya: tanpa tombol, sebab kabar yang menuju halaman ini sendiri dilewati Enco
+				const link = tip && tip.href !== latest.current.local ? { href: `${basePath || ''}${tip.href}`, tombol: tip.action } : null;
+				current = tip ? { news: { id: `saran-${tip.id}`, teks: tip.text, papan: tip.board, ...link }, done: () => told.current.add(tip.id) } : null;
+			} else {
+				const found = nextPick({ picks: picks ?? [], suggest, path: latest.current.local, topic: latest.current.topic });
+				const news = found && pickNews(found, storePath);
+				current = found && news ? { news: { ...news, id: `${news.id}-${Date.now()}`, href: `${basePath || ''}${news.href}` }, done: () => markTold(found.pick.id, found.pick.kind, found.reason) } : null;
+			}
+			setOffer(current?.news ?? null);
+		};
+		const [first, next] = PACE[suggest.pace];
+		timer = window.setTimeout(make, first * 1000);
+		enco.saatKabar = (news) => {
+			if (news.id !== current?.news.id) return;
+			current.done();
+			window.clearTimeout(timer);
+			timer = window.setTimeout(make, next * 1000);
+		};
+		return () => {
+			window.clearTimeout(timer);
+			enco.saatKabar = undefined;
+		};
+	}, [on, inDashboard, picks, tips, suggest, storePath, basePath, local, brain]);
+
+	return on ? offer : null;
 }
 
 const SPOT_KEY = 'hmps-enco-spot';
@@ -128,6 +194,7 @@ export default function Mascot({ config }: { config: MascotConfig }) {
 	const topic = topicOf(path);
 	const inDashboard = topic === 'dashboard';
 	const site = useSiteNews(alive, config.messages, inDashboard);
+	const offer = useSuggestions(alive, config, path, topic, site.storePath, brain);
 	const shown = config.enabled && !hidden && (config.showOnMobile || !isMobile) && (config.showInDashboard || topic !== 'dashboard');
 	const { toast } = useToast();
 
@@ -274,8 +341,10 @@ export default function Mascot({ config }: { config: MascotConfig }) {
 		const enco = brain.current;
 		if (!alive || !enco) return;
 		enco.kata = config.speech ? site.lines : { greetings: site.lines.greetings };
-		enco.kabarBaru = site.news;
-	}, [alive, config.speech, site]);
+		// Event yang berjalan dan pekerjaan yang menunggu selalu dikabarkan; sisanya dipilihkan sesuai minat
+		const own = config.suggest.enabled || inDashboard ? site.news.filter((n) => /^(event|tugas)-/.test(n.id)) : site.news;
+		enco.kabarBaru = offer ? [...own, offer] : own;
+	}, [alive, config.speech, config.suggest.enabled, inDashboard, site, offer]);
 
 	// Adegan dirangkai saat dibutuhkan, dari isi halaman yang sedang terlihat
 	useEffect(() => {

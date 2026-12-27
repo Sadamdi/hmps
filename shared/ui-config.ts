@@ -2,6 +2,7 @@
 import type { z } from 'zod';
 import { ENCO_GAITS, ENCO_MOVES } from './enco-moves';
 import { MASCOT_ACTIVITIES } from './mascot-facts';
+import { PICK_KINDS, PICK_REASONS, SUGGEST_PACES } from './mascot-picks';
 import { SEASON_IDS, type SeasonId, type SeasonSettings } from './seasons';
 import type { UI_SECTION_SCHEMAS } from './ui-config-schema';
 import { ENCO_ALWAYS, ENCO_MODES, PLACES, POSES, ROOMS, TIMES, type EncoMode, type Place, type Pose } from './world';
@@ -123,6 +124,7 @@ export const DEFAULT_UI_CONFIG: UiConfig = {
 		energy: 'normal',
 		activities: [...MASCOT_ACTIVITIES],
 		reacts: true,
+		suggest: { enabled: true, dashboard: true, pace: 'normal', kinds: [...PICK_KINDS], reasons: [...PICK_REASONS] },
 		messages: {
 			greetings: ['{sapaan}! Aku Enco.', '{sapaan}, {nama}!', 'Hai, selamat datang!', 'Salam Satu Saudara Informatika!'],
 			general: ['Seret aku ke mana saja, nanti aku diam di situ.', 'Kalau didiamkan, aku ketiduran.', 'Selamat hari {hari}!', 'Tekan aku kalau mau tanya.'],
@@ -301,6 +303,13 @@ export function resolveUiConfig(raw: unknown, community = false): UiConfig {
 	config.mascot = {
 		...config.mascot,
 		activities: config.mascot.activities.filter((a) => MASCOT_ACTIVITIES.includes(a)),
+		suggest: {
+			...base.mascot.suggest,
+			...config.mascot.suggest,
+			pace: SUGGEST_PACES.includes(config.mascot.suggest?.pace) ? config.mascot.suggest.pace : base.mascot.suggest.pace,
+			kinds: PICK_KINDS.filter((k) => (config.mascot.suggest?.kinds ?? base.mascot.suggest.kinds).includes(k)),
+			reasons: PICK_REASONS.filter((r) => (config.mascot.suggest?.reasons ?? base.mascot.suggest.reasons).includes(r)),
+		},
 		// Gerakan yang tidak dikenal versi ini dilewati
 		scenes: (Array.isArray(config.mascot.scenes) ? config.mascot.scenes : [])
 			.map((s) => ({ ...s, gait: ENCO_GAITS.includes(s?.gait) ? s.gait : ('stay' as const), steps: (Array.isArray(s?.steps) ? s.steps : []).filter((x) => x && Object.hasOwn(ENCO_MOVES, x.move)) }))

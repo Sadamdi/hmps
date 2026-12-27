@@ -1,3 +1,4 @@
+import { PICK_KIND_LABEL, PICK_KINDS, PICK_REASON_LABEL, PICK_REASONS } from '@shared/mascot-picks';
 import { MASCOT_ACTIVITIES, MASCOT_PLACEHOLDERS, type MascotActivity } from '@shared/mascot-facts';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -502,6 +503,25 @@ export function MascotEditor() {
 						/>
 					))}
 					<Toggle label="Menanggapi pengunjung" hint="Ikut bereaksi atas puluhan kejadian: menyukai, menyaring, memutar video, mengunggah berkas, menggulir cepat, dan lainnya." checked={draft.reacts} disabled={quiet} onChange={(reacts) => set({ reacts })} />
+				</div>
+			</div>
+			<div>
+				<h3 className="text-[15px] font-medium">Rekomendasi</h3>
+				<p className="text-sm text-muted-foreground">Enco menawarkan isi situs sesuai yang pernah dibuka tiap pengunjung. Catatan minatnya hanya ada di perangkat pengunjung.</p>
+				<div className="mt-2 grid gap-x-8 lg:grid-cols-2">
+					<Toggle label="Tawarkan isi situs" checked={draft.suggest.enabled} disabled={quiet || !draft.speech} onChange={(enabled) => set({ suggest: { ...draft.suggest, enabled } })} />
+					<Toggle label="Beri saran di dashboard" hint="Sesuai izin tiap pengurus: draf, event yang dekat, stok habis, isi yang sedang ramai." checked={draft.suggest.dashboard} disabled={quiet || !draft.speech} onChange={(dashboard) => set({ suggest: { ...draft.suggest, dashboard } })} />
+				</div>
+				<div className="mt-3">
+					<Choice label="Seberapa sering" value={draft.suggest.pace} disabled={quiet || !draft.speech} options={[['rare', 'Jarang'], ['normal', 'Biasa'], ['often', 'Sering']]} onChange={(pace) => set({ suggest: { ...draft.suggest, pace } })} />
+				</div>
+				<div className="mt-3 grid gap-x-8 lg:grid-cols-2">
+					{PICK_KINDS.map((id) => (
+						<Toggle key={id} label={PICK_KIND_LABEL[id]} checked={draft.suggest.kinds.includes(id)} disabled={quiet || !draft.suggest.enabled} onChange={(on) => set({ suggest: { ...draft.suggest, kinds: PICK_KINDS.filter((k) => (k === id ? on : draft.suggest.kinds.includes(k))) } })} />
+					))}
+					{PICK_REASONS.map((id) => (
+						<Toggle key={id} label={PICK_REASON_LABEL[id][0]} hint={PICK_REASON_LABEL[id][1]} checked={draft.suggest.reasons.includes(id)} disabled={quiet || !draft.suggest.enabled} onChange={(on) => set({ suggest: { ...draft.suggest, reasons: PICK_REASONS.filter((k) => (k === id ? on : draft.suggest.reasons.includes(k))) } })} />
+					))}
 				</div>
 			</div>
 			<div>

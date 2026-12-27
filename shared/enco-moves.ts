@@ -91,6 +91,7 @@ export const ENCO_MOVES = {
 	whistle: { label: 'Bersiul', pose: 'siul', time: 3.4, group: 'sit', bits: ['nada', BLUE, 2] },
 	balloon: { label: 'Memegang balon', pose: 'balon', prop: 'balon', time: 4, group: 'play' },
 	iceCream: { label: 'Makan es krim', pose: 'makan', prop: 'eskrim', time: 5, group: 'sit' },
+	improv: { label: 'Gerak karangan sendiri', pose: 'improv', time: 6, group: 'dance', bits: ['nada', BLUE, 3] },
 	strum: { label: 'Memetik gitar', pose: 'petik', prop: 'gitar', time: 5, group: 'dance', bits: ['nada', ORANGE, 3] },
 } satisfies Record<string, Move>;
 

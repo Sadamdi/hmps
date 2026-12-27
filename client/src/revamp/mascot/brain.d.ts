@@ -52,6 +52,8 @@ export class OtakEnco {
 	boleh: string[] | null;
 	semangat: 'calm' | 'normal' | 'lively';
 	kabarBaru: EncoNews[];
+	/** Dipanggil saat satu kabar mulai disampaikan */
+	saatKabar?: (news: EncoNews) => void;
 	/** Tidak naik ke kartu */
 	hanyaLantai: boolean;
 	/** Menetap di pojok kanan bawah */

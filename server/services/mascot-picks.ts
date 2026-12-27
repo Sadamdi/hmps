@@ -1,0 +1,217 @@
+import { PICK_KINDS, type MascotPick, type MascotTip, type PickKind, type PickReason } from '@shared/mascot-picks';
+import { KaryaProject } from '../models/karya';
+import { PageVisit } from '../models/page-visit';
+
+const DAY = 86_400_000;
+const FRESH_MS = 30 * 60_000;
+const WINDOW_DAYS = 60;
+/** Pengunjung yang membuka lebih banyak halaman isi dari ini adalah perayap, bukan pembaca */
+const CRAWLER_PAGES = 40;
+
+interface Reads {
+	recent: number;
+	before: number;
+}
+interface Raw {
+	id: string;
+	kind: PickKind;
+	title: string;
+	href: string;
+	/** Potongan alamat yang tercatat di kunjungan */
+	keys: string[];
+	at: Date;
+	end?: Date;
+	tags: string[];
+	/** Punya gambar dan cukup isi, jadi pantas diangkat walau sepi */
+	complete: boolean;
+}
+
+/** Pembaca berbeda per alamat: separuh terbaru dan separuh sebelumnya dari 60 hari terakhir. */
+async function readsByPath(prefix: string): Promise<Map<string, Reads>> {
+	const now = Date.now();
+	const half = new Date(now - (WINDOW_DAYS / 2) * DAY);
+	const escaped = prefix.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+	const rows: { _id: string; recent: number; before: number }[] = await PageVisit.aggregate([
+		{ $match: { timestamp: { $gte: new Date(now - WINDOW_DAYS * DAY) }, isBot: { $ne: true }, path: new RegExp(`^${escaped}/(berita|library|events|ruang-mahasiswa/karya|encoderstore|toko)/.`, 'i') } },
+		{ $group: { _id: { visitor: '$ipHash', path: '$path' }, last: { $max: '$timestamp' } } },
+		{ $group: { _id: '$_id.visitor', pages: { $sum: 1 }, items: { $push: { path: '$_id.path', last: '$last' } } } },
+		{ $match: { pages: { $lte: CRAWLER_PAGES } } },
+		{ $unwind: '$items' },
+		{ $group: { _id: '$items.path', recent: { $sum: { $cond: [{ $gte: ['$items.last', half] }, 1, 0] } }, before: { $sum: { $cond: [{ $lt: ['$items.last', half] }, 1, 0] } } } },
+	]);
+	const map = new Map<string, Reads>();
+	for (const row of rows) {
+		const key = lastPart(row._id);
+		const old = map.get(key);
+		map.set(key, { recent: row.recent + (old?.recent ?? 0), before: row.before + (old?.before ?? 0) });
+	}
+	return map;
+}
+
+function lastPart(path: string): string {
+	const part = path.split(/[?#]/)[0].replace(/\/+$/, '').split('/').pop() || '';
+	try {
+		return decodeURIComponent(part).toLowerCase();
+	} catch {
+		return part.toLowerCase();
+	}
+}
+
+const slugOf = (text: string) => text.toLowerCase().normalize('NFKD').replace(/[^\w\s-]/g, '').trim().replace(/[\s_-]+/g, '-').replace(/^-+|-+$/g, '');
+const words = (list: unknown): string[] => Array.from(new Set((Array.isArray(list) ? list : []).map((t) => String(t).trim().toLowerCase()).filter((t) => t.length > 2 && t.length < 40))).slice(0, 6);
+const median = (list: number[]) => (list.length ? [...list].sort((a, b) => a - b)[Math.floor(list.length / 2)] : 0);
+
+/** Alasan yang benar untuk satu isi, dibandingkan dengan isi lain yang sejenis. */
+export function reasonsFor(items: Raw[], reads: Map<string, Reads>, now = Date.now()): MascotPick[] {
+	const out: MascotPick[] = [];
+	for (const kind of PICK_KINDS) {
+		const mine = items.filter((i) => i.kind === kind).map((item) => {
+			const found = Array.from(new Set(item.keys)).map((k) => reads.get(k.toLowerCase())).filter((r): r is Reads => !!r);
+			const recent = found.reduce((n, r) => n + r.recent, 0);
+			const before = found.reduce((n, r) => n + r.before, 0);
+			return { item, recent, total: recent + before, growth: (recent + 3) / (before + 3), age: now - item.at.getTime() };
+		});
+		const totals = mine.map((m) => m.total).sort((a, b) => b - a);
+		const popular = totals[Math.max(0, Math.ceil(totals.length * 0.2) - 1)] ?? 0;
+		// Sepi = jauh di bawah yang biasa. Situs yang belum punya cukup catatan kunjungan tidak menilai apa pun sepi
+		const middle = median(totals);
+		const quiet = middle >= 4 ? middle * 0.6 : -1;
+		const usual = median(mine.map((m) => m.growth)) || 1;
+		for (const { item, recent, total, growth, age } of mine) {
+			const reasons: PickReason[] = [];
+			if (kind === 'event') {
+				// Tanggal selesai tersimpan pukul 00.00, jadi harinya sendiri masih dihitung berlangsung
+				const over = now - (item.end ?? item.at).getTime() > DAY;
+				if (!over && age >= 0) reasons.push('live');
+				if (age < 0 && age > -60 * DAY) reasons.push('soon');
+			} else if (age < (kind === 'news' ? 14 : 30) * DAY) reasons.push('new');
+			// Isi yang belum sebulan pasti "naik", jadi tidak dihitung
+			if (age > 35 * DAY && recent >= 8 && growth >= usual * 1.35) reasons.push('rising');
+			if (mine.length >= 4 && total >= 5 && total >= popular) reasons.push('popular');
+			if (mine.length >= 6 && age > 21 * DAY && item.complete && total <= quiet && !reasons.length) reasons.push('hidden');
+			out.push({ id: `${kind}-${item.id}`, kind, title: item.title, href: item.href, reasons, tags: item.tags, at: item.at.toISOString() });
+		}
+	}
+	return out;
+}
+
+async function collect(models: any, isTenant: boolean): Promise<Raw[]> {
+	const list = (query: any): Promise<any[]> => query.lean().catch(() => []);
+	const [news, events, albums, works, products] = await Promise.all([
+		list(models.Berita.find({ published: true }).sort({ createdAt: -1 }).limit(150).select('title slug createdAt tags image excerpt')),
+		list(models.Event.find({ published: true }).sort({ startDate: -1 }).limit(80).select('title startDate endDate thumbnail description')),
+		list(models.Library.find({ published: true }).sort({ createdAt: -1 }).limit(80).select('title createdAt activityDate tags images')),
+		isTenant ? [] : list(KaryaProject.find({ status: 'approved', visibility: 'public' }).sort({ createdAt: -1 }).limit(80).select('title slug createdAt publishedAt tags summary coverMediaId')),
+		list(models.StoreProduct.find({ published: true }).sort({ createdAt: -1 }).limit(60).select('name slug createdAt stock thumbnail shortDescription')),
+	]);
+	const date = (...v: unknown[]) => new Date((v.find(Boolean) as string) ?? 0);
+	return [
+		...news.map((n): Raw => ({ id: String(n._id), kind: 'news', title: n.title, href: `/berita/${n.slug || n._id}`, keys: [n.slug, String(n._id)].filter(Boolean), at: date(n.createdAt), tags: words(n.tags), complete: !!n.image && String(n.excerpt || '').length > 40 })),
+		...events.filter((e) => e.startDate).map((e): Raw => {
+			const slug = slugOf(e.title) || String(e._id);
+			return { id: String(e._id), kind: 'event', title: e.title, href: `/events/${new Date(e.startDate).getFullYear()}/${slug}`, keys: [slug, String(e._id)], at: date(e.startDate), end: e.endDate ? new Date(e.endDate) : undefined, tags: [], complete: !!e.thumbnail && String(e.description || '').length > 40 };
+		}),
+		...albums.map((a): Raw => {
+			const slug = slugOf(a.title) || String(a._id);
+			return { id: String(a._id), kind: 'gallery', title: a.title, href: `/library/${slug}`, keys: [slug, String(a._id)], at: date(a.createdAt), tags: words(a.tags), complete: (a.images?.length ?? 0) > 0 };
+		}),
+		...works.map((w): Raw => ({ id: String(w._id), kind: 'work', title: w.title, href: `/ruang-mahasiswa/karya/${w.slug}`, keys: [w.slug], at: date(w.publishedAt, w.createdAt), tags: words(w.tags), complete: !!w.coverMediaId && String(w.summary || '').length > 20 })),
+		// Stok 0 berarti habis; -1 berarti tidak dibatasi
+		...products.filter((p) => p.stock !== 0).map((p): Raw => ({ id: String(p._id), kind: 'product', title: p.name, href: p.slug, keys: [p.slug], at: date(p.createdAt), tags: [], complete: !!p.thumbnail })),
+	].filter((r) => r.title && !Number.isNaN(r.at.getTime()));
+}
+
+const cache = new Map<string, { at: number; data: Promise<MascotPick[]> }>();
+
+/** Semua isi terbit yang punya alasan untuk disarankan, plus isi biasa agar tag dan jenis halaman bisa dikenali. */
+export function getMascotPicks(key: string, models: any, isTenant: boolean): Promise<MascotPick[]> {
+	const saved = cache.get(key);
+	if (saved && Date.now() - saved.at < FRESH_MS) return saved.data;
+	const data = (async () => {
+		const [items, reads] = await Promise.all([collect(models, isTenant), readsByPath(isTenant ? `/${key}` : '').catch(() => new Map<string, Reads>())]);
+		return reasonsFor(items, reads);
+	})();
+	cache.set(key, { at: Date.now(), data });
+	data.catch(() => cache.delete(key));
+	return data;
+}
+
+/* ---------- Saran di dashboard ---------- */
+
+interface TipContext {
+	key: string;
+	models: any;
+	permissions: string[];
+	isTenant: boolean;
+	userId: string;
+	isOwner: boolean;
+}
+
+const short = (title: string) => (title.length <= 46 ? title : `${title.slice(0, 45).replace(/\s+\S*$/, '')}…`);
+const daysSince = (at: unknown) => Math.floor((Date.now() - new Date(at as string).getTime()) / DAY);
+
+/** Yang berguna dikerjakan atau diketahui sekarang, sesuai izin pengguna. */
+export async function getMascotTips({ key, models, permissions, isTenant, userId, isOwner }: TipContext): Promise<MascotTip[]> {
+	const can = (...keys: string[]) => isOwner || keys.some((k) => permissions.includes(k));
+	const one = (query: any) => query.lean().catch(() => null);
+	const many = (query: any): Promise<any[]> => query.lean().catch(() => []);
+	const count = (query: any): Promise<number> => query.catch(() => 0);
+	const jobs: Promise<MascotTip | null>[] = [];
+	const add = (allowed: boolean, make: () => Promise<MascotTip | null>) => allowed && jobs.push(make().catch(() => null));
+
+	add(can('berita.create'), async () => {
+		const last = await one(models.Berita.findOne({ published: true }).sort({ createdAt: -1 }).select('createdAt'));
+		const days = last ? daysSince(last.createdAt) : 0;
+		return days >= 10 ? { id: `berita-sepi-${days}`, area: 'berita', text: `Berita terakhir ${days} hari lalu. Ada kabar baru?`, board: [`${days} hari`, 'tanpa berita baru'], href: '/dashboard/berita', action: 'Tulis berita' } : null;
+	});
+	add(can('berita.edit', 'berita.create', 'berita.edit_others'), async () => {
+		const mine = can('berita.edit_others') ? {} : { authorId: userId };
+		const n = await count(models.Berita.countDocuments({ published: false, ...mine }));
+		return n ? { id: `berita-draf-${n}`, area: 'berita', text: `${n} berita masih draf.`, href: '/dashboard/berita', action: 'Lihat draf' } : null;
+	});
+	add(can('events.create', 'events.edit', 'events.edit_others'), async () => {
+		const next = await one(models.Event.findOne({ startDate: { $gt: new Date(), $lt: new Date(Date.now() + 14 * DAY) } }).sort({ startDate: 1 }).select('title startDate thumbnail description published'));
+		if (!next) return null;
+		const left = Math.max(1, Math.ceil((new Date(next.startDate).getTime() - Date.now()) / DAY));
+		const missing = !next.published ? 'belum diterbitkan' : !next.thumbnail ? 'belum punya sampul' : String(next.description || '').length < 40 ? 'keterangannya masih pendek' : '';
+		return { id: `event-${next._id}-${left}`, area: 'events', text: `${short(next.title)} tinggal ${left} hari${missing ? `, tetapi ${missing}` : ''}.`, board: [`H-${left}`, short(next.title)], href: '/dashboard/events', action: missing ? 'Lengkapi' : 'Lihat event' };
+	});
+	add(can('library.create'), async () => {
+		const done = await many(models.Event.find({ published: true, endDate: { $lt: new Date(), $gt: new Date(Date.now() - 45 * DAY) }, 'relatedGalleryIds.0': { $exists: false } }).sort({ endDate: -1 }).limit(5).select('title'));
+		if (!done.length) return null;
+		const linked = await many(models.Library.find({ relatedEventIds: { $in: done.map((e) => e._id) } }).select('relatedEventIds'));
+		const has = new Set(linked.flatMap((l) => (l.relatedEventIds || []).map(String)));
+		const event = done.find((e) => !has.has(String(e._id)));
+		return event ? { id: `galeri-${event._id}`, area: 'library', text: `Foto ${short(event.title)} belum ada di galeri.`, href: '/dashboard/library', action: 'Buat album' } : null;
+	});
+	add(can('toko.manage'), async () => {
+		const gone = await many(models.StoreProduct.find({ published: true, stock: 0 }).limit(20).select('name'));
+		return gone.length ? { id: `stok-${gone.length}`, area: 'toko', text: gone.length === 1 ? `Stok ${short(gone[0].name)} habis.` : `${gone.length} produk stoknya habis.`, href: '/dashboard/toko', action: 'Isi stok' } : null;
+	});
+	add(!isTenant && can('prodi.edit', 'prodi.sync'), async () => {
+		const doc: any = await one(models.ProdiContent?.findOne({}).select('syncWarnings') ?? { lean: async () => null });
+		const n = doc?.syncWarnings?.length ?? 0;
+		return n ? { id: `prodi-${n}`, area: 'prodi', text: `${n} sumber halaman Prodi belum terbaca.`, href: '/dashboard/prodi', action: 'Periksa' } : null;
+	});
+
+	// Kabar isi situs, untuk siapa pun yang boleh membuka menunya
+	const picks = await getMascotPicks(key, models, isTenant).catch(() => []);
+	const about: [PickKind, string, string, boolean][] = [
+		['news', 'berita', 'Berita', can('berita.view', 'berita.create')],
+		['event', 'events', 'Event', can('events.view', 'events.create')],
+		['gallery', 'library', 'Album', can('library.view', 'library.create')],
+		['work', 'karya', 'Karya', !isTenant && can('karya.view')],
+		['product', 'toko', 'Produk', can('toko.view', 'toko.manage')],
+	];
+	const tips = (await Promise.all(jobs)).filter((t): t is MascotTip => !!t);
+	for (const [kind, area, label, allowed] of about) {
+		if (!allowed) continue;
+		const top = picks.find((p) => p.kind === kind && p.reasons.includes('rising')) ?? picks.find((p) => p.kind === kind && p.reasons.includes('popular'));
+		const quiet = picks.filter((p) => p.kind === kind && p.reasons.includes('hidden'));
+		const url = (p: MascotPick) => (kind === 'product' ? `/dashboard/${area}` : p.href);
+		if (top) tips.push({ id: `naik-${top.id}`, area, text: top.reasons.includes('rising') ? `${label} "${short(top.title)}" lagi naik daun.` : `${label} paling ramai: "${short(top.title)}".`, board: [top.reasons.includes('rising') ? 'Naik daun' : 'Paling ramai', short(top.title)], href: url(top), action: 'Lihat' });
+		const pick = quiet[new Date().getDate() % (quiet.length || 1)];
+		if (pick) tips.push({ id: `sepi-${pick.id}`, area, text: `${label} "${short(pick.title)}" jarang dibuka. Bagikan lagi?`, href: url(pick), action: 'Lihat' });
+	}
+	return tips;
+}

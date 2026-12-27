@@ -878,6 +878,43 @@ export const POSE = {
 		ekor: [0, s(t * 9) * .4]
 	})
 };
+
+// Gerak karangan sendiri. Lengan, badan, dan kepala diambil dari pose berbeda yang lengannya selalu di luar badan,
+// jadi campuran apa pun tidak menembus. Tiap kali dimainkan susunannya baru.
+const BAHAN = {
+	lengan: [['lambai', 'R'], ['halo', 'L'], ['sorak', 'L'], ['angkatBahu', 'L'], ['hula', 'L'], ['robot', 'L'], ['kacak', 'L'], ['baris', 'L'], ['tunjukAtas', 'R'], ['terbang', 'L']],
+	badan: ['sorak', 'joget', 'hula', 'baris', 'halo', 'diam'],
+	kepala: ['joget', 'halo', 'robot', 'diam', 'hula', 'siul']
+};
+const ambil = a => a[Math.floor(Math.random() * a.length)];
+export function racik() {
+	const bagian = [];
+	let total = 0;
+	for (let i = 0; i < 5; i++) {
+		const kiri = ambil(BAHAN.lengan),
+			lama = 1.1 + Math.random() * 1.1;
+		bagian.push({ kiri, kanan: Math.random() < .45 ? kiri : ambil(BAHAN.lengan), badan: ambil(BAHAN.badan), kepala: ambil(BAHAN.kepala), laju: .8 + Math.random() * .4, sampai: total += lama });
+	}
+	return t => {
+		const u = t % total,
+			b = bagian.find(x => u < x.sampai) || bagian[0],
+			w = t * b.laju,
+			badan = POSE[b.badan](w);
+		return {
+			pinggul: badan.pinggul,
+			dada: badan.dada,
+			geser: badan.geser,
+			KL: badan.KL,
+			KR: badan.KR,
+			muka: badan.muka,
+			ekor: [.1, s(w * 5) * .4],
+			kepala: POSE[b.kepala](w).kepala,
+			L: POSE[b.kiri[0]](w)[b.kiri[1]],
+			R: POSE[b.kanan[0]](w)[b.kanan[1]]
+		};
+	};
+}
+POSE.improv = racik();
 const datar = p => {
 	const a = new Float32Array(N);
 	for (const k of URUT) {
@@ -1077,6 +1114,7 @@ export class Enco {
 	}
 	pose(nama, ulang) {
 		if (this.nama === nama && !ulang) return;
+		if (nama === 'improv') POSE.improv = racik();
 		this.nama = nama;
 		this.t = 0;
 		// Satu putaran penuh sama dengan diam: tanpa ini ia berputar balik setelah berputar

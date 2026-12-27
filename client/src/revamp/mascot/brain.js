@@ -587,11 +587,14 @@ export class OtakEnco {
 			tujuan = (this.pojok ? k.idle > SEPI : k.idle < 150) && !this.plat?.bebas ? this.#lapang() : null,
 			kartu = this.plat?.el ? this.#isiKartu(this.plat.el) : null,
 			panjang = this.plat ? Math.min(this.plat.b, innerWidth) - Math.max(this.plat.a, 0) : 0;
+		// Kabar yang menunggu makin lama makin didahulukan
+		if (kabar?.id !== this.kabarTunggu?.id) this.kabarTunggu = kabar && { id: kabar.id, sejak: this.jam };
+		const desak = kabar && this.jam > 14 ? Math.min(5, 1 + (this.jam - this.kabarTunggu.sejak) * .12) : 0;
 		const pindah = [this.plat && tujuan ? this.#ke(tujuan.p, tujuan.x) : null, { pose: 'diam', t: acak(.8, 2) }],
 			jenis = this.plat?.jenis;
 		// Bergantung dan mengintip punya kegiatannya sendiri; semuanya aman tanpa suara
-		if (jenis === 'gantung') return [['ayun', .7, () => [{ pose: 'gantung', t: acak(4, 7) }]], ['dadah', .4, () => [{ pose: 'gantungLambai', t: 2.6, hadap: 0 }]], ['kelelawar', k.idle > 12 ? .7 : .15, () => [{ pose: 'gantungTidur', t: acak(6, 12), tidur: 1 }]], ['pindah', tujuan ? .3 + this.bosan : 0, () => pindah]];
-		if (jenis === 'intip') return [['tengger', .7, () => [{ pose: 'tengger', t: acak(3, 6) }]], ['naik', this.#muatDiAtas() ? .6 : 0, () => [{ pose: 'panjat', t: .9, naik: 1 }, { pose: pilih(['sorak', 'lambai', 'ayunKaki']), t: 2.4, hadap: 0 }]], ['sembunyi', .3, () => [{ pose: 'tengger', t: 1.5, umpet: 1 }, { pose: 'kaget', t: .9, hadap: 0 }, { pose: 'tengger', t: 2 }]], ['pindah', tujuan ? .2 + this.bosan : 0, () => pindah]];
+		if (jenis === 'gantung') return [['ayun', .7, () => [{ pose: 'gantung', t: acak(4, 7) }]], ['dadah', .4, () => [{ pose: 'gantungLambai', t: 2.6, hadap: 0 }]], ['kelelawar', k.idle > 12 ? .7 : .15, () => [{ pose: 'gantungTidur', t: acak(6, 12), tidur: 1 }]], ['pindah', tujuan ? .3 + this.bosan + desak : 0, () => pindah]];
+		if (jenis === 'intip') return [['tengger', .7, () => [{ pose: 'tengger', t: acak(3, 6) }]], ['naik', this.#muatDiAtas() ? .6 : 0, () => [{ pose: 'panjat', t: .9, naik: 1 }, { pose: pilih(['sorak', 'lambai', 'ayunKaki']), t: 2.4, hadap: 0 }]], ['sembunyi', .3, () => [{ pose: 'tengger', t: 1.5, umpet: 1 }, { pose: 'kaget', t: .9, hadap: 0 }, { pose: 'tengger', t: 2 }]], ['pindah', tujuan ? .2 + this.bosan + desak : 0, () => pindah]];
 		const lucu = (di('dashboard') ? .24 : .4) * G,
 			kata = t => !this.boleh || this.boleh.includes('talk') ? t : undefined;
 		const pegang = (pose, benda, a, b, o) => Object.assign(() => [{ pose, benda, t: acak(a, b), ...o }], { benda });
@@ -649,8 +652,9 @@ export class OtakEnco {
 			hadap: 0,
 			ucap: di('dashboard') ? `Ini bagian "${kartu.judul}".` : `Sudah lihat "${kartu.judul}"?`,
 			tombol: kartu.a ? ['Buka', kartu.a] : null
-		}]], ['kabar', 'news', kabar && this.jam > 14 ? .75 : 0, () => {
+		}]], ['kabar', 'news', desak, () => {
 			this.sudahKabar.add(kabar.id);
+			this.saatKabar?.(kabar);
 			const papan = kabar.papan;
 			return [{
 				pose: papan ? 'pamer' : 'umumkan',
@@ -840,7 +844,7 @@ export class OtakEnco {
 			hadap: 0
 		})], ['surat', 'work', di('dashboard') ? .25 : 0, pegang('angkut', 'amplop', 2.4, 3.6, {
 			hadap: 0
-		})], ['tidur', 'sleep', k.idle > 25 ? 1.2 + k.idle / 60 : (k.malam ? .25 : 0) + (1 - this.tenaga) * .5, () => [{
+		})], ['tidur', 'sleep', desak ? .1 : k.idle > 25 ? 1.2 + k.idle / 60 : (k.malam ? .25 : 0) + (1 - this.tenaga) * .5, () => [{
 			pose: 'menguap',
 			t: 2.2
 		}, {
@@ -854,7 +858,7 @@ export class OtakEnco {
 				t: 1.4,
 				hadap: 0
 			}];
-		}]].filter(([, g]) => !this.boleh || this.boleh.includes(g)).map(([n, , v, f]) => [n, (this.e.bendaSiap(f.benda || PERLU[n]) ? v : 0) * (1 - .88 * Math.exp(-(this.jam - (this.ingat[n] ?? -99)) / 32)), f]).concat(this.adegan && !this.intip && !this.plat?.jenis ? [['adegan', 1.5, () => this.#rangkai(this.adegan())]] : []);
+		}]].filter(([, g]) => !this.boleh || this.boleh.includes(g)).map(([n, , v, f]) => [n, (this.e.bendaSiap(f.benda || PERLU[n]) ? v : 0) * (n === 'kabar' ? 1 : 1 - .88 * Math.exp(-(this.jam - (this.ingat[n] ?? -99)) / 32)), f]).concat(this.adegan && !this.intip && !this.plat?.jenis ? [['adegan', 1.5, () => this.#rangkai(this.adegan())]] : []);
 	}
 	/** Cukup lapang untuk berdiri di atas elemen yang sedang ia intip? */
 	#muatDiAtas() {

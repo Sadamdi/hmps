@@ -2,7 +2,7 @@
   "openapi": "3.0.3",
   "info": {
     "title": "HMPS API",
-    "version": "4.113.0",
+    "version": "4.114.0",
     "description": "Dokumentasi API otomatis (Swagger UI) dengan reusable error response, security scheme, dan contoh payload."
   },
   "servers": [
@@ -8529,6 +8529,112 @@
           },
           "500": {
             "description": "Gagal memuat"
+          }
+        }
+      }
+    },
+    "/api/mascot/picks": {
+      "get": {
+        "tags": [
+          "public"
+        ],
+        "summary": "Bahan rekomendasi Enco: isi terbit beserta alasannya",
+        "description": "Isi situs terbaru yang sudah terbit untuk kalimat Enco. Disimpan lima menit per situs; berlaku juga di /api/c/{slug}.",
+        "operationId": "get_api_mascot_picks",
+        "responses": {
+          "200": {
+            "description": "Berhasil",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SuccessResponse"
+                },
+                "examples": {
+                  "default": {
+                    "value": {
+                      "success": true,
+                      "message": "OK",
+                      "data": {
+                        "news": {
+                          "id": "...",
+                          "title": "Judul berita",
+                          "slug": "judul-berita",
+                          "at": "2026-12-26T00:00:00.000Z"
+                        },
+                        "newsCount": 1,
+                        "event": null,
+                        "album": null,
+                        "work": null,
+                        "product": null
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Gagal memuat"
+          }
+        }
+      }
+    },
+    "/api/mascot/tips": {
+      "get": {
+        "tags": [
+          "public"
+        ],
+        "summary": "Saran Enco di dashboard sesuai izin pengguna",
+        "operationId": "get_api_mascot_tips",
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Berhasil",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SuccessResponse"
+                },
+                "examples": {
+                  "default": {
+                    "value": {
+                      "message": "OK"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalServerError"
+          },
+          "503": {
+            "$ref": "#/components/responses/ServiceUnavailable"
           }
         }
       }

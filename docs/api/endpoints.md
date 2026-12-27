@@ -237,7 +237,9 @@ DELETE /api/home-images/:year/slot/:slot
 DELETE /api/home-images/:year/person/:slot
 GET    /api/stats
 GET    /api/dashboard/stats
-GET    /api/mascot/facts                   # isi terbaru untuk kalimat Enco; publik, tenant-aware, disimpan 5 menit
+GET    /api/mascot/facts                  # isi terbaru untuk kalimat Enco; publik, tenant-aware, disimpan 5 menit
+GET    /api/mascot/picks                  # bahan rekomendasi Enco; publik, tenant-aware, disimpan 30 menit
+GET    /api/mascot/tips                   # saran Enco di dashboard sesuai izin; perlu masuk, tenant-aware
 GET    /api/dashboard/todo                  # pekerjaan menunggu sesuai izin; butuh dashboard.view
 GET    /api/dashboard/activities
 POST   /api/dashboard/log-activity
