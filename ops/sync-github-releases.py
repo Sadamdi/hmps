@@ -165,8 +165,10 @@ def resolve_target(note: ReleaseNote, explicit_target: str | None) -> str:
     )
 
 
-def release_exists(tag: str) -> bool:
-    return run("gh", "release", "view", tag, check=False).returncode == 0
+def release_exists(tag: str, repo: str | None = None) -> bool:
+    # Tanpa --repo, gh memeriksa remote origin, yang bisa jadi repo lain
+    repo_args = ["--repo", repo] if repo else []
+    return run("gh", "release", "view", tag, *repo_args, check=False).returncode == 0
 
 
 def tag_exists(tag: str) -> bool:
@@ -187,7 +189,7 @@ def sync_release(
         print(f"[dry-run] sync {note.tag} at {target[:12]} — {note.release_title}")
         return
 
-    if release_exists(note.tag):
+    if release_exists(note.tag, repo):
         command = [
             "gh",
             "release",
@@ -225,6 +227,7 @@ def parse_args() -> argparse.Namespace:
     scope = parser.add_mutually_exclusive_group(required=True)
     scope.add_argument("--all", action="store_true", help="Sync every documented release")
     scope.add_argument("--version", help="Sync one semantic version (without v prefix)")
+    scope.add_argument("--missing", type=int, metavar="N", help="Create the releases that do not exist yet among the N newest versions")
     parser.add_argument(
         "--target",
         help="Explicit target commit (valid only with --version; defaults to docs/history)",
@@ -249,11 +252,15 @@ def main() -> int:
             print(f"Missing {RELEASE_DIR / f'{version}.md'}", file=sys.stderr)
             return 2
 
+    if args.missing:
+        newest = sorted(notes, key=lambda note: version_key(note.version))[-args.missing :]
+        selected = [note for note in newest if not release_exists(note.tag, args.repo)]
+
     latest_version = max((note.version for note in notes), key=version_key)
     failures: list[str] = []
     for note in selected:
         try:
-            target = resolve_target(note, args.target)
+            target = resolve_target(note, args.target or (find_version_commit(note.version) if args.missing else None))
             sync_release(
                 note,
                 target=target,

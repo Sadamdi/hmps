@@ -47,15 +47,12 @@ jobs:
           git fetch -q cermin main
           after="$(git rev-parse cermin/main)"
           echo "after=$after" >> "$GITHUB_OUTPUT"
-          old="$(git show "$before:package.json" | node -p "JSON.parse(require('fs').readFileSync(0)).version")"
-          new="$(git show "$after:package.json" | node -p "JSON.parse(require('fs').readFileSync(0)).version")"
-          [[ "$old" == "$new" ]] || echo "version=$new" >> "$GITHUB_OUTPUT"
 
       # Push memakai token bawaan tidak memicu workflow lain, jadi rilisnya dibuat di sini
-      - name: Create GitHub Release
-        if: steps.copy.outputs.version != ''
+      # dan yang pernah terlewat ikut disusul
+      - name: Create missing GitHub Releases
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           git checkout -q "${{ steps.copy.outputs.after }}"
-          python ops/sync-github-releases.py --version "${{ steps.copy.outputs.version }}" --target "${{ steps.copy.outputs.after }}" --repo "$GITHUB_REPOSITORY"
+          python ops/sync-github-releases.py --missing 8 --repo "$GITHUB_REPOSITORY"
