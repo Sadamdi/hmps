@@ -42,9 +42,9 @@ export default function SeasonsEditor() {
 	/** Yang terdekat dari tiap tema; tema tanpa tanggal ada di akhir. */
 	const calendar = useMemo(() => {
 		const year = Number(today.slice(0, 4));
-		return SEASON_IDS.map((id) => ({ id, next: [year - 1, year, year + 1].flatMap((y) => seasonWindows(id, y, draft.dates)).find((w) => w.to >= today) }))
+		return SEASON_IDS.map((id) => ({ id, next: [year - 1, year, year + 1].flatMap((y) => seasonWindows(id, y, draft.dates, draft.graduations)).find((w) => w.to >= today) }))
 			.sort((a, b) => (a.next?.from ?? '9').localeCompare(b.next?.from ?? '9'));
-	}, [today, draft.dates]);
+	}, [today, draft.dates, draft.graduations]);
 	const active = seasonOn(today, draft);
 
 	const setDate = (id: SeasonId, from: string, to: string, before?: SeasonWindow) => {
@@ -70,7 +70,7 @@ export default function SeasonsEditor() {
 				<SaveBar state={state} />
 			</EditorCard>
 
-			<EditorCard title="Kalender" description="Matikan hari yang tidak ingin ditampilkan. Tanggal yang mengikuti bulan bisa berbeda dengan ketetapan pemerintah, jadi perbaiki di sini bila perlu.">
+			<EditorCard title="Kalender" description="Matikan hari yang tidak ingin ditampilkan. Semua tanggal terisi sendiri sampai tahun 2100, dan wisuda dibaca dari pengumuman kampus. Bila ketetapan pemerintah berbeda, perbaiki di sini.">
 				<ul className="divide-y rounded-lg border">
 					{calendar.map(({ id, next }) => {
 						const changed = !!next && draft.dates.some((d) => d.id === id && d.from === next.from);
@@ -78,7 +78,7 @@ export default function SeasonsEditor() {
 						return (
 							<li key={id} className="px-3 py-1">
 								<div className="flex flex-wrap items-center gap-x-2">
-									<div className="min-w-0 flex-1 basis-56"><Toggle label={SEASONS[id].label} hint={next ? `${span(next)}${changed ? ' (diubah)' : ''}` : 'Belum ada tanggalnya'} checked={!draft.hidden.includes(id)} disabled={off || draft.mode !== 'auto'} onChange={(on) => set({ hidden: on ? draft.hidden.filter((h) => h !== id) : [...draft.hidden, id] })} /></div>
+									<div className="min-w-0 flex-1 basis-56"><Toggle label={SEASONS[id].label} hint={next ? `${span(next)}${changed ? ' (diubah)' : next.guess ? ' (perkiraan, menunggu pengumuman kampus)' : ''}` : 'Belum ada tanggalnya'} checked={!draft.hidden.includes(id)} disabled={off || draft.mode !== 'auto'} onChange={(on) => set({ hidden: on ? draft.hidden.filter((h) => h !== id) : [...draft.hidden, id] })} /></div>
 									<Button type="button" variant={look === id ? 'default' : 'ghost'} aria-pressed={look === id} className="min-h-11 px-3" onClick={() => { setLook(look === id ? null : id); document.querySelector('[data-preview]')?.scrollIntoView({ block: 'center', behavior: 'smooth' }); }}>
 										<Eye aria-hidden className="mr-1.5 h-4 w-4" />Lihat
 									</Button>
@@ -100,7 +100,7 @@ export default function SeasonsEditor() {
 				<SaveBar state={state} />
 			</EditorCard>
 
-			<EditorCard title="Hari buatan sendiri" description="Misalnya wisuda atau acara besar himpunan. Hari ini didahulukan dari kalender.">
+			<EditorCard title="Hari buatan sendiri" description="Misalnya acara besar himpunan. Hari ini didahulukan dari kalender.">
 				{draft.own.length ? (
 					<ul className="space-y-3">
 						{draft.own.map((o, i) => (
@@ -114,7 +114,7 @@ export default function SeasonsEditor() {
 						))}
 					</ul>
 				) : <p className="rounded-lg border border-dashed p-6 text-center text-muted-foreground">Belum ada hari buatan sendiri.</p>}
-				<Button type="button" variant="outline" className="min-h-11" disabled={off || draft.own.length >= 40} onClick={() => set({ own: [...draft.own, { title: 'Hari istimewa', from: today, to: today, theme: 'wisuda' }] })}><Plus aria-hidden className="mr-2 h-4 w-4" />Tambah hari</Button>
+				<Button type="button" variant="outline" className="min-h-11" disabled={off || draft.own.length >= 40} onClick={() => set({ own: [...draft.own, { title: 'Hari istimewa', from: today, to: today, theme: 'ultah' }] })}><Plus aria-hidden className="mr-2 h-4 w-4" />Tambah hari</Button>
 				<SaveBar state={state} />
 			</EditorCard>
 		</>

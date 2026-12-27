@@ -2,6 +2,7 @@ import { isArtSection, isUiSection, resolveUiConfig, UI_SECTION_PERMISSION } fro
 import { UI_SECTION_SCHEMAS } from '@shared/ui-config-schema';
 import { artImages } from '@shared/world';
 import { Router, type NextFunction, type Request, type Response } from 'express';
+import { withCampusDays } from '../services/campus-days';
 import { authenticate } from '../auth';
 import { isProcessableImage } from '../image-processor';
 import { uploadLimiter, validateFileUpload } from '../security';
@@ -95,7 +96,7 @@ export function createUiConfigRouter({ resolveStorage, refreshSettingsCache }: U
 				for (const url of before) {
 					if (url.startsWith(folder) && !used.has(url)) await deleteFile(url).catch((e) => console.warn('Hapus ilustrasi lama gagal:', e?.message));
 				}
-				return res.json({ success: true, message: 'Pengaturan tampilan disimpan', data: resolveUiConfig(lean?.uiConfig, isTenant) });
+				return res.json({ success: true, message: 'Pengaturan tampilan disimpan', data: resolveUiConfig(await withCampusDays(lean?.uiConfig), isTenant) });
 			} catch (error) {
 				console.error('Update ui config error:', error);
 				return res.status(500).json(fail('INTERNAL_ERROR', 'Gagal menyimpan. Coba lagi.'));

@@ -92,3 +92,6 @@ docs-private/
 
 # Versi kecil gambar buatan server
 .cache/
+
+# Hasil sementara Python (.agents/tools)
+__pycache__/

@@ -293,8 +293,14 @@ export default function Mascot({ config }: { config: MascotConfig }) {
 	useEffect(() => {
 		if (!alive) return;
 		const play = (e: Event) => brain.current?.mainkan((e as CustomEvent<EncoScene>).detail);
+		// Dipakai alat uji (.agents/tools/situs/nangkring.mjs) untuk menyuruhnya nangkring tanpa menunggu
+		const perch = (e: Event) => void brain.current?.nangkring((e as CustomEvent<'' | 'gantung' | 'intip'>).detail);
 		window.addEventListener('hmps:enco-scene', play);
-		return () => window.removeEventListener('hmps:enco-scene', play);
+		window.addEventListener('hmps:enco-perch', perch);
+		return () => {
+			window.removeEventListener('hmps:enco-scene', play);
+			window.removeEventListener('hmps:enco-perch', perch);
+		};
 	}, [alive]);
 
 	useEffect(() => (alive && config.reacts ? watchPage(() => brain.current, (name) => brain.current?.tanggapi(reaction(name, config.speech))) : undefined), [alive, config.reacts, config.speech]);

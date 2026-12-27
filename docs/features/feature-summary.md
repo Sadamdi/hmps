@@ -55,6 +55,10 @@ mindmap
       test
     Auxiliary Runtime
     Runtime Infrastructure
+    Ilustrasi   Maskot
+      dunia kampus
+      tema musiman
+      enco
 ```
 
 ---
@@ -76,6 +80,7 @@ mindmap
 | 11 | [Auxiliary Runtime](./11-auxiliary-runtime/00-README.md) | 10 | 0 | - |
 | 12 | [Runtime Infrastructure](./12-runtime-infrastructure/00-README.md) | 8 | 0 | - |
 | 13 | [Karya Mahasiswa TI](./13-karya-mahasiswa/00-README.md) | 1 | 56 | `karya`, `verify` |
+| 14 | [Ilustrasi & Maskot](./14-ilustrasi-maskot/00-README.md) | 3 | 0 | memakai `settings` |
 
 Public discovery (SSR / sitemap): [`02-public-content/04-ssr-sitemap.md`](./02-public-content/04-ssr-sitemap.md) — HTML prerender, `/sitemap.xml` image/video, `robots.txt`.
 

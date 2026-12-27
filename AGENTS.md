@@ -47,8 +47,12 @@ Setiap kali merencanakan atau mengimplementasikan fitur, **WAJIB** baca:
 17. `docs/version/versions.md` — Versi Current + policy bump per unit kerja
 18. `docs/SOP/13-publikasi-berita-dan-broadcast.md` — Alur berita, galeri, event, dan teks WA grup/status
 19. `docs/SOP/14-performa-dan-diagnosa-produksi.md` — Alur muat, aturan performa, diagnosa server, pekerjaan terbuka
+20. `docs/SOP/15-ilustrasi-maskot-dan-aset.md` — Enco, ilustrasi kampus, tema musiman, dan cara membuat asetnya
+21. `.agents/README.md` — Bekal kerja: alur kerja, peta proyek, jebakan, skill, dan alat
 
 ### Skills Lokal yang Tersedia
+
+Folder `.agents/` memuat semua bekal agent: `knowledge/` (alur kerja, peta proyek, jebakan yang pernah terjadi), `skills/`, dan `tools/` (pembuat aset, perekam Enco, kalender, uji peramban, rilis). Mulai dari `.agents/README.md`.
 
 Gunakan skills di `.agents/skills/` sesuai konteks:
 
@@ -68,6 +72,19 @@ Gunakan skills di `.agents/skills/` sesuai konteks:
 | `media-upload` | Upload file, image processing, Google Drive, dan media URL |
 | `runtime-security-ops` | Middleware, cache, scheduler, backup/restore, web push, Swagger, runtime config |
 | `docs-maintenance` | Update/audit docs, feature summary, feature docs, SOP, README, API docs |
+| `access-control` | Login, sesi, peran, divisi, izin, dan override per orang |
+| `store-feature` | Produk, keranjang, checkout, pembayaran, pengiriman, pesanan, pembeli |
+| `karya-feature` | Karya mahasiswa, akun mahasiswa, tinjauan, shortlink |
+| `prodi-content` | Halaman prodi, panduan, pengumuman kampus, dan sinkronisasinya |
+| `seo-indexing` | Alamat, metadata, sitemap, redirect, HTML untuk mesin pencari |
+| `ai-and-notifications` | Chat Enco, alat AI, notifikasi langsung, email, web push |
+| `content-publishing` | Berita, galeri, event, dan teks siaran |
+| `performance-diagnosis` | Halaman atau server lambat, gambar berat, galat 429 dan 5xx |
+| `enco-mascot` | Pose, benda, topi, tempat nangkring, adegan, dan gerak Enco |
+| `campus-illustration` | Ilustrasi kampus, kepala halaman, sejarah, visi misi, kepengurusan, pembuka |
+| `seasonal-theme` | Hari besar, hiasan, topi, ucapan, dan tanggalnya |
+| `browser-testing` | Memeriksa di peramban sungguhan: PC, HP, waktu, peran, komunitas, situs asli |
+| `release-deploy` | Naik versi, commit, push, deploy, dan memeriksa situs asli |
 
 ---
 
@@ -319,6 +336,7 @@ npm start                # Run production bundle
 npm run check            # TypeScript typecheck
 npm run docs:api-html    # Generate API docs HTML from OpenAPI
 npx tsx db/seed-data.ts # Seed default local data
+npx tsx .agents/tools/kalender/uji.ts # Uji tanggal tema musiman
 ```
 
 > Di Windows PowerShell, jalankan command dari root `hmps_new`.
@@ -395,4 +413,4 @@ Pakai graph **dulu jika MCP available**. Fall back ke Grep/Glob/Read jika server
 
 ---
 
-*Terakhir diperbarui: 2026-12-27 · Current app version: `4.109.0` — lihat `docs/version/versions.md`*
+*Terakhir diperbarui: 2026-12-27 · Current app version: `4.110.0` — lihat `docs/version/versions.md`*

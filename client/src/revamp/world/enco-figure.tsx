@@ -25,7 +25,9 @@ export async function loadMove(src: string) {
 
 /* ---------- Ditekan ---------- */
 
-const TRICKS: FigurePose[] = ['cheer', 'dance', 'trophy', 'photo', 'selfie', 'announce', 'flag', 'salute', 'drink', 'wave'];
+const TRICKS: FigurePose[] = ['cheer', 'dance', 'trophy', 'photo', 'selfie', 'announce', 'flag', 'salute', 'drink', 'wave', 'balloon', 'iceCream', 'guitar', 'lounge', 'whistle', 'lean'];
+/** Gerak selingan yang tenang, dilakukan sendiri tanpa ditekan */
+const IDLE_TRICKS: FigurePose[] = ['drink', 'read', 'balloon', 'iceCream', 'guitar', 'lounge', 'whistle', 'lean', 'photo', 'dance', 'wave', 'think'];
 const CALM_TRICKS: FigurePose[] = ['wave', 'salute', 'read'];
 const TRICK_MS = 3600;
 const COLORS = ['#1599f3', '#f5a623', '#e5372b', '#35a853', '#8e3aa0'];
@@ -69,7 +71,28 @@ export function hop(el: Element) {
 	);
 }
 
-/** Lompat, letupan, lalu gerak lain selama beberapa detik. `show` null berarti kembali ke gerak semula. */
+/* ---------- Selingan ---------- */
+
+const IDLE_MS = 6500;
+const idlers = new Set<() => void>();
+let idleTimer = 0;
+/** Satu Enco yang sedang terlihat berganti gerak tiap beberapa detik. Bergiliran, supaya halaman dengan banyak Enco tidak riuh dan tidak mengunduh banyak sekaligus. */
+function joinIdle(play: () => void) {
+	const next = () => {
+		idleTimer = window.setTimeout(() => {
+			if (!document.hidden) Array.from(idlers)[Math.floor(Math.random() * idlers.size)]?.();
+			next();
+		}, IDLE_MS + Math.random() * 5000);
+	};
+	idlers.add(play);
+	if (idlers.size === 1) next();
+	return () => {
+		idlers.delete(play);
+		if (!idlers.size) window.clearTimeout(idleTimer);
+	};
+}
+
+/** Lompat, letupan, lalu gerak lain selama beberapa detik. `show` null berarti kembali ke gerak semula. `quiet` hanya mengganti geraknya. */
 export function useTrick(season: Season | null, base: FigurePose, animated: boolean, show: (art: EncoArt | null) => void) {
 	const state = useRef({ turn: 0, timer: 0, last: base });
 	const latest = useRef({ season, base, animated, show });
@@ -82,16 +105,18 @@ export function useTrick(season: Season | null, base: FigurePose, animated: bool
 		};
 	}, []);
 	return useMemo(
-		() => (el: Element) => {
+		() => (el: Element, quiet = false) => {
 			const s = state.current;
 			const { season: now, base: pose, animated: may } = latest.current;
 			const box = el.getBoundingClientRect();
-			hop(el);
-			burst(box.left + box.width / 2, box.top + box.height * 0.2, now);
+			if (!quiet) {
+				hop(el);
+				burst(box.left + box.width / 2, box.top + box.height * 0.2, now);
+			}
 			if (!may || !mayMove()) return;
 			const hat = now?.hat ?? '';
 			const usual = encoArt(pose, hat).move;
-			const all = now?.def.calm ? CALM_TRICKS : TRICKS;
+			const all = now?.def.calm ? CALM_TRICKS : quiet ? IDLE_TRICKS : TRICKS;
 			const fresh = all.filter((t) => t !== s.last && encoArt(t, hat).move !== usual);
 			const next = fresh[Math.floor(Math.random() * fresh.length)];
 			if (!next) return;
@@ -103,7 +128,7 @@ export function useTrick(season: Season | null, base: FigurePose, animated: bool
 					if (turn !== s.turn) return;
 					latest.current.show(art);
 					window.clearTimeout(s.timer);
-					s.timer = window.setTimeout(() => latest.current.show(null), TRICK_MS);
+					s.timer = window.setTimeout(() => latest.current.show(null), quiet ? TRICK_MS * 1.5 : TRICK_MS);
 				},
 				() => undefined,
 			);
@@ -139,17 +164,21 @@ export function EncoImage({ pose, mode = 'move', className, eager, style, onTap,
 		const el = box.current;
 		if (!el || mode !== 'move' || !mayMove()) return setMoving('');
 		let seen = false;
+		let leave: (() => void) | undefined;
 		const watch = new IntersectionObserver(([entry]) => {
 			seen = entry.isIntersecting;
+			leave?.();
+			leave = seen ? joinIdle(() => react(el, true)) : undefined;
 			if (!seen) return setMoving('');
 			loadMove(art.move).then(() => seen && setMoving(art.move), () => undefined);
 		});
 		watch.observe(el);
 		return () => {
 			seen = false;
+			leave?.();
 			watch.disconnect();
 		};
-	}, [art, mode]);
+	}, [art, mode, react]);
 	if (mode === 'off') return null;
 	return (
 		<img

@@ -2,7 +2,7 @@
 import type { z } from 'zod';
 import { ENCO_GAITS, ENCO_MOVES } from './enco-moves';
 import { MASCOT_ACTIVITIES } from './mascot-facts';
-import { SEASON_IDS, type SeasonId } from './seasons';
+import { SEASON_IDS, type SeasonId, type SeasonSettings } from './seasons';
 import type { UI_SECTION_SCHEMAS } from './ui-config-schema';
 import { ENCO_ALWAYS, ENCO_MODES, PLACES, POSES, ROOMS, TIMES, type EncoMode, type Place, type Pose } from './world';
 
@@ -15,7 +15,7 @@ import { ENCO_ALWAYS, ENCO_MODES, PLACES, POSES, ROOMS, TIMES, type EncoMode, ty
  * Validasi ada di shared/ui-config-schema.ts.
  */
 export type UiSection = keyof typeof UI_SECTION_SCHEMAS;
-export type UiConfig = { [K in UiSection]: z.output<(typeof UI_SECTION_SCHEMAS)[K]> };
+export type UiConfig = { [K in UiSection]: z.output<(typeof UI_SECTION_SCHEMAS)[K]> } & { seasons: Pick<SeasonSettings, 'graduations'> };
 
 /** Boleh mengatur semua ilustrasi dan mengunggah gambarnya. */
 export const ART_PERMISSION = 'ilustrasi.edit';
@@ -264,6 +264,7 @@ export function resolveUiConfig(raw: unknown, community = false): UiConfig {
 	// Tema yang tidak dikenal versi ini dilewati
 	const isSeason = (id: unknown): id is SeasonId => SEASON_IDS.includes(id as SeasonId);
 	const dated = (v: { from?: unknown; to?: unknown } | null) => typeof v?.from === 'string' && typeof v.to === 'string';
+	const graduations = (source.seasons as { graduations?: unknown } | undefined)?.graduations;
 	config.seasons = {
 		...config.seasons,
 		mode: ['auto', 'fixed', 'off'].includes(config.seasons.mode) ? config.seasons.mode : 'auto',
@@ -271,6 +272,7 @@ export function resolveUiConfig(raw: unknown, community = false): UiConfig {
 		hidden: config.seasons.hidden.filter(isSeason),
 		dates: config.seasons.dates.filter((d) => dated(d) && isSeason(d.id)),
 		own: config.seasons.own.filter((d) => dated(d) && typeof d.title === 'string' && isSeason(d.theme)),
+		...(Array.isArray(graduations) ? { graduations: graduations.filter((d): d is string => typeof d === 'string') } : null),
 	};
 	const scenery = config.opening.places.map(place);
 	config.opening = { ...config.opening, encoShow: ['always', 'first', 'off'].includes(config.opening.encoShow) ? config.opening.encoShow : 'always', places: scenery.length === base.opening.places.length ? scenery : base.opening.places };

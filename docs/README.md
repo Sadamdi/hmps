@@ -17,9 +17,9 @@ docs/
 │   ├── version-template.md
 │   ├── changelogs/CHANGELOG.md
 │   └── release/X.Y.Z.md
-├── SOP/                         → 01 … 12
+├── SOP/                         → 01 … 15
 ├── architecture/
-├── features/                    → 12 kategori + summary/template
+├── features/                    → 14 kategori + summary/template
 ├── api/
 ├── todo/
 ├── openapi.json
@@ -65,10 +65,14 @@ docs/
 | [Backend Service/Storage](./SOP/10-backend-service-storage.md) | Routes/services/models |
 | [Documentation Maintenance](./SOP/11-documentation-maintenance.md) | Docs + versioning wajib |
 | [Runtime Security Ops](./SOP/12-runtime-security-operations.md) | Middleware, cron, push, scanner |
+| [Publikasi Berita](./SOP/13-publikasi-berita-dan-broadcast.md) | Berita, galeri, event, teks siaran |
+| [Performa & Diagnosa](./SOP/14-performa-dan-diagnosa-produksi.md) | Alur muat, diagnosa server |
+| [Ilustrasi, Maskot, Aset](./SOP/15-ilustrasi-maskot-dan-aset.md) | Enco, kampus, tema musiman, pembuatan aset |
+| [Bekal agent](../.agents/README.md) | Alur kerja, peta proyek, jebakan, skill, alat |
 | [Application Architecture](./architecture/application-architecture.md) | Pola arsitektur aktual |
 | [Project Structure](./architecture/project-structure.md) | Struktur folder |
 | [Multi Tenant](./architecture/multi-tenant.md) | `/api/c/:slug/*` |
-| [Feature Summary](./features/feature-summary.md) | Ringkasan 12 kategori fitur |
+| [Feature Summary](./features/feature-summary.md) | Ringkasan 14 kategori fitur |
 | [API Endpoints](./api/endpoints.md) | Daftar endpoint utama |
 | [Master To-Do](./todo/master-todo.md) | Checklist maintenance |
 
@@ -90,6 +94,8 @@ docs/
 | 10 | [Ops, Security & Maintenance](./features/10-ops-security/00-README.md) |
 | 11 | [Auxiliary Runtime](./features/11-auxiliary-runtime/00-README.md) |
 | 12 | [Runtime Infrastructure](./features/12-runtime-infrastructure/00-README.md) |
+| 13 | [Karya Mahasiswa TI](./features/13-karya-mahasiswa/00-README.md) |
+| 14 | [Ilustrasi & Maskot](./features/14-ilustrasi-maskot/00-README.md) |
 
 ---
 
@@ -101,4 +107,4 @@ docs/
 4. Untuk API: `endpoints.md` + OpenAPI; regenerasi HTML dengan `npm run docs:api-html`.
 5. Setelah selesai unit kerja: bump SemVer memakai `version-template.md` (SOP 11).
 
-Terakhir diperbarui: 2026-08-12
+Terakhir diperbarui: 2026-12-27

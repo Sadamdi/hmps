@@ -10,6 +10,7 @@ hmps_new/
 ├── shared/
 ├── db/
 ├── docs/          ← SOP, features, API, version/release notes
+├── .agents/       ← bekal AI agent: knowledge, skills, tools (pembuat aset, uji, kalender, rilis)
 ├── ops/           ← production deploy: `deploy-server.sh`, `auto-push-media.sh`
 ├── public/
 ├── attached_assets/

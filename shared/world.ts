@@ -45,7 +45,7 @@ export function timeAt(minutes: number, starts: Record<Time, string>): Time {
 	return now;
 }
 
-export const POSES = ['wave', 'point', 'cheer', 'read', 'laptop', 'think', 'photo', 'flag', 'salute', 'study', 'work', 'carry', 'selfie', 'announce', 'trophy', 'dance', 'drink', 'none'] as const;
+export const POSES = ['wave', 'point', 'cheer', 'read', 'laptop', 'think', 'photo', 'flag', 'salute', 'study', 'work', 'carry', 'selfie', 'announce', 'trophy', 'dance', 'drink', 'balloon', 'iceCream', 'guitar', 'lounge', 'whistle', 'lean', 'none'] as const;
 export type Pose = (typeof POSES)[number];
 
 export const POSE_LABEL: Record<Pose, string> = {
@@ -66,6 +66,12 @@ export const POSE_LABEL: Record<Pose, string> = {
 	trophy: 'Mengangkat piala',
 	dance: 'Berjoget',
 	drink: 'Minum teh',
+	balloon: 'Memegang balon',
+	iceCream: 'Makan es krim',
+	guitar: 'Memetik gitar',
+	lounge: 'Tengkurap santai',
+	whistle: 'Bersiul',
+	lean: 'Bersandar',
 	none: 'Tanpa Enco',
 };
 

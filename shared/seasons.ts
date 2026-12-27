@@ -2,9 +2,11 @@
  * Tema musiman: hari besar, tanggalnya, dan isi tiap temanya. Dipakai halaman publik, dashboard, dan pembuka situs di server.
  * Gambarnya ada di client/public/assets/musim. Bila sebuah gambar diganti, naikkan nomor foldernya karena berkasnya disimpan lama oleh browser.
  *
- * Tanggal yang mengikuti bulan diambil dari tabel (2027 menurut SKB libur nasional, tahun lain perkiraan) dan bisa
- * diperbaiki pengurus dari dashboard. Tahun di luar tabel dihitung dari kalender bawaan mesin.
+ * Semua tanggal terisi sendiri sampai tahun 2100. Yang mengikuti bulan ada di season-dates.ts (dibuat .agents/tools/kalender/hitung.mjs),
+ * yang mengikuti kampus dihitung di campusDates(). Pengurus tetap bisa mengganti tanggalnya dari dashboard.
  */
+import { DATES, DATES_FROM } from './season-dates';
+
 export const SEASON_ASSETS = '/assets/musim/1';
 
 export const HATS = ['santa', 'pesta', 'caping', 'pantai', 'toga', 'blangkon', 'pecihijau', 'peci', 'ikat', 'melati', 'bunga', 'merahemas', 'helm', 'daun', 'bandana', 'telinga', 'headphone'] as const;
@@ -35,8 +37,8 @@ interface SeasonDef {
 		| { moon: Moon; before?: number; after?: number }
 		/** Hari ke-n dalam setahun */
 		| { nth: number }
-		/** Hanya tampil bila tanggalnya diisi pengurus */
-		| null;
+		/** Mengikuti kalender akademik UIN Malang */
+		| { campus: 'pbak' | 'uas' | 'wisuda' };
 }
 
 const day = (date: string, to = date, peak = '') => ({ from: date, to, peak });
@@ -51,9 +53,10 @@ const DEFS = {
 	merdeka: { label: 'Hari Kemerdekaan', scene: 'merdeka', looks: 2, hat: 'ikat', bits: 'flag', fireworks: true, greet: 'Dirgahayu Republik Indonesia', lines: ['Merdeka!', 'Dirgahayu Indonesia!', 'Ayo lomba makan kerupuk.', 'Panjat pinangnya licin sekali.', 'Benderanya sudah dipasang?'], when: day('08-10', '08-20', '08-17') },
 	natal: { label: 'Natal', scene: 'natal', looks: 2, hat: 'santa', bits: 'snow', greet: 'Selamat Natal', lines: ['Selamat Natal bagi yang merayakan.', 'Malang dingin, tapi tidak sampai bersalju.', 'Kadonya jangan dibuka dulu.', 'Damai untuk semua.'], when: day('12-19', '12-27', '12-25') },
 	ultah: { label: 'Ulang tahun himpunan', scene: 'ultah', looks: 2, hat: 'pesta', bits: 'balloon', fireworks: true, greet: 'Selamat ulang tahun, HIMATIF', lines: ['Selamat ulang tahun, himpunan kita!', '18 Mei 2013, semuanya dimulai.', 'Kuenya boleh kucicipi?', 'Salam Satu Saudara Informatika!'], when: day('05-16', '05-19', '05-18') },
-	maba: { label: 'Penyambutan mahasiswa baru', scene: 'maba', looks: 1, hat: 'bandana', bits: 'balloon', greet: 'Selamat datang, mahasiswa baru', lines: ['Selamat datang, mahasiswa baru!', 'Bingung cari ruangan? Tanya kakak tingkat.', 'Kenalan dulu dengan teman sebelahmu.', 'Belum bisa ngoding? Tidak apa-apa.'], when: day('08-23', '09-04') },
+	maba: { label: 'Penyambutan mahasiswa baru', scene: 'maba', looks: 1, hat: 'bandana', bits: 'balloon', greet: 'Selamat datang, mahasiswa baru', lines: ['Selamat datang, mahasiswa baru!', 'Bingung cari ruangan? Tanya kakak tingkat.', 'Kenalan dulu dengan teman sebelahmu.', 'Belum bisa ngoding? Tidak apa-apa.'], when: { campus: 'pbak' } },
 	liburan: { label: 'Libur semester', scene: 'liburan', looks: 2, hat: 'pantai', bits: 'balloon', greet: 'Selamat berlibur', lines: ['Liburan ke mana?', 'Laptopnya ikut liburan juga?', 'Jangan lupa istirahat sungguhan.', 'Aku jaga kampus, kamu jalan-jalan.'], when: day('07-01', '07-20') },
-	wisuda: { label: 'Wisuda', scene: 'wisuda', looks: 1, hat: 'toga', bits: 'confetti', greet: 'Selamat wisuda', lines: ['Selamat wisuda!', 'Akhirnya, revisi terakhir.', 'Fotonya jangan lupa dikirim.', 'Sering-sering main ke kampus, ya.'], when: null },
+	wisuda: { label: 'Wisuda', scene: 'wisuda', looks: 1, hat: 'toga', bits: 'confetti', greet: 'Selamat wisuda', lines: ['Selamat wisuda!', 'Akhirnya, revisi terakhir.', 'Fotonya jangan lupa dikirim.', 'Sering-sering main ke kampus, ya.'], when: { campus: 'wisuda' } },
+	uas: { label: 'Pekan ujian akhir', scene: 'buku', looks: 1, hat: '', bits: 'paper', greet: 'Semangat UAS', lines: ['Semangat UAS-nya!', 'Satu bab lagi, lalu istirahat.', 'Tidur cukup lebih ampuh daripada begadang.', 'Kartu ujiannya sudah dibawa?'], when: { campus: 'uas' } },
 
 	/* ---------- Hari khusus ---------- */
 	isra: { label: 'Isra Mikraj', scene: 'isra', looks: 1, hat: 'peci', bits: 'star', calm: true, greet: 'Memperingati Isra Mikraj', lines: ['Selamat memperingati Isra Mikraj.', 'Langit malam ini tenang.'], when: { moon: 'isra' } },
@@ -92,7 +95,7 @@ const DEFS = {
 	batik: { label: 'Hari Batik Nasional', scene: 'batik', looks: 1, hat: 'blangkon', bits: 'jasmine', greet: 'Selamat Hari Batik Nasional', lines: ['Selamat Hari Batik!', 'Motif batikmu apa hari ini?', 'Blangkonku pas, kan?'], when: day('10-02') },
 	guruinternasional: { label: 'Hari Guru Sedunia', scene: 'guru', looks: 1, hat: '', bits: 'paper', greet: 'Selamat Hari Guru Sedunia', lines: ['Terima kasih, Bapak Ibu guru.'], when: day('10-05') },
 	santri: { label: 'Hari Santri', scene: 'santri', looks: 1, hat: 'pecihijau', bits: 'star', greet: 'Selamat Hari Santri', lines: ['Selamat Hari Santri!', 'Ngaji iya, ngoding iya.'], when: day('10-22') },
-	pemuda: { label: 'Hari Sumpah Pemuda', scene: 'pemuda', looks: 1, hat: 'ikat', bits: 'flag', greet: 'Selamat Hari Sumpah Pemuda', lines: ['Selamat Hari Sumpah Pemuda!', 'Satu nusa, satu bangsa, satu bahasa.'], when: day('10-28') },
+	pemuda: { label: 'Hari Sumpah Pemuda', scene: 'pemuda', looks: 1, hat: 'ikat', bits: 'flag', greet: 'Selamat Hari Sumpah Pemuda', lines: ['Selamat Hari Sumpah Pemuda!', 'Satu nusa, satu bangsa, satu bahasa.', 'UIN Malang juga berulang tahun hari ini.'], when: day('10-28') },
 	internet: { label: 'Hari Internet', scene: 'kode', looks: 1, hat: 'headphone', bits: 'code', greet: 'Selamat Hari Internet', lines: ['Pesan internet pertama cuma "LO".', 'Sinyalku penuh hari ini.'], when: day('10-29') },
 	halloween: { label: 'Halloween', scene: 'labu', looks: 1, hat: 'telinga', bits: 'leaf', greet: 'Awas, ada labu', lines: ['Bu! Kaget, ya?', 'Labunya tersenyum padaku.'], when: day('10-31') },
 	pahlawan: { label: 'Hari Pahlawan', scene: 'pahlawan', looks: 1, hat: 'ikat', bits: 'jasmine', calm: true, greet: 'Selamat Hari Pahlawan', lines: ['Selamat Hari Pahlawan.', 'Terima kasih untuk para pahlawan.', 'Mengheningkan cipta sejenak.'], when: day('11-08', '11-10') },
@@ -109,55 +112,12 @@ export const SEASON_IDS = Object.keys(DEFS) as [SeasonId, ...SeasonId[]];
 
 /* ---------- Tanggal ---------- */
 
-const MOON: Record<Exclude<Moon, 'easter' | 'galungan'>, Record<number, string[]>> = {
-	imlek: { 2027: ['02-06'], 2028: ['01-26'], 2029: ['02-13'], 2030: ['02-03'], 2031: ['01-23'] },
-	nyepi: { 2027: ['03-08'], 2028: ['03-26'], 2029: ['03-15'], 2030: ['03-05'] },
-	waisak: { 2027: ['05-20'], 2028: ['05-09'], 2029: ['05-28'], 2030: ['05-17'] },
-	isra: { 2027: ['01-05', '12-26'] },
-	ramadan: { 2027: ['02-08'], 2028: ['01-28'] },
-	lebaran: { 2027: ['03-10'], 2028: ['02-26'], 2029: ['02-14'], 2030: ['02-05'] },
-	adha: { 2027: ['05-17'], 2028: ['05-05'], 2029: ['04-24'], 2030: ['04-13'] },
-	muharram: { 2027: ['06-06'] },
-	maulid: { 2027: ['08-15'] },
-	moonfest: { 2027: ['09-15'] },
-};
-/** Bulan dan tanggal di kalender asalnya, untuk tahun yang tidak ada di tabel. */
-const ORIGIN: Partial<Record<Moon, [calendar: 'islamic-umalqura' | 'chinese', month: number, day: number]>> = {
-	imlek: ['chinese', 1, 1],
-	moonfest: ['chinese', 8, 15],
-	waisak: ['chinese', 4, 15],
-	muharram: ['islamic-umalqura', 1, 1],
-	maulid: ['islamic-umalqura', 3, 12],
-	isra: ['islamic-umalqura', 7, 27],
-	ramadan: ['islamic-umalqura', 9, 1],
-	lebaran: ['islamic-umalqura', 10, 1],
-	adha: ['islamic-umalqura', 12, 10],
-};
-
 const DAY_MS = 86_400_000;
 const iso = (time: number) => new Date(time).toISOString().slice(0, 10);
 const shift = (date: string, days: number) => iso(Date.parse(date) + days * DAY_MS);
 /** Tanggal di Indonesia bagian barat. */
 export const jakartaDate = (now = Date.now()) => iso(now + 7 * 3_600_000);
 
-const memo = new Map<string, string[]>();
-function fromCalendar(moon: Moon, year: number): string[] {
-	const origin = ORIGIN[moon];
-	if (!origin) return [];
-	const [calendar, month, date] = origin;
-	const found: string[] = [];
-	try {
-		const format = new Intl.DateTimeFormat(`en-u-ca-${calendar}`, { month: 'numeric', day: 'numeric', timeZone: 'UTC' });
-		for (let t = Date.UTC(year, 0, 1); t < Date.UTC(year + 1, 0, 1); t += DAY_MS) {
-			const parts = format.formatToParts(t);
-			const read = (type: string) => parts.find((p) => p.type === type)?.value;
-			if (read('month') === String(month) && read('day') === String(date)) found.push(iso(t));
-		}
-	} catch {
-		/* kalendernya tidak didukung: hari ini dilewati, pengurus bisa mengisi tanggalnya */
-	}
-	return found;
-}
 function easter(year: number): string {
 	const a = year % 19, b = Math.floor(year / 100), c = year % 100;
 	const h = (19 * a + b - Math.floor(b / 4) - Math.floor((b - Math.floor((b + 8) / 25) + 1) / 3) + 15) % 30;
@@ -167,19 +127,40 @@ function easter(year: number): string {
 	return iso(Date.UTC(year, Math.floor(n / 31) - 1, (n % 31) + 1));
 }
 function moonDates(moon: Moon, year: number): string[] {
-	const key = `${moon}${year}`;
-	let dates = memo.get(key);
-	if (!dates) {
-		if (moon === 'easter') dates = [easter(year)];
-		else if (moon === 'galungan') {
-			// Setiap 210 hari
-			dates = [];
-			const first = Date.UTC(2027, 0, 13), from = Date.UTC(year, 0, 1), to = Date.UTC(year + 1, 0, 1);
-			for (let t = first + Math.ceil((from - first) / (210 * DAY_MS)) * 210 * DAY_MS; t < to; t += 210 * DAY_MS) dates.push(iso(t));
-		} else dates = MOON[moon][year]?.map((d) => `${year}-${d}`) ?? fromCalendar(moon, year);
-		memo.set(key, dates);
+	if (moon === 'easter') return [easter(year)];
+	if (moon === 'galungan') {
+		// Setiap 210 hari
+		const dates: string[] = [];
+		const first = Date.UTC(2027, 0, 13), from = Date.UTC(year, 0, 1), to = Date.UTC(year + 1, 0, 1);
+		for (let t = first + Math.ceil((from - first) / (210 * DAY_MS)) * 210 * DAY_MS; t < to; t += 210 * DAY_MS) dates.push(iso(t));
+		return dates;
 	}
-	return dates;
+	return DATES[moon].split(' ')[year - DATES_FROM]?.split('/').map((d) => `${year}-${d.slice(0, 2)}-${d.slice(2)}`) ?? [];
+}
+
+/** Hari ke-n (0 = Minggu) yang keberapa dalam sebuah bulan (0 = Januari). */
+const nthDay = (year: number, month: number, weekday: number, nth: number) => {
+	const first = new Date(Date.UTC(year, month, 1)).getUTCDay();
+	return iso(Date.UTC(year, month, 1 + ((weekday - first + 7) % 7) + (nth - 1) * 7));
+};
+/**
+ * Pola kalender akademik UIN Malang, diuji terhadap SK Rektor 2025/2026 dan 2026/2027.
+ * PBAK: Selasa sampai Jumat sebelum kuliah dimulai pada Senin keempat Agustus. UAS: pekan yang memuat Jumat ketiga Juni dan Desember.
+ * Wisuda tidak punya tanggal tetap (digelar saat 800 peserta terkumpul), jadi ini perkiraan dari wisuda 2022-2026; yang pasti dibaca
+ * dari pengumuman kampus (server/services/campus-days.ts).
+ */
+function campusDates(kind: 'pbak' | 'uas' | 'wisuda', year: number): [from: string, to: string][] {
+	if (kind === 'pbak') {
+		const lectures = nthDay(year, 7, 1, 4);
+		return [[shift(lectures, -6), lectures]];
+	}
+	if (kind === 'uas') return [5, 11].map((month) => nthDay(year, month, 5, 3)).map((friday) => [shift(friday, -4), friday]);
+	// Yang pertama digelar Sabtu terakhir sebelum Ramadan, selama masih di awal tahun
+	const fasting = moonDates('ramadan', year)[0] ?? '';
+	const eve = fasting && shift(fasting, -5);
+	const saturday = eve && shift(eve, -((new Date(Date.parse(eve)).getUTCDay() + 1) % 7));
+	const early = saturday >= `${year}-01-20` && saturday <= `${year}-03-31` ? saturday : nthDay(year, 1, 6, 2);
+	return [early, nthDay(year, 4, 6, 4), nthDay(year, 8, 6, 1), nthDay(year, 9, 6, 4)].map((d) => [d, d]);
 }
 
 export interface SeasonSettings {
@@ -191,6 +172,8 @@ export interface SeasonSettings {
 	dates: { id: SeasonId; from: string; to: string }[];
 	/** Hari buatan pengurus dengan hiasan dari tema yang ada */
 	own: { title: string; from: string; to: string; theme: SeasonId }[];
+	/** Tanggal wisuda dari pengumuman kampus, diisi server. Tidak ada = pengumumannya belum terbaca, jadi perkiraan yang dipakai. */
+	graduations?: string[];
 }
 
 export interface SeasonWindow {
@@ -200,15 +183,24 @@ export interface SeasonWindow {
 	to: string;
 	/** Pada hari ini temanya didahulukan dari yang lain */
 	peak?: string;
+	/** Belum ada tanggal resminya */
+	guess?: true;
 }
 
 /** Rentang sebuah tema yang dimulai pada tahun itu. */
-export function seasonWindows(id: SeasonId, year: number, dates: SeasonSettings['dates'] = []): SeasonWindow[] {
+export function seasonWindows(id: SeasonId, year: number, dates: SeasonSettings['dates'] = [], graduations?: string[]): SeasonWindow[] {
 	const own = dates.filter((d) => d.id === id && d.from.startsWith(`${year}-`));
 	const made = (from: string, to: string, peak?: string): SeasonWindow => ({ id, label: SEASONS[id].label, from, to, peak });
 	if (own.length) return own.map((d) => made(d.from, d.to));
 	const { when } = SEASONS[id];
-	if (!when) return [];
+	if ('campus' in when) {
+		if (when.campus !== 'wisuda') return campusDates(when.campus, year).map(([from, to]) => made(from, to));
+		const known = graduations?.filter((d) => d.startsWith(`${year}-`)) ?? [];
+		const last = graduations?.[graduations.length - 1] ?? '';
+		// Setelah satu wisuda, yang berikutnya paling cepat sekitar tiga minggu kemudian
+		const guesses = campusDates('wisuda', year).filter(([d]) => !last || d > shift(last, 20));
+		return [...known.map((d) => made(d, d, d)), ...guesses.map(([d]) => ({ ...made(d, d, d), guess: true as const }))];
+	}
 	if ('from' in when) return [made(`${year}-${when.from}`, `${when.to < when.from ? year + 1 : year}-${when.to}`, when.peak ? `${when.peak < when.from ? year + 1 : year}-${when.peak}` : undefined)];
 	if ('nth' in when) return [made(iso(Date.UTC(year, 0, when.nth)), iso(Date.UTC(year, 0, when.nth)))];
 	return moonDates(when.moon, year).map((date) => {
@@ -249,7 +241,9 @@ export function seasonOn(date: string, settings: SeasonSettings): ActiveSeason |
 	const size = (w: SeasonWindow) => (w.peak === date ? -1 : Date.parse(w.to) - Date.parse(w.from));
 	for (const id of SEASON_IDS) {
 		if (settings.hidden.includes(id)) continue;
-		for (const w of [...seasonWindows(id, year - 1, settings.dates), ...seasonWindows(id, year, settings.dates)]) {
+		for (const w of [year - 1, year].flatMap((y) => seasonWindows(id, y, settings.dates, settings.graduations))) {
+			// Pengumuman kampus terbaca tetapi tidak menyebut hari ini: perkiraannya meleset
+			if (w.guess && settings.graduations) continue;
 			if (w.from <= date && date <= w.to && (!best || size(w) < size(best))) best = w;
 		}
 	}

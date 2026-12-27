@@ -5,6 +5,7 @@
  */
 import { type UiConfig, resolveUiConfig } from '@shared/ui-config';
 import type { NextFunction, Request, Response } from 'express';
+import { withCampusDays } from './campus-days';
 import { addPagePreloads } from './page-preload';
 import { addSiteIntro } from './site-intro';
 import { applyGuideConfig, buildProdiGuide, PRODI_GUIDE_PATH } from '@shared/prodi-guide';
@@ -194,7 +195,7 @@ async function loadIndex(): Promise<Index> {
 		const yearMap = new Map((yearDocs as any[]).map((y) => [String(y._id), Number(y.year)]));
 		const storeBase = MAIN_STORE_PATH;
 		const slugLabel = (loc: string) => decodeURIComponent(loc.split('/').pop() || '').replace(/-/g, ' ');
-		const ui = resolveUiConfig(st.uiConfig);
+		const ui = resolveUiConfig(await withCampusDays(st.uiConfig));
 		cache = {
 			at: Date.now(),
 			newUi: ui.display.version === 'new',

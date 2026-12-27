@@ -9,6 +9,10 @@ SemVer per **unit kerja**. Detail lengkap: [release/](../release/) · Template: 
 
 _Tidak ada._
 
+## [4.110.0] - 2026-12-27
+
+Enco bisa berdiri, bergantung, dan mengintip di elemen apa pun di PC dan HP; tanggal tema musiman terisi sampai 2100 dan wisuda dibaca dari pengumuman kampus; cara membuat aset dan alatnya ada di .agents dan docs. Detail: [release/4.110.0.md](../release/4.110.0.md).
+
 ## [4.109.0] - 2026-12-27
 
 Ilustrasi berganti hiasan di 56 hari besar dan musim, Enco memakai topi, dan pengunjung bisa bermain di kepala halaman. Detail: [release/4.109.0.md](../release/4.109.0.md).

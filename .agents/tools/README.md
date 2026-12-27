@@ -1,0 +1,62 @@
+# Alat
+
+Semua dijalankan dari akar repo. Tidak ada yang menyentuh database produksi atau menyimpan apa pun ke situs.
+
+## Persiapan
+
+| Butuh | Untuk | Cara |
+|-------|-------|------|
+| Node dan `npm install` repo ini | semuanya | |
+| `playwright-core` | `enco/`, `situs/` | `npm i --prefix ../alat playwright-core`, lalu env `PLAYWRIGHT=../alat/node_modules/playwright-core/index.mjs` |
+| Edge atau Chrome terpasang | `enco/`, `situs/` | env `PERAMBAN=msedge` atau `chrome` |
+| Python dengan `pillow` dan `numpy` | `enco/susun.py`, `kampus/pasang.py` | `pip install pillow numpy` |
+| Blender 5.x | `kampus/`, `benda3d/`, `enco/ekspor-model.py` | dijalankan tanpa jendela: `blender -b --factory-startup -P ...` |
+| `@gltf-transform/core extensions functions` dan `meshoptimizer` | `padat*.mjs` | dipasang di folder lain, env `GLTF=<folder itu>` |
+
+`playwright-core` dan gltf-transform sengaja tidak masuk `package.json`: situs tidak memakainya.
+
+## Daftar
+
+| Alat | Guna |
+|------|------|
+| `kalender/hitung.mjs` | Menghitung hari besar yang mengikuti bulan sampai 2100, mengujinya terhadap tanggal resmi, menulis `shared/season-dates.ts` |
+| `kalender/uji.ts` | Menguji tema musiman, PBAK, UAS, dan wisuda: `npx tsx .agents/tools/kalender/uji.ts` |
+| `enco/studio.mjs lihat` | Lembar contoh pose dan benda, tanpa membuka situs |
+| `enco/studio.mjs rekam` + `enco/susun.py` | Merekam gerak Enco 3D menjadi gambar untuk ilustrasi, dengan atau tanpa topi |
+| `enco/ekspor-model.py`, `padat-model.mjs` | Membuat ulang `enco.glb` dari berkas perancangnya |
+| `benda3d/periksa.py`, `olah.py`, `padat.mjs` | Merapikan benda 3D unduhan (lisensi CC0) menjadi `props.glb` |
+| `kampus/cerita.py`, `musim.py`, `elemen.py`, `pasang.py` | Merender kampus dan hiasan hari besar, lalu menjadikannya gambar situs |
+| `situs/nangkring.mjs` | Enco berdiri, bergantung, dan mengintip di halaman mana pun tanpa menutupi isi |
+| `situs/tema.mjs` | Tangkapan layar pada tanggal dan jam tertentu |
+| `situs/santai.mjs` | Gerak yang dilakukan Enco sendiri: selingan di ilustrasi, jalan-jalan di dashboard saat sepi |
+| `situs/main.mjs` | Enco di kepala halaman: ditekan, diajak main, papan ketik, sentuh |
+| `rilis/naik.py` | Menaikkan versi di semua berkas sekaligus |
+
+## Contoh
+
+```bash
+export PLAYWRIGHT=../alat/node_modules/playwright-core/index.mjs
+
+# Pose baru: ubah model.js, lalu lihat. Garis merah = tempat kaki berpijak
+node .agents/tools/enco/studio.mjs lihat "balon:balon,petik:gitar:.2,rebahan::.5" pose.png
+
+# Gerak baru untuk ilustrasi: tambahkan namanya di enco/gerak.json
+node .agents/tools/enco/studio.mjs rekam balloon,guitar ../rekaman
+python .agents/tools/enco/susun.py gerak ../rekaman ../hasil balloon,guitar
+
+# Hiasan hari besar. Skala 1.25 = ukuran situs
+blender -b --factory-startup -P .agents/tools/kampus/musim.py -- ../render 1.25 merdeka lebaran
+python .agents/tools/kampus/pasang.py hias ../render client/public/assets/musim/2
+
+# Situs hasil build harus sudah menyala
+ALAMAT=http://localhost:5055 node .agents/tools/situs/nangkring.mjs hp berita,karya
+node .agents/tools/situs/tema.mjs 2027-08-17,16,berita,merdeka 2027-03-10,19,,lebaran,hp
+```
+
+## Uji yang perlu masuk
+
+Jalankan situs dengan database lokal, isi dengan `npx tsx db/seed-data.ts`, lalu masuk lewat peramban. Salin isi header `Cookie` tiap akun ke berkas JSON **di luar repo** dan tunjuk dengan env `SESI`:
+
+```json
+{ "owner": "<cookie>", "medinfo": "<cookie>" }
+```

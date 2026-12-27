@@ -84,6 +84,14 @@ export const ENCO_MOVES = {
 	selfie: { label: 'Swafoto', pose: 'swafoto', time: 2.6, group: 'work', flash: true },
 	hula: { label: 'Hula hoop', pose: 'hula', time: 3.6, group: 'dance' },
 	march: { label: 'Baris-berbaris di tempat', pose: 'baris', time: 3, group: 'dance' },
+	dangle: { label: 'Duduk mengayun kaki', pose: 'ayunKaki', time: 5, group: 'sit' },
+	lounge: { label: 'Tengkurap santai', pose: 'rebahan', time: 5, group: 'sit' },
+	lookDown: { label: 'Melongok ke bawah', pose: 'longok', time: 2.8, group: 'play' },
+	lean: { label: 'Bersandar', pose: 'sandar', time: 3, group: 'sit' },
+	whistle: { label: 'Bersiul', pose: 'siul', time: 3.4, group: 'sit', bits: ['nada', BLUE, 2] },
+	balloon: { label: 'Memegang balon', pose: 'balon', prop: 'balon', time: 4, group: 'play' },
+	iceCream: { label: 'Makan es krim', pose: 'makan', prop: 'eskrim', time: 5, group: 'sit' },
+	strum: { label: 'Memetik gitar', pose: 'petik', prop: 'gitar', time: 5, group: 'dance', bits: ['nada', ORANGE, 3] },
 } satisfies Record<string, Move>;
 
 export type EncoMoveId = keyof typeof ENCO_MOVES;

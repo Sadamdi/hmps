@@ -66,6 +66,17 @@ const BENDA = {
 		o.putar[2] = .10 + s(t * 3.5) * .13;
 		o.letak[0] += s(t * 3.5) * -.05;
 	} },
+	balon: { buat: balon, letak: [-1.02, 1.62, .42], pegang: batang(0, .018, .92, [.8, 0, .6]), tegak: 1, gerak: (t, o) => { o.putar[2] = s(t * 3) * .08; o.letak[1] += s(t * 3) * .03; } },
+	eskrim: { buat: eskrim, letak: [-.20, 1.50, .90], pegang: batang(-.12, .055, .8), gerak: (t, o) => {
+		const m = jepit(s(t * 1.9) * 1.7);
+		o.letak[1] += m * .22;
+		o.letak[2] -= m * .08;
+		o.putar[0] -= m * .22;
+	} },
+	gitar: { buat: gitar, letak: [-.04, .98, .74], putar: [-.10, .10, -1.0], tetap: 1, pegang: {
+		R: { p: [.02, .02, .10], telapak: [0, 0, -1], jempol: [.5, 1, 0], kepal: .45 },
+		L: { p: [0, .74, 0], telapak: [-.3, 0, -1], jempol: [0, 1, 0], r: .03, kepal: .75 }
+	}, petik: 1 },
 	payung: { buat: payung, letak: [-1.06, 1.52, .46], putar: [.02, 0, -.24], pegang: batang(0, .04, .92, [.8, 0, .6]), gerak: (t, o) => { o.putar[2] += s(t * 1.8) * .05; } }
 };
 /** Jeda antara dua tendangan bola, dipakai juga oleh pose kakinya. */
@@ -205,7 +216,8 @@ export class Alat {
 					lebih++;
 				}
 			}
-			if (!lebih) break;
+			// tetap: benda besar yang bersandar di badan tidak ikut ditarik tangan
+			if (!lebih || d.tetap) break;
 			// Lengannya pendek: benda didekatkan ke badan sampai kedua tangan sampai
 			this.akhir.addScaledVector(_d, 1 / lebih);
 		}
@@ -223,6 +235,7 @@ export class Alat {
 		h.q.setFromRotationMatrix(_mat.makeBasis(_x, _y, _z)).premultiply(this.q);
 		h.kepal = g.kepal;
 		h.pergelangan.set(...g.p);
+		if (d.petik && m < 0) h.pergelangan.x += s(t * 11) * .07;
 		if (d.ketik) h.pergelangan.y += Math.max(0, s(t * (m > 0 ? 21 : 17) + m)) * .035;
 		h.pergelangan.applyQuaternion(this.q).add(this.akhir).sub(_v.set(m * KE_JARI, -(KE_TELAPAK + (g.r || 0)), 0).applyQuaternion(h.q));
 	}
@@ -474,6 +487,57 @@ function gelas(gr) {
 	tempel(gr, pipa([[.16, .11, 0], [.25, .12, 0], [.285, .02, 0], [.25, -.09, 0], [.16, -.10, 0]], .023), glasir);
 	tempel(gr, new THREE.CylinderGeometry(.1715, .1705, .10, 48, 1, true), bahan(0x2f8fd0, .3), 0, .01, 0);
 	tempel(gr, new THREE.CircleGeometry(.149, 32), bahan(0x5a3420, .25), 0, .12, 0).rotation.x = -Math.PI / 2;
+}
+
+/** Balon helium; talinya melengkung sedikit dan balonnya selalu di atas tangan. */
+function balon(gr) {
+	const karet = bahan(0xe8574a, .22);
+	tempel(gr, putaran(mulus([[0, 1.46], [.12, 1.50], [.31, 1.70], [.41, 1.96], [.37, 2.20], [.22, 2.38], [0, 2.44]])), karet);
+	tempel(gr, new THREE.ConeGeometry(.045, .07, 16), karet, 0, 1.435, 0);
+	tempel(gr, pipa([[0, -.24, .02], [.02, 0, 0], [-.02, .4, 0], [.03, .9, 0], [0, 1.43, 0]], .009, 30), bahan(0xf4f1ea, .8));
+	const kilap = tempel(gr, new THREE.SphereGeometry(.05, 16, 12), bahan(0xffffff, .1, { transparent: true, opacity: .55 }), -.17, 2.12, .29);
+	kilap.scale.set(.8, 1.5, .4);
+}
+
+/** Es krim dua rasa di atas contong. */
+function eskrim(gr) {
+	const garis = lukis(.4, .4, (g, w, h) => {
+		g.fillStyle = '#d99a52';
+		g.fillRect(0, 0, w, h);
+		g.strokeStyle = '#b97833';
+		g.lineWidth = 5;
+		for (let i = -8; i < 16; i++) {
+			g.beginPath();
+			g.moveTo(i * w / 8, 0);
+			g.lineTo(i * w / 8 + h, h);
+			g.moveTo(i * w / 8, h);
+			g.lineTo(i * w / 8 + h, 0);
+			g.stroke();
+		}
+	});
+	tempel(gr, new THREE.CylinderGeometry(.125, .012, .42, 28), bahan(0xffffff, .75, { map: garis.tekstur }), 0, -.10, 0);
+	tempel(gr, new THREE.SphereGeometry(.155, 28, 20), bahan(0xf6a7b8, .5), 0, .17, 0);
+	tempel(gr, new THREE.TorusGeometry(.128, .034, 12, 28), bahan(0xf6a7b8, .5), 0, .105, 0).rotation.x = Math.PI / 2;
+	tempel(gr, new THREE.SphereGeometry(.13, 28, 20), bahan(0xfff3d6, .5), .01, .35, 0);
+	tempel(gr, new THREE.SphereGeometry(.04, 16, 12), bahan(0xc92a3a, .25), .02, .49, 0);
+}
+
+/** Gitar akustik kecil; lehernya ke arah y positif dan mukanya ke arah z positif. */
+function gitar(gr) {
+	const badan = new THREE.Shape();
+	badan.moveTo(0, -.44).bezierCurveTo(.40, -.46, .40, -.04, .20, .04).bezierCurveTo(.13, .09, .28, .20, .20, .33).bezierCurveTo(.13, .42, .05, .38, 0, .38);
+	badan.bezierCurveTo(-.05, .38, -.13, .42, -.20, .33).bezierCurveTo(-.28, .20, -.13, .09, -.20, .04).bezierCurveTo(-.40, -.04, -.40, -.46, 0, -.44);
+	const kayu = bahan(0xe0a050, .38),
+		gelap = bahan(0x5b3418, .5);
+	tempel(gr, new THREE.ExtrudeGeometry(badan, { depth: .12, bevelSize: .015, bevelThickness: .015, bevelSegments: 2, curveSegments: 20 }), [kayu, bahan(0x8a4f22, .45)], 0, 0, -.12);
+	tempel(gr, new THREE.CircleGeometry(.085, 32), bahan(0x20130b, .9), 0, .06, .018);
+	tempel(gr, new THREE.RingGeometry(.09, .108, 32), gelap, 0, .06, .019);
+	tempel(gr, new THREE.BoxGeometry(.20, .035, .03), gelap, 0, -.24, .025);
+	tempel(gr, new THREE.BoxGeometry(.075, .92, .045), gelap, 0, .66, .005);
+	for (let i = 0; i < 9; i++) tempel(gr, new THREE.BoxGeometry(.078, .007, .006), bahan(0xd8d8d8, .3), 0, .36 + i * .085, .03);
+	tempel(gr, new THREE.BoxGeometry(.12, .20, .035), kayu, 0, 1.20, -.005);
+	for (const x of [-1, 1]) for (const y of [0, 1, 2]) tempel(gr, new THREE.SphereGeometry(.018, 10, 8), bahan(0xe8e8e8, .3), x * .075, 1.14 + y * .06, 0);
+	for (let i = 0; i < 4; i++) tempel(gr, new THREE.BoxGeometry(.004, 1.36, .004), bahan(0xf5f1e6, .4), -.024 + i * .016, .44, .036);
 }
 
 /** Papan ketik menghadap Enco, punggung layar terlihat pengunjung. */

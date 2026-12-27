@@ -214,7 +214,7 @@ Notes (4.13.0+): `GET /api/prodi` returns `curriculumByLevel.{s1,s2}` and `curri
 
 ```text
 GET    /api/info              # { slug, name, isTenant } — via /api/c/:slug/info on tenant
-GET    /api/settings
+GET    /api/settings                        # uiConfig.seasons.graduations (tanggal wisuda dari pengumuman kampus) ditambahkan server, tidak tersimpan
 PUT    /api/settings
 PUT    /api/settings/home-config
 PUT    /api/settings/ui/:section

@@ -10,6 +10,10 @@ Saat ini **tidak ada** automated test suite (`*.test` / `*.spec`) dan **tidak ad
 npm run check
 ```
 
+## Alat uji peramban
+
+Belum ada suite otomatis, tetapi ada alat yang dijalankan sendiri saat dibutuhkan di [`.agents/tools`](../../.agents/tools/README.md): Enco dan tempat nangkringnya, tema musiman, permainan, dan kalender. Dasarnya (`situs/dasar.mjs`) dipakai untuk menulis uji baru. Tabel yang harus diperiksa ada di [`.agents/knowledge/alur-kerja.md`](../../.agents/knowledge/alur-kerja.md).
+
 ## Manual Smoke Matrix
 
 | Area | Flow |

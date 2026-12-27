@@ -6,6 +6,7 @@ import fs from 'fs';
 import { createServer, type Server } from 'http';
 import path from 'path';
 import { Readable } from 'stream';
+import { withCampusDays } from './services/campus-days';
 import { PostSharing, Comment } from '../db/models';
 import { getDashboardTodo } from './services/dashboard-todo';
 import * as mainDbModels from '../db/models';
@@ -6423,6 +6424,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 				socialFeedLogs: _sfl,
 				...publicSettings
 			} = lean || {};
+			publicSettings.uiConfig = await withCampusDays(publicSettings.uiConfig);
 			const body = JSON.stringify(publicSettings);
 			await writePublicJsonCache(
 				settingsPublicCache,

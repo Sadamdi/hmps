@@ -75,6 +75,8 @@ export class OtakEnco {
 	piksel(on: boolean): void;
 	atur(mode: 'bebas' | 'diam' | 'sembunyi'): void;
 	jatuhkan(): void;
+	/** Pindah ke tempat nangkring: '' berdiri di tepi atas, 'gantung' terbalik di tepi bawah, 'intip' dari balik elemen */
+	nangkring(kind: '' | 'gantung' | 'intip'): boolean;
 	ucap(text: string, ms?: number): void;
 	ajak(text: string, choices: [label: string, action: () => void][]): void;
 	kabari(event: EncoEvent, detail?: string | Element): void;
