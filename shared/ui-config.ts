@@ -1,5 +1,6 @@
 // Hanya tipe: tidak ada kode zod yang ikut ke berkas halaman publik
 import type { z } from 'zod';
+import { ENCO_GAITS, ENCO_MOVES } from './enco-moves';
 import { MASCOT_ACTIVITIES } from './mascot-facts';
 import type { UI_SECTION_SCHEMAS } from './ui-config-schema';
 import { PLACES, POSES, ROOMS, TIMES, type Place, type Pose } from './world';
@@ -30,6 +31,7 @@ export const UI_SECTION_PERMISSION: Record<UiSection, readonly string[]> = {
 	mascot: ['home_settings.edit'],
 	decor: ['home_settings.edit'],
 	sky: [ART_PERMISSION, 'home_settings.edit'],
+	opening: [ART_PERMISSION, 'home_settings.edit'],
 	emblem: [ART_PERMISSION, 'profil.edit'],
 	history: [ART_PERMISSION, 'profil.edit'],
 	vision: [ART_PERMISSION, 'kelembagaan.edit'],
@@ -49,7 +51,7 @@ export const UI_SECTION_PERMISSION: Record<UiSection, readonly string[]> = {
 
 /** Bagian ilustrasi, sesuai urutan di dashboard. */
 export const ART_SECTIONS = [
-	'sky', 'emblem', 'history', 'vision', 'team', 'guide',
+	'opening', 'sky', 'emblem', 'history', 'vision', 'team', 'guide',
 	'page_news', 'page_gallery', 'page_events', 'page_works', 'page_store', 'page_prodi', 'page_guide', 'page_profile', 'page_organization', 'page_communities',
 ] as const satisfies readonly UiSection[];
 export type ArtSection = (typeof ART_SECTIONS)[number];
@@ -129,9 +131,11 @@ export const DEFAULT_UI_CONFIG: UiConfig = {
 			organization: ['Ini rumahnya para Pengurus.', 'Sudah ketemu namamu?'],
 			dashboard: ['Semangat, {nama}!', 'Masih ada {tugas}.', 'Jangan lupa istirahat.'],
 		},
+		scenes: [],
 	},
 	decor: { campusHeadings: true, campusFooter: true, menuLabels: true, search: true },
 	sky: { mode: 'clock', starts: { morning: '04:30', day: '10:00', evening: '15:00', night: '18:00' }, pick: true },
+	opening: { enabled: true, reload: 'short', title: 'Himatif Encoder', line: 'Teknik Informatika UIN Malang', places: ['mosque', 'saintek', 'rektorat', 'gate', 'store'] },
 	emblem: { style: 'model', sway: true, explode: true },
 	history: {
 		style: 'scene',
@@ -160,9 +164,9 @@ export const DEFAULT_UI_CONFIG: UiConfig = {
 		cover: '',
 		coverPose: 'point',
 		items: [
-			{ title: 'Solidaritas', photo: '', caption: 'Malam Keakraban 2026', pose: 'cheer', friends: ['wave', 'flag'], place: 'stage' },
-			{ title: 'Kolaborasi', photo: '', caption: 'Studi Banding 2025', pose: 'laptop', friends: ['carry'], place: 'rektorat' },
-			{ title: 'Transparansi', photo: '', caption: 'Rapat Kerja 2026', pose: 'point', friends: ['read'], place: 'board' },
+			{ title: 'Solidaritas', photo: '', caption: 'Malam Keakraban 2026', pose: 'cheer', friends: ['wave', 'flag'], place: 'stage', image: '' },
+			{ title: 'Kolaborasi', photo: '', caption: 'Studi Banding 2025', pose: 'laptop', friends: ['carry'], place: 'rektorat', image: '' },
+			{ title: 'Transparansi', photo: '', caption: 'Rapat Kerja 2026', pose: 'point', friends: ['read'], place: 'board', image: '' },
 		],
 	},
 	team: { style: 'building', views: ['chart', 'building', 'cards'], logos: true, periods: true, rooms: [] },
@@ -233,16 +237,18 @@ export function resolveUiConfig(raw: unknown, community = false): UiConfig {
 	config.vision = {
 		...config.vision,
 		coverPose: pose(config.vision.coverPose),
-		items: config.vision.items.filter(Boolean).map((i) => ({ ...i, place: place(i.place), pose: pose(i.pose), friends: (Array.isArray(i.friends) ? i.friends : []).map(pose) })),
+		items: config.vision.items.filter(Boolean).map((i) => ({ ...i, place: place(i.place), pose: pose(i.pose), friends: (Array.isArray(i.friends) ? i.friends : []).map(pose), image: i.image ?? '' })),
 	};
 	config.team = {
 		...config.team,
 		views: config.team.views.filter((v) => ['building', 'group', 'cards', 'chart'].includes(v)),
-		rooms: config.team.rooms.filter((r) => ROOMS.includes(r?.room)),
+		rooms: config.team.rooms.filter((r) => ROOMS.includes(r?.room)).map((r) => ({ ...r, image: r.image ?? '' })),
 	};
 	const starts = { ...base.sky.starts };
 	for (const time of TIMES) if (/^\d\d:\d\d$/.test(config.sky.starts[time] ?? '')) starts[time] = config.sky.starts[time];
 	config.sky = { ...config.sky, starts };
+	const scenery = config.opening.places.map(place);
+	config.opening = { ...config.opening, places: scenery.length === base.opening.places.length ? scenery : base.opening.places };
 	config.guide = {
 		...config.guide,
 		facts: config.guide.facts.filter((f) => f?.value && f.label),
@@ -259,6 +265,10 @@ export function resolveUiConfig(raw: unknown, community = false): UiConfig {
 	config.mascot = {
 		...config.mascot,
 		activities: config.mascot.activities.filter((a) => MASCOT_ACTIVITIES.includes(a)),
+		// Gerakan yang tidak dikenal versi ini dilewati
+		scenes: (Array.isArray(config.mascot.scenes) ? config.mascot.scenes : [])
+			.map((s) => ({ ...s, gait: ENCO_GAITS.includes(s?.gait) ? s.gait : ('stay' as const), steps: (Array.isArray(s?.steps) ? s.steps : []).filter((x) => x && Object.hasOwn(ENCO_MOVES, x.move)) }))
+			.filter((s) => s.steps.length),
 		messages: Object.fromEntries(
 			Object.entries(DEFAULT_UI_CONFIG.mascot.messages).map(([topic, fallback]) => {
 				const saved = (config.mascot.messages as Record<string, unknown>)[topic];

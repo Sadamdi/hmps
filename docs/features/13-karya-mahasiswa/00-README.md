@@ -236,3 +236,8 @@ Lihat [`docs/api/endpoints.md` § Karya Mahasiswa TI](../../api/endpoints.md) da
 
 - Aktif lewat `settings.uiConfig.display.version`; tampilan lama tetap bawaan dan memakai data serta endpoint yang sama.
 - Bagian dashboard mahasiswa: `client/src/revamp/student-home.tsx`; langkah editor: `client/src/revamp/steps.tsx`.
+
+## Versi ringan gambar karya (v4.107.0)
+
+- Respons daftar dan detail publik memuat `coverThumb` dan `media[].thumb`, pola alamat `/thumb/karya/{w}/<slug>/<sidik>.webp`. `{w}` diganti 320, 640, 960, 1280, atau 1920 oleh `components/karya/karya-image.tsx`.
+- Berlaku otomatis untuk setiap karya yang tayang dan publik. Gambar asli tidak diubah dan dipakai bila versi ringan gagal dibuat.

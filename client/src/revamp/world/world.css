@@ -1556,3 +1556,8 @@
 		transition: none;
 	}
 }
+
+/* Nama yang sangat panjang dipatah, tidak keluar dari kotaknya */
+.w-chart {
+	overflow-wrap: anywhere;
+}

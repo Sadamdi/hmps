@@ -41,6 +41,7 @@ File: `server/middleware/ddos-protection.ts`.
 - Cold home load fires many parallel `/api/*` GETs. Nginx `limit_conn` / `limit_req` too tight → intermittent 503 → React Query with `retry: false` showed empty UI.
 - Client: retry transient 429/502/503/504; home sections must show error+retry, not “Belum ada data”.
 - Nginx (repo `nginx-himatif-encoder.conf`): API `limit_conn` ~32, rate ~20r/s; SSE `/api/notifications/stream` uses separate `hmps_conn_sse` zone. **Reload nginx on server after deploy** (`nginx -t && systemctl reload nginx`) — auto-deploy app does not always reload nginx.
+- Sambungan SSE dibatasi dua lapis: 40 per IP di Nginx (`HMPS_NGINX_SSE_PER_IP`) dan 200 untuk seluruh proses aplikasi (`NOTIF_STREAM_MAX`). Bila penuh, server menjawab `503` dengan `Retry-After: 30`.
 
 ## Scheduler & Backup Rules
 

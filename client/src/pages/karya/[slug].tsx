@@ -2,6 +2,7 @@ import { useUiConfig } from '@/revamp/use-ui-config';
 import { ShareButton } from '@/revamp/reading';
 import { plainText } from '@/lib/plain-text';
 import { ContentSkeleton } from '@/components/ui/content-skeleton';
+import { KaryaImage } from '@/components/karya/karya-image';
 import { KaryaAvatar, KaryaCard, categoryLabel, useCoverUrl } from '@/components/karya/karya-card';
 import { KaryaPublicLayout } from '@/components/karya/karya-public-layout';
 import RichHtmlWithEmbeds from '@/components/public/rich-html-with-embeds';
@@ -113,10 +114,10 @@ export function KaryaDetailView({ p }: { p: KaryaProjectDetail }) {
 	const youtube = p.links.filter((l) => l.kind === 'youtube').map((l) => ({ ...l, id: youtubeIdFromUrl(l.url) })).filter((l) => l.id);
 	const drive = p.links.filter((l) => l.kind === 'gdrive').map((l) => ({ ...l, id: gdriveFileIdFromUrl(l.url) }));
 	const otherLinks = p.links.filter((l) => l.kind === 'demo' || l.kind === 'other' || l.kind === 'repo');
-	type Slide = { key: string; kind: 'youtube' | 'image' | 'video' | 'drive'; src: string; caption?: string };
+	type Slide = { key: string; kind: 'youtube' | 'image' | 'video' | 'drive'; src: string; caption?: string; thumb?: string };
 	const slides: Slide[] = [
 		...youtube.map((y) => ({ key: `yt-${y.id}`, kind: 'youtube' as const, src: `https://www.youtube-nocookie.com/embed/${y.id}`, caption: y.label })),
-		...p.media.map((m) => ({ key: m.id, kind: m.type, src: m.url, caption: m.caption })),
+		...p.media.map((m) => ({ key: m.id, kind: m.type, src: m.url, caption: m.caption, thumb: m.thumb })),
 		...p.links.filter((l) => l.kind === 'video').map((l, i) => ({ key: `vf-${i}`, kind: 'video' as const, src: l.url, caption: l.label })),
 		...drive.filter((d) => d.id).map((d) => ({ key: `gd-${d.id}`, kind: 'drive' as const, src: `https://drive.google.com/file/d/${d.id}/preview`, caption: d.label })),
 	];
@@ -201,7 +202,7 @@ export function KaryaDetailView({ p }: { p: KaryaProjectDetail }) {
 					<div className="space-y-3">
 						<div className="aspect-video overflow-hidden rounded-xl border border-border bg-black">
 							{current.kind === 'image' ? (
-								<img src={current.src} alt={current.caption || p.title} className="h-full w-full object-contain" />
+								<KaryaImage key={current.key} src={current.src} variants={current.thumb} sizes="(min-width: 1280px) 860px, 96vw" widths={[640, 960, 1280, 1920]} alt={current.caption || p.title} className="h-full w-full object-contain" />
 							) : current.kind === 'video' ? (
 								<video src={current.src} controls preload="metadata" className="h-full w-full" />
 							) : (
@@ -228,14 +229,14 @@ export function KaryaDetailView({ p }: { p: KaryaProjectDetail }) {
 										aria-label={`Media ${i + 1}`}
 										onClick={() => setActive(i)}
 										className={`h-16 w-24 shrink-0 overflow-hidden rounded-md border-2 bg-muted text-xs ${i === active ? 'border-primary' : 'border-transparent opacity-70 hover:opacity-100'}`}>
-										{s.kind === 'image' ? <img src={s.src} alt="" className="h-full w-full object-cover" /> : s.kind === 'youtube' ? 'YouTube' : s.kind === 'drive' ? 'Drive' : 'Video'}
+										{s.kind === 'image' ? <KaryaImage src={s.src} variants={s.thumb} widths={[320]} sizes="96px" className="h-full w-full object-cover" /> : s.kind === 'youtube' ? 'YouTube' : s.kind === 'drive' ? 'Drive' : 'Video'}
 									</button>
 								))}
 							</div>
 						) : null}
 					</div>
 				) : coverUrl ? (
-					<img src={coverUrl} alt={p.title} className="w-full rounded-xl border border-border" />
+					<KaryaImage src={coverUrl} variants={p.coverThumb} sizes="(min-width: 1280px) 860px, 96vw" widths={[640, 960, 1280, 1920]} alt={p.title} className="w-full rounded-xl border border-border" />
 				) : null}
 
 				{p.description ? (

@@ -1,6 +1,6 @@
 # HMPS Versions
 
-**Current version:** `4.106.0`  
+**Current version:** `4.107.0`  
 **Policy:** setiap selesai satu unit kerja, bump SemVer dan tulis release note **lengkap** dari [version-template.md](./version-template.md).
 
 ## Structure
@@ -25,7 +25,8 @@ docs/version/
 
 | Version | Date | Title | Bump | Commits | Status |
 |---------|------|-------|------|---------|--------|
-| [`4.106.0`](./release/4.106.0.md) | 2026-12-27 | Menu HP: akun bisa dibuka, menu tidak cepat menutup, pilihan bilah bawah | MINOR | 1 | **Current** |
+| [`4.107.0`](./release/4.107.0.md) | 2026-12-27 | Pembuka situs, adegan Enco, sampul karya ringan, pergantian pengurus | MINOR | 1 | **Current** |
+| [`4.106.0`](./release/4.106.0.md) | 2026-12-27 | Menu HP: akun bisa dibuka, menu tidak cepat menutup, pilihan bilah bawah | MINOR | 1 |  |
 | [`4.105.0`](./release/4.105.0.md) | 2026-12-27 | Suasana mengikuti jam, tiga bentuk pengurus, panduan bisa diatur, halaman lebih ringan | MINOR | 1 |  |
 | [`4.104.1`](./release/4.104.1.md) | 2026-12-26 | Foto pengurus tidak lagi ditolak saat pertama dimuat | PATCH | 1 |  |
 | [`4.104.0`](./release/4.104.0.md) | 2026-12-26 | Dunia kampus: lambang 3D, jalan sejarah, gedung pengurus, dashboard Ilustrasi | MINOR | 1 |  |

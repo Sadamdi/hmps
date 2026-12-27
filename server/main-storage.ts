@@ -389,20 +389,10 @@ async function getOrganizationMembersByPeriod(
 }
 
 async function getOrganizationPeriods(): Promise<string[]> {
-	// Try to get periods from dedicated collection first
-	try {
-		const Periods = getPeriodsModel();
-		const periods = await Periods.find().sort({ period: -1 }).lean();
-		if (periods.length > 0) {
-			return periods.map((p: any) => p.period);
-		}
-	} catch (error) {
-		console.log('Periods collection not found, falling back to distinct query');
-	}
-
-	// Fallback to distinct query from Organization collection
-	const periods = await Organization.distinct('period');
-	return periods.sort().reverse(); // Sort in descending order
+	// Digabung: periode yang belum tercatat tetapi sudah ada orangnya tidak boleh hilang saat periode baru dibuat
+	const [recorded, used] = await Promise.all([getPeriodsModel().find().select('period').lean(), Organization.distinct('period')]);
+	const periods = new Set<string>([...recorded.map((p: any) => p.period), ...used].filter(Boolean));
+	return Array.from(periods).sort().reverse();
 }
 
 // Create Periods model once

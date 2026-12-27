@@ -155,4 +155,11 @@ Recommended response untuk endpoint baru tetap mengikuti SOP API:
 - Some handlers build response objects through storage/service return values; inspect service/model before changing contracts.
 - Client-side payload may include transformed fields not visible from backend static scan.
 
+## Pergantian kepengurusan (v4.107.0)
 
+1. Dashboard > Kelembagaan: buat periode baru, misalnya `2027-2028`.
+2. Salin divisi dan jabatan dari periode sebelumnya, lalu ubah, tambah, atau hapus seperlunya.
+3. Tambahkan anggotanya. Foto boleh menyusul; sementara itu tampil papan inisial.
+
+- Halaman publik memilih periode terbaru yang sudah ada anggotanya, jadi periode yang masih kosong tidak mengosongkan halaman. Periode lama tetap bisa dipilih.
+- Daftar periode menggabungkan catatan periode dengan periode yang dipakai anggota. Di situs komunitas, menyalin jabatan mengisi catatan periode yang sudah ada.

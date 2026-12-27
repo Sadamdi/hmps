@@ -81,7 +81,7 @@ export default function SearchDialog({ open, onOpenChange }: { open: boolean; on
 		}
 		out.sort((a, b) => b.score - a.score);
 		for (const p of works.data ?? []) {
-			out.push({ key: p.slug, kind: 'karya', title: p.title, note: p.author?.name ?? '', href: KARYA_PATHS.project(p.slug), image: p.coverGenerated ? undefined : p.coverUrl, score: 0 });
+			out.push({ key: p.slug, kind: 'karya', title: p.title, note: p.author?.name ?? '', href: KARYA_PATHS.project(p.slug), image: p.coverGenerated ? undefined : p.coverThumb?.replace('{w}', '320') ?? p.coverUrl, score: 0 });
 		}
 		const storePath = `/${String(store.data?.navbarPath || '/toko').replace(/^\/+|\/+$/g, '')}`;
 		for (const p of products.data ?? []) {

@@ -6,6 +6,7 @@ import { useStudentGate } from '@/components/karya/student-access-gate';
 import { ContentSkeleton } from '@/components/ui/content-skeleton';
 import RichTextEditor from '@/components/dashboard/rich-text-editor';
 import { PasswordInput } from '@/components/ui/password-input';
+import { KaryaImage } from '@/components/karya/karya-image';
 import { KaryaAvatar, useCoverUrl } from '@/components/karya/karya-card';
 import { UsernameOnboarding } from '@/components/karya/username-onboarding';
 import { KaryaTutorialVideo } from '@/components/karya/karya-tutorial-video';
@@ -813,7 +814,7 @@ function MyProjectCard({ p, onDelete }: { p: KaryaOwnProject; onDelete: () => vo
 		<Card className="group flex flex-col overflow-hidden transition-shadow hover:shadow-lg">
 			<Link href={href} className="relative block aspect-[16/9] overflow-hidden bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
 				{cover ? (
-					<img src={cover} alt="" loading="lazy" className={cn('h-full w-full transition-transform duration-300 group-hover:scale-[1.03]', isRepoOg ? 'bg-white object-contain p-2' : 'object-cover', p.coverGenerated && 'object-left')} />
+					<KaryaImage src={cover} variants={p.coverThumb} sizes="(min-width: 1024px) 420px, (min-width: 640px) 50vw, 94vw" loading="lazy" className={cn('h-full w-full transition-transform duration-300 group-hover:scale-[1.03]', isRepoOg ? 'bg-white object-contain p-2' : 'object-cover', p.coverGenerated && 'object-left')} />
 				) : (
 					<div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-primary/15 via-background to-accent/15 text-sm text-muted-foreground">Belum ada sampul</div>
 				)}

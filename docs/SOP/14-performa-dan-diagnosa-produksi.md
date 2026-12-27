@@ -29,6 +29,8 @@ Catatan serah terima untuk AI agent dan tim lain. Kondisi per v4.82.4 (29 Novemb
 - Gulir ke bagian lewat `lib/scroll-to-section.ts`; helper memasang semua blok (`hmps:mount-all`) dan mengoreksi posisi sampai 7 detik atau sampai pengguna menggulir sendiri.
 - AI chat diimpor dari `components/public/ai-chat-lazy.tsx`.
 - Versi kecil gambar: `/thumb/<lebar>/...`. Nginx dipasang `ops/apply-nginx-thumb.sh` saat deploy.
+- Gambar karya dari luar (GitHub, pratinjau tautan) lewat `/thumb/karya/...` dan disimpan di `.cache/karya`. Server hanya mengunduh `https` dari alamat publik yang memang tersimpan di karya tayang. Bila gagal, kartu kembali ke gambar aslinya.
+- Pembuka situs (`services/site-intro.ts`) disisipkan ke HTML, tidak menunggu bundel aplikasi. HTML disimpan dua menit, jadi perubahan pembuka tampil paling lama dua menit setelah disimpan.
 
 ## 4. Masuk Karya TI
 

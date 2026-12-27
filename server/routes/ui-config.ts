@@ -5,7 +5,7 @@ import { Router, type NextFunction, type Request, type Response } from 'express'
 import { authenticate } from '../auth';
 import { isProcessableImage } from '../image-processor';
 import { uploadLimiter, validateFileUpload } from '../security';
-import { deleteFile, tenantCtxFromReq, uploadHandler, uploadMiddleware } from '../upload';
+import { deleteFile, isProtectedDefaultImageUrl, tenantCtxFromReq, uploadHandler, uploadMiddleware } from '../upload';
 
 interface UiConfigRouteDeps {
 	resolveStorage: (req: Request) => any;
@@ -123,11 +123,25 @@ export function createUiConfigRouter({ resolveStorage, refreshSettingsCache }: U
 		try {
 			const storage = resolveStorage(req);
 			const periods = ((await storage.getOrganizationPeriods()) as string[]).slice().sort((a, b) => b.localeCompare(a));
-			const period = periods.includes(wanted) ? wanted : periods[0] || '';
-			const [members, divisions, positions] = period
-				? await Promise.all([storage.getOrganizationMembersByPeriod(period), publicDivisions(storage, period), storage.getPositionsByPeriod(period)])
-				: [[], [], []];
-			return res.json({ success: true, message: 'OK', data: { periods, period, members, divisions, positions } });
+			// Periode baru yang belum diisi tidak menggantikan yang lama: pengunjung melihat periode terbaru yang sudah ada orangnya
+			let period = periods.includes(wanted) ? wanted : '';
+			let members = period ? await storage.getOrganizationMembersByPeriod(period) : [];
+			for (const candidate of period ? [] : periods) {
+				members = await storage.getOrganizationMembersByPeriod(candidate);
+				if (members.length) {
+					period = candidate;
+					break;
+				}
+			}
+			// Belum ada orangnya sama sekali: divisinya saja yang bisa ditampilkan
+			period ||= periods[0] || '';
+			const [divisions, positions] = period ? await Promise.all([publicDivisions(storage, period), storage.getPositionsByPeriod(period)]) : [[], []];
+			// Yang belum punya foto dikirim tanpa gambar, supaya tampil sebagai papan inisial dan bukan logo bawaan
+			const people = members.map((m: any) => {
+				const member = typeof m?.toObject === 'function' ? m.toObject() : m;
+				return isProtectedDefaultImageUrl(member.imageUrl) ? { ...member, imageUrl: '' } : member;
+			});
+			return res.json({ success: true, message: 'OK', data: { periods, period, members: people, divisions, positions } });
 		} catch (error) {
 			console.error('Get organization overview error:', error);
 			return res.status(500).json(fail('INTERNAL_ERROR', 'Gagal memuat struktur organisasi'));

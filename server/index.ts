@@ -4,6 +4,7 @@ import { thumbnailHandler } from './services/thumbnails';
 import 'dotenv/config';
 import { legacyStudentSpacePath } from '../shared/student-space-paths';
 import { seoHtmlMiddleware } from './services/seo-html';
+import { karyaImageHandler } from './services/karya-image-cache';
 
 import { classifyError } from './lib/http-error';
 import express, { NextFunction, type Request, Response } from 'express';
@@ -149,6 +150,12 @@ const fileAccessGuard = async (req: any, res: any, next: any) => {
 	} catch {}
 	next();
 };
+
+// Gambar karya dari luar situs dalam ukuran pas (hanya milik karya yang tampil publik)
+app.get(
+	/^\/thumb\/karya\/(\d{3,4})\/([a-z0-9-]{1,100})\/([0-9a-f]{16})\.webp$/,
+	karyaImageHandler(path.resolve(process.cwd(), '.cache', 'karya'), async (slug) => (await import('./routes/karya')).publicKaryaImages(slug)),
+);
 
 // Versi kecil gambar publik (dibuat saat diminta; berkas asli tidak diubah)
 app.get(

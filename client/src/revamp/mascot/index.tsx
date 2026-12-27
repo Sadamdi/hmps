@@ -10,9 +10,10 @@ import { useQuery } from '@tanstack/react-query';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useLocation } from 'wouter';
 import { useDashboardTodo } from '../dash-todo';
-import type { OtakEnco } from './brain';
+import type { EncoScene, OtakEnco } from './brain';
 import { fillMessages, readSite } from './facts';
 import { watchPage } from './page-events';
+import { nextScene, pageKind, reaction } from './scenes';
 import { setMascotHidden, setMascotPhase, setMascotReachable, useMascotState } from './state';
 
 type MascotConfig = UiConfig['mascot'];
@@ -117,6 +118,7 @@ const saveSpot = (spot: Spot | null) => {
 
 export default function Mascot({ config }: { config: MascotConfig }) {
 	const [path] = useLocation();
+	const { basePath } = useTenant();
 	const isMobile = useMobile();
 	const { hidden } = useMascotState();
 	const brain = useRef<OtakEnco | null>(null);
@@ -269,7 +271,27 @@ export default function Mascot({ config }: { config: MascotConfig }) {
 		enco.kabarBaru = site.news;
 	}, [alive, config.speech, site]);
 
-	useEffect(() => (alive && config.reacts ? watchPage(() => brain.current) : undefined), [alive, config.reacts]);
+	// Adegan dirangkai saat dibutuhkan, dari isi halaman yang sedang terlihat
+	useEffect(() => {
+		const enco = brain.current;
+		if (!alive || !enco) return;
+		const options = { allowed: config.activities, speech: config.speech, corner: inDashboard, custom: config.scenes };
+		const local = basePath && path.startsWith(basePath) ? path.slice(basePath.length) || '/' : path;
+		enco.adegan = () => nextScene(pageKind(local, window.location.search), options);
+		return () => {
+			enco.adegan = null;
+		};
+	}, [alive, config.activities, config.speech, config.scenes, inDashboard, path, basePath]);
+
+	// Tombol Coba di Dashboard > Settings
+	useEffect(() => {
+		if (!alive) return;
+		const play = (e: Event) => brain.current?.mainkan((e as CustomEvent<EncoScene>).detail);
+		window.addEventListener('hmps:enco-scene', play);
+		return () => window.removeEventListener('hmps:enco-scene', play);
+	}, [alive]);
+
+	useEffect(() => (alive && config.reacts ? watchPage(() => brain.current, (name) => brain.current?.tanggapi(reaction(name, config.speech))) : undefined), [alive, config.reacts, config.speech]);
 
 	// Pemberitahuan di pojok layar: ikut senang bila berhasil, bingung bila gagal
 	const { toasts } = useToast();

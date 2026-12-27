@@ -11,6 +11,7 @@ import { isCommonWeakPassword, WeakPasswordError } from '../lib/weak-passwords';
  * Fitur ini hanya untuk situs utama (bukan tenant komunitas).
  */
 import { classifyStaleProjects } from '../services/karya-classify';
+import { karyaThumb } from '../services/karya-image-cache';
 import crypto from 'crypto';
 import { Router, type Request, type Response, type NextFunction } from 'express';
 import odm from '../../db/pg';
@@ -1013,6 +1014,7 @@ function ownProject(p: any) {
 	const cover = coverOf(p);
 	return {
 		coverUrl: cover.url,
+		coverThumb: p.status === 'approved' && p.visibility === 'public' ? karyaThumb(p.slug, cover.url) : undefined,
 		coverGenerated: cover.generated,
 		id: String(p._id),
 		slug: p.slug,
@@ -1520,6 +1522,14 @@ function coverOf(p: any): { url: string; label: string; generated: boolean } {
 	return { url, label, generated: !pick };
 }
 
+/** Semua gambar satu karya yang boleh dilihat publik; kosong bila karyanya tidak tampil. */
+export async function publicKaryaImages(slug: string): Promise<string[]> {
+	if (!(await getKaryaSettings()).enabled) return [];
+	const p: any = await KaryaProject.findOne({ slug, ...PUBLIC_PROJECT_BASE, ...(await visibleStudentFilter()) }).select('slug media coverMediaId repos links').lean();
+	if (!p) return [];
+	return [coverOf(p).url, ...(p.media || []).filter((m: any) => m.type === 'image').map((m: any) => m.url)];
+}
+
 function publicAuthor(s: any) {
 	return { username: profileVisible(s) ? s?.username || '' : '', name: s?.name || 'Mahasiswa TI', angkatan: angkatanFromNim(s?.nim), avatarUrl: s?.avatarUrl || '' };
 }
@@ -1538,6 +1548,7 @@ async function toCards(rows: any[]): Promise<KaryaProjectCard[]> {
 			categories: karyaCategoriesOf(p),
 			tags: p.tags || [],
 			coverUrl: c.url,
+			coverThumb: karyaThumb(p.slug, c.url),
 			coverGenerated: c.generated,
 			mediaLabel: c.label,
 			featured: !!p.featured,
@@ -1710,8 +1721,9 @@ async function buildProjectDetail(p: any, s: any, opts: { preview?: boolean } = 
 		year: p.year || null,
 		repos: p.repos || [],
 		links: p.links || [],
-		media: p.media || [],
+		media: (p.media || []).map((m: any) => (m.type === 'image' ? { ...m, thumb: karyaThumb(p.slug, m.url) } : m)),
 		coverUrl: c.url,
+		coverThumb: karyaThumb(p.slug, c.url),
 		coverGenerated: c.generated,
 		related: (p.related || [])
 			.map((r: any) => (r.projectSlug ? (relCards.find((x) => x.slug === r.projectSlug) ? { projectSlug: r.projectSlug, label: r.label } : null) : { url: r.url, label: r.label }))

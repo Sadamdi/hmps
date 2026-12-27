@@ -23,12 +23,14 @@ const roomLogo = files(import.meta.glob<string>('./img/logo/*.webp', { eager: tr
 
 interface Division extends OrgGroup {
 	room: Room;
+	/** Latar ruang: unggahan dari dashboard atau gambar bawaan */
+	backdrop: string;
 	logo: string;
 	people: OrgMember[];
 }
 
 const vars = (v: Record<string, string | number>) => v as CSSProperties;
-const roomStyle = (d: Division) => ({ ...vars({ '--w': ROOM_COLOR[d.room] }), backgroundImage: `url(${roomImage(d.room)})` });
+const roomStyle = (d: Division) => ({ ...vars({ '--w': ROOM_COLOR[d.room] }), backgroundImage: `url(${d.backdrop})` });
 /** Jabatan tanpa nama divisinya; nama divisi sudah tertulis di sebelahnya */
 const role = (position: string) => position.replace(/\s+Himpunan\b/i, '').replace(/\s+Divisi\s.*$/i, '');
 /** Ketua di tengah, yang lain bergantian ke kiri dan kanan */
@@ -123,7 +125,7 @@ function Cards({ division: d, period }: { division: Division; period: string }) 
 							onClick={() => setFlipped((old) => { const next = new Set(old); if (!next.delete(key)) next.add(key); return next; })}
 							className={cn('w-card', back && 'is-flipped', i === 0 && 'is-gold')}>
 							<span className="w-face">
-								<span data-person className="w-card-art" style={{ backgroundImage: `url(${roomImage(d.room)})` }}><Logo division={d} /><Person member={m} /></span>
+								<span data-person className="w-card-art" style={{ backgroundImage: `url(${d.backdrop})` }}><Logo division={d} /><Person member={m} /></span>
 								<span className="w-card-name"><b>{m.name}</b><span>{role(m.position)}</span></span>
 							</span>
 							<span aria-hidden className="w-face is-back"><Logo division={d} /><b>{d.label}</b><span>{m.position}</span><span>Periode {period}</span></span>
@@ -272,7 +274,7 @@ function PictureChart({ divisions }: { divisions: Division[] }) {
 	return (
 		<div className="w-chart">
 			{leaders.length ? (
-				<div className="w-heads" style={{ backgroundImage: `url(${roomImage('bph')})` }}>
+				<div className="w-heads" style={{ backgroundImage: `url(${core[0]?.backdrop ?? roomImage('bph')})` }}>
 					{leaders.map((m, i) => <figure key={memberKey(m, i)} data-person className={i ? undefined : 'is-first'}><div><Person member={m} /></div><figcaption><b>{m.name}</b>{role(m.position)}</figcaption></figure>)}
 				</div>
 			) : null}
@@ -321,10 +323,11 @@ export default function Team({ home = false, preview }: { home?: boolean; previe
 	const divisions = useMemo<Division[]>(
 		() =>
 			groups.map((g, i) => {
-				const room = config.rooms.find((r) => r.division === g.label)?.room ?? (g.isCore ? 'bph' : guessRoom(g.label, i));
+				const saved = config.rooms.find((r) => r.division === g.label);
+				const room = saved?.room ?? (g.isCore ? 'bph' : guessRoom(g.label, i));
 				const known = isTenant ? undefined : defaultLogo(g.isCore ? 'bph' : g.label);
 				const fallback = known ? roomLogo(known) : '';
-				return { ...g, room, logo: config.logos ? logos.get(g.label) || fallback : '', people: [...g.leaders, ...g.members] };
+				return { ...g, room, backdrop: saved?.image ? thumb(saved.image, 1280) : roomImage(room), logo: config.logos ? logos.get(g.label) || fallback : '', people: [...g.leaders, ...g.members] };
 			}),
 		[groups, config.rooms, config.logos, logos, isTenant],
 	);

@@ -54,6 +54,11 @@ function writeComment(client: StreamClient, comment: string): boolean {
 	}
 }
 
+/** Batas seluruh server: tiap sambungan memakai memori dan dua koneksi Nginx selama tab terbuka */
+const MAX_STREAMS = Number(process.env.NOTIF_STREAM_MAX) > 0 ? Number(process.env.NOTIF_STREAM_MAX) : 200;
+let openStreams = 0;
+export const streamsFull = () => openStreams >= MAX_STREAMS;
+
 export function registerStreamClient(
 	res: Response,
 	ctx: StreamClientContext,
@@ -74,11 +79,13 @@ export function registerStreamClient(
 		tenantClients.set(key, new Set());
 	}
 	tenantClients.get(key)!.add(client);
+	openStreams++;
 
 	let closed = false;
 	const cleanup = () => {
 		if (closed) return;
 		closed = true;
+		openStreams--;
 		clearInterval(heartbeat);
 		const set = tenantClients.get(key);
 		if (set) {

@@ -38,6 +38,12 @@ function readManifest() {
 	return manifest;
 }
 
+/** Alamat gambar hasil build dari letak aslinya; kosong bila belum dibangun. */
+export function builtAsset(source: string): string {
+	const file = readManifest()?.[source]?.file;
+	return file ? `/${file}` : '';
+}
+
 const tags = new Map<string, string>();
 function tagsFor(page: string): string {
 	const known = tags.get(page);

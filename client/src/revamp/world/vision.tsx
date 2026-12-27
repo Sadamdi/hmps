@@ -72,7 +72,7 @@ function Campus({ visi, items, config }: ViewProps) {
 						{row.map((m, i) => (
 							<li key={i}>
 								<div aria-hidden className="w-vista-place">
-									<img src={tile(m.place)} alt="" width={735} height={612} loading="lazy" decoding="async" draggable={false} className="w-graded" />
+									<img src={m.image ? thumb(m.image, 960) : tile(m.place)} alt="" width={735} height={612} loading="lazy" decoding="async" draggable={false} className={m.image ? 'object-cover' : 'w-graded'} />
 									{config.enco ? (
 										<div className="w-vista-crew">
 											{m.friends.map((pose, k) => <Enco key={k} pose={pose} />)}
@@ -158,7 +158,7 @@ function Tour({ visi, items, config }: ViewProps) {
 export default function VisionArt({ visi, misi, config }: { visi: string; misi: string[]; config: VisionConfig }) {
 	const { isTenant } = useTenant();
 	const items: Item[] = misi.map((text, i) => {
-		const saved = config.items[i] ?? { title: '', photo: '', caption: '', pose: 'cheer' as const, friends: [], place: 'garden' as const };
+		const saved = config.items[i] ?? { title: '', photo: '', caption: '', pose: 'cheer' as const, friends: [], place: 'garden' as const, image: '' };
 		return { ...saved, text, title: saved.title || `Misi ${i + 1}`, photo: saved.photo || (isTenant ? '' : DEFAULT_PHOTOS[i] ?? '') };
 	});
 	const View = config.style === 'board' ? Board : config.style === 'tour' ? Tour : config.style === 'photos' ? Photos : Campus;

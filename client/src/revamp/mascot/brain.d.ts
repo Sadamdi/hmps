@@ -5,6 +5,21 @@ export type EncoEvent =
 	| 'halaman' | 'sandi' | 'isi' | 'salah' | 'berhasil' | 'keranjang' | 'memuat' | 'kosong' | 'hapus' | 'tunjuk'
 	| 'mencari' | 'menulis' | 'salin' | 'malam' | 'siang' | 'luring' | 'daring' | 'kembali' | 'bawah';
 
+/** Satu langkah adegan: pose, benda yang dipegang, dan lamanya. */
+export interface EncoStep {
+	pose: string;
+	benda?: string;
+	t: number;
+	hadap?: number;
+	ucap?: string;
+	bit?: [string, string, number];
+	kilat?: 1;
+}
+export interface EncoScene {
+	gaya: 'stay' | 'walk' | 'slide' | 'moonwalk';
+	langkah: EncoStep[];
+}
+
 /** Kabar yang disampaikan sekali per kunjungan, dengan papan tulisan atau megafon. */
 export interface EncoNews {
 	id: string;
@@ -47,6 +62,10 @@ export class OtakEnco {
 	taruhDi(spot: { x: number; y: number }): void;
 	/** Dipanggil setelah pengunjung memindahkannya; null = kembali bebas berjalan */
 	saatPindah?: (spot: { x: number; y: number } | null) => void;
+	/** Mesin adegan untuk halaman yang sedang dibuka */
+	adegan: (() => EncoScene | null) | null;
+	mainkan(scene: EncoScene): Promise<void>;
+	tanggapi(steps: EncoStep[]): void;
 	/** Membuka tautan dari tombol di balon kata */
 	buka: ((href: string) => void) | null;
 	tBiasa: number;

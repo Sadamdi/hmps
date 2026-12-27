@@ -1123,10 +1123,12 @@ export function createTenantStorage(models: TenantModels) {
 	async function copyPositionsFromPeriod(sourcePeriod: string, targetPeriod: string) {
 		const source: any = await Position.findOne({ period: sourcePeriod }).lean();
 		if (!source) throw new Error(`Source period ${sourcePeriod} not found`);
-		return new Position({ period: targetPeriod, positions: source.positions }).save();
+		// Periode yang baru dibuat sudah punya catatan jabatan kosong; diisi, bukan ditambah catatan kedua
+		return createPositionsForPeriod(targetPeriod, source.positions);
 	}
+	/** Catatannya dikosongkan, bukan dihapus: di situs komunitas catatan ini juga menandai periodenya. */
 	async function deletePositionsForPeriod(period: string) {
-		await Position.deleteMany({ period });
+		await Position.updateMany({ period }, { $set: { positions: [], updatedAt: new Date() } });
 	}
 
 	// ── Settings extras ──

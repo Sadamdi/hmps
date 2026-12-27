@@ -13,8 +13,9 @@ import { buildSimpleEncoPageData } from '@shared/dashboard-enco-context';
 import { PAGE_ART, type PageArt, type Place, type Pose } from '@shared/world';
 import { useEffect, useMemo, useRef, useState } from 'react';
 
-const TITLE: Record<ArtSection, string> = { sky: 'Suasana', guide: 'Isi panduan calon mahasiswa', emblem: 'Lambang', history: 'Sejarah', vision: 'Visi dan misi', team: 'Pengurus', ...PAGE_ART };
-const COVER: Record<'sky' | 'emblem' | 'history' | 'vision' | 'team' | 'guide', [Place, Exclude<Pose, 'none'>]> = {
+const TITLE: Record<ArtSection, string> = { opening: 'Pembuka situs', sky: 'Suasana', guide: 'Isi panduan calon mahasiswa', emblem: 'Lambang', history: 'Sejarah', vision: 'Visi dan misi', team: 'Pengurus', ...PAGE_ART };
+const COVER: Record<'opening' | 'sky' | 'emblem' | 'history' | 'vision' | 'team' | 'guide', [Place, Exclude<Pose, 'none'>]> = {
+	opening: ['rektorat', 'cheer'],
 	sky: ['garden', 'wave'],
 	guide: ['gate', 'study'],
 	emblem: ['flags', 'point'],
@@ -27,7 +28,7 @@ const GROUPS: [string, (s: ArtSection) => boolean][] = [
 	['Kepala halaman', (s) => s.startsWith('page_')],
 ];
 /** Halaman yang tidak ada di situs komunitas */
-const MAIN_ONLY: ArtSection[] = ['guide', 'page_guide', 'page_works', 'page_prodi', 'page_communities'];
+const MAIN_ONLY: ArtSection[] = ['opening', 'guide', 'page_guide', 'page_works', 'page_prodi', 'page_communities'];
 
 export default function DashboardIlustrasi() {
 	const { hasSpecificPermission } = useAuth();

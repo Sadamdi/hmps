@@ -6,6 +6,7 @@
 import { type UiConfig, resolveUiConfig } from '@shared/ui-config';
 import type { NextFunction, Request, Response } from 'express';
 import { addPagePreloads } from './page-preload';
+import { addSiteIntro } from './site-intro';
 import { applyGuideConfig, buildProdiGuide, PRODI_GUIDE_PATH } from '@shared/prodi-guide';
 import { MAIN_PAGE_SEO } from '@shared/seo-titles';
 import { MAIN_STORE_PATH } from '@shared/store-path';
@@ -74,7 +75,8 @@ const MAIN_LINKS: Link[] = [
 type Index = {
 	at: number;
 	newUi: boolean;
-	guideConfig: UiConfig['guide'];
+	ui: UiConfig;
+	logo: string;
 	berita: Link[];
 	events: (Link & { year: number; slug: string; id: string; description: string })[];
 	years: number[];
@@ -182,7 +184,7 @@ async function loadIndex(): Promise<Index> {
 			db.StoreProduct.find(pub).select('slug name shortDescription descriptionHtml').lean(),
 			Promise.resolve(null),
 			db.Community.find({ status: 'active' }).select('slug name').lean(),
-			db.Settings.findOne().select('aboutUs visionMission aboutPageIntro uiConfig.display uiConfig.guide').lean(),
+			db.Settings.findOne().select('aboutUs visionMission aboutPageIntro uiConfig.display uiConfig.guide uiConfig.opening uiConfig.sky logoUrl').lean(),
 			db.ProdiContent.findOne().select('content curriculumByYear').lean(),
 			db.Organization.find({}).select('name position period').lean(),
 		]);
@@ -192,10 +194,12 @@ async function loadIndex(): Promise<Index> {
 		const yearMap = new Map((yearDocs as any[]).map((y) => [String(y._id), Number(y.year)]));
 		const storeBase = MAIN_STORE_PATH;
 		const slugLabel = (loc: string) => decodeURIComponent(loc.split('/').pop() || '').replace(/-/g, ' ');
+		const ui = resolveUiConfig(st.uiConfig);
 		cache = {
 			at: Date.now(),
-			newUi: resolveUiConfig(st.uiConfig).display.version === 'new',
-			guideConfig: resolveUiConfig(st.uiConfig).guide,
+			newUi: ui.display.version === 'new',
+			ui,
+			logo: typeof st.logoUrl === 'string' ? introLogo(st.logoUrl) : '',
 			berita: (berita as any[]).filter((b) => b.slug).map((b) => ({ href: `/berita/${b.slug}`, label: String(b.title) })),
 			years: Array.from(new Set(yearMap.values())).sort((a, b) => b - a),
 			events: (events as any[]).flatMap((e) => {
@@ -270,7 +274,7 @@ async function resolvePage(segs: string[]): Promise<PageSeo> {
 	}
 
 	if (a === 'prodi' && b === PRODI_GUIDE_PATH.split('/')[2] && n === 2) {
-		const g = applyGuideConfig(buildProdiGuide(idx.prodiContent, idx.communityLinks.map((l) => ({ slug: l.href.slice(1), name: l.label }))), idx.guideConfig);
+		const g = applyGuideConfig(buildProdiGuide(idx.prodiContent, idx.communityLinks.map((l) => ({ slug: l.href.slice(1), name: l.label }))), idx.ui.guide);
 		return {
 			title: 'Kuliah di Teknik Informatika UIN Malang: Panduan Calon Mahasiswa | Himatif Encoder',
 			description: g.description,
@@ -476,6 +480,9 @@ async function resolvePage(segs: string[]): Promise<PageSeo> {
 
 const DEFAULT_CANONICAL = /<link\s+rel="canonical"\s+href="https:\/\/himatif-encoder\.com\/?"\s*\/?>/;
 
+/** Logo untuk pembuka situs: versi kecil bila gambarnya milik situs ini, sama dengan yang dipakai header. */
+const introLogo = (url: string) => (/^\/(uploads|attached_assets)\/[^?#"<>]+\.(jpe?g|png|webp)$/i.test(url) ? `/thumb/320${url}` : /^https:\/\//i.test(url) ? url : '');
+
 export function applyPageSeo(html: string, pathname: string, page: PageSeo): string {
 	let out = html;
 	if (page.notFound) {
@@ -563,7 +570,9 @@ export function seoHtmlMiddleware(req: Request, res: Response, next: NextFunctio
 				const isMainSite = !segs.length || isReservedTenantSlug(segs[0]);
 				if (!isMainSite) return send(html);
 				const ready = addPagePreloads(html, segs);
-				send(cache?.newUi ? ready.replace('<html lang="id">', '<html lang="id" data-ui="new">') : ready);
+				if (!cache?.newUi) return send(ready);
+				const marked = ready.replace('<html lang="id">', '<html lang="id" data-ui="new">');
+				send(page.notFound ? marked : addSiteIntro(marked, segs, cache.ui, cache.logo));
 			})
 			.catch(next);
 		return res;

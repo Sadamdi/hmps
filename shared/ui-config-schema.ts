@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { ENCO_GAITS, ENCO_MOVE_IDS } from './enco-moves';
 import { MASCOT_ACTIVITIES } from './mascot-facts';
 import { ART_IMAGE, clockMinutes, PLACES, POSES, ROOMS, TIMES } from './world';
 
@@ -117,6 +118,19 @@ export const mascotSchema = z.object({
 		organization: sentences,
 		dashboard: sentences,
 	}),
+	/** Adegan buatan pengurus, dimainkan di sela adegan yang dirangkai Enco sendiri */
+	scenes: z
+		.array(
+			z.object({
+				title: text(60).min(1, 'Beri nama adegannya'),
+				topic: z.enum(['all', 'general', 'news', 'store', 'gallery', 'works', 'events', 'campus', 'organization', 'dashboard']),
+				gait: z.enum(ENCO_GAITS),
+				enabled: z.boolean(),
+				steps: z.array(z.object({ move: z.enum(ENCO_MOVE_IDS), text: text(120) })).min(1).max(6),
+			}),
+		)
+		.max(40)
+		.default([]),
 });
 
 export const decorSchema = z.object({
@@ -146,6 +160,17 @@ export const skySchema = z.object({
 		.refine((s) => TIMES.every((t, i) => !i || clockMinutes(s[t]) > clockMinutes(s[TIMES[i - 1]])), 'Jam harus berurutan: pagi, siang, sore, lalu malam'),
 	/** Pengunjung boleh menekan matahari atau bulan untuk melihat suasana lain */
 	pick: flag,
+});
+
+export const openingSchema = z.object({
+	/** Animasi pembuka saat situs utama dibuka dari luar */
+	enabled: flag,
+	/** Saat halaman dimuat ulang atau dibuka lagi dalam 30 menit */
+	reload: z.enum(['short', 'full', 'off']),
+	title: text(32).min(2, 'Tulis namanya'),
+	line: text(60),
+	/** Pemandangan dari kiri ke kanan; di HP yang tengah saja yang terlihat */
+	places: z.array(z.enum(PLACES)).length(5, 'Pilih lima tempat'),
 });
 
 export const emblemSchema = z.object({
@@ -179,7 +204,7 @@ export const visionArtSchema = z.object({
 	coverPose: z.enum(POSES),
 	/** Satu isian per poin misi, sesuai urutannya. Kalimat misi tetap dari tab Visi & Misi. */
 	items: z
-		.array(z.object({ title: text(40), photo: artImage, caption: text(60), pose: z.enum(POSES), /** Enco lain di tempat yang sama */ friends: z.array(z.enum(POSES)).max(2).default([]), place: z.enum(PLACES) }))
+		.array(z.object({ title: text(40), photo: artImage, caption: text(60), pose: z.enum(POSES), /** Enco lain di tempat yang sama */ friends: z.array(z.enum(POSES)).max(2).default([]), place: z.enum(PLACES), /** Gambar sendiri menggantikan pemandangan tempatnya */ image: artImage.default('') }))
 		.max(12),
 });
 
@@ -193,7 +218,7 @@ export const teamSchema = z.object({
 	/** Pilihan periode untuk pengunjung */
 	periods: flag,
 	/** Ruang tiap divisi; divisi yang tidak ada di sini dicocokkan dari namanya */
-	rooms: z.array(z.object({ division: text(80).min(1), room: z.enum(ROOMS) })).max(40),
+	rooms: z.array(z.object({ division: text(80).min(1), room: z.enum(ROOMS), /** Latar ruang sendiri */ image: artImage.default('') })).max(40),
 });
 
 export const pageArtSchema = z.object({
@@ -245,6 +270,7 @@ export const UI_SECTION_SCHEMAS = {
 	mascot: mascotSchema,
 	decor: decorSchema,
 	sky: skySchema,
+	opening: openingSchema,
 	emblem: emblemSchema,
 	history: historySchema,
 	vision: visionArtSchema,

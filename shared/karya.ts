@@ -159,6 +159,8 @@ export interface KaryaMedia {
 	url: string;
 	size: number;
 	caption?: string;
+	/** Pola alamat versi pas untuk gambar dari luar (`{w}` = lebar); hanya di respons publik */
+	thumb?: string;
 }
 
 export interface KaryaLink {
@@ -361,6 +363,8 @@ export interface KaryaProjectCard {
 	categories?: string[];
 	tags: string[];
 	coverUrl: string;
+	/** Pola alamat versi pas untuk sampul dari luar situs (`{w}` = lebar) */
+	coverThumb?: string;
 	/** Sampul otomatis dari template (tambahkan `?theme=light|dark` sesuai tema) */
 	coverGenerated?: boolean;
 	mediaLabel: string;

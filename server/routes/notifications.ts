@@ -5,6 +5,7 @@ import { authenticate, authenticateOptional } from '../auth';
 import {
 	getStreamStats,
 	registerStreamClient,
+	streamsFull,
 } from '../services/notification-stream';
 
 const router = Router();
@@ -225,6 +226,8 @@ router.get('/webpush/subscription-status', authenticateOptional, async (req, res
  * this channel so news/events appear instantly without waiting for the OS.
  */
 router.get('/stream', authenticateOptional, (req, res) => {
+	// Penuh: klien mencoba lagi sendiri dengan jeda yang makin panjang
+	if (streamsFull()) return void res.status(503).setHeader('Retry-After', '30').end();
 	const tenantSlug = (req as any).tenantSlug || '';
 	const userId = ((req as any).user?._id as string | undefined) || null;
 	const guestSecretRaw =

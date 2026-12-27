@@ -9,6 +9,10 @@ SemVer per **unit kerja**. Detail lengkap: [release/](../release/) · Template: 
 
 _Tidak ada._
 
+## [4.107.0] - 2026-12-27
+
+Situs punya animasi pembuka bertema kampus, Enco merangkai adegannya sendiri, sampul karya dikirim dalam ukuran yang pas, dan pergantian kepengurusan lewat dashboard diperbaiki. Detail: [release/4.107.0.md](../release/4.107.0.md).
+
 ## [4.106.0] - 2026-12-27
 
 Panel akun di menu HP tidak lagi tertutup tombol lain, menu tetap terbuka selama disentuh, tombol melayang menepi saat menggulir, dan ada gaya menu bilah bawah seperti dashboard. Detail: [release/4.106.0.md](../release/4.106.0.md).

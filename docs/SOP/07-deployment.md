@@ -96,3 +96,7 @@ Jangan commit nilai secret. Credential JSON service account tidak boleh masuk so
 ## Nginx untuk versi kecil gambar (`/thumb/`)
 
 `ops/deploy-server.sh` menjalankan `ops/apply-nginx-thumb.sh` pada setiap deploy. Skrip hanya menyisipkan blok `location /thumb/` bila belum ada, mencadangkan konfigurasi ke `/var/backups/hmps-nginx`, menguji dengan `nginx -t`, dan mengembalikan cadangan bila gagal. Matikan dengan `HMPS_APPLY_NGINX=0`.
+
+## Nginx untuk notifikasi langsung (SSE)
+
+`ops/apply-nginx-sse.sh` ikut berjalan pada setiap deploy dengan pengaman yang sama. Skrip menyamakan angka `limit_conn hmps_conn_sse` dengan `HMPS_NGINX_SSE_PER_IP` (bawaan 40). Satu WiFi kampus berbagi satu IP, jadi angka kecil membuat pengunjung berikutnya tidak menerima notifikasi langsung.

@@ -71,7 +71,8 @@ async function cutPerson(file: string, target: string, height: number) {
 let running = 0;
 let pending = 0;
 const waiting: Array<() => void> = [];
-async function slot<T>(task: () => Promise<T>): Promise<T> {
+/** Antrean pengolahan gambar bersama: semua pembuat versi kecil berbagi batas yang sama */
+export async function imageSlot<T>(task: () => Promise<T>): Promise<T> {
 	if (running >= MAX_PARALLEL) await new Promise<void>((r) => waiting.push(r));
 	running++;
 	try {
@@ -123,7 +124,7 @@ export function thumbnailHandler(roots: Record<string, string>, cacheDir: string
 				if (pending >= MAX_PENDING) return res.status(503).setHeader('Retry-After', '3').end();
 				let job = inFlight.get(key);
 				if (!job) {
-					job = slot(async () => {
+					job = imageSlot(async () => {
 						await fs.promises.mkdir(path.dirname(target), { recursive: true });
 						const tmp = `${target}.${process.pid}.tmp`;
 						if (cut) {

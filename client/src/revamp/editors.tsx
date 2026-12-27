@@ -436,13 +436,16 @@ const MASCOT_TOPICS: [keyof UiConfig['mascot']['messages'], string, string][] = 
 	['dashboard', 'Dashboard', ''],
 ];
 
+const SCENE_TOPICS: [UiConfig['mascot']['scenes'][number]['topic'], string][] = [['all', 'Semua halaman'], ...MASCOT_TOPICS.flatMap(([topic, label]) => (topic === 'greetings' ? [] : [[topic, label] as [typeof topic, string]]))];
+const MascotScenesEditor = lazy(() => import('./mascot-scenes-editor').then((m) => ({ default: m.MascotScenesEditor })));
+
 const ACTIVITY_LABEL: Record<MascotActivity, [label: string, hint: string]> = {
 	walk: ['Berjalan', 'Pindah tempat, melompat ke kartu, dan naik papan luncur.'],
 	sit: ['Duduk santai', 'Duduk, minum, dan melihat sekeliling.'],
 	dance: ['Menari dan olahraga', 'Joget, berputar, senam, dan mengibarkan bendera.'],
 	play: ['Bermain', 'Memainkan bola dan memeriksa halaman dengan kaca pembesar.'],
 	work: ['Bekerja', 'Membaca, memotret, mengetik, atau mengangkat barang sesuai halamannya.'],
-	talk: ['Berbicara', 'Mengucapkan kalimat di bawah dan menanyakan isi kartu yang diinjaknya.'],
+	talk: ['Berbicara', 'Mengucapkan kalimat di bawah, bercerita dari isi halaman, dan menyebut hari penting.'],
 	news: ['Mengabarkan isi situs', 'Mengangkat papan atau megafon berisi berita, event, karya, dan tugas terbaru.'],
 	sleep: ['Tidur', 'Tertidur saat halaman lama tidak disentuh.'],
 };
@@ -498,7 +501,7 @@ export function MascotEditor() {
 							onChange={(on) => set({ activities: MASCOT_ACTIVITIES.filter((a) => (a === id ? on : draft.activities.includes(a))) })}
 						/>
 					))}
-					<Toggle label="Menanggapi pengunjung" hint="Ikut bereaksi saat pengunjung mencari, mengisi formulir, menyalin, atau berganti tema." checked={draft.reacts} disabled={quiet} onChange={(reacts) => set({ reacts })} />
+					<Toggle label="Menanggapi pengunjung" hint="Ikut bereaksi atas puluhan kejadian: menyukai, menyaring, memutar video, mengunggah berkas, menggulir cepat, dan lainnya." checked={draft.reacts} disabled={quiet} onChange={(reacts) => set({ reacts })} />
 				</div>
 			</div>
 			<div>
@@ -522,6 +525,9 @@ export function MascotEditor() {
 					))}
 				</div>
 			</div>
+			<Suspense fallback={null}>
+				<MascotScenesEditor value={draft.scenes} topics={SCENE_TOPICS} disabled={quiet} onChange={(scenes) => set({ scenes })} />
+			</Suspense>
 			<SaveBar state={state} />
 		</EditorCard>
 	);

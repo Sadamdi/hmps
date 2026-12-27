@@ -8,6 +8,7 @@ import { karyaTagToneClass } from '@shared/karya-tags';
 import { KARYA_PATHS } from '@/hooks/use-karya';
 import { useTheme } from '@/lib/theme';
 import { plainText } from '@/lib/plain-text';
+import { KaryaImage } from './karya-image';
 import { useUiConfig } from '@/revamp/use-ui-config';
 
 /** URL sampul: sampul template otomatis mengikuti tema terang/gelap. */
@@ -28,8 +29,10 @@ export function initialsOf(name: string): string {
 }
 
 export function KaryaAvatar({ name, url, className }: { name: string; url?: string; className?: string }) {
-	return url ? (
-		<img src={url} alt="" loading="lazy" className={cn('rounded-full object-cover bg-muted', className)} />
+	// Foto akun GitHub aslinya 460 piksel; cukup dua kali ukuran tampil terbesar
+	const src = url && /^https:\/\/avatars\.githubusercontent\.com\//.test(url) && !/[?&]s=/.test(url) ? `${url}${url.includes('?') ? '&' : '?'}s=192` : url;
+	return src ? (
+		<img src={src} alt="" loading="lazy" className={cn('rounded-full object-cover bg-muted', className)} />
 	) : (
 		<span aria-hidden className={cn('rounded-full bg-primary/15 text-primary font-semibold inline-flex items-center justify-center', className)}>
 			{initialsOf(name)}
@@ -51,7 +54,7 @@ export function KaryaCard({ item, className }: { item: Card; className?: string 
 			<Link href={KARYA_PATHS.project(item.slug)} className={cn('ui-photo-card group', className)}>
 				<span className="ui-photo is-wide">
 					{cover ? (
-						<img src={cover} alt="" loading="lazy" decoding="async" className={isRepoOg ? 'bg-white !object-contain' : item.coverGenerated ? 'object-left' : undefined} />
+						<KaryaImage src={cover} variants={item.coverThumb} sizes="(min-width: 1024px) 420px, (min-width: 640px) 50vw, 94vw" loading="lazy" decoding="async" className={isRepoOg ? 'bg-white !object-contain' : item.coverGenerated ? 'object-left' : undefined} />
 					) : (
 						<span className="absolute inset-0 grid place-items-center text-muted-foreground">
 							<Code2 className="h-10 w-10" aria-hidden />
@@ -87,9 +90,10 @@ export function KaryaCard({ item, className }: { item: Card; className?: string 
 			)}>
 			<div className="relative aspect-[16/10] overflow-hidden bg-muted">
 				{cover ? (
-					<img
+					<KaryaImage
 						src={cover}
-						alt=""
+						variants={item.coverThumb}
+						sizes="(min-width: 1024px) 420px, (min-width: 640px) 50vw, 94vw"
 						loading="lazy"
 						className={cn('h-full w-full transition-transform duration-300 group-hover:scale-[1.03]', isRepoOg ? 'object-contain bg-white px-2 pt-9 pb-8' : 'object-cover')}
 					/>

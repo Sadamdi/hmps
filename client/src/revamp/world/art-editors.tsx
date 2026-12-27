@@ -11,13 +11,16 @@ import { parseVisionMission } from '@shared/vision-mission';
 import { guessRoom, PAGE_ART, PLACE_LABEL, PLACES, POSE_LABEL, POSES, ROOM_LABEL, ROOMS, TIME_LABEL, TIMES, type PageArt, type Place, type Pose, type Room } from '@shared/world';
 import { useQuery } from '@tanstack/react-query';
 import { ImagePlus, Loader2, X } from 'lucide-react';
-import { lazy, Suspense, useId, useRef, useState, type ReactNode } from 'react';
+import { lazy, Suspense, useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import { Choice, EditorCard, Field, MoveButtons, move, SaveBar, Toggle, useGroupLabels, useSection } from '../editors';
+import { loadIntro } from '../intro';
+import { useUiConfig } from '../use-ui-config';
 import { PageBanner, type PageSceneName } from '../page-scene';
 import GuideEditor from './guide-editor';
 import { POSE_IMAGE } from './poses';
 import { TimePicker, useSky } from './sky';
-import { stripImage } from './strip';
+import { Strip, stripImage } from './strip';
+import { helloImage, WALK_FRAMES } from './walking-enco';
 
 const sections = () => import('./sections');
 const HistoryPreview = lazy(() => sections().then((m) => ({ default: m.HistorySection })));
@@ -25,7 +28,7 @@ const EmblemPreview = lazy(() => sections().then((m) => ({ default: m.EmblemSect
 const VisionPreview = lazy(() => sections().then((m) => ({ default: m.VisionSection })));
 const TeamPreview = lazy(() => import('./team'));
 
-type Settings = { aboutPageTrackRecord?: AboutPageTrackRecordItem[]; aboutPageLambang?: AboutPageLambangItem[]; visionMission?: string };
+type Settings = { aboutPageTrackRecord?: AboutPageTrackRecordItem[]; aboutPageLambang?: AboutPageLambangItem[]; visionMission?: string; logoUrl?: string };
 const useSettings = () => useQuery<Settings>({ queryKey: ['/api/settings'] }).data ?? {};
 
 const SELECT = 'h-11 w-full rounded-md border border-input bg-background px-3 text-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-60 sm:text-sm';
@@ -144,6 +147,67 @@ function OrderedChoice<T extends string>({ title, hint, all, value, onChange, di
 	);
 }
 
+function OpeningEditor() {
+	const state = useSection('opening');
+	const { draft, set } = state;
+	const { config } = useUiConfig();
+	const { night, sky, time } = useSky();
+	const off = !state.canEdit;
+	const logo = useSettings().logoUrl ?? '';
+	const stage = useRef<HTMLDivElement>(null);
+	const running = useRef<{ stop: () => void }>();
+	const [playing, setPlaying] = useState(false);
+	const [failed, setFailed] = useState(false);
+	useEffect(() => () => running.current?.stop(), []);
+	const play = async (short: boolean) => {
+		setFailed(false);
+		try {
+			const intro = await loadIntro();
+			running.current?.stop();
+			if (!stage.current) return;
+			setPlaying(true);
+			running.current = intro.play(
+				{ sky: { ...config.sky, mode: time }, name: draft.title, line: draft.line, logo: logo ? thumb(logo, 320) : '', places: draft.places.map((p) => [stripImage(p, false), stripImage(p, true)]), walk: WALK_FRAMES, hello: helloImage },
+				{ host: stage.current, short, done: () => setPlaying(false) },
+			);
+		} catch {
+			setFailed(true);
+		}
+	};
+	return (
+		<>
+			<Preview>
+				<div ref={stage} className={cn('relative aspect-[3/4] w-full overflow-hidden bg-[image:var(--sky)] [container-type:size] sm:aspect-[16/8]', sky)}>
+					{playing ? null : (
+						<div className="flex h-full flex-col items-center justify-center gap-2">
+							<Strip places={draft.places} night={night} className="absolute bottom-0 left-1/2 -translate-x-1/2 [--s:36cqh]" />
+							<Button type="button" className="relative min-h-11" onClick={() => void play(false)}>Putar pembuka</Button>
+							<Button type="button" variant="secondary" className="relative min-h-11" onClick={() => void play(true)}>Putar versi singkat</Button>
+						</div>
+					)}
+				</div>
+			</Preview>
+			{failed ? <p role="alert" className="text-sm text-destructive">Pratinjau gagal dimuat. Coba lagi.</p> : null}
+			<EditorCard title="Pembuka situs" description="Animasi saat situs utama dibuka dari luar. Pengunjung bisa melewatinya dengan menekan layar. Perubahan tampil di situs paling lama dua menit setelah disimpan.">
+				<Toggle label="Tampilkan pembuka" checked={draft.enabled} disabled={off} onChange={(enabled) => set({ enabled })} />
+				<Choice label="Saat halaman dimuat ulang" value={draft.reload} disabled={off || !draft.enabled} options={[['short', 'Versi singkat'], ['full', 'Versi utuh'], ['off', 'Tanpa pembuka']]} onChange={(reload) => set({ reload })} />
+				<div className="grid gap-4 md:grid-cols-2">
+					<Field label="Nama">{(id) => <Input id={id} className="h-11" value={draft.title} maxLength={32} disabled={off} onChange={(e) => set({ title: e.target.value })} />}</Field>
+					<Field label="Keterangan">{(id) => <Input id={id} className="h-11" value={draft.line} maxLength={60} disabled={off} onChange={(e) => set({ line: e.target.value })} />}</Field>
+				</div>
+				<div>
+					<h3 className="text-[15px] font-medium">Pemandangan, dari kiri ke kanan</h3>
+					<p className="text-sm text-muted-foreground">Di HP yang terlihat hanya bagian tengahnya.</p>
+					<div className="mt-2 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+						{draft.places.map((p, i) => <Field key={i} label={i === 2 ? 'Tengah' : `Tempat ${i + 1}`}>{(id) => <Select id={id} value={p} disabled={off} options={PLACE_OPTIONS} onChange={(place) => set({ places: draft.places.map((x, k) => (k === i ? place : x)) })} />}</Field>)}
+					</div>
+				</div>
+				<SaveBar state={state} />
+			</EditorCard>
+		</>
+	);
+}
+
 function SkyEditor() {
 	const state = useSection('sky');
 	const { draft, set } = state;
@@ -240,7 +304,7 @@ function VisionEditor() {
 	const off = !state.canEdit;
 	const { misi } = parseVisionMission(useSettings().visionMission ?? '');
 	const count = Math.min(12, Math.max(misi.length, 1));
-	const blank = { title: '', photo: '', caption: '', pose: 'cheer' as Pose, friends: [] as Pose[], place: 'garden' as Place };
+	const blank = { title: '', photo: '', caption: '', pose: 'cheer' as Pose, friends: [] as Pose[], place: 'garden' as Place, image: '' };
 	const photos = draft.style === 'photos';
 	const items = Array.from({ length: count }, (_, i) => draft.items[i] ?? blank);
 	const setItem = (i: number, patch: Partial<(typeof items)[number]>) => set({ items: items.map((m, x) => (x === i ? { ...m, ...patch } : m)) });
@@ -267,6 +331,7 @@ function VisionEditor() {
 								)) : null}
 								<Field label="Tempat">{(id) => <Select id={id} value={m.place} disabled={off} options={PLACE_OPTIONS} onChange={(place) => setItem(i, { place })} />}</Field>
 							</div>
+							{draft.style === 'campus' ? <ImageField section="vision" label="Gambar sendiri" hint="Menggantikan pemandangan tempatnya. Paling bagus 1200 x 1000 piksel, bagian bawahnya tanah supaya Enco berpijak." value={m.image} disabled={off} onChange={(image) => setItem(i, { image })} /> : null}
 							{photos || draft.style === 'board' ? <ImageField section="vision" label="Foto kegiatan" value={m.photo} disabled={off} onChange={(photo) => setItem(i, { photo })} /> : null}
 						</li>
 					))}
@@ -284,7 +349,8 @@ function TeamEditor() {
 	const { draft, set } = state;
 	const off = !state.canEdit;
 	const { labels } = useGroupLabels();
-	const setRoom = (division: string, room: Room | '') => set({ rooms: [...draft.rooms.filter((r) => r.division !== division), ...(room ? [{ division, room }] : [])] });
+	/** Ruang otomatis tanpa gambar sendiri tidak perlu disimpan */
+	const setRoom = (division: string, room: Room | '', image: string, auto: Room) => set({ rooms: [...draft.rooms.filter((r) => r.division !== division), ...(room || image ? [{ division, room: room || auto, image }] : [])] });
 	return (
 		<>
 			<Preview>{draft.style === 'classic' ? <ClassicNote where="Kelembagaan, tab Tampilan" /> : <TeamPreview preview={draft} />}</Preview>
@@ -300,10 +366,11 @@ function TeamEditor() {
 						<h3 className="text-[15px] font-medium">Ruang tiap divisi</h3>
 						<ul className="mt-2 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
 							{labels.map((label, i) => (
-								<li key={label}>
+								<li key={label} className="space-y-2">
 									<Field label={label}>
-										{(id) => <Select<Room | ''> id={id} value={draft.rooms.find((r) => r.division === label)?.room ?? ''} disabled={off} options={[['', `Otomatis (${ROOM_LABEL[guessRoom(label, i)]})`], ...ROOMS.map((r) => [r, ROOM_LABEL[r]] as [Room, string])]} onChange={(room) => setRoom(label, room)} />}
+										{(id) => <Select<Room | ''> id={id} value={draft.rooms.find((r) => r.division === label)?.room ?? ''} disabled={off} options={[['', `Otomatis (${ROOM_LABEL[guessRoom(label, i)]})`], ...ROOMS.map((r) => [r, ROOM_LABEL[r]] as [Room, string])]} onChange={(room) => setRoom(label, room, draft.rooms.find((r) => r.division === label)?.image ?? '', guessRoom(label, i))} />}
 									</Field>
+									<ImageField section="team" label={`Latar sendiri untuk ${label}`} value={draft.rooms.find((r) => r.division === label)?.image ?? ''} disabled={off} onChange={(image) => setRoom(label, draft.rooms.find((r) => r.division === label)?.room ?? '', image, guessRoom(label, i))} />
 								</li>
 							))}
 						</ul>
@@ -344,6 +411,7 @@ function PageEditor({ section }: { section: PageArt }) {
 export function ArtEditor({ section }: { section: ArtSection }) {
 	const { isTenant } = useTenant();
 	const key = `${isTenant}-${section}`;
+	if (section === 'opening') return <OpeningEditor key={key} />;
 	if (section === 'sky') return <SkyEditor key={key} />;
 	if (section === 'guide') return <GuideEditor key={key} />;
 	if (section === 'emblem') return <EmblemEditor key={key} />;

@@ -179,3 +179,22 @@ Recommended response untuk endpoint baru tetap mengikuti SOP API:
 - Reaksi halaman ada di `mascot/page-events.ts` dan hanya memakai peristiwa browser; isi ketikan tidak dibaca.
 - Benda ada di `mascot/props.js`. Tiap benda punya titik pegang, lalu kedua tangan dihitung menuju titik itu. `props.glb` diunduh lima detik setelah Enco tampil, atau saat dibutuhkan bila mode hemat data aktif.
 - Sumber model `props.glb` (semuanya CC0): Poly Haven untuk kamera, megafon, kaca pembesar, kardus, dan bantal; Quaternius lewat Poly Pizza untuk buku. Benda lain dirakit di kode.
+
+## Pembuka situs (v4.107.0)
+
+- Animasi saat situs utama dibuka dari luar: kampus muncul, Enco berjalan, dan nama himpunan tersusun dari angka 0 dan 1. Sekitar 3 detik pada kunjungan pertama, sekitar 1,4 detik saat dimuat ulang.
+- Berpindah halaman di dalam situs tidak memutarnya. Halaman login, daftar, dashboard, dan situs komunitas tidak memakainya. Perangkat dengan "kurangi gerakan" dan bot langsung melihat halaman.
+- Menyentuh, menggulir, atau mengetik langsung melewatinya.
+- Diatur di Dashboard > Ilustrasi > Pembuka situs, bagian `opening`: `enabled`, `reload` (`short`, `full`, `off`), `title`, `line`, dan `places` (lima gedung). Izin: `ilustrasi.edit` atau `home_settings.edit`.
+- Kode: `client/public/assets/intro/` (skrip dan gaya), `server/services/site-intro.ts` (penyisipan), `client/src/revamp/intro.ts` (pratinjau dashboard).
+
+## Gambar sendiri untuk misi dan ruang divisi (v4.107.0)
+
+- `vision.items[].image` mengganti gambar satu misi pada gaya kampus. `team.rooms[].image` mengganti latar ruang satu divisi. Kosong berarti memakai ilustrasi bawaan.
+
+## Adegan Enco (v4.107.0)
+
+- Selain kegiatan biasa, Enco merangkai adegan sendiri dari 63 gerakan (`shared/enco-moves.ts`), isi halaman, jam, dan tanggal (`mascot/scenes.ts`, `mascot/scene-lines.ts`). Adegan yang baru diputar diingat di peramban supaya tidak berulang.
+- Halaman baru ikut dikenali dari alamat, judul, dan isinya. Di dashboard hanya judul bagian yang dibaca, bukan data.
+- Enco menanggapi perbuatan pengunjung seperti menyaring, memilih teks, mengunggah, mencetak, atau menggulir cepat (`mascot/page-events.ts`), paling sering sekali tiap tujuh detik.
+- Pengurus dapat menambah adegan di Dashboard > Settings > Tampilan: `mascot.scenes`, paling banyak 40 adegan, masing-masing 1 sampai 6 gerakan. Tombol Coba memutarnya langsung.

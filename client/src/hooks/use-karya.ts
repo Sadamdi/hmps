@@ -52,6 +52,7 @@ export interface KaryaStudentAccount {
 
 export interface KaryaOwnProject {
 	coverUrl?: string;
+	coverThumb?: string;
 	coverGenerated?: boolean;
 	contributors?: import('@/components/karya/contributors-editor').ContributorRow[];
 	id: string;
@@ -120,6 +121,7 @@ export interface KaryaProjectDetail {
 	links: KaryaLink[];
 	media: KaryaMedia[];
 	coverUrl: string;
+	coverThumb?: string;
 	coverGenerated?: boolean;
 	descriptionFormat?: 'text' | 'html';
 	related: { projectSlug?: string; url?: string; label: string }[];

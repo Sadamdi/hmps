@@ -2,7 +2,7 @@
   "openapi": "3.0.3",
   "info": {
     "title": "HMPS API",
-    "version": "4.106.0",
+    "version": "4.107.0",
     "description": "Dokumentasi API otomatis (Swagger UI) dengan reusable error response, security scheme, dan contoh payload."
   },
   "servers": [
@@ -17380,6 +17380,68 @@
           },
           "503": {
             "$ref": "#/components/responses/ServiceUnavailable"
+          }
+        }
+      }
+    },
+    "/thumb/karya/{width}/{slug}/{hash}.webp": {
+      "get": {
+        "tags": [
+          "karya"
+        ],
+        "summary": "GET /thumb/karya/{width}/{slug}/{hash}.webp",
+        "description": "Versi kecil gambar luar milik karya yang tayang dan publik. Publik, tanpa login.",
+        "operationId": "get_thumb_karya",
+        "parameters": [
+          {
+            "name": "width",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "enum": [
+                320,
+                640,
+                960,
+                1280,
+                1920
+              ]
+            }
+          },
+          {
+            "name": "slug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "hash",
+            "in": "path",
+            "required": true,
+            "description": "Sidik 16 karakter dari alamat gambar asli",
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{16}$"
+            }
+          }
+        ],
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Gambar WebP",
+            "content": {
+              "image/webp": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
           }
         }
       }
@@ -37005,7 +37067,11 @@
                 "page_prodi",
                 "page_profile",
                 "page_organization",
-                "page_communities"
+                "page_communities",
+                "sky",
+                "guide",
+                "page_guide",
+                "opening"
               ]
             }
           }
@@ -37173,7 +37239,11 @@
                 "page_prodi",
                 "page_profile",
                 "page_organization",
-                "page_communities"
+                "page_communities",
+                "sky",
+                "guide",
+                "page_guide",
+                "opening"
               ]
             }
           }

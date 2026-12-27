@@ -106,6 +106,8 @@ export class OtakEnco {
 		this.kabarBaru = [];
 		this.sudahKabar = new Set();
 		this.buka = null;
+		/** Mesin adegan (scenes.ts): mengembalikan { gaya, langkah } untuk halaman yang sedang dibuka, atau null. */
+		this.adegan = null;
 		/** Layar sempit yang penuh isian (dashboard di HP): Enco hanya berjalan dan mengintip di atas bilah menu. */
 		this.hanyaLantai = false;
 		/** Dashboard: Enco menetap di pojok kanan bawah; batasKanan = tepi kiri jendela chat yang sedang terbuka. */
@@ -743,7 +745,35 @@ export class OtakEnco {
 				t: 1.4,
 				hadap: 0
 			}];
-		}]].filter(([, g]) => !this.boleh || this.boleh.includes(g)).map(([n, , v, f]) => [n, (this.e.bendaSiap(f.benda || PERLU[n]) ? v : 0) * (1 - .88 * Math.exp(-(this.jam - (this.ingat[n] ?? -99)) / 32)), f]);
+		}]].filter(([, g]) => !this.boleh || this.boleh.includes(g)).map(([n, , v, f]) => [n, (this.e.bendaSiap(f.benda || PERLU[n]) ? v : 0) * (1 - .88 * Math.exp(-(this.jam - (this.ingat[n] ?? -99)) / 32)), f]).concat(this.adegan && !this.intip ? [['adegan', 1.5, () => this.#rangkai(this.adegan())]] : []);
+	}
+	/** Adegan menjadi langkah: cara berpindahnya disesuaikan dengan pijakan. Langkah yang bendanya belum terunduh dilewati, kecuali kalimatnya. */
+	#rangkai(a) {
+		const langkah = (a?.langkah || []).map(k => !k.benda || this.e.bendaSiap(k.benda) ? k : k.ucap && { ...k, pose: 'bicara', benda: undefined, hadap: 0 }).filter(Boolean),
+			p = this.plat;
+		if (!langkah.length || !p) return [{ pose: 'diam', t: 2 }];
+		const lebar = Math.min(p.b, innerWidth) - Math.max(p.a, 0),
+			kanan = this.x > (p.a + p.b) / 2,
+			gaya = p.bebas || lebar < 200 ? 'stay' : a.gaya;
+		const pindah = gaya === 'walk' ? this.#ke(p, this.#tempat(p)) :
+			gaya === 'slide' && p.lantai && lebar > 340 ? { jalan: this.#masuk(p, kanan ? acak(20, innerWidth * .4) : acak(innerWidth * .6, innerWidth - 20)), plat: p, luncur: 1 } :
+			gaya === 'moonwalk' && lebar > 260 ? { jalan: this.#masuk(p, this.x + (kanan ? -1 : 1) * acak(120, 260)), plat: p, mundur: 1 } : null;
+		return [pindah, langkah];
+	}
+	/** Memainkan satu adegan sekarang juga (tombol Coba di dashboard): ditunggu sampai Enco berdiri, lalu tampil utuh walau di atas isian. */
+	async mainkan(a) {
+		await this.e.siapkanBenda()?.catch(() => {});
+		for (let i = 0; i < 40 && this.mode !== 'darat'; i++) await new Promise(r => setTimeout(r, 150));
+		if (this.mode !== 'darat' || !a?.langkah?.length) return;
+		this.bangun();
+		this.tampil = this.jam + 2 + a.langkah.reduce((n, k) => n + k.t, 0);
+		this.lakukan(this.#rangkai(a));
+	}
+	/** Tanggapan kecil atas perbuatan pengunjung; tidak menyela ajakan atau keadaan yang sedang ditunggu. */
+	tanggapi(langkah) {
+		if (this.mode !== 'darat' || !this.plat || this.intip || this.kini?.sampai) return;
+		this.bangun();
+		this.lakukan(this.#rangkai({ gaya: 'stay', langkah }));
 	}
 	/** Judul atau gambar yang sedang terlihat, untuk diperiksa dengan kaca pembesar. */
 	#sasaran() {
@@ -1280,7 +1310,9 @@ export class OtakEnco {
 		// Tidak menghalangi: bila ada tombol di belakangnya, ia tembus pandang, tombolnya tetap bisa ditekan, lalu ia pindah
 		if ((this.cek = (this.cek || 0) - dt) < 0) {
 			this.cek = .35;
-			const g = this.mode === 'darat' && this.plat && !this.plat.bebas && !('jalan' in (this.kini || {})) ? this.#ganggu(this.plat, this.x) : 0;
+			const tampil = this.jam < (this.tampil || 0);
+			this.d.classList.toggle('tampil', tampil);
+			const g = !tampil && this.mode === 'darat' && this.plat && !this.plat.bebas && !('jalan' in (this.kini || {})) ? this.#ganggu(this.plat, this.x) : 0;
 			this.d.classList.toggle('sopan', g > 0);
 			// Mengintip di pojok: tetap bisa ditekan seperti tombol chat, kecuali menutupi tombol dashboard
 			const jaga = !!this.intip && this.#diSudut() && !(this.pojok && this.#adaTombol());

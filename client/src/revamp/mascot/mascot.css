@@ -29,6 +29,7 @@ body:has([data-chat-panel]) .eh {
 .eh.intip canvas {
 	opacity: 1;
 }
+.eh.tampil .eh-pegang,
 .eh.sopan .eh-pegang {
 	pointer-events: none;
 }

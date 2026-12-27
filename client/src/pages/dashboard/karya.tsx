@@ -22,6 +22,7 @@ import { KARYA_STATUS_LABEL, formatBytes, karyaCategoriesOf, karyaCategoryLabel,
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { AlertTriangle, Ban, CheckCircle2, ExternalLink, Eye, EyeOff, Loader2, PauseCircle, Search, Star, Trash2, UserPlus, UserRound } from 'lucide-react';
 import { useEffect, useState } from 'react';
+import { KaryaImage } from '@/components/karya/karya-image';
 import type { KaryaOwnProject, KaryaStudentAccount, KaryaWarning } from '@/hooks/use-karya';
 
 type AdminStudent = KaryaStudentAccount & { status: string; suspendedUntil: string | null; moderationReason: string; lastLoginAt: string | null; projectCount?: number };
@@ -717,12 +718,13 @@ function TutorialVideoSettings({ data, canManage, onSave }: { data: Settings; ca
 
 type ReviewOrDelete = ReviewAction | 'delete';
 
-function adminCover(p: AdminProject): { url: string; contain: boolean } {
+function adminCover(p: AdminProject): { url: string; contain: boolean; thumb?: string } {
+	const { coverThumb } = p as AdminProject & { coverThumb?: string };
 	const own = p.media.find((m) => m.id === p.coverMediaId) || p.media.find((m) => m.type === 'image');
-	if (own) return { url: own.url, contain: false };
+	if (own) return { url: own.url, contain: false, thumb: own.url === (p as AdminProject & { coverUrl?: string }).coverUrl ? coverThumb : undefined };
 	const url = (p as AdminProject & { coverUrl?: string; coverGenerated?: boolean }).coverUrl || '';
 	const gen = (p as AdminProject & { coverGenerated?: boolean }).coverGenerated;
-	return { url: gen && url ? `${url}${url.includes('?') ? '&' : '?'}theme=dark` : url, contain: /opengraph\.githubassets\.com/.test(url) };
+	return { url: gen && url ? `${url}${url.includes('?') ? '&' : '?'}theme=dark` : url, contain: /opengraph\.githubassets\.com/.test(url), thumb: coverThumb };
 }
 
 /** Kartu karya di dashboard admin: sampul, status, pembuat, ringkasan, aksi cepat. */
@@ -733,7 +735,7 @@ function AdminProjectCard({ p, canManage, onReview, onAction }: { p: AdminProjec
 		<Card className="flex flex-col overflow-hidden">
 			<button type="button" onClick={onReview} className="relative block aspect-[16/9] w-full overflow-hidden bg-muted text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" aria-label={`Tinjau ${p.title}`}>
 				{cover.url ? (
-					<img src={cover.url} alt="" loading="lazy" className={cover.contain ? 'h-full w-full bg-white object-contain p-2' : 'h-full w-full object-cover'} />
+					<KaryaImage src={cover.url} variants={cover.thumb} sizes="(min-width: 1024px) 420px, 94vw" loading="lazy" className={cover.contain ? 'h-full w-full bg-white object-contain p-2' : 'h-full w-full object-cover'} />
 				) : (
 					<div className="flex h-full items-center justify-center text-sm text-muted-foreground">Tanpa sampul</div>
 				)}
