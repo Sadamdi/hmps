@@ -1391,6 +1391,10 @@ async function updateProdiContent(data: any): Promise<any> {
 		const hadTeachingLabs = Boolean((doc as any).content?.laboratories?.teaching?.length);
 		for (const section of Object.keys(data.content)) {
 			for (const field of Object.keys(data.content[section])) {
+				// Dashboard mengirim semua isi sekaligus. Yang tidak diubah tidak dianggap suntingan manual,
+				// supaya tetap diperbarui otomatis.
+				const before = (doc as any).content?.[section]?.[field];
+				if (JSON.stringify(before ?? null) === JSON.stringify(data.content[section][field] ?? null)) continue;
 				(doc as any).content[section][field] = data.content[section][field];
 				if (!doc.overrides) doc.overrides = {};
 				if (!doc.overrides[section]) doc.overrides[section] = {};
@@ -1398,7 +1402,10 @@ async function updateProdiContent(data: any): Promise<any> {
 			}
 		}
 		const teaching = data.content.laboratories?.teaching;
-		if (Array.isArray(teaching)) doc.overrides.laboratories.teachingCleared = teaching.length === 0 && hadTeachingLabs;
+		if (Array.isArray(teaching)) {
+			const cleared = teaching.length === 0 && hadTeachingLabs;
+			if (cleared || doc.overrides?.laboratories) doc.overrides = { ...(doc.overrides ?? {}), laboratories: { ...(doc.overrides?.laboratories ?? {}), teachingCleared: cleared } };
+		}
 		doc.markModified('content');
 		doc.markModified('overrides');
 	}
@@ -1408,7 +1415,7 @@ async function updateProdiContent(data: any): Promise<any> {
 
 async function applyAutoSyncData(
 	crawledContent: any,
-	options?: { forceFields?: string[] },
+	options?: { forceFields?: string[]; keepStatus?: boolean },
 ): Promise<any> {
 	const doc = await getProdiContent();
 	const overrides = doc.overrides ?? {};
@@ -1427,8 +1434,11 @@ async function applyAutoSyncData(
 	}
 	doc.markModified('content');
 	doc.lastAutoSyncAt = new Date();
-	doc.syncStatus = 'idle';
-	doc.lastSyncError = '';
+	// Sinkron harian tidak menghapus tanda gagal milik sinkron penuh
+	if (!options?.keepStatus) {
+		doc.syncStatus = 'idle';
+		doc.lastSyncError = '';
+	}
 	return await doc.save();
 }
 

@@ -6,6 +6,7 @@ import {
 	KalenderSection,
 	PengumumanSection,
 	BeasiswaSection,
+	KkmSection,
 	PortalSection,
 } from '@/components/prodi/student-hub-sections';
 import AIChat from '@/components/public/ai-chat-lazy';
@@ -62,6 +63,7 @@ type ProdiTabValue =
 	| 'portal'
 	| 'skripsi'
 	| 'pkl'
+	| 'kkm'
 	| 'beasiswa'
 	| 'pengumuman';
 
@@ -75,6 +77,7 @@ const PRODI_TABS: ProdiTabValue[] = [
 	'portal',
 	'skripsi',
 	'pkl',
+	'kkm',
 	'beasiswa',
 	'pengumuman',
 ];
@@ -352,6 +355,9 @@ export default function ProdiPage() {
 							<TabsTrigger value="pkl" className="gap-2 px-3 py-2.5 text-sm shrink-0 data-[state=active]:shadow-sm">
 								<Briefcase className="h-4 w-4 shrink-0" /> PKL
 							</TabsTrigger>
+							<TabsTrigger value="kkm" className="gap-2 px-3 py-2.5 text-sm shrink-0 data-[state=active]:shadow-sm">
+								<Users className="h-4 w-4 shrink-0" /> KKM
+							</TabsTrigger>
 							<TabsTrigger value="beasiswa" className="gap-2 px-3 py-2.5 text-sm shrink-0 data-[state=active]:shadow-sm">
 								<Megaphone className="h-4 w-4 shrink-0" /> Beasiswa
 							</TabsTrigger>
@@ -392,20 +398,24 @@ export default function ProdiPage() {
 							<HubResourceSection
 								title="Skripsi (S1)"
 								hub={studentHub.skripsiHub}
-								emptyHint="Hub skripsi belum tersinkron. Jalankan sync Student Resources di dashboard."
+								emptyHint="Informasi skripsi belum tersedia."
 							/>
 						</TabsContent>
 						<TabsContent value="pkl" className="data-[state=active]:animate-in data-[state=active]:fade-in-0 data-[state=active]:duration-300">
 							<HubResourceSection
 								title="PKL / Internship"
 								hub={studentHub.pklHub}
-								emptyHint="Hub PKL belum tersinkron. Jalankan sync Student Resources di dashboard."
+								emptyHint="Informasi PKL belum tersedia."
 							/>
+						</TabsContent>
+						<TabsContent value="kkm" className="data-[state=active]:animate-in data-[state=active]:fade-in-0 data-[state=active]:duration-300">
+							<KkmSection guide={(studentHub.guides || []).find((g: any) => g.id === 'kkm')} announcements={studentHub.announcements || []} />
 						</TabsContent>
 						<TabsContent value="beasiswa" className="data-[state=active]:animate-in data-[state=active]:fade-in-0 data-[state=active]:duration-300">
 							<BeasiswaSection
 								programs={studentHub.scholarshipHub?.programs || []}
 								announcements={studentHub.announcements || []}
+								campus={studentHub.campusScholarships || []}
 							/>
 						</TabsContent>
 						<TabsContent value="pengumuman" className="data-[state=active]:animate-in data-[state=active]:fade-in-0 data-[state=active]:duration-300">

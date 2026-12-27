@@ -15,6 +15,7 @@ import {
 	UIN_FACULTY_CODES,
 	type NimDecodeResult,
 	type ProdiPortalLink,
+	latestKkmGuide,
 	type ProdiStudentGuide,
 } from '@shared/prodi-student-hub';
 import {
@@ -27,6 +28,7 @@ import {
 } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { cn } from '@/lib/utils';
+import { LinkIssueNote, useProdiLinkIssues } from './link-issues';
 
 function ExtLink({ href, children, className }: { href: string; children: React.ReactNode; className?: string }) {
 	const isInternal = href.startsWith('/');
@@ -191,6 +193,60 @@ export function KalenderSection({ calendars }: { calendars: Record<string, any> 
 	);
 }
 
+function GuideBody({ guide }: { guide: ProdiStudentGuide }) {
+	return (
+		<>
+			<p className="text-muted-foreground">{guide.summary}</p>
+			{guide.exampleEmail && (
+				<p>
+					Contoh email: <code className="bg-muted px-1 rounded text-xs">{guide.exampleEmail}</code>
+				</p>
+			)}
+			{guide.nimExample && (
+				<p>
+					Contoh NIM: <code className="bg-muted px-1 rounded text-xs">{guide.nimExample}</code>
+				</p>
+			)}
+			{guide.steps && guide.steps.length > 0 && (
+				<ol className="list-decimal list-inside space-y-2">
+					{guide.steps.map((s) => (
+						<li key={s.order}>
+							<span className="font-medium">{s.title}</span> — {s.body}{' '}
+							{s.ctaUrl && s.ctaLabel && (
+								<ExtLink href={s.ctaUrl}>{s.ctaLabel}</ExtLink>
+							)}
+						</li>
+					))}
+				</ol>
+			)}
+			{guide.links && guide.links.length > 0 && (
+				<ul className="space-y-1">
+					{guide.links.map((l) => (
+						<li key={l.url}>
+							<ExtLink href={l.url}>{l.label}</ExtLink>
+							{l.desc ? <span className="text-muted-foreground"> — {l.desc}</span> : null}
+						</li>
+					))}
+				</ul>
+			)}
+			{guide.tips && (
+				<ul className="list-disc list-inside text-muted-foreground">
+					{guide.tips.map((t, i) => (
+						<li key={i}>{t}</li>
+					))}
+				</ul>
+			)}
+			{guide.warnings && (
+				<ul className="list-disc list-inside text-amber-700 dark:text-amber-400">
+					{guide.warnings.map((w, i) => (
+						<li key={i}>{w}</li>
+					))}
+				</ul>
+			)}
+		</>
+	);
+}
+
 export function PortalSection({
 	portals,
 	guides,
@@ -199,6 +255,7 @@ export function PortalSection({
 	guides: ProdiStudentGuide[];
 }) {
 	const [nimInput, setNimInput] = useState('');
+	const issues = useProdiLinkIssues();
 	const decoded: NimDecodeResult = useMemo(() => decodeUinMalangNim(nimInput), [nimInput]);
 	const facultyList = useMemo(
 		() => Object.values(UIN_FACULTY_CODES).sort((a, b) => a.code.localeCompare(b.code)),
@@ -248,6 +305,7 @@ export function PortalSection({
 											{p.label} <ExternalLink className="h-3.5 w-3.5 text-muted-foreground" />
 										</div>
 										<p className="text-xs text-muted-foreground mt-1">{p.desc}</p>
+										{issues[p.url] ? <LinkIssueNote issue="unreachable" /> : null}
 									</a>
 								))}
 							</div>
@@ -356,7 +414,7 @@ export function PortalSection({
 				</div>
 
 				<div className="space-y-3">
-					{(guides || []).map((guide) => (
+					{(guides || []).filter((g) => g.id !== 'kkm').map((guide) => (
 						<details
 							key={guide.id}
 							className="group rounded-lg border border-border bg-card open:shadow-sm">
@@ -365,53 +423,7 @@ export function PortalSection({
 								<span className="text-xs text-muted-foreground font-normal">{guide.audience}</span>
 							</summary>
 							<div className="px-4 pb-4 space-y-3 text-sm border-t border-border pt-3">
-								<p className="text-muted-foreground">{guide.summary}</p>
-								{guide.exampleEmail && (
-									<p>
-										Contoh email: <code className="bg-muted px-1 rounded text-xs">{guide.exampleEmail}</code>
-									</p>
-								)}
-								{guide.nimExample && (
-									<p>
-										Contoh NIM: <code className="bg-muted px-1 rounded text-xs">{guide.nimExample}</code>
-									</p>
-								)}
-								{guide.steps && guide.steps.length > 0 && (
-									<ol className="list-decimal list-inside space-y-2">
-										{guide.steps.map((s) => (
-											<li key={s.order}>
-												<span className="font-medium">{s.title}</span> — {s.body}{' '}
-												{s.ctaUrl && s.ctaLabel && (
-													<ExtLink href={s.ctaUrl}>{s.ctaLabel}</ExtLink>
-												)}
-											</li>
-										))}
-									</ol>
-								)}
-								{guide.links && guide.links.length > 0 && (
-									<ul className="space-y-1">
-										{guide.links.map((l) => (
-											<li key={l.url}>
-												<ExtLink href={l.url}>{l.label}</ExtLink>
-												{l.desc ? <span className="text-muted-foreground"> — {l.desc}</span> : null}
-											</li>
-										))}
-									</ul>
-								)}
-								{guide.tips && (
-									<ul className="list-disc list-inside text-muted-foreground">
-										{guide.tips.map((t, i) => (
-											<li key={i}>{t}</li>
-										))}
-									</ul>
-								)}
-								{guide.warnings && (
-									<ul className="list-disc list-inside text-amber-700 dark:text-amber-400">
-										{guide.warnings.map((w, i) => (
-											<li key={i}>{w}</li>
-										))}
-									</ul>
-								)}
+								<GuideBody guide={guide} />
 							</div>
 						</details>
 					))}
@@ -457,7 +469,7 @@ export function HubResourceSection({
 						Sumber:{' '}
 						<ExtLink href={hub.hubUrl}>{hub.hubUrl.replace(/^https?:\/\//, '')}</ExtLink>
 						{hub.syncedAt
-							? ` · sync ${new Date(hub.syncedAt).toLocaleDateString('id-ID')}`
+							? ` · diperbarui ${new Date(hub.syncedAt).toLocaleDateString('id-ID')}`
 							: ''}
 					</p>
 				)}
@@ -504,15 +516,15 @@ export function HubResourceSection({
 								</h3>
 								{(sub.credits || sub.prerequisite) && (
 									<p className="text-xs text-muted-foreground mt-1 space-x-2">
-										{sub.credits ? <span>Credit: {sub.credits}</span> : null}
+										{sub.credits ? <span>{/^\d+$/.test(sub.credits) ? `${sub.credits} SKS` : sub.credits}</span> : null}
 										{sub.credits && sub.prerequisite ? <span>·</span> : null}
-										{sub.prerequisite ? <span>Prerequisite: {sub.prerequisite}</span> : null}
+										{sub.prerequisite ? <span>Prasyarat: {sub.prerequisite}</span> : null}
 									</p>
 								)}
 							</div>
 							{Array.isArray(sub.objectives) && sub.objectives.length > 0 && (
 								<div>
-									<p className="text-sm font-medium mb-1">Objectives</p>
+									<p className="text-sm font-medium mb-1">Tujuan</p>
 									<ul className="list-disc list-inside text-sm text-muted-foreground space-y-1">
 										{sub.objectives.map((o: string, j: number) => (
 											<li key={j}>{o}</li>
@@ -522,7 +534,7 @@ export function HubResourceSection({
 							)}
 							{Array.isArray(sub.activities) && sub.activities.length > 0 && (
 								<div>
-									<p className="text-sm font-medium mb-1">Activities</p>
+									<p className="text-sm font-medium mb-1">Kegiatan</p>
 									<ul className="list-disc list-inside text-sm text-muted-foreground space-y-1">
 										{sub.activities.map((a: string, j: number) => (
 											<li key={j}>{a}</li>
@@ -560,7 +572,7 @@ export function HubResourceSection({
 
 			{Array.isArray(hub.steps) && hub.steps.length > 0 && (
 				<div>
-					<p className="text-sm font-medium mb-1">Ringkasan tahapan</p>
+					<p className="text-sm font-medium mb-1">Tahapan</p>
 					<ol className="list-decimal list-inside space-y-1 text-sm">
 						{hub.steps.map((s: string, i: number) => (
 							<li key={i}>{s}</li>
@@ -655,13 +667,48 @@ export function HubResourceSection({
 	);
 }
 
+/** KKM diatur LP2M, bukan prodi: panduan tetap ditambah kabar dan buku panduan terbaru yang masuk otomatis. */
+export function KkmSection({ guide, announcements }: { guide?: ProdiStudentGuide; announcements: any[] }) {
+	const news = useMemo(() => (announcements || []).filter((a) => a.category === 'kkm'), [announcements]);
+	const book = useMemo(() => latestKkmGuide(announcements), [announcements]);
+	return (
+		<div className="space-y-6">
+			<h2 className="flex items-center gap-2 text-xl font-semibold">
+				<BookMarked className="h-5 w-5 text-primary" /> {guide?.title || 'KKM / KKN'}
+			</h2>
+			{book ? (
+				<a href={book.url} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center gap-2 rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground">
+					{book.title} <ExternalLink aria-hidden className="h-4 w-4" />
+				</a>
+			) : null}
+			{guide ? <div className="space-y-4 text-sm"><GuideBody guide={guide} /></div> : null}
+			<div className="space-y-2">
+				<h3 className="text-lg font-semibold">Kabar KKM terbaru</h3>
+				{news.length ? (
+					<ul className="divide-y divide-border rounded-lg border border-border bg-card">
+						{news.slice(0, 12).map((a, i) => (
+							<li key={(a.url || '') + i} className="p-3 hover:bg-muted/30">
+								<a href={safeHttpUrl(a.url) || undefined} target="_blank" rel="noopener noreferrer" className="text-sm font-medium hover:text-primary">{a.title}</a>
+								<p className="mt-0.5 text-xs text-muted-foreground">{a.publishedAt ? new Date(a.publishedAt).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' }) : ''}</p>
+							</li>
+						))}
+					</ul>
+				) : (
+					<p className="text-sm text-muted-foreground">Belum ada kabar KKM. Cek langsung di <ExtLink href="https://lp2m.uin-malang.ac.id/">situs LP2M</ExtLink>.</p>
+				)}
+			</div>
+		</div>
+	);
+}
+
 const ANNOUNCEMENT_CATS: { id: string; label: string }[] = [
 	{ id: 'all', label: 'Semua' },
 	{ id: 'thesis', label: 'Skripsi / Thesis' },
 	{ id: 'wisuda', label: 'Wisuda' },
 	{ id: 'ukt', label: 'UKT / Registrasi' },
 	{ id: 'kalender', label: 'Kalender' },
-	{ id: 'kkm', label: 'KKM / Penelitian' },
+	{ id: 'kkm', label: 'KKM' },
+	{ id: 'penelitian', label: 'Penelitian & pengabdian' },
 	{ id: 'beasiswa', label: 'Beasiswa' },
 	{ id: 'lainnya', label: 'Lainnya' },
 ];
@@ -697,7 +744,7 @@ export function PengumumanSection({ items }: { items: any[] }) {
 	if (!items?.length) {
 		return (
 			<p className="text-center text-muted-foreground py-12">
-				Belum ada pengumuman tersinkron. Jalankan sync Student Resources dari dashboard.
+				Belum ada pengumuman.
 			</p>
 		);
 	}
@@ -705,8 +752,7 @@ export function PengumumanSection({ items }: { items: any[] }) {
 		<div className="space-y-4">
 			<h2 className="text-xl font-semibold">Pengumuman penting</h2>
 			<p className="text-sm text-muted-foreground">
-				Max {ANNOUNCEMENT_MAX_PER_FILTER} item per filter · {ANNOUNCEMENT_PAGE_SIZE}/halaman (termasuk
-				Semua). Feed TI, FST, LP2M, dan UIN. Auto-refresh harian bersama kalender/skripsi/PKL.
+				Dari Teknik Informatika, Fakultas Saintek, LP2M, Kemahasiswaan, dan UIN Malang. Diperbarui setiap hari.
 			</p>
 			<div className="flex flex-wrap gap-2">
 				{ANNOUNCEMENT_CATS.map((c) => {
@@ -749,8 +795,8 @@ export function PengumumanSection({ items }: { items: any[] }) {
 							<ExternalLink className="h-4 w-4 shrink-0 mt-0.5 text-muted-foreground" />
 						</a>
 						<p className="text-xs text-muted-foreground mt-1">
-							{{ ti: 'Teknik Informatika', lp2m: 'LP2M', fst: 'Fakultas Saintek', kemahasiswaan: 'Kemahasiswaan UIN Malang', kemdiktisaintek: 'Kemdiktisaintek', kemenag: 'Kemenag (BIB)' }[item.source as string] || 'UIN Malang'}
-							{item.category ? ` · ${item.category}` : ''}
+							{{ manual: 'HIMATIF', ti: 'Teknik Informatika', lp2m: 'LP2M', fst: 'Fakultas Saintek', kemahasiswaan: 'Kemahasiswaan UIN Malang', kemdiktisaintek: 'Kemdiktisaintek', kemenag: 'Kemenag (BIB)' }[item.source as string] || 'UIN Malang'}
+							{item.category ? ` · ${ANNOUNCEMENT_CATS.find((c) => c.id === item.category)?.label ?? 'Lainnya'}` : ''}
 							{item.publishedAt ? ` · ${new Date(item.publishedAt).toLocaleDateString('id-ID')}` : ''}
 						</p>
 						{item.excerpt && (
@@ -815,7 +861,7 @@ function safeHttpUrl(url?: string): string {
 	return /^https?:\/\//i.test(String(url || '').trim()) ? String(url).trim() : '';
 }
 
-export function BeasiswaSection({ programs, announcements }: { programs: any[]; announcements: any[] }) {
+export function BeasiswaSection({ programs, announcements, campus = [] }: { programs: any[]; announcements: any[]; campus?: { name: string; total: number }[] }) {
 	const [kind, setKind] = useState<string>('all');
 	const [level, setLevel] = useState<string>('all');
 	const list = useMemo(
@@ -886,6 +932,24 @@ export function BeasiswaSection({ programs, announcements }: { programs: any[]; 
 						);
 					})}
 				</div>
+			)}
+			{campus.length > 0 && (
+				<details className="rounded-lg border border-border bg-card">
+					<summary className="flex min-h-11 cursor-pointer items-center px-4 py-2 font-medium">Beasiswa yang diterima mahasiswa UIN Malang ({campus.length} program)</summary>
+					<div className="border-t border-border p-4">
+						<ul className="grid gap-x-8 gap-y-1.5 text-sm sm:grid-cols-2">
+							{[...campus].sort((a, b) => b.total - a.total).map((c) => (
+								<li key={c.name} className="flex justify-between gap-4 border-b border-border/60 pb-1.5">
+									<span>{c.name}</span>
+									<span className="shrink-0 tabular-nums text-muted-foreground">{c.total.toLocaleString('id-ID')} orang</span>
+								</li>
+							))}
+						</ul>
+						<p className="mt-3 text-sm text-muted-foreground">
+							Sumber: <ExtLink href="https://informatika.uin-malang.ac.id/scholarships/">situs Teknik Informatika</ExtLink>
+						</p>
+					</div>
+				</details>
 			)}
 			{latest.length > 0 && (
 				<div className="space-y-2">

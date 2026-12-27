@@ -32,7 +32,7 @@ Semua dijalankan dari akar repo. Tidak ada yang menyentuh database produksi atau
 | `situs/sentuh.mjs` | Tombol menu HP, form masukan, dan orang di mode gedung benar-benar bisa ditekan |
 | `situs/main.mjs` | Enco di kepala halaman: ditekan, diajak main, papan ketik, sentuh |
 | `rilis/naik.py` | Menaikkan versi di semua berkas sekaligus |
-| `rilis/salin.sh` | Menyalin commit baru ke repo cermin yang riwayatnya berbeda, tanpa push paksa |
+| `rilis/salin.sh` | Menyalin commit baru ke repo cermin yang riwayatnya berbeda, tanpa push paksa. Dipakai juga oleh `.github/workflows/mirror.yml` tiap 30 menit |
 
 ## Contoh
 

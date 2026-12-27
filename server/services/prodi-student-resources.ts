@@ -4,10 +4,9 @@ import path from 'path';
 import {
 	DEFAULT_PKL_HUB,
 	DEFAULT_SKRIPSI_HUB,
-	DEFAULT_STUDENT_GUIDES,
-	DEFAULT_STUDENT_PORTALS,
 	buildDefaultStudentHub,
 } from '../../shared/prodi-student-hub';
+import { readableSyncError } from './prodi-sync-error';
 import { uploadDir } from '../upload';
 
 const UA =
@@ -17,17 +16,22 @@ const SIAKAD = 'https://siakad.uin-malang.ac.id/index.php';
 const TI_PENGUMUMAN_FEED = 'https://informatika.uin-malang.ac.id/category/pengumuman/feed/';
 const UIN_PENGUMUMAN_FEED = 'https://uin-malang.ac.id/blog/pengumuman-3/feed';
 const LP2M_FEED = 'https://lp2m.uin-malang.ac.id/feed/';
+const LP2M_KKM_FEED = 'https://lp2m.uin-malang.ac.id/?s=kkm&feed=rss2';
 const FST_FEED = 'https://saintek.uin-malang.ac.id/feed/';
 const KEMAHASISWAAN_BEASISWA_FEED = 'https://kemahasiswaan.uin-malang.ac.id/?s=beasiswa&feed=rss2';
 const KEMDIKTISAINTEK_FEED = 'https://beasiswa.kemdiktisaintek.go.id/feed/';
 const KEMENAG_BIB_FEED = 'https://beasiswa.kemenag.go.id/feed/';
-const TI_SKRIPSI = 'https://informatika.uin-malang.ac.id/thesis-skripsi-s1/';
+const TI_SKRIPSI = 'https://informatika.uin-malang.ac.id/about-thesis/';
+const TI_SKRIPSI_STEPS = 'https://informatika.uin-malang.ac.id/thesis-procedure/';
+const TI_SCHOLARSHIPS = 'https://informatika.uin-malang.ac.id/scholarships/';
 const TI_PKL = 'https://informatika.uin-malang.ac.id/internship-pkl/';
 
 const UPLOADS_CALENDAR = path.join(uploadDir, 'prodi', 'calendar');
 const UPLOADS_SKRIPSI = path.join(uploadDir, 'prodi', 'skripsi');
 const UPLOADS_PKL = path.join(uploadDir, 'prodi', 'pkl');
 const RSS_PAGE_LIMIT = 5;
+/** Naikkan saat cara membaca sumber berubah, supaya data disegarkan dalam satu jam setelah rilis */
+export const HUB_VERSION = 2;
 const ANNOUNCEMENT_EXCERPT_MAX = 800;
 
 /** Curated university-wide calendar PDF mirrors (audited). Key = start year. */
@@ -80,6 +84,7 @@ export type AnnouncementCategory =
 	| 'ukt'
 	| 'kalender'
 	| 'kkm'
+	| 'penelitian'
 	| 'beasiswa'
 	| 'lainnya';
 
@@ -100,6 +105,8 @@ export type StudentHubSyncResult = {
 	announcementCount: number;
 	skripsiOk: boolean;
 	pklTemplates: number;
+	/** Sumber yang tidak terbaca, sudah dalam kalimat untuk admin */
+	warnings: string[];
 };
 
 async function fetchText(url: string, timeoutMs = 45_000): Promise<string> {
@@ -422,13 +429,14 @@ export async function syncAcademicCalendars(
 
 function categorizeAnnouncement(title: string, source?: string): AnnouncementCategory {
 	// LP2M: seminar/ujian di sini soal penelitian & pengabdian, bukan skripsi mahasiswa.
-	if (source === 'lp2m' && /kkm|kuliah kerja|pengabdian|penelitian|uin mengabdi|pkm|hibah|qaryah|riset/i.test(title)) return 'kkm';
+	if (/\bkkm\b|\bkkn\b|kuliah kerja/i.test(title)) return 'kkm';
+	if (source === 'lp2m' && /pengabdian|penelitian|uin mengabdi|pkm|hibah|qaryah|riset/i.test(title)) return 'penelitian';
 	if (/thesis|skripsi|seminar|sidang|kompre|periodization|ujian/i.test(title)) return 'thesis';
 	if (/wisuda/i.test(title)) return 'wisuda';
 	if (/ukt|uang kuliah|herregistrasi|bebas tanggungan/i.test(title)) return 'ukt';
 	if (/kalender akademik/i.test(title)) return 'kalender';
 	if (/beasiswa|scholarship|awards|kip kuliah|lpdp|cendekia|bantuan biaya pendidikan|bidikmisi/i.test(title)) return 'beasiswa';
-	if (/kkm|kuliah kerja|pengabdian|penelitian|uin mengabdi|pkm|hibah/i.test(title)) return 'kkm';
+	if (/pengabdian|penelitian|uin mengabdi|\bpkm\b|hibah/i.test(title)) return 'penelitian';
 	return 'lainnya';
 }
 
@@ -473,6 +481,7 @@ const ANNOUNCEMENT_CATEGORIES: AnnouncementCategory[] = [
 	'ukt',
 	'kalender',
 	'kkm',
+	'penelitian',
 	'beasiswa',
 	'lainnya',
 ];
@@ -485,7 +494,7 @@ function filterAnnouncements(items: StudentAnnouncement[]): StudentAnnouncement[
 	const fstRe = /yudisium|wisuda|beasiswa|pendaftaran|jadwal|ujian|seminar|skripsi|kalender|ukt|kkm|pkl|magang|lomba|hibah|pengumuman/i;
 	const relevant = items
 		.filter((i) => {
-			if (i.source === 'ti') return tiRe.test(i.title);
+			if (i.source === 'ti') return i.category !== 'lainnya' || tiRe.test(i.title);
 			if (i.source === 'lp2m') return i.category !== 'lainnya';
 			if (['kemahasiswaan', 'kemdiktisaintek', 'kemenag'].includes(i.source)) return i.category === 'beasiswa';
 			if (i.source === 'fst') return i.category !== 'lainnya' || fstRe.test(i.title);
@@ -585,7 +594,8 @@ function feedPageUrl(base: string, page: number): string {
 	return `${base}${sep}paged=${page}`;
 }
 
-export async function syncAnnouncementsFeed(): Promise<StudentAnnouncement[]> {
+/** Sumber yang gagal dibaca hari ini memakai daftar sebelumnya, jadi kabarnya tidak hilang sementara. */
+export async function syncAnnouncementsFeed(previous: StudentAnnouncement[] = [], warnings: string[] = []): Promise<StudentAnnouncement[]> {
 	const all: StudentAnnouncement[] = [];
 	const seen = new Set<string>();
 
@@ -601,6 +611,7 @@ export async function syncAnnouncementsFeed(): Promise<StudentAnnouncement[]> {
 	const feeds: { url: string; source: AnnouncementFeedSource; label: string }[] = [
 		{ url: TI_PENGUMUMAN_FEED, source: 'ti', label: 'TI RSS' },
 		{ url: UIN_PENGUMUMAN_FEED, source: 'uin', label: 'UIN Atom' },
+		{ url: LP2M_KKM_FEED, source: 'lp2m', label: 'LP2M KKM RSS' },
 		{ url: LP2M_FEED, source: 'lp2m', label: 'LP2M RSS' },
 		{ url: FST_FEED, source: 'fst', label: 'FST RSS' },
 		{ url: KEMAHASISWAAN_BEASISWA_FEED, source: 'kemahasiswaan', label: 'Kemahasiswaan RSS' },
@@ -616,7 +627,11 @@ export async function syncAnnouncementsFeed(): Promise<StudentAnnouncement[]> {
 				pushUnique(items);
 				if (items.length < 5) break;
 			} catch (err) {
-				if (page === 1) console.warn(`${feed.label} failed:`, err);
+				if (page === 1) {
+					console.warn(`${feed.label} failed:`, err);
+					warnings.push(`Pengumuman ${feed.label.replace(/ (RSS|Atom)$/, '')}: ${readableSyncError(err)}`);
+					pushUnique(previous.filter((i) => i.source === feed.source).map((i) => ({ ...i, category: categorizeAnnouncement(i.title, i.source) })));
+				}
 				break;
 			}
 		}
@@ -848,11 +863,75 @@ function extractPageSections($: cheerio.CheerioAPI, base: string) {
 	return sections.slice(0, 20);
 }
 
+/** Halaman sumber tanpa gaya, skrip, dan ikon: isinya ikut terbaca sebagai teks. */
+async function loadPage(url: string): Promise<cheerio.CheerioAPI> {
+	const $ = cheerio.load(await fetchText(url));
+	$('style, script, noscript, template, svg').remove();
+	return $;
+}
+
+const oneLine = (s: string) => s.replace(/\s+/g, ' ').trim();
+
+/** Kartu mata kuliah tugas akhir di halaman About Thesis. */
+export function parseThesisCards($: cheerio.CheerioAPI): ParsedHubSubject[] {
+	return $('.thesis-card').toArray().map((card) => {
+		const meta = oneLine($(card).find('.meta-info').text());
+		const list = (label: RegExp) => {
+			const head = $(card).find('.section-subtitle').filter((_, el) => label.test($(el).text())).first();
+			return head.nextAll('ul').first().find('li').toArray().map((li) => oneLine($(li).text())).filter(Boolean);
+		};
+		return {
+			name: oneLine($(card).find('.subject-title').first().text()),
+			code: meta.match(/KODE\s*:\s*(\w+)/i)?.[1],
+			credits: meta.match(/BOBOT\s*:\s*(\d+\s*SKS)/i)?.[1],
+			prerequisite: oneLine($(card).find('.prereq-box').text()).replace(/^Prasyarat\s*:\s*/i, '') || undefined,
+			objectives: list(/tujuan|objective/i),
+			activities: list(/aktivitas|activit|kegiatan/i),
+		};
+	}).filter((s) => s.name);
+}
+
+/** Langkah berurutan di halaman Thesis Procedure, lengkap dengan persyaratannya. */
+export function parseThesisSteps($: cheerio.CheerioAPI): string[] {
+	return $('.flow-node').toArray().map((node) => {
+		const text = oneLine($(node).find('.node-text').text());
+		const needs = $(node).find('li').toArray().map((li) => oneLine($(li).text())).filter(Boolean);
+		if (!/langkah/i.test($(node).find('.node-step').text()) || !text) return '';
+		return needs.length ? `${text.replace(/\s*Persyaratan\s*:?\s*$/i, '')} Syarat: ${needs.join('; ')}.` : text;
+	}).filter(Boolean);
+}
+
+/** Nama dokumen pada kartu yang tombolnya hanya bertulisan "Download PDF". */
+export function documentCardName($: cheerio.CheerioAPI, a: any): string {
+	const own = oneLine($(a).text());
+	if (own && !/^(download|unduh)\b/i.test(own)) return own;
+	const card = $(a).closest('.pkl-card, .card, li, tr');
+	const id = oneLine(card.find('.tr-id').first().text());
+	const title = oneLine(card.find('.pkl-card-title, h2, h3, h4, h5, strong').first().text());
+	return id && title ? `${id} (${title})` : id || title || oneLine($(a).parent().text()).replace(/\s*\[?download.*$/i, '').slice(0, 80) || 'Dokumen PKL';
+}
+
+/** Beasiswa yang sedang diterima mahasiswa kampus beserta jumlahnya. */
+export function parseCampusScholarships($: cheerio.CheerioAPI): { name: string; total: number }[] {
+	return $('table tr').toArray().map((tr) => {
+		const cells = $(tr).find('td').toArray().map((td) => oneLine($(td).text()));
+		return { name: cells[1] || '', total: Number((cells[2] || '').replace(/\D/g, '')) || 0 };
+	}).filter((r) => r.name && r.total && !/jumlah/i.test(r.name));
+}
+
+/** Isian yang disunting di dashboard tidak ditimpa hasil sinkron. */
+export function keepManualFields(existing: any, synced: any) {
+	const manual: string[] = Array.isArray(existing?.manualFields) ? existing.manualFields : [];
+	for (const f of manual) synced[f] = existing[f];
+	if (manual.length) synced.manualFields = manual;
+	return synced;
+}
+
 export async function syncSkripsiHub(existing?: any) {
 	const hub: any = { ...DEFAULT_SKRIPSI_HUB, ...(existing || {}) };
 	try {
-		const html = await fetchText(TI_SKRIPSI);
-		const $ = cheerio.load(html);
+		const $ = await loadPage(TI_SKRIPSI);
+		$('header, footer, nav').remove();
 		const docs: { name: string; url: string }[] = [];
 		const links: { label: string; url: string }[] = [];
 		$('a[href]').each((_, el) => {
@@ -870,6 +949,7 @@ export async function syncSkripsiHub(existing?: any) {
 			if (/drive\.google\.com|docs\.google\.com|\.pdf(\?|$)/i.test(href)) {
 				if (!docs.some((d) => d.url === href)) docs.push({ name: label.slice(0, 100), url: href });
 			} else if (
+				$(el).is('.ti-card-link') ||
 				/periodization|seminar|thesis|skripsi|registration|daftar|form|sidang|kompre|proposal|yudisium|syarat/i.test(
 					label,
 				)
@@ -881,22 +961,19 @@ export async function syncSkripsiHub(existing?: any) {
 		if (docs.length) hub.documents = docs.slice(0, 15);
 		if (links.length) hub.actionLinks = links.slice(0, 15);
 
-		const mainText = extractElementorMainText($);
-		const subjects = parseThesisSubjects(mainText);
-		const intro = extractIntroBeforeSubjects(mainText);
+		const subjects = parseThesisCards($);
+		if (!subjects.length) throw new Error('kartu mata kuliah tidak ditemukan');
+		const intro = oneLine($('.thesis-card').first().closest('.elementor-widget-container, body').find('p').first().text());
 		if (intro) hub.intro = intro;
-		if (subjects.length) {
-			hub.subjects = subjects;
-			hub.sections = subjectsToSections(subjects);
-		} else {
-			hub.sections = extractPageSections($, TI_SKRIPSI);
-		}
+		hub.subjects = subjects;
+		hub.sections = subjectsToSections(subjects);
 
-		const remoteImg = pickFlowchartImageUrl($, TI_SKRIPSI);
-		if (remoteImg) {
-			const local = await downloadImageToLocal(remoteImg, UPLOADS_SKRIPSI, 'alur-skripsi.jpg');
-			hub.flowchartImageUrl = local || remoteImg;
-			hub.flowchartSourceUrl = remoteImg;
+		const steps = parseThesisSteps(await loadPage(TI_SKRIPSI_STEPS));
+		if (steps.length) {
+			hub.steps = steps;
+			// Alurnya kini berupa teks; gambar lama memuat syarat yang sudah berubah
+			hub.flowchartImageUrl = '';
+			hub.flowchartSourceUrl = '';
 		}
 
 		hub.hubUrl = TI_SKRIPSI;
@@ -907,7 +984,7 @@ export async function syncSkripsiHub(existing?: any) {
 		hub.syncedAt = new Date().toISOString();
 		hub.syncError = String((err as Error)?.message || err);
 	}
-	return sanitizeHubResource(hub);
+	return sanitizeHubResource(keepManualFields(existing, hub));
 }
 
 export async function syncPklHub(existing?: any) {
@@ -917,16 +994,12 @@ export async function syncPklHub(existing?: any) {
 		templates: [...(existing?.templates || [])],
 	};
 	try {
-		const html = await fetchText(TI_PKL);
-		const $ = cheerio.load(html);
+		const $ = await loadPage(TI_PKL);
+		$('header, footer, nav').remove();
 		const templates: { name: string; url: string }[] = [];
 		$('a[href]').each((_, el) => {
 			const href = absUrl(($(el).attr('href') || '').replace(/&amp;/g, '&'), TI_PKL);
-			let name = $(el).text().replace(/\s+/g, ' ').trim();
-			if (/^download here$/i.test(name) || !name) {
-				const parentText = $(el).parent().text().replace(/\s+/g, ' ').trim();
-				name = parentText.slice(0, 80) || 'Dokumen PKL';
-			}
+			let name = documentCardName($, el);
 			name = name.replace(/\s*\[DOWNLOAD HERE\]\s*/gi, '').replace(/\s*:\s*$/, '').trim();
 			if (isJunkLinkLabel(name)) return;
 			if (/drive\.google\.com|docs\.google\.com|\.pdf/i.test(href)) {
@@ -936,11 +1009,13 @@ export async function syncPklHub(existing?: any) {
 		if (templates.length) hub.templates = templates.slice(0, 20);
 
 		const mainText = extractElementorMainText($);
-		const guideIdx = mainText.search(/Guidelines and Templates\s*:/i);
-		const introSource = guideIdx > 0 ? mainText.slice(0, guideIdx) : mainText;
+		const hero = oneLine($('.pkl-hero').first().find('p').toArray().filter((p) => !$(p).is('.tr-id')).map((p) => $(p).text()).join(' '));
+		const guideIdx = mainText.search(/Guidelines (and|&) Templates/i);
+		const introSource = hero || (guideIdx > 0 ? mainText.slice(0, guideIdx) : mainText);
 		hub.intro = introSource.replace(/\s+/g, ' ').trim().slice(0, 2500);
-		hub.notes = extractPklNotes(mainText);
-		hub.sections = extractPageSections($, TI_PKL);
+		const footer = oneLine($('.pkl-footer-box').first().text());
+		hub.notes = footer ? [footer.match(/Laporan Akhir\s*:.*$/i)?.[0] || footer.replace(/^[^\w]+/, '')] : extractPklNotes(mainText);
+		hub.sections = hub.templates.length ? [] : extractPageSections($, TI_PKL);
 
 		const remoteImg = pickFlowchartImageUrl($, TI_PKL);
 		if (remoteImg) {
@@ -957,7 +1032,7 @@ export async function syncPklHub(existing?: any) {
 		hub.syncedAt = new Date().toISOString();
 		hub.syncError = String((err as Error)?.message || err);
 	}
-	return sanitizeHubResource(hub);
+	return sanitizeHubResource(keepManualFields(existing, hub));
 }
 
 export { buildDefaultStudentHub };
@@ -974,7 +1049,9 @@ export async function runStudentResourcesSync(existingHub?: any): Promise<{
 		announcementCount: 0,
 		skripsiOk: false,
 		pklTemplates: 0,
+		warnings: [],
 	};
+	const warn = (part: string, err: unknown) => summary.warnings.push(`${part}: ${readableSyncError(err)}`);
 
 	try {
 		const cal = await syncAcademicCalendars(hub.academicCalendars || {});
@@ -985,13 +1062,17 @@ export async function runStudentResourcesSync(existingHub?: any): Promise<{
 		console.error('Calendar sync error:', err);
 		summary.ok = false;
 		summary.error = err?.message || 'calendar_failed';
+		warn('Kalender', err);
 	}
 
 	const prevAnnouncements = Array.isArray(existingHub?.announcements)
 		? existingHub.announcements
 		: [];
 	try {
-		const nextAnn = await syncAnnouncementsFeed();
+		const hidden = new Set(hub.hiddenAnnouncements);
+		// Yang ditulis sendiri di dashboard ikut dipertahankan, yang disembunyikan tidak muncul lagi
+		const manual = prevAnnouncements.filter((a: any) => a?.source === 'manual');
+		const nextAnn = [...manual, ...(await syncAnnouncementsFeed(prevAnnouncements, summary.warnings))].filter((a) => !hidden.has(a.url));
 		// Keep-on-fail / keep-on-empty: never wipe a good cache with a failed/empty scrape
 		if (nextAnn.length > 0) {
 			hub.announcements = nextAnn;
@@ -1015,6 +1096,7 @@ export async function runStudentResourcesSync(existingHub?: any): Promise<{
 			hub.skripsiHub = mergeHubKeepRichFields(prevSkripsi, hub.skripsiHub);
 		}
 		summary.skripsiOk = !hub.skripsiHub.syncError;
+		if (hub.skripsiHub.syncError) warn('Skripsi', hub.skripsiHub.syncError);
 	} catch (err) {
 		console.warn('Skripsi sync error:', err);
 	}
@@ -1026,17 +1108,18 @@ export async function runStudentResourcesSync(existingHub?: any): Promise<{
 			hub.pklHub = mergeHubKeepRichFields(prevPkl, hub.pklHub);
 		}
 		summary.pklTemplates = hub.pklHub.templates?.length || 0;
+		if (hub.pklHub.syncError) warn('PKL', hub.pklHub.syncError);
 	} catch (err) {
 		console.warn('PKL sync error:', err);
 	}
 
-	// Only seed portals/guides when empty — do not clobber manual dashboard edits
-	if (!Array.isArray(hub.portals) || hub.portals.length === 0) {
-		hub.portals = DEFAULT_STUDENT_PORTALS;
+	try {
+		const rows = parseCampusScholarships(await loadPage(TI_SCHOLARSHIPS));
+		if (rows.length) hub.campusScholarships = rows;
+	} catch (err) {
+		warn('Beasiswa', err);
 	}
-	if (!Array.isArray(hub.guides) || hub.guides.length === 0) {
-		hub.guides = DEFAULT_STUDENT_GUIDES;
-	}
+	(hub as any).hubVersion = HUB_VERSION;
 
 	return { hub, summary };
 }
@@ -1076,6 +1159,6 @@ function mergeHubKeepRichFields(prev: any, next: any) {
 /** Lightweight announcements-only sync for daily cron */
 export async function runAnnouncementsOnlySync(existingHub?: any) {
 	const hub = buildDefaultStudentHub(existingHub);
-	hub.announcements = await syncAnnouncementsFeed();
+	hub.announcements = await syncAnnouncementsFeed(hub.announcements);
 	return hub;
 }

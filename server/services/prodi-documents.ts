@@ -201,6 +201,8 @@ export function prodiDocumentErrorPage(message: string, url: string): string {
 
 export type ProdiLinkIssue = 'gone' | 'restricted';
 const STATUS_FILE = path.join(DIR, 'link-status.json');
+/** Naikkan saat jenis tautan yang diperiksa bertambah */
+const AUDIT_VERSION = 2;
 const AUDIT_EVERY_MS = 7 * 24 * 60 * 60 * 1000;
 let linkIssues: Record<string, ProdiLinkIssue> = {};
 let auditedAt = 0;
@@ -232,7 +234,9 @@ async function checkLink(url: string): Promise<ProdiLinkIssue | null | undefined
 			if (/accounts\.google\.com/.test(response.headers.get('location') || '')) return 'restricted';
 		}
 		return response.status < 400 ? null : undefined;
-	} catch {
+	} catch (error) {
+		// Nama hostnya sudah tidak terdaftar; gangguan lain bisa jadi hanya di sisi server ini
+		if ((error as any)?.cause?.code === 'ENOTFOUND') return 'gone';
 		return undefined;
 	}
 }
@@ -259,6 +263,7 @@ function collectLinks(content: Row): { documents: string[]; links: string[] } {
 			for (const file of [...(res?.materiPpt ?? []), ...(res?.linkFile ?? [])]) if (file?.url) links.add(file.url);
 		}
 	}
+	for (const portal of content.studentHub?.portals ?? []) if (portal?.url) links.add(portal.url);
 	return { documents: Array.from(documents), links: Array.from(links).filter(isAuditable) };
 }
 
@@ -273,7 +278,7 @@ export async function prepareProdiDocuments(loadContent: () => Promise<Row>): Pr
 			const saved = await fs.promises.readFile(STATUS_FILE, 'utf8').then(JSON.parse).catch(() => null);
 			if (saved?.issues) {
 				linkIssues = saved.issues;
-				auditedAt = Number(saved.at) || 0;
+				auditedAt = saved.version === AUDIT_VERSION ? Number(saved.at) || 0 : 0;
 			}
 		}
 		const { documents, links } = collectLinks(await loadContent());
@@ -299,7 +304,7 @@ export async function prepareProdiDocuments(loadContent: () => Promise<Row>): Pr
 		);
 		linkIssues = next;
 		auditedAt = Date.now();
-		await fs.promises.writeFile(STATUS_FILE, JSON.stringify({ at: auditedAt, issues: next }));
+		await fs.promises.writeFile(STATUS_FILE, JSON.stringify({ version: AUDIT_VERSION, at: auditedAt, issues: next }));
 	} finally {
 		preparing = false;
 	}

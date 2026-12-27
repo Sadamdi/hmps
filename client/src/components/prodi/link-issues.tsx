@@ -17,12 +17,13 @@ export function useProdiLinkIssues(): Record<string, LinkIssue> {
 	return data ?? {};
 }
 
-const TEXT: Record<LinkIssue, { label: string; title: string }> = {
+const TEXT: Record<LinkIssue | 'unreachable', { label: string; title: string }> = {
 	gone: { label: 'Sudah dihapus', title: 'Berkas ini sudah dihapus di situs sumbernya' },
+	unreachable: { label: 'Alamat sedang tidak aktif', title: 'Alamat ini tidak ditemukan saat terakhir diperiksa' },
 	restricted: { label: 'Perlu izin', title: 'Pemilik berkas membatasi akses. Coba masuk dengan akun Google kampus.' },
 };
 
-export function LinkIssueNote({ issue }: { issue: LinkIssue }) {
+export function LinkIssueNote({ issue }: { issue: LinkIssue | 'unreachable' }) {
 	return (
 		<span className="text-[13px] text-muted-foreground" title={TEXT[issue].title}>
 			{TEXT[issue].label}

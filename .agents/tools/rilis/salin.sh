@@ -26,9 +26,11 @@ for c in $(git rev-list --reverse "$BASIS..origin/main"); do
 		[[ "$(git rev-parse "$c:$f")" == "$(git rev-parse "$BASIS:$f")" ]] && git update-index --cacheinfo "100644,$(git rev-parse "$CERMIN:$f"),$f"
 	done
 	INDUK="$(git show -s --format=%B "$c" | GIT_AUTHOR_NAME="$(git show -s --format=%an "$c")" GIT_AUTHOR_EMAIL="$(git show -s --format=%ae "$c")" \
-		GIT_AUTHOR_DATE="$(git show -s --format=%aI "$c")" GIT_COMMITTER_DATE="$(git show -s --format=%cI "$c")" git commit-tree "$(git write-tree)" -p "$INDUK")"
+		GIT_AUTHOR_DATE="$(git show -s --format=%aI "$c")" GIT_COMMITTER_NAME="$(git show -s --format=%cn "$c")" GIT_COMMITTER_EMAIL="$(git show -s --format=%ce "$c")" \
+		GIT_COMMITTER_DATE="$(git show -s --format=%cI "$c")" git commit-tree "$(git write-tree)" -p "$INDUK")"
 	N=$((N + 1))
 done
+[[ "$N" -gt 0 ]] || { echo "Sudah sama, tidak ada yang disalin."; exit 0; }
 echo "$N commit siap: ${CERMIN:0:8} -> ${INDUK:0:8}"
 git diff --quiet "$INDUK" origin/main && echo "Isi akhirnya sama persis dengan origin/main" || { echo "BERBEDA:"; git diff --stat "$INDUK" origin/main; exit 1; }
 [[ "${KIRIM:-}" == 1 ]] || { echo "Belum dikirim. Ulangi dengan KIRIM=1."; exit 0; }

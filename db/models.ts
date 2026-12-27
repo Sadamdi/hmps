@@ -1154,6 +1154,10 @@ const prodiContentSchema = new odm.Schema(
 			default: 'idle',
 		},
 		lastSyncError: { type: String, default: '' },
+		/** Sinkron penuh terakhir yang selesai; dipakai untuk mengulang bila bulan ini gagal */
+		lastFullSyncAt: { type: Date, default: null },
+		/** Sumber yang tidak terbaca pada sinkron terakhir (data lama dipertahankan) */
+		syncWarnings: { type: [String], default: [] },
 
 		overrides: { type: odm.Schema.Types.Mixed, default: {} },
 

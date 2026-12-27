@@ -223,6 +223,8 @@ const baseNavItemsWithoutEvents: NavItem[] = [
 					{ label: 'Portal & Panduan', href: '/prodi?tab=portal' },
 					{ label: 'Skripsi', href: '/prodi?tab=skripsi' },
 					{ label: 'PKL', href: '/prodi?tab=pkl' },
+					{ label: 'KKM', href: '/prodi?tab=kkm' },
+					{ label: 'Beasiswa', href: '/prodi?tab=beasiswa' },
 					{ label: 'Pengumuman', href: '/prodi?tab=pengumuman' },
 				],
 			},

@@ -1,0 +1,61 @@
+# Menyalin commit baru dari repo sumber ke repo ini. Jalan hanya di repo yang punya variabel
+# MIRROR_SOURCE (pemilik/nama repo sumber); di repo sumbernya sendiri workflow ini diam.
+name: Mirror
+
+on:
+  schedule:
+    - cron: '7,37 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: mirror
+  cancel-in-progress: false
+
+jobs:
+  mirror:
+    if: vars.MIRROR_SOURCE != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      MIRROR_SOURCE: ${{ vars.MIRROR_SOURCE }}
+    steps:
+      - name: Checkout full history
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Copy new commits
+        id: copy
+        shell: bash
+        run: |
+          set -euo pipefail
+          git remote rename origin cermin
+          git remote add origin "https://github.com/${MIRROR_SOURCE}.git"
+          git fetch -q origin main
+          before="$(git rev-parse cermin/main)"
+          # Skrip dari sumber: perbaikannya langsung dipakai
+          git show origin/main:.agents/tools/rilis/salin.sh > "$RUNNER_TEMP/salin.sh"
+          if ! git diff --quiet "$before" origin/main -- .github/workflows; then
+            echo "::error::Perubahan .github/workflows tidak bisa dikirim token bawaan. Jalankan sekali: KIRIM=1 bash .agents/tools/rilis/salin.sh <remote>"
+            exit 1
+          fi
+          KIRIM=1 bash "$RUNNER_TEMP/salin.sh" cermin
+          git fetch -q cermin main
+          after="$(git rev-parse cermin/main)"
+          echo "after=$after" >> "$GITHUB_OUTPUT"
+          old="$(git show "$before:package.json" | node -p "JSON.parse(require('fs').readFileSync(0)).version")"
+          new="$(git show "$after:package.json" | node -p "JSON.parse(require('fs').readFileSync(0)).version")"
+          [[ "$old" == "$new" ]] || echo "version=$new" >> "$GITHUB_OUTPUT"
+
+      # Push memakai token bawaan tidak memicu workflow lain, jadi rilisnya dibuat di sini
+      - name: Create GitHub Release
+        if: steps.copy.outputs.version != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git checkout -q "${{ steps.copy.outputs.after }}"
+          python ops/sync-github-releases.py --version "${{ steps.copy.outputs.version }}" --target "${{ steps.copy.outputs.after }}" --repo "$GITHUB_REPOSITORY"

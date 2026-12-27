@@ -6,7 +6,7 @@
  */
 import type { NotifEventType } from './notification-orchestrator';
 
-type Ann = { title: string; url: string; source?: string; category?: string; excerpt?: string };
+type Ann = { title: string; url: string; publishedAt?: string; source?: string; category?: string; excerpt?: string };
 const MAX_PER_TOPIC = 3;
 const PKL_RE = /\b(pkl|praktik kerja|praktek kerja|kerja praktik|magang|internship|intern)\b/i;
 
@@ -21,7 +21,9 @@ const LABEL: Record<string, string> = { info_scholarship: 'Info beasiswa', info_
 export async function notifyNewAnnouncements(before: Ann[], after: Ann[]): Promise<number> {
 	if (!before?.length || !after?.length) return 0;
 	const seen = new Set(before.map((a) => a.url || a.title));
-	const fresh = after.filter((a) => !seen.has(a.url || a.title));
+	// Pengumuman lama yang baru terbaca (sumber baru, sumber yang kemarin mati) bukan kabar baru
+	const recent = Date.now() - 14 * 86_400_000;
+	const fresh = after.filter((a) => !seen.has(a.url || a.title) && !(new Date(a.publishedAt || Date.now()).getTime() < recent));
 	if (!fresh.length) return 0;
 	const { broadcastNotification } = await import('./notification-orchestrator');
 	const byTopic = new Map<NotifEventType, Ann[]>();

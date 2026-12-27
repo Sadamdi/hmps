@@ -2101,6 +2101,11 @@ function JsonEditor({ value, onChange, readOnly, label }: {
 	);
 }
 
+const HUB_FIELD: Record<string, string> = {
+	hubUrl: 'URL hub', pedomanPdf: 'pedoman', sopPdf: 'SOP', intro: 'intro', flowchartImageUrl: 'gambar alur', subjects: 'mata kuliah',
+	notes: 'catatan', steps: 'tahapan', documents: 'dokumen', templates: 'template', sections: 'bagian lain',
+};
+
 export function StudentHubResourceEditor({
 	title,
 	hub,
@@ -2123,7 +2128,10 @@ export function StudentHubResourceEditor({
 	const docs: { name: string; url: string }[] = Array.isArray(data[docsKey]) ? data[docsKey] : [];
 	const subjects: any[] = Array.isArray(data.subjects) ? data.subjects : [];
 
-	const patch = (partial: Record<string, any>) => onChange({ ...data, ...partial });
+	const manual: string[] = Array.isArray(data.manualFields) ? data.manualFields : [];
+	// Isian yang disentuh dicatat supaya tidak ditimpa sinkron harian
+	const patch = (partial: Record<string, any>) =>
+		onChange({ ...data, ...partial, manualFields: Array.from(new Set([...manual, ...Object.keys(partial)])) });
 
 	return (
 		<Card>
@@ -2132,6 +2140,12 @@ export function StudentHubResourceEditor({
 				<CardDescription>{data.hubUrl || 'Belum ada URL hub'}</CardDescription>
 			</CardHeader>
 			<CardContent className="space-y-4 text-sm">
+				{manual.length > 0 ? (
+					<div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border p-3">
+						<p>Bagian yang kamu sunting tidak ikut diperbarui otomatis: {manual.map((f) => HUB_FIELD[f] || f).join(', ')}.</p>
+						{canEdit ? <Button type="button" size="sm" variant="outline" onClick={() => onChange({ ...data, manualFields: [] })}>Perbarui otomatis lagi</Button> : null}
+					</div>
+				) : null}
 				<div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
 					<div className="space-y-1">
 						<Label>URL hub</Label>
@@ -2427,21 +2441,52 @@ export function StudentHubResourceEditor({
 
 export function AnnouncementsEditor({
 	items,
+	hidden,
 	canEdit,
 	onChange,
+	onHide,
 }: {
 	items: any[];
+	hidden: string[];
 	canEdit: boolean;
 	onChange: (next: any[]) => void;
+	onHide: (next: string[]) => void;
 }) {
 	const list = Array.isArray(items) ? items : [];
+	const [draft, setDraft] = useState({ title: '', url: '', category: 'lainnya' });
+	const ready = draft.title.trim().length > 3 && /^https?:\/\/\S+$/i.test(draft.url.trim());
+	const add = () => {
+		onChange([{ title: draft.title.trim(), url: draft.url.trim(), category: draft.category, source: 'manual', publishedAt: new Date().toISOString() }, ...list]);
+		setDraft({ title: '', url: '', category: draft.category });
+	};
+	const remove = (idx: number) => {
+		const item = list[idx];
+		onChange(list.filter((_, i) => i !== idx));
+		if (item?.url && item.source !== 'manual') onHide([...hidden, item.url]);
+	};
 	return (
 		<Card>
 			<CardHeader>
 				<CardTitle className="text-base">Daftar pengumuman ({list.length})</CardTitle>
-				<CardDescription>Max 50 per kategori saat sync. Hapus item yang tidak relevan.</CardDescription>
+				<CardDescription>Paling banyak 50 per kategori. Yang dihapus tidak akan muncul lagi saat pembaruan berikutnya.</CardDescription>
 			</CardHeader>
 			<CardContent className="space-y-2">
+				{canEdit ? (
+					<div className="grid gap-2 rounded-lg border p-3 sm:grid-cols-[1fr_1fr_auto_auto]">
+						<Input aria-label="Judul pengumuman" placeholder="Judul pengumuman" value={draft.title} onChange={(e) => setDraft({ ...draft, title: e.target.value })} />
+						<Input aria-label="Tautan pengumuman" placeholder="https://" value={draft.url} onChange={(e) => setDraft({ ...draft, url: e.target.value })} />
+						<select aria-label="Kategori pengumuman" className="h-10 rounded-md border bg-background px-2 text-sm" value={draft.category} onChange={(e) => setDraft({ ...draft, category: e.target.value })}>
+							{[['thesis', 'Skripsi'], ['wisuda', 'Wisuda'], ['ukt', 'UKT'], ['kalender', 'Kalender'], ['kkm', 'KKM'], ['penelitian', 'Penelitian'], ['beasiswa', 'Beasiswa'], ['lainnya', 'Lainnya']].map(([v, l]) => <option key={v} value={v}>{l}</option>)}
+						</select>
+						<Button type="button" disabled={!ready} onClick={add}><Plus className="mr-1 h-4 w-4" /> Tambah</Button>
+					</div>
+				) : null}
+				{hidden.length > 0 ? (
+					<p className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
+						{hidden.length} pengumuman disembunyikan.
+						{canEdit ? <Button type="button" size="sm" variant="ghost" onClick={() => onHide([])}>Tampilkan lagi saat pembaruan berikutnya</Button> : null}
+					</p>
+				) : null}
 				{!list.length && (
 					<p className="text-sm text-muted-foreground">Belum ada item. Jalankan sync student hub.</p>
 				)}
@@ -2463,7 +2508,7 @@ export function AnnouncementsEditor({
 								type="button"
 								size="sm"
 								variant="ghost"
-								onClick={() => onChange(list.filter((_, i) => i !== idx))}>
+								onClick={() => remove(idx)}>
 								<Trash2 className="h-4 w-4 text-destructive" />
 							</Button>
 						)}

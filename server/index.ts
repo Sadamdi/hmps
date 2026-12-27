@@ -686,8 +686,8 @@ cron.schedule('20 4 * * *', () => void runScheduledMediaCleanup().catch((e) => c
 	timezone: 'Asia/Jakarta',
 });
 
-// Schedule: prodi auto-sync — every 1st of month at 03:00
-cron.schedule('0 3 1 * *', async () => {
+// Sinkron penuh prodi: sebulan sekali pukul 03.00, dan diulang tiap hari bila yang terakhir gagal
+cron.schedule('0 3 * * *', async () => {
 	try {
 		const { mainStorage } = await import('./main-storage');
 		const doc = await mainStorage.getProdiContent();
@@ -695,6 +695,8 @@ cron.schedule('0 3 1 * *', async () => {
 			console.log('⏭️  Prodi auto-sync skipped (disabled)');
 			return;
 		}
+		const lastFull = doc.lastFullSyncAt ? new Date(doc.lastFullSyncAt).getTime() : 0;
+		if (new Date().getDate() !== 1 && Date.now() - lastFull < 31 * 86_400_000) return;
 		const { runProdiSyncScoped } = await import('./services/prodi-sync');
 		console.log('🔄 Running scheduled prodi auto-sync...');
 		await runProdiSyncScoped('all', { overwrite: true });
@@ -719,14 +721,12 @@ cron.schedule('15 * * * *', async () => {
 			? new Date(doc.lastAnnouncementSyncAt).getTime()
 			: 0;
 		const dueMs = intervalDays * 24 * 60 * 60 * 1000;
-		// Sumber beasiswa ditambahkan belakangan: bila daftar belum memuatnya, jangan tunggu interval penuh (maks sekali per jam)
-		const hasScholarshipFeeds = ((doc.content as any)?.studentHub?.announcements || []).some((a: any) =>
-			['kemahasiswaan', 'kemdiktisaintek', 'kemenag'].includes(a?.source),
-		);
+		const { runStudentResourcesSync, HUB_VERSION } = await import('./services/prodi-student-resources');
+		// Cara baca sumber berubah setelah rilis: jangan tunggu interval penuh (maks sekali per jam)
+		const outdated = (doc.content as any)?.studentHub?.hubVersion !== HUB_VERSION;
 		const elapsed = Date.now() - last;
-		if (elapsed < dueMs && (hasScholarshipFeeds || elapsed < 60 * 60 * 1000)) return;
+		if (elapsed < dueMs && (!outdated || elapsed < 60 * 60 * 1000)) return;
 
-		const { runStudentResourcesSync } = await import('./services/prodi-student-resources');
 		const existingHub = (doc.content as any)?.studentHub || {};
 		const { hub, summary } = await runStudentResourcesSync(existingHub);
 		// portals/guides are not force-written — manual overrides stay; hub merge keeps customs when set
@@ -738,10 +738,15 @@ cron.schedule('15 * * * *', async () => {
 					'studentHub.announcements',
 					'studentHub.skripsiHub',
 					'studentHub.pklHub',
+					'studentHub.campusScholarships',
+					'studentHub.hubVersion',
 				],
+				keepStatus: true,
 			},
 		);
-		const fresh = await mainStorage.getProdiContent();
+		const fresh: any = await mainStorage.getProdiContent();
+		const hubParts = /^(Kalender|Pengumuman|Skripsi|PKL|Beasiswa)/;
+		fresh.syncWarnings = [...(fresh.syncWarnings || []).filter((w: string) => !hubParts.test(w)), ...(summary.warnings || [])];
 		fresh.lastAnnouncementSyncAt = new Date();
 		await fresh.save();
 		console.log(

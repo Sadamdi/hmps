@@ -218,12 +218,6 @@ export const DEFAULT_STUDENT_PORTALS: ProdiPortalLink[] = [
 		group: 'daily',
 	},
 	{
-		label: 'Magister Informatika (S2)',
-		url: 'https://informatika.uin-malang.ac.id/id/master-study-s2/',
-		desc: 'Profil program Magister Informatika FST',
-		group: 'graduate',
-	},
-	{
 		label: 'Master Thesis (S2)',
 		url: 'https://informatika.uin-malang.ac.id/en/master-thesis/',
 		desc: 'Hub tesis magister Informatika',
@@ -252,6 +246,12 @@ export const DEFAULT_STUDENT_PORTALS: ProdiPortalLink[] = [
 		url: 'https://alumni.uin-malang.ac.id/',
 		desc: 'Portal alumni UIN Malang',
 		group: 'graduate',
+	},
+	{
+		label: 'Info Beasiswa Kemahasiswaan',
+		url: 'https://kemahasiswaan.uin-malang.ac.id/informasi-beasiswa/',
+		desc: 'Pengumuman beasiswa yang dikelola kampus',
+		group: 'daily',
 	},
 	{
 		label: 'PDDIKTI',
@@ -462,7 +462,12 @@ export const DEFAULT_STUDENT_GUIDES: ProdiStudentGuide[] = [
 			{
 				order: 3,
 				title: 'Unduh pedoman',
-				body: 'Ikuti buku pedoman KKM tahun berjalan (link di posting LP2M) dan pantau pembagian kelompok.',
+				body: 'Ikuti buku panduan KKM tahun berjalan dan pantau pembagian kelompok, lokasi, serta dosen pembimbing lapangan (DPL).',
+			},
+			{
+				order: 4,
+				title: 'Ikuti pembekalan lalu cek nilai',
+				body: 'Hadir di sosialisasi dan pembekalan sebelum berangkat. Nilai diumumkan LP2M setelah laporan dan luaran selesai.',
 			},
 		],
 		tips: [
@@ -485,6 +490,12 @@ export type ProdiHubSubject = {
 	activities: string[];
 };
 
+/** Pengumuman KKM yang memuat buku panduan terbaru, dipilih otomatis dari kabar LP2M. */
+export function latestKkmGuide(announcements: any[] | undefined): { title: string; url: string } | null {
+	const found = (announcements || []).filter((a) => a?.category === 'kkm' && /panduan|pedoman/i.test(a.title || '') && /^https?:/i.test(a.url || ''));
+	return found.sort((a, b) => new Date(b.publishedAt || 0).getTime() - new Date(a.publishedAt || 0).getTime())[0] ?? null;
+}
+
 export type ProdiHubInfoNotice = {
 	title: string;
 	body: string;
@@ -494,7 +505,7 @@ export type ProdiHubInfoNotice = {
 };
 
 export const DEFAULT_SKRIPSI_HUB = {
-	hubUrl: 'https://informatika.uin-malang.ac.id/thesis-skripsi-s1/',
+	hubUrl: 'https://informatika.uin-malang.ac.id/about-thesis/',
 	pedomanPdf:
 		'https://saintek.uin-malang.ac.id/wp-content/uploads/2025/08/PEDOMAN-BIMBINGAN-DAN-PENULISAN-SKRIPSI.pdf',
 	saintekPedomanPdf:
@@ -550,9 +561,14 @@ export function buildDefaultStudentHub(partial?: any) {
 		skripsiHub.infoNotices = DEFAULT_SKRIPSI_HUB.infoNotices;
 	}
 	const pklHub = { ...DEFAULT_PKL_HUB, ...(partial?.pklHub || {}) };
+	// Portal dan panduan memakai daftar bawaan yang terbaru sampai ada yang menyuntingnya di dashboard
 	return {
-		portals: partial?.portals?.length ? partial.portals : DEFAULT_STUDENT_PORTALS,
-		guides: partial?.guides?.length ? partial.guides : DEFAULT_STUDENT_GUIDES,
+		portals: (partial?.portalsCustom && Array.isArray(partial.portals) ? partial.portals : DEFAULT_STUDENT_PORTALS) as ProdiPortalLink[],
+		guides: (partial?.guidesCustom && Array.isArray(partial.guides) ? partial.guides : DEFAULT_STUDENT_GUIDES) as ProdiStudentGuide[],
+		portalsCustom: partial?.portalsCustom === true,
+		guidesCustom: partial?.guidesCustom === true,
+		hiddenAnnouncements: (Array.isArray(partial?.hiddenAnnouncements) ? partial.hiddenAnnouncements.map(String) : []) as string[],
+		campusScholarships: (Array.isArray(partial?.campusScholarships) ? partial.campusScholarships : []) as { name: string; total: number }[],
 		academicCalendars: partial?.academicCalendars || {},
 		announcements: Array.isArray(partial?.announcements) ? partial.announcements : [],
 		skripsiHub: sanitizeStoredHub(skripsiHub),
@@ -566,11 +582,12 @@ const JUNK_HUB_RE =
 
 function sanitizeSubjectList(list: unknown): ProdiHubSubject[] {
 	if (!Array.isArray(list)) return [];
+	const seen = new Set<string>();
 	return list
 		.map((s: any) => ({
 			name: String(s?.name || '').replace(/\s+/g, ' ').trim(),
 			code: s?.code ? String(s.code).trim() : undefined,
-			credits: s?.credits ? String(s.credits).trim() : undefined,
+			credits: s?.credits ? String(s.credits).split(/PREREQUISITE|Objectives/i)[0].trim() : undefined,
 			prerequisite: s?.prerequisite ? String(s.prerequisite).trim() : undefined,
 			objectives: Array.isArray(s?.objectives)
 				? s.objectives.map((x: unknown) => String(x || '').trim()).filter(Boolean)
@@ -579,14 +596,20 @@ function sanitizeSubjectList(list: unknown): ProdiHubSubject[] {
 				? s.activities.map((x: unknown) => String(x || '').trim()).filter(Boolean)
 				: [],
 		}))
-		.filter((s) => s.name && !JUNK_HUB_RE.test(s.name));
+		.filter((s) => {
+			const key = s.code || s.name;
+			if (!s.name || JUNK_HUB_RE.test(s.name) || seen.has(key)) return false;
+			seen.add(key);
+			return true;
+		});
 }
 
 function sanitizeStoredHub(hub: any): any {
 	if (!hub || typeof hub !== 'object') return hub;
 	const next = { ...hub };
 	if (typeof next.intro === 'string') {
-		next.intro = next.intro.replace(/\s+/g, ' ').trim();
+		// Sisa CSS dari halaman sumber yang pernah ikut tersimpan
+		next.intro = next.intro.replace(/\/\*[\s\S]*?\*\//g, ' ').replace(/@[\w-]+[^{}]*\{(?:[^{}]*\{[^{}]*\})*[^{}]*\}/g, ' ').replace(/[.#]?[\w\-.:#\s,>*]+\{[^{}]*\}/g, ' ').replace(/\s+/g, ' ').trim();
 		if (JUNK_HUB_RE.test(next.intro.slice(0, 80))) next.intro = '';
 	}
 	if (typeof next.flowchartImageUrl === 'string') {

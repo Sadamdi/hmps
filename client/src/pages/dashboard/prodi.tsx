@@ -58,7 +58,8 @@ import {
 } from 'lucide-react';
 import { buildSimpleEncoPageData } from '@shared/dashboard-enco-context';
 import RevampStyles from '@/revamp/styles';
-import { DEFAULT_SCHOLARSHIPS, type ProdiScholarship } from '@shared/prodi-student-hub';
+import { buildDefaultStudentHub, DEFAULT_SCHOLARSHIPS } from '@shared/prodi-student-hub';
+import { PortalEditor, StudentGuideEditor } from './prodi-portal-editor';
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState, type ChangeEvent } from 'react';
 import { cn } from '@/lib/utils';
 import {
@@ -231,6 +232,8 @@ export default function DashboardProdi() {
 		setDirty(true);
 	}, []);
 
+	const hub = useMemo(() => buildDefaultStudentHub(localContent?.studentHub), [localContent?.studentHub]);
+
 	const prodiPageDataForEnco = useMemo(() => {
 		if (isLoading || !localContent) {
 			return buildSimpleEncoPageData(
@@ -390,6 +393,17 @@ export default function DashboardProdi() {
 						</CardContent>
 					</Card>
 				</div>
+
+				{doc?.syncWarnings?.length ? (
+					<Card>
+						<CardHeader className="pb-2">
+							<CardTitle className="flex items-center gap-2 text-sm font-medium"><AlertCircle className="h-4 w-4 text-amber-600" /> Sumber yang belum terbaca</CardTitle>
+						</CardHeader>
+						<CardContent>
+							<ul className="list-inside list-disc space-y-1 text-sm">{doc.syncWarnings.map((w: string) => <li key={w}>{w}</li>)}</ul>
+						</CardContent>
+					</Card>
+				) : null}
 
 				{/* Content editor tabs */}
 				<Tabs defaultValue="profil" className="w-full">
@@ -698,24 +712,25 @@ export default function DashboardProdi() {
 							title="Panduan tab: Portal"
 							variant="green"
 							storageKey="dashboard-prodi-tab-portal"
-							description="Portal & panduan (termasuk decoder NIM) diisi dari defaults + sync Student Resources.">
+							description="Tautan portal dan panduan mahasiswa, termasuk panduan KKM.">
 							<ul className="list-disc list-inside space-y-1.5 text-sm">
 								<li>Preview publik: /prodi?tab=portal</li>
 							</ul>
 						</DashboardHintCard>
-						<Card>
-							<CardContent className="pt-6 space-y-2 text-sm">
-								<p>
-									Portal: {(localContent?.studentHub?.portals || []).length} tautan · Panduan:{' '}
-									{(localContent?.studentHub?.guides || []).length} item
-								</p>
-								{(localContent?.studentHub?.portals || []).slice(0, 8).map((p: any) => (
-									<div key={p.url} className="text-muted-foreground">
-										{p.label} — {p.url}
-									</div>
-								))}
-							</CardContent>
-						</Card>
+						<PortalEditor
+							items={hub.portals}
+							custom={hub.portalsCustom}
+							canEdit={canEdit}
+							onChange={(next) => { updateField('studentHub', 'portals', next); updateField('studentHub', 'portalsCustom', true); }}
+							onReset={() => updateField('studentHub', 'portalsCustom', false)}
+						/>
+						<StudentGuideEditor
+							items={hub.guides}
+							custom={hub.guidesCustom}
+							canEdit={canEdit}
+							onChange={(next) => { updateField('studentHub', 'guides', next); updateField('studentHub', 'guidesCustom', true); }}
+							onReset={() => updateField('studentHub', 'guidesCustom', false)}
+						/>
 					</TabsContent>
 
 					<TabsContent value="skripsi" className="space-y-6 mt-6">
@@ -723,7 +738,7 @@ export default function DashboardProdi() {
 							title="Panduan tab: Skripsi"
 							variant="green"
 							storageKey="dashboard-prodi-tab-skripsi"
-							description="Sync mengambil dokumen/tautan dari situs TI. Hasil bisa diedit manual lalu Simpan. Sections sampah tema (MIU Login, Powered By, dll) otomatis dibuang.">
+							description="Sync mengambil dokumen/tautan dari situs TI. Bagian yang kamu sunting lalu Simpan tidak ditimpa pembaruan harian.">
 							<ul className="list-disc list-inside space-y-1.5 text-sm">
 								<li>Sync → cek dokumen → edit nama/URL bila perlu → Simpan.</li>
 							</ul>
@@ -744,7 +759,7 @@ export default function DashboardProdi() {
 							title="Panduan tab: PKL"
 							variant="green"
 							storageKey="dashboard-prodi-tab-pkl"
-							description="Template PKL dari scrape + edit manual. Sections tema/login otomatis dibersihkan.">
+							description="Template PKL diambil dari situs TI. Bagian yang kamu sunting tidak ditimpa pembaruan harian.">
 							<ul className="list-disc list-inside space-y-1.5 text-sm">
 								<li>Edit nama template agar ramah mahasiswa, lalu Simpan.</li>
 							</ul>
@@ -768,7 +783,7 @@ export default function DashboardProdi() {
 							description="Daftar program beasiswa S1/S2 di halaman publik /prodi?tab=beasiswa. Tautan info bisa diganti kapan saja; perubahan tidak ditimpa sync.">
 							<ul className="list-disc list-inside space-y-1.5 text-sm">
 								<li>Ubah nama, penyedia, jenjang, dan tautan info resmi → Simpan di header halaman.</li>
-								<li>Kabar beasiswa terbaru di bawah daftar datang otomatis dari Kemahasiswaan UIN, Kemdiktisaintek, dan Kemenag (BIB) lewat sync pengumuman.</li>
+								<li>Kabar beasiswa terbaru di bawah daftar datang otomatis dari Kemahasiswaan UIN. Kemdiktisaintek dan Kemenag ikut bila situsnya mengizinkan dibaca server.</li>
 							</ul>
 						</DashboardHintCard>
 						<ScholarshipEditor
@@ -783,10 +798,11 @@ export default function DashboardProdi() {
 							title="Panduan tab: Pengumuman"
 							variant="green"
 							storageKey="dashboard-prodi-tab-pengumuman"
-							description="Feed RSS TI + UIN. Max 50/kategori. Publik: 10/halaman + pagination. Auto-fetch default 1 hari untuk seluruh student hub (kalender, skripsi, PKL, pengumuman).">
+							description="Kabar dari TI, Fakultas Saintek, LP2M, Kemahasiswaan, dan UIN Malang, diperbarui tiap hari.">
 							<ul className="list-disc list-inside space-y-1.5 text-sm">
 								<li>Ubah interval → Simpan. Cron cek tiap jam apakah sudah jatuh tempo.</li>
-								<li>Hapus item yang tidak relevan, lalu Simpan.</li>
+								<li>Hapus item yang tidak relevan, lalu Simpan. Item itu tidak muncul lagi.</li>
+								<li>Tambah pengumuman sendiri lewat judul dan tautannya.</li>
 							</ul>
 						</DashboardHintCard>
 						<Card>
@@ -833,7 +849,9 @@ export default function DashboardProdi() {
 						<AnnouncementsEditor
 							items={localContent?.studentHub?.announcements || []}
 							canEdit={canEdit}
+							hidden={hub.hiddenAnnouncements}
 							onChange={(next) => updateField('studentHub', 'announcements', next)}
+							onHide={(next) => updateField('studentHub', 'hiddenAnnouncements', next)}
 						/>
 					</TabsContent>
 				</Tabs>

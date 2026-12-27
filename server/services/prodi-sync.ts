@@ -3,6 +3,7 @@ import { mainStorage } from '../main-storage';
 import fs from 'fs';
 import path from 'path';
 import { processImage } from '../image-processor';
+import { readableSyncError } from './prodi-sync-error';
 import { deleteFile } from '../upload';
 
 const SOURCES = {
@@ -13,10 +14,10 @@ const SOURCES = {
 	curriculumLegacy: 'https://informatika.uin-malang.ac.id/curriculum/',
 	teachingLab: 'https://informatika.uin-malang.ac.id/teaching-laboratory/',
 	researchLab: 'https://informatika.uin-malang.ac.id/research-laboratory/',
-	accreditationS1: 'https://informatika.uin-malang.ac.id/accreditation-certificate-for-undergraduate-s1/',
+	accreditationS1: 'https://informatika.uin-malang.ac.id/accreditation-directory/',
 	// Old /accreditation-certificate-for-master-s2/ removed from WP (404). Live source is Master Study profile.
 	accreditationS2: 'https://informatika.uin-malang.ac.id/master-study-s2/',
-	curriculum2024: 'https://informatika.uin-malang.ac.id/curriculum-2024-dan-rps/',
+	curriculum2024: 'https://informatika.uin-malang.ac.id/curriculum-2024/',
 	curriculumMasterIndex: 'https://informatika.uin-malang.ac.id/curriculum-for-master/',
 	curriculumMaster2022: 'https://informatika.uin-malang.ac.id/curriculum-2022/',
 	curriculumMaster2022Pdf:
@@ -137,11 +138,6 @@ async function cacheRemoteImageToLocalWebp(
 		const normalizedRemoteUrl = normalizeHref(remoteUrl);
 		if (!normalizedRemoteUrl) return '';
 
-		// Requirement: delete old file first (only if old URL is local)
-		if (oldLocalUrl && isLocalProdiAssetUrl(oldLocalUrl)) {
-			await deleteFile(oldLocalUrl);
-		}
-
 		const res = await fetch(normalizedRemoteUrl, {
 			headers: { 'User-Agent': UA, Accept: 'image/*,*/*' },
 			signal: AbortSignal.timeout(45_000),
@@ -159,6 +155,8 @@ async function cacheRemoteImageToLocalWebp(
 		if (!fs.existsSync(destDir)) fs.mkdirSync(destDir, { recursive: true });
 
 		await fs.promises.writeFile(destPath, processed);
+		// Berkas lama dihapus setelah penggantinya tersimpan, jadi unduhan yang gagal tidak menghilangkan foto
+		if (oldLocalUrl && oldLocalUrl.split('?')[0] !== destUrl && isLocalProdiAssetUrl(oldLocalUrl)) await deleteFile(oldLocalUrl);
 		return destUrl;
 	} catch (err) {
 		console.warn(`Failed caching prodi image: ${remoteUrl} -> ${destUrl}`, err);
@@ -1191,7 +1189,7 @@ async function parseCurriculumMasterIndexEntries(): Promise<CurriculumIndexEntry
 		.sort((a, b) => a.year - b.year);
 }
 
-async function parseCurriculumFromUrl(curriculumUrl: string): Promise<any> {
+export async function parseCurriculumFromUrl(curriculumUrl: string, level: 's1' | 's2' = 's1'): Promise<any> {
 	// Master 2024 HTML still 404 — ship PDF guidebook entry instead of failing the year.
 	if (
 		curriculumUrl === SOURCES.curriculumMaster2024Page ||
@@ -1215,11 +1213,9 @@ async function parseCurriculumFromUrl(curriculumUrl: string): Promise<any> {
 	try {
 		$ = await fetchPage(curriculumUrl);
 	} catch (err: any) {
-		if (
-			curriculumUrl.includes('curriculum-2024-for-master') ||
-			/HTTP 404/.test(String(err?.message || ''))
-		) {
-			return parseCurriculumFromUrl(SOURCES.curriculumMaster2024Pdf);
+		// Buku kurikulum magister hanya pengganti untuk S2; halaman S1 yang hilang tidak boleh memakainya
+		if (level === 's2' && curriculumUrl.includes('curriculum-2024')) {
+			return parseCurriculumFromUrl(SOURCES.curriculumMaster2024Pdf, level);
 		}
 		throw err;
 	}
@@ -1842,6 +1838,18 @@ async function parseAccreditationLevel(sourceUrl: string, fallbackTitle: string)
 		}
 	});
 
+	// Direktori akreditasi baru: tiap tahun satu bagian, tiap dokumen satu baris dengan tombol unduh
+	root.find('.akreditasi-section').each((_i, sec) => {
+		const group = cleanText($(sec).find('.akreditasi-header').first());
+		$(sec).find('.akreditasi-item').each((_j, li) => {
+			const url = normalizeHref($(li).find('a[href]').last().attr('href') || '');
+			const title = cleanText($(li).find('.akreditasi-title').first());
+			if (!title || !looksLikeDocumentUrl(url)) return;
+			if (group && !groups.includes(group)) groups.push(group);
+			items.push({ group, title, downloadUrl: url, yearLabel: parseYearLabel(title) || parseYearLabel(group), isPrimary: /^(sertifikat akreditasi|sk sertifikat)/i.test(title) });
+		});
+	});
+
 	// fallback jika struktur table berubah (mis. Master Study profile page).
 	if (items.length === 0) {
 		root.find('a[href]').each((_i, a) => {
@@ -1877,7 +1885,7 @@ async function parseAccreditationLevel(sourceUrl: string, fallbackTitle: string)
 	};
 }
 
-function mergeAccreditationLevel(
+export function mergeAccreditationLevel(
 	incoming: AccreditationLevel,
 	previous: AccreditationLevel | null | undefined,
 ): AccreditationLevel {
@@ -1886,15 +1894,14 @@ function mergeAccreditationLevel(
 	for (const it of previous.items) {
 		if (it?.downloadUrl) byUrl.set(it.downloadUrl, it);
 	}
-	for (const it of incoming.items) {
-		if (it?.downloadUrl) byUrl.set(it.downloadUrl, it);
+	for (const it of incoming.items ?? []) {
+		if (it?.downloadUrl) byUrl.set(it.downloadUrl, { ...it, group: it.group || byUrl.get(it.downloadUrl)?.group || '' });
 	}
 	const groups = Array.from(new Set([...(previous.groups || []), ...(incoming.groups || [])]));
 	return {
 		...incoming,
-		groups,
+		groups: groups.filter((g) => Array.from(byUrl.values()).some((it) => it.group === g)),
 		items: Array.from(byUrl.values()),
-		lastError: '',
 	};
 }
 
@@ -2083,6 +2090,9 @@ export async function runProdiSyncScoped(
 	let announcementCount = 0;
 	let pklTemplates = 0;
 	let studentResourcesOk = true;
+	// Sumber yang tidak terbaca: data lama dipertahankan dan alasannya tampil di dashboard
+	const warnings: string[] = [];
+	const warn = (part: string, err?: any) => warnings.push(`${part}: ${readableSyncError(err)}`);
 
 	try {
 		await mainStorage.setProdiSyncStatus('syncing');
@@ -2091,8 +2101,8 @@ export async function runProdiSyncScoped(
 		const tasks: Promise<any>[] = [];
 		const taskNames: string[] = [];
 
-		if (doProfile) { tasks.push(parseProfile().catch(e => { console.error('Profile parse error:', e); return null; })); taskNames.push('profile'); }
-		if (doLecturers) { tasks.push(parseLecturerList().catch(e => { console.error('Lecturer list parse error:', e); return null; })); taskNames.push('lecturers'); }
+		if (doProfile) { tasks.push(parseProfile().catch(e => { console.error('Profile parse error:', e); warn('Profil', e); return null; })); taskNames.push('profile'); }
+		if (doLecturers) { tasks.push(parseLecturerList().catch(e => { console.error('Lecturer list parse error:', e); warn('Dosen', e); return null; })); taskNames.push('lecturers'); }
 		if (doCurriculum) {
 			tasks.push(
 				(async () => {
@@ -2104,7 +2114,9 @@ export async function runProdiSyncScoped(
 					const parsed: { year: number; url: string; level: 's1' | 's2'; payload: any }[] = [];
 					for (const entry of entries) {
 						try {
-							const payload = await parseCurriculumFromUrl(entry.url);
+							const payload = await parseCurriculumFromUrl(entry.url, entry.level);
+							// Halaman yang terbaca tanpa satu pun mata kuliah tidak boleh mengosongkan data tersimpan
+							if (entry.level === 's1' && !payload?.semesters?.some((s: any) => s?.subjects?.length)) throw new Error('halaman tidak memuat mata kuliah');
 							parsed.push({
 								year: entry.year,
 								url: entry.url,
@@ -2116,6 +2128,7 @@ export async function runProdiSyncScoped(
 								`Curriculum parse error for ${entry.level} year ${entry.year}:`,
 								err,
 							);
+							warn(`Kurikulum ${entry.level.toUpperCase()} ${entry.year}`, err);
 						}
 					}
 					return parsed;
@@ -2124,8 +2137,8 @@ export async function runProdiSyncScoped(
 			taskNames.push('curriculum');
 		}
 		if (doLabs) {
-			tasks.push(parseLaboratories('teaching').catch(e => { console.error('Teaching lab parse error:', e); return null; }));
-			tasks.push(parseLaboratories('research').catch(e => { console.error('Research lab parse error:', e); return null; }));
+			tasks.push(parseLaboratories('teaching').catch(e => { console.error('Teaching lab parse error:', e); warn('Lab pengajaran', e); return null; }));
+			tasks.push(parseLaboratories('research').catch(e => { console.error('Research lab parse error:', e); warn('Lab riset', e); return null; }));
 			taskNames.push('teachingLab', 'researchLab');
 		}
 
@@ -2165,7 +2178,8 @@ export async function runProdiSyncScoped(
 
 		// Cache images
 		const existingDoc = await mainStorage.getProdiContent();
-		const existingContent = existingDoc?.content ?? {};
+		// Objek biasa: menyalin subdokumen lapisan model dengan spread menghilangkan isinya
+		const existingContent: any = existingDoc?.content ? JSON.parse(JSON.stringify(existingDoc.content)) : {};
 		const overridesDoc = existingDoc?.overrides ?? {};
 		const cachedDestUrls = new Set<string>();
 
@@ -2191,12 +2205,13 @@ export async function runProdiSyncScoped(
 								? existingContent?.accreditation?.s1
 								: null;
 					console.warn(`Accreditation parse soft-fail (${title}):`, err?.message || err);
+					warn(title.includes('Master') ? 'Akreditasi S2' : title.includes('Undergraduate') ? 'Akreditasi S1' : 'Akreditasi S3', err);
 					return {
 						...(prev && typeof prev === 'object' ? prev : emptyLevel(title, url)),
 						title,
 						sourceUrl: url,
-						lastSyncedAt: new Date(),
-						lastError: err?.message || 'Failed to sync accreditation level',
+						lastSyncedAt: prev?.lastSyncedAt ?? null,
+						lastError: readableSyncError(err),
 					};
 				}
 			};
@@ -2282,6 +2297,8 @@ export async function runProdiSyncScoped(
 					'studentHub.announcements',
 					'studentHub.skripsiHub',
 					'studentHub.pklHub',
+					'studentHub.campusScholarships',
+					'studentHub.hubVersion',
 				);
 				// portals/guides: only seed when empty inside runStudentResourcesSync — not force-written
 				if (!existingHub.portals?.length) forceFields.push('studentHub.portals');
@@ -2292,6 +2309,7 @@ export async function runProdiSyncScoped(
 				pklTemplates = hubSummary.pklTemplates || 0;
 				studentResourcesOk = hubSummary.ok !== false;
 				if (hubSummary.error) console.warn('Student resources warning:', hubSummary.error);
+				warnings.push(...(hubSummary.warnings || []));
 			} catch (err: any) {
 				console.error('Student resources sync isolated failure:', err);
 				studentResourcesOk = false;
@@ -2394,17 +2412,16 @@ export async function runProdiSyncScoped(
 			await mainStorage.applyAutoSyncData(crawledContent, { forceFields });
 		}
 
-		if (doStudentResources) {
-			try {
-				const fresh = await mainStorage.getProdiContent();
-				(fresh as any).lastAnnouncementSyncAt = new Date();
-				await fresh.save();
-			} catch {
-				/* ignore */
-			}
-		}
-
 		const validation = validateCrawledContent(profile, lecturerData, curriculum, teachingLabs, researchLabs);
+		try {
+			const fresh: any = await mainStorage.getProdiContent();
+			if (doStudentResources) fresh.lastAnnouncementSyncAt = new Date();
+			if (scope === 'all' && !validation.criticalMissing.length) fresh.lastFullSyncAt = new Date();
+			fresh.syncWarnings = warnings;
+			await fresh.save();
+		} catch {
+			/* ignore */
+		}
 
 		if (validation.criticalMissing.length > 0 && scope === 'all') {
 			const reason = `Crawler menghasilkan data kosong untuk bagian krusial: ${validation.criticalMissing.join(', ')}. Periksa struktur HTML situs sumber atau koneksi jaringan.`;

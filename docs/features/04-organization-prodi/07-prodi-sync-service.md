@@ -12,6 +12,28 @@ Scope sync: `all | profile | lecturers | curriculum | labs | accreditation | aca
 
 Student resources gagal secara terisolasi — tidak menggagalkan sync profil/kurikulum.
 
+### Jadwal
+
+| Sinkron | Kapan | Isi |
+|---------|-------|-----|
+| Student hub | tiap hari (interval bisa diubah), dan dalam satu jam setelah rilis yang menaikkan `HUB_VERSION` | pengumuman, skripsi, PKL, KKM, beasiswa kampus, kalender |
+| Penuh | tanggal 1 pukul 03.00 WIB; diulang tiap hari selama `lastFullSyncAt` lebih dari 31 hari | profil, dosen, kurikulum, lab, akreditasi, lalu student hub |
+
+### Sumber yang mati
+- Halaman yang tidak terbaca **tidak pernah mengosongkan** data tersimpan. Alasannya dicatat di `syncWarnings` dan tampil di dashboard Prodi sebagai "Sumber yang belum terbaca".
+- Halaman kurikulum S1 yang hilang atau tanpa mata kuliah dilewati. Buku kurikulum magister hanya menjadi pengganti untuk S2.
+- Foto diunduh dulu, baru berkas lamanya dihapus.
+- Portal beasiswa kementerian dapat menolak alamat server; kabarnya lalu hanya datang dari Kemahasiswaan.
+
+### Suntingan manual
+- Skripsi dan PKL: nama isian yang disunting dicatat di `manualFields` dan tidak ditimpa sinkron. Tombol **Perbarui otomatis lagi** mengosongkannya.
+- Portal dan panduan: daftar bawaan dari `shared/prodi-student-hub.ts` dipakai sampai disunting (`portalsCustom`, `guidesCustom`).
+- Pengumuman: yang dihapus masuk `hiddenAnnouncements`, yang ditulis sendiri bersumber `manual`; keduanya bertahan saat sinkron.
+- Menyimpan dashboard hanya menandai bagian yang nilainya benar-benar berubah sebagai `overrides`.
+
+### KKM
+Tab `/prodi?tab=kkm` memuat panduan `kkm`, kabar berkategori `kkm` dari LP2M, dan tombol buku panduan terbaru yang dipilih dari kabar itu (`latestKkmGuide`).
+
 ### Kalender PDF
 - File disimpan di `uploads/prodi/calendar/` (path relatif project root / `uploadDir`, bukan `cwd`).
 - Sync di **server production** wajib agar unduh/pratinjau tidak 404.
@@ -19,15 +41,16 @@ Student resources gagal secara terisolasi — tidak menggagalkan sync profil/kur
 - Jika unduh Odoo gagal (IP/token), unggah manual via dashboard atau `POST /api/prodi/calendar/upload` (`prodi.sync`, multipart `file` + `yearStart`).
 
 ### Pengumuman
-- Kategori: `thesis | wisuda | ukt | kalender | lainnya`.
+- Kategori: `thesis | wisuda | ukt | kalender | kkm | penelitian | beasiswa | lainnya`.
 - Max **50 item per kategori** saat sync; UI publik **10/halaman** + pagination (termasuk filter Semua).
 - Feed TI + UIN digeser **hingga 5 halaman** (`?paged=N`) dengan dedupe URL; excerpt hingga **~800 karakter** (ditampilkan penuh di UI).
 - Auto-fetch: cron per jam; interval default **1 hari** (`announcementSyncIntervalDays`) menjalankan refresh **student hub penuh** (kalender + skripsi + PKL + pengumuman), dapat diubah di dashboard Prodi → tab Pengumuman.
 - Cron hub **menghormati `autoSyncEnabled`** (sama seperti sync bulanan).
-- **Keep-on-fail**: pengumuman kosong/gagal → keep list lama; skripsi/PKL error → keep field rich (`intro`/`subjects`/flowchart/dll); portals/guides **tidak di-force** jika sudah ada data manual.
+- **Keep-on-fail**: sumber pengumuman yang gagal memakai kabar sebelumnya dari sumber itu; skripsi/PKL error → keep field rich (`intro`/`subjects`/flowchart/dll); portals/guides **tidak di-force** jika sudah ada data manual.
 
 ### Hub Skripsi / PKL (konten penuh)
-- Scrape halaman Elementor resmi TI (`thesis-skripsi-s1`, `internship-pkl`), bukan hanya link PDF.
+- Halaman resmi TI: `about-thesis` (kartu mata kuliah, dokumen), `thesis-procedure` (langkah dan syarat), `internship-pkl`, `scholarships` (penerima beasiswa kampus).
+- Uji pembacaan: `npx tsx ops/verify/verify-prodi-hub.mts` (18 pemeriksaan, tanpa jaringan).
 - Field tersimpan di `content.studentHub.skripsiHub` / `pklHub`:
   - `intro` — paragraf pembuka
   - `subjects[]` — nama, kode, SKS, prerequisite, `objectives[]`, `activities[]` (skripsi)
@@ -36,7 +59,7 @@ Student resources gagal secara terisolasi — tidak menggagalkan sync profil/kur
   - `documents` / `templates` / `actionLinks` / `sopPdf` — tautan form & dokumen
 - UI publik (`HubResourceSection`) menampilkan intro → subjects → gambar alur → tahapan → dokumen.
 - Dashboard editor memungkinkan koreksi manual intro/subjects/flowchart setelah sync.
-- Portal & panduan mahasiswa tetap curated (`DEFAULT_STUDENT_PORTALS` / `DEFAULT_STUDENT_GUIDES`), bukan scrape penuh situs layanan akademik.
+- Portal & panduan mahasiswa berupa daftar pilihan (`DEFAULT_STUDENT_PORTALS` / `DEFAULT_STUDENT_GUIDES`) yang bisa disunting di dashboard. Alamat yang namanya sudah tidak terdaftar diberi keterangan di halaman publik.
 
 ---
 
