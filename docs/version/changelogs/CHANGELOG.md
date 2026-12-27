@@ -9,6 +9,10 @@ SemVer per **unit kerja**. Detail lengkap: [release/](../release/) · Template: 
 
 _Tidak ada._
 
+## [4.109.0] - 2026-12-27
+
+Ilustrasi berganti hiasan di 56 hari besar dan musim, Enco memakai topi, dan pengunjung bisa bermain di kepala halaman. Detail: [release/4.109.0.md](../release/4.109.0.md).
+
 ## [4.108.0] - 2026-12-27
 
 Enco di ilustrasi bergerak dan bisa diatur per ilustrasi, dan halaman Instagram serta YouTube punya kepala halaman bergambar. Detail: [release/4.108.0.md](../release/4.108.0.md).

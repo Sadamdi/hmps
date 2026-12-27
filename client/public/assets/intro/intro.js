@@ -42,10 +42,16 @@
 
 		var box = o.getBoundingClientRect(), tile = Math.max(box.height * 0.36, box.width * 0.17) * 1.2;
 		var count = Math.min(c.places.length, 2 * Math.ceil((box.width / tile - 1) / 2) + 1), from = (c.places.length - count) >> 1;
-		var strip = el('div', 'hi-strip', o), tiles = c.places.slice(from, from + count).map(function (p) { return img(p[night ? 1 : 0], '', strip); });
+		var strip = el('div', 'hi-strip', o), tiles = [], pieces = c.places.slice(from, from + count).map(function (p, i) {
+			var piece = el('span', '', strip);
+			tiles.push(img(p[night ? 1 : 0], '', piece));
+			if (c.deco) img(c.deco[i % 2][night ? 1 : 0], '', piece);
+			return piece;
+		});
 		el('div', 'hi-ground', o);
 		var shown = c.enco !== 'off' && (c.enco === 'always' || !opts.short), enco = shown ? el('div', 'hi-enco', o) : null;
 		var walk = shown ? c.walk.map(function (s) { return img(s, 'is-walk', enco); }) : [], hello = shown && !opts.short ? img(c.hello, '', enco) : null, wave = hello ? img(c.wave, '', enco) : null;
+		if (shown && c.scale) { walk.forEach(function (x) { x.style.scale = c.scale[0]; }); if (hello) hello.style.scale = wave.style.scale = c.scale[1]; }
 
 		var over = false, ended = false, timers = [], t0 = performance.now(), full = !opts.short;
 		function later(fn, ms) { timers.push(setTimeout(fn, ms)); }
@@ -80,7 +86,7 @@
 		var arrived = full
 			? Promise.race([loaded(tiles.concat(walk[0] || [])), wait(900)]).then(function () {
 				if (over) return;
-				tiles.forEach(function (t, i) {
+				pieces.forEach(function (t, i) {
 					t.animate([{ transform: 'translateY(108%)' }, { transform: 'none' }], { duration: 680, delay: Math.abs(i - (count - 1) / 2) * 90, easing: OUT, fill: 'both' });
 				});
 				o.classList.add('is-up');

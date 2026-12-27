@@ -5,6 +5,7 @@ import type { UiConfig } from '@shared/ui-config';
 import { PLACES, type Place } from '@shared/world';
 import { useEffect, useMemo, useRef, useState, type RefObject } from 'react';
 import { useOrganization } from '../use-organization';
+import { SeasonSky, SeasonTile } from './season-art';
 import { SkyOrb, useSky } from './sky';
 import { PLACE_POSE, POSE_IMAGE } from './poses';
 import { useWalkingEnco } from './walking-enco';
@@ -124,7 +125,7 @@ function WalkView({ years, config, chairPhoto }: ViewProps) {
 	const enco = useRef<HTMLImageElement>(null);
 	const activeRef = useRef(0);
 	const pose = PLACE_POSE[years[active]?.place ?? 'path'];
-	const step = useWalkingEnco(enco, pose, config.enco);
+	const { step, react } = useWalkingEnco(enco, pose, config.enco);
 	const { night, sky } = useSky();
 	const n = years.length;
 	useMouseDrag(scroller, 'x');
@@ -180,6 +181,7 @@ function WalkView({ years, config, chairPhoto }: ViewProps) {
 			<div ref={stage} className={cn('w-walk', sky)}>
 				{night ? <i aria-hidden className="w-stars" /> : null}
 				<SkyOrb still />
+				<SeasonSky />
 				<svg aria-hidden viewBox="0 0 2400 300" preserveAspectRatio="none" className="w-hills">
 					<path d="M0 300V210L160 170 300 120 420 60 470 50 540 96 700 170 880 190 1040 130 1160 80 1220 74 1300 128 1500 200 1700 160 1850 96 1920 90 2010 140 2200 200 2400 170V300Z" />
 					<path d="M0 300V240L200 220 420 180 600 214 800 240 1000 206 1200 190 1420 236 1640 220 1860 184 2100 226 2400 214V300Z" />
@@ -206,13 +208,14 @@ function WalkView({ years, config, chairPhoto }: ViewProps) {
 							return (
 								<div key={c} className="w-walk-year">
 									<img src={WALK[`./img/walk/${y?.place ?? 'path'}-${night ? 'night' : 'day'}.webp`]} alt="" width={735} height={612} loading={c < 4 ? undefined : 'lazy'} decoding="async" draggable={false} className="w-graded" />
+									<SeasonTile index={c} night={night} />
 									{y ? <article className={cn('w-sign', i === active && 'is-active')}><Sign item={y} chairPhoto={i === n - 1 ? chairPhoto : ''} /></article> : null}
 								</div>
 							);
 						})}
 					</div>
 				</div>
-				{config.enco !== 'off' ? <img ref={enco} src={POSE_IMAGE.wave} alt="" height={360} draggable={false} className="w-walk-enco" /> : null}
+				{config.enco !== 'off' ? <img ref={enco} src={POSE_IMAGE.wave} alt="" height={360} draggable={false} onClick={(e) => react(e.currentTarget)} className="enco-figure w-walk-enco" /> : null}
 			</div>
 			<YearBar years={years} active={active} onPick={pick} />
 		</>
@@ -227,7 +230,7 @@ function MapView({ years, config, chairPhoto }: ViewProps) {
 	const activeRef = useRef(0);
 	const lastTop = useRef(0);
 	const pose = PLACE_POSE[years[active]?.place ?? 'path'];
-	const step = useWalkingEnco(enco, pose, config.enco);
+	const { step, react } = useWalkingEnco(enco, pose, config.enco);
 	const { night, sky } = useSky();
 	const n = years.length;
 	const EYE = 0.62;
@@ -283,7 +286,7 @@ function MapView({ years, config, chairPhoto }: ViewProps) {
 						</div>
 					))}
 				</div>
-				{config.enco !== 'off' ? <img ref={enco} src={POSE_IMAGE.wave} alt="" height={360} draggable={false} className="w-map-enco" /> : null}
+				{config.enco !== 'off' ? <img ref={enco} src={POSE_IMAGE.wave} alt="" height={360} draggable={false} onClick={(e) => react(e.currentTarget)} className="enco-figure w-map-enco" /> : null}
 			</div>
 			<article aria-live="polite" className="w-sign is-large">
 				<Sign item={years[active] ?? years[0]} chairPhoto={active === n - 1 ? chairPhoto : ''} />

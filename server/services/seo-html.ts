@@ -184,7 +184,7 @@ async function loadIndex(): Promise<Index> {
 			db.StoreProduct.find(pub).select('slug name shortDescription descriptionHtml').lean(),
 			Promise.resolve(null),
 			db.Community.find({ status: 'active' }).select('slug name').lean(),
-			db.Settings.findOne().select('aboutUs visionMission aboutPageIntro uiConfig.display uiConfig.guide uiConfig.opening uiConfig.sky logoUrl').lean(),
+			db.Settings.findOne().select('aboutUs visionMission aboutPageIntro uiConfig.display uiConfig.guide uiConfig.opening uiConfig.sky uiConfig.seasons logoUrl').lean(),
 			db.ProdiContent.findOne().select('content curriculumByYear').lean(),
 			db.Organization.find({}).select('name position period').lean(),
 		]);

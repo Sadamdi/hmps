@@ -5,10 +5,9 @@ import type { ReactNode } from 'react';
 import { Link } from 'wouter';
 import { CampusPiece } from './campus';
 import { TODO_META, todoSentence, useDashboardTodo } from './dash-todo';
-import encoCheer from './mascot/still-cheer.webp';
-import encoHello from './mascot/still.webp';
 import { StatStrip } from './student-home';
 import { useUiConfig } from './use-ui-config';
+import { EncoFigure } from './world/enco-figure';
 
 interface Activity {
 	title: string;
@@ -86,7 +85,7 @@ export function DashHome({
 				</div>
 				<div aria-hidden className="ui-dash-scene">
 					{config.decor.campusHeadings ? <CampusPiece name="rektorat" /> : null}
-					{config.mascot.enabled ? <img src={items.length ? encoHello : encoCheer} alt="" width={items.length ? 265 : 300} height={items.length ? 420 : 448} draggable={false} className="ui-dash-enco" /> : null}
+					{config.mascot.enabled ? <EncoFigure pose={items.length ? 'wave' : 'cheer'} eager className="ui-dash-enco" /> : null}
 				</div>
 			</section>
 

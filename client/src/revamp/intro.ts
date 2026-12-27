@@ -1,6 +1,7 @@
+import type { IntroSeason } from '@shared/season-intro';
 import type { UiConfig } from '@shared/ui-config';
 
-interface IntroConfig {
+interface IntroConfig extends IntroSeason {
 	sky: Pick<UiConfig['sky'], 'mode' | 'starts'>;
 	name: string;
 	line: string;

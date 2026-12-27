@@ -3,9 +3,8 @@ import { KARYA_PATHS, type KaryaStudentAccount } from '@/hooks/use-karya';
 import { BellRing, Check, ExternalLink, Eye, LogOut, Plus } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { Link } from 'wouter';
-import encoCheer from './mascot/still-cheer.webp';
-import encoHello from './mascot/still.webp';
 import { useUiConfig } from './use-ui-config';
+import { EncoFigure } from './world/enco-figure';
 
 /** Sapaan dashboard mahasiswa: satu aksi utama, sisanya tombol biasa. */
 export function StudentHero({
@@ -54,16 +53,7 @@ export function StudentHero({
 					</Button>
 				</div>
 			</div>
-			{config.mascot.enabled ? (
-				<img
-					src={cheer ? encoCheer : encoHello}
-					alt=""
-					width={cheer ? 300 : 265}
-					height={cheer ? 448 : 420}
-					draggable={false}
-					className="ui-student-enco"
-				/>
-			) : null}
+			{config.mascot.enabled ? <EncoFigure pose={cheer ? 'cheer' : 'wave'} eager className="ui-student-enco" /> : null}
 		</section>
 	);
 }

@@ -3,7 +3,7 @@ import { Button } from '@/components/ui/button';
 import { usePublicBrand } from '@/hooks/use-public-brand';
 import { cn } from '@/lib/utils';
 import { CampusSkyline } from '@/revamp/campus';
-import encoStill from '@/revamp/mascot/still.webp';
+import { encoWalk } from '@/revamp/world/enco-art';
 import { useUiConfig } from '@/revamp/use-ui-config';
 
 const GAME_W = 520;
@@ -29,6 +29,21 @@ type GameMutable = {
 	scoredThisLap: boolean;
 	lastTime: number;
 };
+
+const LEGS = encoWalk('').frames;
+/** Enco berlari selama permainan berjalan. */
+function RunnerEnco({ running }: { running: boolean }) {
+	const [step, setStep] = useState(0);
+	useEffect(() => {
+		for (const src of LEGS) new Image().src = src;
+	}, []);
+	useEffect(() => {
+		if (!running) return;
+		const timer = window.setInterval(() => setStep((n) => (n + 1) % LEGS.length), 75);
+		return () => window.clearInterval(timer);
+	}, [running]);
+	return <img src={LEGS[step]} alt="" draggable={false} />;
+}
 
 function createInitialGame(): GameMutable {
 	return {
@@ -208,7 +223,7 @@ function DinoRun({ fresh = false }: { fresh?: boolean }) {
 						Skor {score}, rekor {highScore}
 					</p>
 					<div ref={dinoRef} className="ui-runner-enco" style={{ left: DINO_X, bottom: 0, width: DINO_W, height: DINO_H + 14 }}>
-						<img src={encoStill} alt="" draggable={false} />
+						<RunnerEnco running={started && !gameOver} />
 					</div>
 					<div ref={obstacleRef} className="ui-runner-block" style={{ left: game.current.obstacleX, width: OBS_W, height: OBS_H }} />
 					{!started || gameOver ? (

@@ -1,3 +1,4 @@
+import { useSeason } from '../season';
 import { ToastAction } from '@/components/ui/toast';
 import { useMobile } from '@/hooks/use-mobile';
 import { useToast } from '@/hooks/use-toast';
@@ -192,6 +193,11 @@ export default function Mascot({ config }: { config: MascotConfig }) {
 			}, 1300);
 		};
 	}, [alive, config, height]);
+
+	const hat = useSeason()?.hat ?? '';
+	useEffect(() => {
+		if (alive) brain.current?.topi(hat);
+	}, [alive, hat]);
 
 	// Enco adalah tombol chat. Tombol bulat di pojok hanya muncul lagi selama ia tertutup tulisan atau tombol lain.
 	useEffect(() => {

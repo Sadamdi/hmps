@@ -82,27 +82,6 @@ export const TEMPLATES = {
 	quiet: ['Tenang sekali di sini.', 'Bagian ini lapang, enak buat olahraga.'],
 };
 
-/** Bulan-tanggal → kalimat. */
-export const CALENDAR: Record<string, string[]> = {
-	'1-1': ['Selamat tahun baru!', 'Tahun baru, commit baru.'],
-	'2-9': ['Selamat Hari Pers Nasional!'],
-	'3-14': ['Selamat Hari Pi! 3,14159...'],
-	'4-21': ['Selamat Hari Kartini!'],
-	'5-2': ['Selamat Hari Pendidikan Nasional!'],
-	'5-18': ['Hari ini ulang tahun himpunan kita!', '18 Mei 2013, semuanya dimulai.'],
-	'5-20': ['Selamat Hari Kebangkitan Nasional!'],
-	'6-1': ['Selamat Hari Lahir Pancasila!'],
-	'8-17': ['Merdeka!', 'Dirgahayu Indonesia!', 'Ayo lomba makan kerupuk.'],
-	'9-13': ['Hari ke-256: Selamat Hari Programmer!'],
-	'10-2': ['Selamat Hari Batik!'],
-	'10-22': ['Selamat Hari Santri!'],
-	'10-28': ['Selamat Hari Sumpah Pemuda!'],
-	'11-10': ['Selamat Hari Pahlawan!'],
-	'11-25': ['Selamat Hari Guru!'],
-	'12-22': ['Selamat Hari Ibu! Sudah telepon rumah?'],
-	'12-31': ['Hari terakhir tahun ini. Terima kasih, ya.'],
-};
-
 export const HOURS: [from: number, to: number, lines: string[]][] = [
 	[0, 4, ['Belum tidur? Aku juga.', 'Deadline, ya? Semangat.', 'Kodenya dilanjut besok juga boleh.']],
 	[4, 6, ['Sudah Subuh, selamat pagi.', 'Pagi sekali! Hebat.']],

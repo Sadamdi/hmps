@@ -1,3 +1,4 @@
+import { SEASON_IDS } from './seasons';
 import { z } from 'zod';
 import { ENCO_GAITS, ENCO_MOVE_IDS } from './enco-moves';
 import { MASCOT_ACTIVITIES } from './mascot-facts';
@@ -236,6 +237,28 @@ export const pageArtSchema = z.object({
 	image: artImage,
 });
 
+const date = z.string().regex(/^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/, 'Isi tanggalnya').refine((v) => new Date(v).toJSON()?.startsWith(v) ?? false, 'Tanggal itu tidak ada di kalender');
+const range = { from: date, to: date };
+const ordered = (v: { from: string; to: string }) => v.from <= v.to && Date.parse(v.to) - Date.parse(v.from) <= 62 * 86_400_000;
+const RANGE_NOTE = 'Tanggal selesai harus sesudah tanggal mulai, paling lama dua bulan';
+const season = z.enum(SEASON_IDS);
+
+export const seasonsSchema = z.object({
+	/** auto = mengikuti kalender hari besar; fixed = satu tema terus-menerus */
+	mode: z.enum(['auto', 'fixed', 'off']),
+	fixed: season,
+	/** Topi Enco sesuai temanya */
+	hats: flag,
+	/** Butiran melayang dan kembang api */
+	bits: flag,
+	/** Hari yang tidak dirayakan di situs ini */
+	hidden: z.array(season).max(SEASON_IDS.length).transform((v) => Array.from(new Set(v))),
+	/** Tanggal pengganti untuk tahun yang disebut */
+	dates: z.array(z.object({ id: season, ...range }).refine(ordered, RANGE_NOTE)).max(60),
+	/** Hari buatan pengurus, memakai hiasan dari tema yang ada */
+	own: z.array(z.object({ title: text(60).min(1, 'Beri nama harinya'), ...range, theme: season }).refine(ordered, RANGE_NOTE)).max(40),
+});
+
 const link = z.object({ label: text(80).min(1), href: text(300).refine(isSafeUiHref, 'Tautan harus diawali /, #, atau https://') });
 
 /** Panduan calon mahasiswa. Isian kosong berarti memakai kalimat yang disusun otomatis dari data prodi. */
@@ -277,6 +300,7 @@ export const UI_SECTION_SCHEMAS = {
 	mascot: mascotSchema,
 	decor: decorSchema,
 	sky: skySchema,
+	seasons: seasonsSchema,
 	opening: openingSchema,
 	emblem: emblemSchema,
 	history: historySchema,

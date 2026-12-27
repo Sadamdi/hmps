@@ -7,7 +7,8 @@ import { ENCO_MOVE_IDS, encoMove, type EncoGait, type EncoMoveId } from '@shared
 import type { MascotActivity } from '@shared/mascot-facts';
 import type { UiConfig } from '@shared/ui-config';
 import type { EncoScene, EncoStep } from './brain';
-import { CALENDAR, HOURS, PAGE_KINDS, REACTIONS, TEMPLATES, type PageKind, type ReactionName } from './scene-lines';
+import { seasonNow } from '../season';
+import { HOURS, PAGE_KINDS, REACTIONS, TEMPLATES, type PageKind, type ReactionName } from './scene-lines';
 
 export type CustomScene = UiConfig['mascot']['scenes'][number];
 interface SceneOptions {
@@ -102,9 +103,8 @@ export function readPage(isDashboard: boolean): Record<keyof typeof TEMPLATES, s
 }
 
 function calendarLines(now: Date): string[] {
-	const day = `${now.getMonth() + 1}-${now.getDate()}`;
 	const h = now.getHours();
-	return [...(CALENDAR[day] ?? []), ...(HOURS.find(([from, to]) => h >= from && h < to)?.[2] ?? [])];
+	return [...(seasonNow()?.lines.flatMap((line) => [line, line, line]) ?? []), ...(HOURS.find(([from, to]) => h >= from && h < to)?.[2] ?? [])];
 }
 
 /** Semua kalimat yang mungkin untuk halaman ini sekarang. */

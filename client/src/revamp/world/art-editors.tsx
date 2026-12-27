@@ -14,13 +14,16 @@ import { ImagePlus, Loader2, X } from 'lucide-react';
 import { lazy, Suspense, useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import { Choice, EditorCard, Field, MoveButtons, move, SaveBar, Toggle, useGroupLabels, useSection } from '../editors';
 import { loadIntro } from '../intro';
+import { introSeason } from '@shared/season-intro';
+import { useSeason } from '../season';
 import { useUiConfig } from '../use-ui-config';
 import { PageBanner, type PageSceneName } from '../page-scene';
 import GuideEditor from './guide-editor';
 import { POSE_IMAGE, POSE_MOVE } from './poses';
 import { TimePicker, useSky } from './sky';
 import { Strip, stripImage } from './strip';
-import { WALK_FRAMES } from './walking-enco';
+import { encoWalk } from './enco-art';
+import SeasonsEditor from './seasons-editor';
 
 const sections = () => import('./sections');
 const HistoryPreview = lazy(() => sections().then((m) => ({ default: m.HistorySection })));
@@ -157,6 +160,7 @@ function OpeningEditor() {
 	const { draft, set } = state;
 	const { config } = useUiConfig();
 	const { night, sky, time } = useSky();
+	const season = useSeason();
 	const off = !state.canEdit;
 	const logo = useSettings().logoUrl ?? '';
 	const stage = useRef<HTMLDivElement>(null);
@@ -172,7 +176,7 @@ function OpeningEditor() {
 			if (!stage.current) return;
 			setPlaying(true);
 			running.current = intro.play(
-				{ sky: { ...config.sky, mode: time }, name: draft.title, line: draft.line, logo: logo ? thumb(logo, 320) : '', places: draft.places.map((p) => [stripImage(p, false), stripImage(p, true)]), enco: draft.encoShow, walk: WALK_FRAMES, hello: POSE_IMAGE.wave, wave: POSE_MOVE.wave },
+				{ sky: { ...config.sky, mode: time }, name: draft.title, line: draft.line, logo: logo ? thumb(logo, 320) : '', places: draft.places.map((p) => [stripImage(p, false), stripImage(p, true)]), enco: draft.encoShow, walk: encoWalk('').frames, hello: POSE_IMAGE.wave, wave: POSE_MOVE.wave, ...introSeason(season, config.seasons.hats) },
 				{ host: stage.current, short, done: () => setPlaying(false) },
 			);
 		} catch {
@@ -421,6 +425,7 @@ export function ArtEditor({ section }: { section: ArtSection }) {
 	const { isTenant } = useTenant();
 	const key = `${isTenant}-${section}`;
 	if (section === 'opening') return <OpeningEditor key={key} />;
+	if (section === 'seasons') return <SeasonsEditor key={key} />;
 	if (section === 'sky') return <SkyEditor key={key} />;
 	if (section === 'guide') return <GuideEditor key={key} />;
 	if (section === 'emblem') return <EmblemEditor key={key} />;

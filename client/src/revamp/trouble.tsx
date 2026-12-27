@@ -6,9 +6,9 @@ import { useTenant } from '@/lib/tenant-context';
 import { useEffect, type ReactNode } from 'react';
 import { Link } from 'wouter';
 import { CampusPiece } from './campus';
-import encoPuzzled from './mascot/still-puzzled.webp';
 import { SearchButton } from './search-button';
 import { useUiConfig } from './use-ui-config';
+import { EncoFigure } from './world/enco-figure';
 
 /** Enco dan gedung kampus di atas pesan singkat; dipakai saat alamat salah atau halaman tidak tersedia. */
 function TroubleScene({ title, text, children }: { title: string; text: string; children: ReactNode }) {
@@ -17,7 +17,7 @@ function TroubleScene({ title, text, children }: { title: string; text: string; 
 		<div className="ui-trouble">
 			<div aria-hidden className="ui-trouble-art">
 				{config.decor.campusHeadings ? <CampusPiece name="saintek" /> : null}
-				{config.mascot.enabled ? <img src={encoPuzzled} alt="" width={265} height={420} draggable={false} className="ui-trouble-enco" /> : null}
+				{config.mascot.enabled ? <EncoFigure pose="puzzled" eager className="ui-trouble-enco" /> : null}
 			</div>
 			<h1 className="text-[28px] font-bold leading-tight sm:text-4xl">{title}</h1>
 			<p className="mt-2 max-w-md text-[15px] leading-6 text-muted-foreground">{text}</p>

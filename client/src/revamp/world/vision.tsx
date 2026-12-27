@@ -13,6 +13,7 @@ import mission1 from './img/photo/mission-1.webp';
 import mission2 from './img/photo/mission-2.webp';
 import mission3 from './img/photo/mission-3.webp';
 import { EncoFigure } from './enco-figure';
+import { SeasonSky, SeasonTile } from './season-art';
 import { SkyOrb, useSky } from './sky';
 import { Strip } from './strip';
 import './world.css';
@@ -61,6 +62,7 @@ function Campus({ visi, items, config }: ViewProps) {
 		<div className={cn('w-vista', sky)}>
 			{night ? <i aria-hidden className="w-stars" /> : null}
 			<SkyOrb />
+			<SeasonSky />
 			<div className="w-vista-head">
 				<div className="w-vista-board">
 					{config.enco !== 'off' ? <Enco mode={config.enco} pose={config.coverPose} className="w-vista-peek" /> : null}
@@ -73,6 +75,7 @@ function Campus({ visi, items, config }: ViewProps) {
 							<li key={i}>
 								<div aria-hidden className="w-vista-place">
 									<img src={m.image ? thumb(m.image, 960) : tile(m.place)} alt="" width={735} height={612} loading="lazy" decoding="async" draggable={false} className={m.image ? 'object-cover' : 'w-graded'} />
+									{m.image ? null : <SeasonTile index={r * 3 + i} night={night} />}
 									{config.enco !== 'off' ? (
 										<div className="w-vista-crew">
 											{m.friends.map((pose, k) => <Enco key={k} mode={config.enco} pose={pose} />)}
@@ -84,7 +87,7 @@ function Campus({ visi, items, config }: ViewProps) {
 							</li>
 						))}
 						{/* Baris yang belum penuh disambung jalan kampus supaya tidak bolong */}
-						{Array.from({ length: 3 - row.length }, (_, k) => <li key={`isi-${k}`} aria-hidden className="is-filler"><div className="w-vista-place"><img src={tile('path')} alt="" width={735} height={612} loading="lazy" draggable={false} className="w-graded" /></div><div className="w-vista-text" /></li>)}
+						{Array.from({ length: 3 - row.length }, (_, k) => <li key={`isi-${k}`} aria-hidden className="is-filler"><div className="w-vista-place"><img src={tile('path')} alt="" width={735} height={612} loading="lazy" draggable={false} className="w-graded" /><SeasonTile index={row.length + k} night={night} /></div><div className="w-vista-text" /></li>)}
 					</ol>
 			))}
 		</div>

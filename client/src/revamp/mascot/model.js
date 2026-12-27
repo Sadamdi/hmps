@@ -1,6 +1,7 @@
 // Tubuh Enco: rangka asli dari berkas perancangnya, digerakkan di browser. Antarmuka bertipe ada di model.d.ts.
 // Enco hidup: rangka asli dari maskot-ti.blend, digerakkan di browser.
 // Bentuk, warna, dan baju tidak diubah; berkas ini hanya memutar tulang, menutup kelopak, dan membuka paruh.
+import { Kepala } from './topi.js';
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 // Versi JavaScript murni: situs dan bingkai yang melarang WebAssembly tetap bisa menampilkan Enco
@@ -1141,6 +1142,11 @@ export class Enco {
 		}
 		this.putarTulang('thumb02' + sisi, 0, m * k * .5, -m * k * .3);
 		this.putarTulang('thumb03' + sisi, 0, m * k * .6, 0);
+	}
+	/** Topi hari besar, atau kosong untuk melepasnya. Menempel di kepala; model dan bajunya tidak berubah. */
+	topi(nama) {
+		this.kepala ||= new Kepala(this.b.spine006);
+		this.kepala.pakai(nama || null);
 	}
 	/** Benda yang dipegang; tangan dihitung menuju titik pegangnya di #pasang. Baju dan badan tidak ditambah apa pun. */
 	benda(nama) {

@@ -1,23 +1,32 @@
 import type { EncoMode } from '@shared/world';
-import { useEffect, useMemo, useRef, type RefObject } from 'react';
-import { loadMove, mayMove } from './enco-figure';
-import { POSE_IMAGE, type VisiblePose } from './poses';
+import { useEffect, useMemo, useRef, useState, type RefObject } from 'react';
+import { useSeason } from '../season';
+import { encoArt, encoWalk, type EncoArt } from './enco-art';
+import { loadMove, mayMove, useTrick } from './enco-figure';
+import type { VisiblePose } from './poses';
 
-export const WALK_FRAMES = Object.values(import.meta.glob<string>('./img/enco/walk*.webp', { eager: true, query: '?url', import: 'default' }));
-
-/** Enco melangkah sesuai jarak geser. Saat berhenti ia melakukan `pose`, sesuai tempatnya. */
+/** Enco melangkah sesuai jarak geser. Saat berhenti ia melakukan `pose`, sesuai tempatnya. Ditekan, ia bereaksi. */
 export function useWalkingEnco(ref: RefObject<HTMLImageElement>, pose: VisiblePose, mode: EncoMode) {
-	const state = useRef({ last: 0, timer: 0, turn: 0, walking: false, seen: false, pose, mode });
+	const season = useSeason();
+	const hat = season?.hat ?? '';
+	const [trick, setTrick] = useState<EncoArt | null>(null);
+	const base = useMemo(() => encoArt(pose, hat), [pose, hat]);
+	const legs = useMemo(() => encoWalk(hat), [hat]);
+	const art = trick ?? base;
+	const state = useRef({ last: 0, timer: 0, turn: 0, walking: false, seen: false, art, legs, mode });
+	const react = useTrick(season, pose, mode === 'move', setTrick);
 	const step = useMemo(() => {
 		const s = state.current;
 		const rest = () => {
 			const el = ref.current;
 			if (!el) return;
 			const turn = ++s.turn;
+			const now = s.art;
 			s.walking = false;
 			el.classList.remove('is-left');
-			el.src = POSE_IMAGE[s.pose];
-			if (s.mode === 'move' && s.seen && mayMove()) loadMove(s.pose).then((src) => turn === s.turn && ref.current && (ref.current.src = src), () => undefined);
+			el.style.scale = String(now.scale);
+			el.src = now.still;
+			if (s.mode === 'move' && s.seen && mayMove()) loadMove(now.move).then((src) => turn === s.turn && ref.current && (ref.current.src = src), () => undefined);
 		};
 		const walk = (distance: number, left = distance < s.last) => {
 			const el = ref.current;
@@ -25,20 +34,24 @@ export function useWalkingEnco(ref: RefObject<HTMLImageElement>, pose: VisiblePo
 			s.turn++;
 			s.walking = true;
 			el.classList.toggle('is-left', left);
-			el.src = WALK_FRAMES[((Math.floor(distance / 15) % 8) + 8) % 8];
+			el.style.scale = String(s.legs.scale);
+			el.src = s.legs.frames[((Math.floor(distance / 15) % 8) + 8) % 8];
 			s.last = distance;
 			window.clearTimeout(s.timer);
 			s.timer = window.setTimeout(rest, 420);
 		};
 		return { walk, rest };
 	}, [ref]);
+	useEffect(() => setTrick(null), [base]);
 	useEffect(() => {
-		Object.assign(state.current, { pose, mode });
+		Object.assign(state.current, { art, legs, mode });
 		if (!state.current.walking) step.rest();
-	}, [pose, mode, step]);
+	}, [art, legs, mode, step]);
+	useEffect(() => {
+		for (const src of legs.frames) new Image().src = src;
+	}, [legs]);
 	useEffect(() => {
 		const s = state.current;
-		for (const src of WALK_FRAMES) new Image().src = src;
 		const watch = new IntersectionObserver(([entry]) => {
 			s.seen = entry.isIntersecting;
 			if (!s.walking) step.rest();
@@ -50,5 +63,5 @@ export function useWalkingEnco(ref: RefObject<HTMLImageElement>, pose: VisiblePo
 			s.turn++;
 		};
 	}, [ref, step]);
-	return step.walk;
+	return { step: step.walk, react };
 }

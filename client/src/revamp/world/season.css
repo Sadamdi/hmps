@@ -1,0 +1,32 @@
+.w-season {
+	pointer-events: none;
+	user-select: none;
+}
+.w-bits {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+	pointer-events: none;
+}
+/* Kepala halaman: butiran menipis di belakang tulisan supaya tetap mudah dibaca */
+.w-banner > .w-bits {
+	-webkit-mask-image: linear-gradient(#0003, #0003 40%, #000 78%);
+	mask-image: linear-gradient(#0003, #0003 40%, #000 78%);
+}
+@media (min-width: 768px) {
+	.w-banner > .w-bits {
+		-webkit-mask-image: linear-gradient(90deg, #0003 30%, #000 58%);
+		mask-image: linear-gradient(90deg, #0003 30%, #000 58%);
+	}
+}
+/* Di atas gambar kampus pada footer, tidak menutupi tautannya */
+.ui-footer-ground > .w-bits {
+	inset: auto 0 100%;
+	height: var(--skyline);
+}
+/* Di atas foto beranda: berhenti sebelum tulisannya */
+.w-bits.is-hero {
+	-webkit-mask-image: linear-gradient(#000 34%, #0000 60%);
+	mask-image: linear-gradient(#000 34%, #0000 60%);
+}

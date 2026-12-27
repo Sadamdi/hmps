@@ -1,3 +1,4 @@
+import { SeasonSky } from '@/revamp/world/season-art';
 import { thumb } from '@/lib/thumb';
 import { CommunityHero } from '@/revamp/community-hero';
 import { DEFAULT_IMAGE_URL } from '@/constants/default-image';
@@ -588,6 +589,7 @@ export default function Hero({
 						className="absolute bottom-0 w-full h-full pointer-events-none"
 						style={{ background: 'var(--gradient-hero-fog)' }}
 					/>
+					{isNew ? <SeasonSky className="is-hero" /> : null}
 				</div>
 
 				{/* Teks tengah */}
@@ -681,6 +683,7 @@ export default function Hero({
 					fallbackSrc={tenantOrMainFallback}
 					options={heroOptions}
 				/>
+				{isNew ? <SeasonSky className="is-hero" /> : null}
 			</div>
 			)}
 		</div>

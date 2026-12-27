@@ -3,18 +3,10 @@ import { usePublicBrand } from '@/hooks/use-public-brand';
 import { cn } from '@/lib/utils';
 import { useState, type FocusEvent, type ReactNode } from 'react';
 import { CampusPiece } from './campus';
-import encoCheer from './mascot/still-cheer.webp';
-import encoHide from './mascot/still-hide.webp';
-import encoPuzzled from './mascot/still-puzzled.webp';
-import encoHello from './mascot/still.webp';
 import { useUiConfig } from './use-ui-config';
+import { EncoFigure } from './world/enco-figure';
 
-const MOOD = {
-	hello: { src: encoHello, width: 265, height: 420 },
-	hide: { src: encoHide, width: 261, height: 428 },
-	puzzled: { src: encoPuzzled, width: 257, height: 438 },
-	cheer: { src: encoCheer, width: 300, height: 448 },
-};
+const MOOD = { hello: 'wave', hide: 'shy', puzzled: 'puzzled', cheer: 'cheer' } as const;
 
 /**
  * Bingkai halaman masuk dan daftar: Enco dan gedung kampus di samping formulir.
@@ -67,7 +59,7 @@ export function AuthFrame({
 					</p>
 					<div className="ui-auth-scene" aria-hidden="true">
 						{config.decor.campusHeadings ? <CampusPiece name="saintek" /> : null}
-						{showEnco ? <img {...mood} alt="" draggable={false} className="ui-auth-enco" /> : null}
+						{showEnco ? <EncoFigure pose={mood} eager className="ui-auth-enco" /> : null}
 					</div>
 					</div>
 				</div>

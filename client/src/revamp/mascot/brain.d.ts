@@ -70,6 +70,8 @@ export class OtakEnco {
 	buka: ((href: string) => void) | null;
 	tBiasa: number;
 	besar(height: number): void;
+	/** Topi hari besar; kosong = tanpa topi */
+	topi(name: string): void;
 	piksel(on: boolean): void;
 	atur(mode: 'bebas' | 'diam' | 'sembunyi'): void;
 	jatuhkan(): void;

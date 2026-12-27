@@ -2,6 +2,7 @@
 import type { z } from 'zod';
 import { ENCO_GAITS, ENCO_MOVES } from './enco-moves';
 import { MASCOT_ACTIVITIES } from './mascot-facts';
+import { SEASON_IDS, type SeasonId } from './seasons';
 import type { UI_SECTION_SCHEMAS } from './ui-config-schema';
 import { ENCO_ALWAYS, ENCO_MODES, PLACES, POSES, ROOMS, TIMES, type EncoMode, type Place, type Pose } from './world';
 
@@ -31,6 +32,7 @@ export const UI_SECTION_PERMISSION: Record<UiSection, readonly string[]> = {
 	mascot: ['home_settings.edit'],
 	decor: ['home_settings.edit'],
 	sky: [ART_PERMISSION, 'home_settings.edit'],
+	seasons: [ART_PERMISSION, 'home_settings.edit'],
 	opening: [ART_PERMISSION, 'home_settings.edit'],
 	emblem: [ART_PERMISSION, 'profil.edit'],
 	history: [ART_PERMISSION, 'profil.edit'],
@@ -53,7 +55,7 @@ export const UI_SECTION_PERMISSION: Record<UiSection, readonly string[]> = {
 
 /** Bagian ilustrasi, sesuai urutan di dashboard. */
 export const ART_SECTIONS = [
-	'opening', 'sky', 'emblem', 'history', 'vision', 'team', 'guide',
+	'seasons', 'opening', 'sky', 'emblem', 'history', 'vision', 'team', 'guide',
 	'page_news', 'page_gallery', 'page_events', 'page_works', 'page_store', 'page_prodi', 'page_guide', 'page_profile', 'page_organization', 'page_communities', 'page_instagram', 'page_youtube',
 ] as const satisfies readonly UiSection[];
 export type ArtSection = (typeof ART_SECTIONS)[number];
@@ -137,6 +139,7 @@ export const DEFAULT_UI_CONFIG: UiConfig = {
 	},
 	decor: { campusHeadings: true, campusFooter: true, menuLabels: true, search: true },
 	sky: { mode: 'clock', starts: { morning: '04:30', day: '10:00', evening: '15:00', night: '18:00' }, pick: true },
+	seasons: { mode: 'auto', fixed: 'tahunbaru', hats: true, bits: true, hidden: ['valentine', 'halloween'], dates: [], own: [] },
 	opening: { enabled: true, reload: 'short', title: 'Himatif Encoder', line: 'Teknik Informatika UIN Malang', encoShow: 'always', places: ['mosque', 'saintek', 'rektorat', 'gate', 'store'] },
 	emblem: { style: 'model', sway: true, explode: true },
 	history: {
@@ -189,6 +192,8 @@ export const DEFAULT_UI_CONFIG: UiConfig = {
 
 /** Situs komunitas mulai tanpa isi khas himpunan pusat: bagian profil dan pengurus tetap klasik sampai dipilih sendiri. */
 const COMMUNITY_DEFAULTS: Partial<UiConfig> = {
+	// Ulang tahun himpunan pusat bukan milik komunitas
+	seasons: { ...DEFAULT_UI_CONFIG.seasons, hidden: ['valentine', 'halloween', 'ultah'] },
 	emblem: { ...DEFAULT_UI_CONFIG.emblem, style: 'classic' },
 	history: { ...DEFAULT_UI_CONFIG.history, style: 'classic', years: [] },
 	vision: { ...DEFAULT_UI_CONFIG.vision, style: 'classic', items: [] },
@@ -256,6 +261,17 @@ export function resolveUiConfig(raw: unknown, community = false): UiConfig {
 	const starts = { ...base.sky.starts };
 	for (const time of TIMES) if (/^\d\d:\d\d$/.test(config.sky.starts[time] ?? '')) starts[time] = config.sky.starts[time];
 	config.sky = { ...config.sky, starts };
+	// Tema yang tidak dikenal versi ini dilewati
+	const isSeason = (id: unknown): id is SeasonId => SEASON_IDS.includes(id as SeasonId);
+	const dated = (v: { from?: unknown; to?: unknown } | null) => typeof v?.from === 'string' && typeof v.to === 'string';
+	config.seasons = {
+		...config.seasons,
+		mode: ['auto', 'fixed', 'off'].includes(config.seasons.mode) ? config.seasons.mode : 'auto',
+		fixed: isSeason(config.seasons.fixed) ? config.seasons.fixed : base.seasons.fixed,
+		hidden: config.seasons.hidden.filter(isSeason),
+		dates: config.seasons.dates.filter((d) => dated(d) && isSeason(d.id)),
+		own: config.seasons.own.filter((d) => dated(d) && typeof d.title === 'string' && isSeason(d.theme)),
+	};
 	const scenery = config.opening.places.map(place);
 	config.opening = { ...config.opening, encoShow: ['always', 'first', 'off'].includes(config.opening.encoShow) ? config.opening.encoShow : 'always', places: scenery.length === base.opening.places.length ? scenery : base.opening.places };
 	config.guide = {

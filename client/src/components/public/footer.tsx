@@ -19,7 +19,8 @@ import { cn } from '@/lib/utils';
 import { CampusSkyline } from '@/revamp/campus';
 import { useSky } from '@/revamp/world/sky';
 import { setMascotHidden, useMascotState } from '@/revamp/mascot/state';
-import encoStill from '@/revamp/mascot/still.webp';
+import { EncoFigure } from '@/revamp/world/enco-figure';
+import { SeasonSky } from '@/revamp/world/season-art';
 import { useUiConfig } from '@/revamp/use-ui-config';
 
 interface Settings {
@@ -406,7 +407,7 @@ export default function Footer() {
 		<>
 			<span className="ui-footer-stage" data-enco-stage aria-hidden />
 			{mascot.phase === 'still' ? (
-				<img src={encoStill} width={265} height={420} alt="" loading="lazy" decoding="async" className="ui-enco-still" />
+				<EncoFigure pose="wave" className="ui-enco-still" />
 			) : null}
 		</>
 	) : null;
@@ -822,6 +823,7 @@ export default function Footer() {
 					{skyline ? (
 						<>
 							<CampusSkyline />
+							<SeasonSky />
 							{footerStage}
 						</>
 					) : null}

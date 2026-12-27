@@ -1,0 +1,27 @@
+/* Topi menambah tinggi gambar: dibesarkan dari kaki supaya badannya tetap seukuran. `img` supaya menang atas gambar hiasan yang tidak bisa ditekan. */
+img.enco-figure {
+	transform-origin: 50% 100%;
+	pointer-events: auto;
+	cursor: pointer;
+	user-select: none;
+	-webkit-user-select: none;
+	-webkit-tap-highlight-color: transparent;
+}
+.enco-burst {
+	position: fixed;
+	z-index: 60;
+	pointer-events: none;
+}
+.enco-burst i {
+	position: absolute;
+	color: var(--c);
+	font: 800 18px/1 Figtree, system-ui, sans-serif;
+	-webkit-text-stroke: 3px #fff;
+	paint-order: stroke fill;
+}
+.enco-burst .is-paper {
+	width: 8px;
+	height: 11px;
+	border-radius: 2px;
+	background: var(--c);
+}

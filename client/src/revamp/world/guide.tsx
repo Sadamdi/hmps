@@ -6,6 +6,7 @@ import { Link } from 'wouter';
 import { useUiConfig } from '../use-ui-config';
 import './guide.css';
 import { EncoFigure } from './enco-figure';
+import { SeasonSky, SeasonTile } from './season-art';
 import { useSky } from './sky';
 import { Strip } from './strip';
 
@@ -28,6 +29,7 @@ function Scene({ section }: { section: GuideSection }) {
 	return (
 		<div aria-hidden className={cn('g-scene', sky)}>
 			<img src={TILES[`./img/walk/${section.place}-${night ? 'night' : 'day'}.webp`]} alt="" width={735} height={612} loading="lazy" decoding="async" draggable={false} className="w-graded" />
+			<SeasonTile index={section.id.length} night={night} />
 			{section.pose !== 'none' && config.mascot.enabled ? <EncoFigure pose={section.pose} mode={config.guide.enco} className="g-enco" /> : null}
 		</div>
 	);
@@ -49,6 +51,7 @@ function Closing({ section }: { section: GuideSection }) {
 	return (
 		<section id={section.id} aria-labelledby={`g-${section.id}`} className={cn('g-closing', sky, night ? 'dark text-foreground' : 'w-daylight')}>
 			{night ? <i aria-hidden className="w-stars" /> : null}
+			<SeasonSky />
 			<div className="g-closing-text">
 				<h2 id={`g-${section.id}`}>{section.heading}</h2>
 				{section.paras.map((p) => <p key={p}>{p}</p>)}

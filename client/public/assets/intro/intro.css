@@ -132,15 +132,22 @@
 	height: var(--s);
 	transform: translateX(-50%);
 }
-.hi-strip img {
+.hi-strip span {
+	position: relative;
 	flex: none;
 	width: calc(var(--s) * 1.2);
-	max-width: none;
 	height: 100%;
 	margin-right: -.5px;
+}
+.hi-strip img {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	max-width: none;
+	height: 100%;
 	filter: var(--grade);
 }
-.hi:not(.is-up) .hi-strip img {
+.hi:not(.is-up) .hi-strip span {
 	transform: translateY(108%);
 }
 .hi-enco {
@@ -160,6 +167,7 @@
 	max-width: none;
 	height: 100%;
 	translate: -50% 0;
+	transform-origin: 50% 100%;
 	opacity: 0;
 }
 .hi-enco .is-walk {

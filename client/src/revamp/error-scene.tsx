@@ -1,6 +1,6 @@
 import { RefreshCw } from 'lucide-react';
 import { useEffect, useState } from 'react';
-import encoPuzzled from './mascot/still-puzzled.webp';
+import { EncoImage } from './world/enco-figure';
 
 const TEXT: Record<number, [title: string, text: string]> = {
 	403: ['Akses ini ditolak', 'Permintaan dari perangkat ini diblokir untuk sementara. Hubungi pengurus bila ini keliru.'],
@@ -23,7 +23,7 @@ export function ErrorScene({ code, retryAfter = 0, onRetry }: { code: number; re
 	const button = 'ui-press inline-flex h-11 items-center justify-center gap-2 rounded-[10px] px-5 text-sm font-semibold';
 	return (
 		<main className="flex min-h-screen flex-col items-center justify-center bg-background px-4 py-12 text-center text-foreground">
-			<img src={encoPuzzled} alt="" width={257} height={438} draggable={false} className="mb-6 h-44 w-auto" />
+			<EncoImage pose="puzzled" eager className="mb-6 h-44 w-auto" />
 			<h1 className="text-[28px] font-bold leading-tight sm:text-4xl">{title}</h1>
 			<p className="mt-2 max-w-md text-[15px] leading-6 text-muted-foreground">{text}</p>
 			<div className="mt-6 flex flex-wrap justify-center gap-2">

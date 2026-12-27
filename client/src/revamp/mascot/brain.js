@@ -135,6 +135,9 @@ export class OtakEnco {
 		if (!navigator.connection?.saveData) setTimeout(() => jeda().then(() => e.e?.siapkanBenda()).catch(() => {}), 5000);
 		return e;
 	}
+	topi(nama) {
+		this.e.topi(nama);
+	}
 	besar(t) {
 		this.t = t;
 		this.tBiasa ||= t;

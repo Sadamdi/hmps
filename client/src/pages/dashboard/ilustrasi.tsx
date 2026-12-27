@@ -13,8 +13,9 @@ import { buildSimpleEncoPageData } from '@shared/dashboard-enco-context';
 import { PAGE_ART, type PageArt, type Place, type Pose } from '@shared/world';
 import { useEffect, useMemo, useRef, useState } from 'react';
 
-const TITLE: Record<ArtSection, string> = { opening: 'Pembuka situs', sky: 'Suasana', guide: 'Isi panduan calon mahasiswa', emblem: 'Lambang', history: 'Sejarah', vision: 'Visi dan misi', team: 'Pengurus', ...PAGE_ART };
-const COVER: Record<'opening' | 'sky' | 'emblem' | 'history' | 'vision' | 'team' | 'guide', [Place, Exclude<Pose, 'none'>]> = {
+const TITLE: Record<ArtSection, string> = { seasons: 'Tema musiman', opening: 'Pembuka situs', sky: 'Suasana', guide: 'Isi panduan calon mahasiswa', emblem: 'Lambang', history: 'Sejarah', vision: 'Visi dan misi', team: 'Pengurus', ...PAGE_ART };
+const COVER: Record<'seasons' | 'opening' | 'sky' | 'emblem' | 'history' | 'vision' | 'team' | 'guide', [Place, Exclude<Pose, 'none'>]> = {
+	seasons: ['path', 'cheer'],
 	opening: ['rektorat', 'cheer'],
 	sky: ['garden', 'wave'],
 	guide: ['gate', 'study'],
