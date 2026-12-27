@@ -18,6 +18,7 @@ Dokumentasi script dan client database yang mendukung bootstrap lokal, seed data
 | Seed script | `db/seed-data.ts` | Seed akun/data default lokal |
 | Backup client | `db/backup.ts` | Client backup/snapshot PostgreSQL |
 | Backup service | `server/services/db-backup.ts` | Backup/restore orchestration |
+| Restore | `server/services/db-restore.ts`, `ops/local-db/restore.mts` | Pemulihan aman dan uji pulih |
 
 ---
 

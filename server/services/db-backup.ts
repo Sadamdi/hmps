@@ -14,8 +14,11 @@ import {
 	TENANT_SNAPSHOT_PREFIX,
 	type SnapshotInfo,
 } from '../lib/backup-retention';
+import { SYNC_STATE_COLLECTION } from './db-sync';
+import { getSyncTargets } from './db-sync-job';
+import { copyDatabase, markRestored, restoreDatabase } from './db-restore';
 
-const SKIP_COLLECTIONS = ['sessions', 'otpchallenges'];
+const SKIP_COLLECTIONS = ['sessions', 'otpchallenges', SYNC_STATE_COLLECTION];
 const MAX_DB_NAME_BYTES = 38;
 /** Retensi: situs utama 3 bulan, tiap komunitas 2 bulan (dapat diubah lewat env). */
 const KEEP_MAIN_BACKUPS = Math.max(1, parseInt(process.env.BACKUP_KEEP_MAIN || '3', 10) || 3);
@@ -27,7 +30,7 @@ const MAX_CLUSTER_COLLECTIONS = Math.max(50, parseInt(process.env.BACKUP_MAX_CLU
  * Build a safe, deterministic snapshot DB name for a tenant backup.
  * Guarantees the result is <= MAX_DB_NAME_BYTES.
  */
-function buildTenantSnapshotName(tenantDbName: string, backupKey: string): string {
+export function buildTenantSnapshotName(tenantDbName: string, backupKey: string): string {
 	let slug = tenantDbName.replace(/^community_/, '');
 	const suffix = `_${backupKey}`;
 	const maxSlug = MAX_DB_NAME_BYTES - TENANT_SNAPSHOT_PREFIX.length - suffix.length;
@@ -39,6 +42,9 @@ function buildTenantSnapshotName(tenantDbName: string, backupKey: string): strin
 }
 
 function getMainDbName(): string {
+	if (odm.connection.readyState === 1 && odm.connection.name) return odm.connection.name;
+	const explicit = process.env.DATABASE_NAME?.trim();
+	if (explicit) return explicit;
 	const uri = process.env.DATABASE_URL || '';
 	const m = uri.match(/\/([^/?]+)(?:\?|$)/);
 	return m ? m[1] : 'himatifwebmain';
@@ -78,45 +84,6 @@ async function hasSnapshotForMonthOnBackup(key: string): Promise<boolean> {
 			await backupClient.close().catch(() => {});
 		}
 	}
-}
-
-async function copyCollection(
-	sourceDb: any,
-	targetDb: any,
-	collName: string,
-): Promise<{ docs: number; indexes: number }> {
-	const sourceColl = sourceDb.collection(collName);
-	const targetColl = targetDb.collection(collName);
-
-	const totalDocs = await sourceColl.countDocuments();
-	let migratedDocs = 0;
-	if (totalDocs > 0) {
-		const docs = await sourceColl.find({}).toArray();
-		await targetColl.deleteMany({});
-		if (docs.length > 0) {
-			await targetColl.insertMany(docs, { ordered: false });
-			migratedDocs = docs.length;
-		}
-	}
-
-	const indexes = await sourceColl.indexes();
-	let indexCount = 0;
-	for (const idx of indexes) {
-		if (idx.name === '_id_') continue;
-		try {
-			const { key, name, unique, sparse, expireAfterSeconds } = idx;
-			const opts: any = { name };
-			if (unique) opts.unique = true;
-			if (sparse) opts.sparse = true;
-			if (expireAfterSeconds !== undefined)
-				opts.expireAfterSeconds = expireAfterSeconds;
-			await targetColl.createIndex(key, opts);
-			indexCount++;
-		} catch {
-			// ignore duplicate index
-		}
-	}
-	return { docs: migratedDocs, indexes: indexCount };
 }
 
 /** Jumlah koleksi pada tiap snapshot backup yang dikenali (untuk perencanaan retensi dan cek kapasitas). */
@@ -196,13 +163,8 @@ export async function pruneBackups(
  * parsial dihapus agar tidak dianggap sebagai backup yang sah.
  */
 async function snapshotDatabase(sourceDb: any, backupClient: DbClient, snapshotName: string): Promise<void> {
-	const targetDb = backupClient.db(snapshotName);
-	const collections = await sourceDb.listCollections().toArray();
-	const names = collections.map((c: any) => c.name).filter((n: string) => !SKIP_COLLECTIONS.includes(n));
 	try {
-		for (const name of names) {
-			await copyCollection(sourceDb, targetDb, name);
-		}
+		await copyDatabase(sourceDb, backupClient.db(snapshotName));
 	} catch (err) {
 		await backupClient.db(snapshotName).dropDatabase().catch(() => {});
 		throw err;
@@ -392,180 +354,100 @@ export async function listAvailableBackups(): Promise<
 	}
 }
 
-export async function restoreFromSnapshot(snapshotKey: string): Promise<{
-	success: boolean;
-	error?: string;
-}> {
-	const backupUri = process.env.DATABASE_BACKUP_URL;
-	const mainUri = process.env.DATABASE_URL;
-	if (!backupUri || !mainUri) {
-		return { success: false, error: 'Backup or main URI not configured' };
-	}
+let restoring = false;
 
-	const mainDbName = getMainDbName();
-	const snapshotDbName = `${SNAPSHOT_PREFIX}${snapshotKey}`;
-
-	let mainClient: DbClient;
-	let closeMain = false;
-	if (odm.connection.readyState === 1) {
-		mainClient = odm.connection.getClient();
-	} else {
-		mainClient = new DbClient(mainUri);
-		await mainClient.connect();
-		closeMain = true;
-	}
-
-	let backupClient = getBackupClient();
-	let closeBackup = false;
-	if (!backupClient) {
-		backupClient = new DbClient(backupUri);
-		await backupClient.connect();
-		closeBackup = true;
-	}
-
-	try {
-		const mainDb = mainClient.db(mainDbName);
-		const snapshotDb = backupClient.db(snapshotDbName);
-
-		// Validasi snapshot ada
-		const admin = backupClient.db().admin();
-		const { databases } = await admin.listDatabases();
-		if (!databases.some((d) => d.name === snapshotDbName)) {
-			return { success: false, error: 'Snapshot tidak ditemukan' };
-		}
-
-		const collections = await snapshotDb.listCollections().toArray();
-		for (const col of collections) {
-			const name = col.name;
-			const snapshotColl = snapshotDb.collection(name);
-			const mainColl = mainDb.collection(name);
-
-			const docs = await snapshotColl.find({}).toArray();
-			await mainColl.deleteMany({});
-			if (docs.length > 0) {
-				await mainColl.insertMany(docs, { ordered: false });
-			}
-
-			// Recreate indexes (drop existing non-_id first)
-			const existingIndexes = await mainColl.indexes();
-			for (const idx of existingIndexes) {
-				const n = idx.name;
-				if (n && n !== '_id_') {
-					await mainColl.dropIndex(n).catch(() => {});
-				}
-			}
-			const snapshotIndexes = await snapshotColl.indexes();
-			for (const idx of snapshotIndexes) {
-				if (idx.name === '_id_') continue;
-				try {
-					const { key, name: idxName, unique, sparse, expireAfterSeconds } = idx;
-					const opts: any = { name: idxName };
-					if (unique) opts.unique = true;
-					if (sparse) opts.sparse = true;
-					if (expireAfterSeconds !== undefined)
-						opts.expireAfterSeconds = expireAfterSeconds;
-					await mainColl.createIndex(key, opts);
-				} catch {
-					// ignore
-				}
-			}
-		}
-
-		return { success: true };
-	} catch (err: any) {
-		console.error('[db-backup] restoreFromSnapshot error:', err?.message);
-		return { success: false, error: err?.message || 'Restore failed' };
-	} finally {
-		if (closeMain) await mainClient.close().catch(() => {});
-		if (closeBackup && backupClient) await backupClient.close().catch(() => {});
-	}
-}
-
-/** Restore a single tenant DB from its backup snapshot (bk_t_...), not main website. */
-export async function restoreTenantFromSnapshot(
-	tenantDbName: string,
-	snapshotKey: string,
+/**
+ * Pulihkan satu database dari snapshot. Data aktif baru diganti setelah semua koleksi tersalin dan cocok;
+ * keadaan sebelumnya disimpan di database `undo_<nama>`.
+ */
+async function restoreSnapshotInto(
+	targetDbName: string,
+	snapshotDbName: string,
+	notFound: string,
 ): Promise<{ success: boolean; error?: string }> {
 	const backupUri = process.env.DATABASE_BACKUP_URL;
 	const mainUri = process.env.DATABASE_URL;
 	if (!backupUri || !mainUri) {
 		return { success: false, error: 'Backup or main URI not configured' };
 	}
-
-	const snapshotDbName = buildTenantSnapshotName(tenantDbName, snapshotKey);
-
-	let mainClient: DbClient;
-	let closeMain = false;
-	if (odm.connection.readyState === 1) {
-		mainClient = odm.connection.getClient();
-	} else {
-		mainClient = new DbClient(mainUri);
-		await mainClient.connect();
-		closeMain = true;
+	if (restoring) {
+		return { success: false, error: 'Pemulihan lain sedang berjalan. Tunggu sampai selesai.' };
 	}
+	restoring = true;
 
-	let backupClient = getBackupClient();
-	let closeBackup = false;
-	if (!backupClient) {
-		backupClient = new DbClient(backupUri);
-		await backupClient.connect();
-		closeBackup = true;
-	}
-
+	const pooledMain = odm.connection.readyState === 1;
+	const mainClient = pooledMain ? odm.connection.getClient() : new DbClient(mainUri);
+	const pooledBackup = getBackupClient();
+	const backupClient = pooledBackup ?? new DbClient(backupUri);
 	try {
-		const tenantDb = mainClient.db(tenantDbName);
-		const snapshotDb = backupClient.db(snapshotDbName);
+		if (!pooledMain) await mainClient.connect();
+		if (!pooledBackup) await backupClient.connect();
 
-		const admin = backupClient.db().admin();
-		const { databases } = await admin.listDatabases();
+		const { databases } = await backupClient.db().admin().listDatabases();
 		if (!databases.some((d) => d.name === snapshotDbName)) {
-			return { success: false, error: 'Snapshot komunitas tidak ditemukan' };
+			return { success: false, error: notFound };
 		}
 
-		const collections = await snapshotDb.listCollections().toArray();
-		for (const col of collections) {
-			const name = col.name;
-			const snapshotColl = snapshotDb.collection(name);
-			const tenantColl = tenantDb.collection(name);
+		const mainDbName = getMainDbName();
+		const restored = await restoreDatabase(
+			backupClient.db(snapshotDbName),
+			mainClient as any,
+			targetDbName,
+		);
 
-			const docs = await snapshotColl.find({}).toArray();
-			await tenantColl.deleteMany({});
-			if (docs.length > 0) {
-				await tenantColl.insertMany(docs, { ordered: false });
+		if (targetDbName === mainDbName) {
+			// Snapshot memuat penanda bulan lama. Tanpa ini, snapshot bulan berjalan dibuang dan dibuat ulang dari data lama.
+			const currentKey = getCurrentBackupKey();
+			if (databases.some((d) => d.name === `${SNAPSHOT_PREFIX}${currentKey}`)) {
+				await mainClient
+					.db(mainDbName)
+					.collection('settings')
+					.updateMany({}, { $set: { lastMonthlyBackupKey: currentKey } });
 			}
-
-			const existingIndexes = await tenantColl.indexes();
-			for (const idx of existingIndexes) {
-				const n = idx.name;
-				if (n && n !== '_id_') {
-					await tenantColl.dropIndex(n).catch(() => {});
-				}
-			}
-			const snapshotIndexes = await snapshotColl.indexes();
-			for (const idx of snapshotIndexes) {
-				if (idx.name === '_id_') continue;
-				try {
-					const { key, name: idxName, unique, sparse, expireAfterSeconds } = idx;
-					const opts: any = { name: idxName };
-					if (unique) opts.unique = true;
-					if (sparse) opts.sparse = true;
-					if (expireAfterSeconds !== undefined)
-						opts.expireAfterSeconds = expireAfterSeconds;
-					await tenantColl.createIndex(key, opts);
-				} catch {
-					// ignore
-				}
+			// Snapshot lama tidak memuat indeks pencarian teks; buat ulang seperti saat aplikasi dinyalakan.
+			if (pooledMain) {
+				await Promise.all(
+					Object.values(odm.models).map((model) => model.createIndexes().catch(() => {})),
+				);
 			}
 		}
-
+		await markRestored(
+			mainClient.db(mainDbName) as any,
+			targetDbName,
+			getSyncTargets().map((t) => t.name),
+			restored.documents,
+		);
+		const { invalidateCommunityCache } = await import('../middleware/tenant-resolver');
+		invalidateCommunityCache();
+		console.log(
+			`[Backup] ${targetDbName} dipulihkan dari ${snapshotDbName}: ${restored.collections} koleksi, ${restored.documents} dokumen`,
+		);
 		return { success: true };
 	} catch (err: any) {
-		console.error('[db-backup] restoreTenantFromSnapshot error:', err?.message);
+		console.error('[db-backup] restore error:', err?.message);
 		return { success: false, error: err?.message || 'Restore failed' };
 	} finally {
-		if (closeMain) await mainClient.close().catch(() => {});
-		if (closeBackup && backupClient) await backupClient.close().catch(() => {});
+		restoring = false;
+		if (!pooledMain) await mainClient.close().catch(() => {});
+		if (!pooledBackup) await backupClient.close().catch(() => {});
 	}
+}
+
+export async function restoreFromSnapshot(snapshotKey: string) {
+	return restoreSnapshotInto(
+		getMainDbName(),
+		`${SNAPSHOT_PREFIX}${snapshotKey}`,
+		'Snapshot tidak ditemukan',
+	);
+}
+
+/** Restore a single tenant DB from its backup snapshot (bk_t_...), not main website. */
+export async function restoreTenantFromSnapshot(tenantDbName: string, snapshotKey: string) {
+	return restoreSnapshotInto(
+		tenantDbName,
+		buildTenantSnapshotName(tenantDbName, snapshotKey),
+		'Snapshot komunitas tidak ditemukan',
+	);
 }
 
 /** true jika snapshot bulan ini belum ada di cluster backup (perlu dijalankan) */

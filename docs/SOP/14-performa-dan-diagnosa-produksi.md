@@ -67,11 +67,14 @@ Deploy: push ke `main` memicu `ops/deploy-server.sh`. Perubahan docs saja tidak 
 ## Database lokal dan cermin ke cloud (v4.83.0)
 
 - **Sudah aktif sejak 29 November 2026.** `setup.sh` hanya untuk server baru (situs mati sekitar 6 menit).
-- Sinkron sekarang: `npx tsx ops/local-db/sync-now.mts`. Uji pulih: `npx tsx ops/local-db/restore-check.mts utama` atau `cadangan`.
+- Sinkron sekarang: `npx tsx ops/local-db/sync-now.mts`. Uji pulih: lihat di bawah.
 - PC: `ops\\local-db\\pc.ps1 start|stop|status`, alamat `postgres://hmps@127.0.0.1:5432/postgres`.
 - Produksi (hanya dari server atau terowongan SSH): `ssh -p <port> -L 27018:127.0.0.1:27017 root@<server>`; sandi ada di `.env` server.
 - Cek: `systemctl status postgresql`, dan log `[DbSync]` di `pm2 logs hmps-app` (tiap jam menit 0; statistik/log tiap 6 jam).
 - Cermin ditolak bila sumber menyusut lebih dari separuh. Periksa database lokal dulu; jangan paksa.
+- **Uji pulih** (tidak menyentuh data aktif): `npx tsx ops/local-db/restore.mts utama`, `cadangan`, atau `YYYY_MM`. Isi dan indeks setiap koleksi dicocokkan. Sekitar 30 detik.
+- **Pulihkan sungguhan** saat dashboard tidak bisa dibuka: `pm2 stop hmps-app himatif-banner`, `npx tsx ops/local-db/restore.mts cadangan --ya`, `pm2 start hmps-app himatif-banner`. Batalkan dengan `restore.mts undo --ya`. Pilih cermin untuk data terbaru; pilih snapshot bulanan bila data yang salah sudah ikut tersalin ke cermin.
+- Hasil uji 27 Desember 2026 di PC: cermin 130.310 dokumen dan snapshot Desember 53.204 dokumen pulih ke database kosong dengan isi dan indeks sama; situs berjalan di atasnya.
 - PostgreSQL lokal rusak: pulihkan `.env.sebelum-lokal-*` (di server dipindah ke `/root/hmps-env-backup/`) atau arahkan `DATABASE_URL` ke `DB_SYNC_MAIN_URL`, hapus `DB_SYNC_ENABLED`, lalu `pm2 restart hmps-app himatif-banner --update-env`. Data setelah sinkron terakhir hilang.
 
 ## 7. Pekerjaan yang masih terbuka

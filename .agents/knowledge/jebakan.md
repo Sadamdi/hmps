@@ -35,6 +35,7 @@ Dibaca sebelum menyentuh bagiannya. Tambah baris baru bersama perbaikannya.
 | Pengaturan baru kosong di situs yang sudah berjalan | Data lama tidak punya kolomnya. Nilai bawaan diisi `resolveUiConfig()` |
 | Data komunitas memakai gambar situs utama atau sebaliknya | Folder unggahan dan query harus lewat konteks tenant dari server |
 | Pengaturan tersimpan tetapi halaman masih lama | Cache `/api/settings` harus disegarkan setelah menyimpan |
+| Pemulihan database berhasil di uji kecil tetapi gagal di server baru | Snapshot asli memuat koleksi kosong dan indeks teks. Uji dengan cadangan asli lewat `ops/local-db/restore.mts` |
 | Notifikasi langsung menjawab 503 | Sebelum 4.110.2 jalurnya berbagi zona laju dengan `/api/`. Aturannya sekarang di `ops/apply-nginx-sse.sh`; jangan mengubah nginx langsung di server |
 
 ## Alat dan lingkungan (Windows)

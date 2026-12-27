@@ -25,7 +25,7 @@ Production deploy: `ops/deploy-server.sh` — docs-only sync keeps the site up; 
 2. Fail closed for security/tenant/upload/auth issues.
 3. Keep public cache and service worker free of secrets/private data.
 4. Respect trusted network/client IP rules.
-5. Keep backup/restore OTP-gated.
+5. Keep backup/restore OTP-gated. After touching it, run `ops/verify/verify-db-restore.mts` and `verify-db-sync.mts`; restore steps are in SOP 14.
 6. Update runtime infrastructure docs and feature summary.
 7. Run `npm run check` and smoke test affected runtime path.
 

@@ -160,3 +160,18 @@ Recommended response untuk endpoint baru tetap mengikuti SOP API:
 - Penjadwal: tanggal 1 jam 02:00, pemeriksaan harian jam 03:30, dan saat server hidup. Idempoten; pulih sendiri bila backup tanggal 1 gagal.
 - `BACKUP_PRUNE_DRY_RUN=1` hanya mencatat rencana pemangkasan tanpa menghapus.
 - **Jangan menjalankan server lokal/uji dengan `DATABASE_BACKUP_URL` produksi**: server yang hidup menjalankan backup dan pemangkasan terhadap cluster backup.
+
+## Pemulihan (4.110.3)
+
+| Sumber | Umur data | Cara memulihkan |
+|--------|-----------|-----------------|
+| Cermin 1 dan 2 (`server/services/db-sync.ts`) | paling lama sekitar satu jam (statistik enam jam) | `ops/local-db/restore.mts utama` atau `cadangan` |
+| Snapshot bulanan | sampai satu bulan | tombol di Pengaturan, tab Security (OTP), atau `restore.mts YYYY_MM` |
+| Keadaan sebelum pemulihan terakhir (`undo_*`) | tepat sebelum pemulihan | `restore.mts undo` |
+
+- `server/services/db-restore.ts`: semua koleksi disalin ke koleksi sementara, dihitung, diberi indeks, baru ditukar. Gagal di tengah tidak mengubah data aktif.
+- Sebelum ditukar, keadaan saat itu disalin ke `undo_<nama database>` di server yang sama. Hanya satu salinan: pemulihan berikutnya menimpanya.
+- Yang tidak dipulihkan: `sessions`, `otpchallenges`, `dbsyncstate`, dan koleksi yang tidak ada di cadangan. Berkas unggahan tidak termasuk; berkas ada di repo lewat sinkron media.
+- Sesudah pemulihan, status cermin dikosongkan sehingga cermin menyalin ulang semuanya. Sinkron yang sedang berjalan saat itu berhenti dan diulang.
+- `lastMonthlyBackupKey` diisi bulan berjalan supaya snapshot bulan ini tidak ditimpa data lama.
+- Uji otomatis: `ops/verify/verify-db-restore.mts`.

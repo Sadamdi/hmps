@@ -12,6 +12,7 @@ $steps = [ordered]@{
 	'hierarki role'     = { npx tsx ops/verify/verify-role-hierarchy.mts }
 	'anti-spoofing'     = { npx tsx ops/verify/verify-anti-spoofing.mts }
 	'cermin database'   = { npx tsx ops/verify/verify-db-sync.mts }
+	'pemulihan cadangan' = { npx tsx ops/verify/verify-db-restore.mts }
 	'integrasi akun'    = { npx tsx ops/verify/verify-account-integration.mts }
 	'build'             = { npm run build }
 }

@@ -46,7 +46,7 @@ File: `server/middleware/ddos-protection.ts`.
 ## Scheduler & Backup Rules
 
 1. Backup jobs must be idempotent and log safe metadata only.
-2. Restore requires OTP confirmation.
+2. Restore requires OTP confirmation. Pemulihan tidak boleh mengubah data aktif sebelum semua koleksi tersalin (`server/services/db-restore.ts`). Uji pulih data asli sebulan sekali: SOP 14.
 3. Prodi sync and cleanup jobs must not delete active referenced media.
 4. Maintenance jobs must avoid tenant/main data mixups.
 5. Cron jobs hidup di process main (`server/index.ts`) — jangan asumsikan worker terpisah kecuali memang di-deploy.

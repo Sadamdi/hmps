@@ -9,6 +9,10 @@ SemVer per **unit kerja**. Detail lengkap: [release/](../release/) · Template: 
 
 _Tidak ada._
 
+## [4.110.3] - 2026-12-27
+
+Pemulihan cadangan berhasil di database kosong, bisa dibatalkan, dan tidak mengubah data aktif bila gagal di tengah. Alat `ops/local-db/restore.mts` menguji seluruh cadangan. Detail: [release/4.110.3.md](../release/4.110.3.md).
+
 ## [4.110.2] - 2026-12-27
 
 Sambungan notifikasi langsung mendapat jatah sendiri di nginx; alat salin ke repo cermin. Detail: [release/4.110.2.md](../release/4.110.2.md).
