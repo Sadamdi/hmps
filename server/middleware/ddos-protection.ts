@@ -213,7 +213,7 @@ function shouldSkipConcurrentSlot(path: string, method: string): boolean {
 	if (path === '/api/events/active-home') return true;
 	if (path === '/api/stats') return true;
 	if (path === '/api/organization/periods') return true;
-	if (path === '/api/organization/overview') return true;
+	if (path === '/api/organization/overview' || path === '/api/organization/chairs') return true;
 	if (path === '/api/store/public/settings') return true;
 	return false;
 }

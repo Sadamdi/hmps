@@ -126,6 +126,7 @@ const HomeImagesTab = lazy(() => import('./settings-beranda').then((m) => ({ def
 const VersionEditor = lazy(() => import('@/revamp/editors').then((m) => ({ default: m.VersionEditor })));
 const HeroDisplayEditor = lazy(() => import('@/revamp/editors').then((m) => ({ default: m.HeroDisplayEditor })));
 const MascotEditor = lazy(() => import('@/revamp/editors').then((m) => ({ default: m.MascotEditor })));
+const MaintenanceEditor = lazy(() => import('@/revamp/editors').then((m) => ({ default: m.MaintenanceEditor })));
 const DecorEditor = lazy(() => import('@/revamp/editors').then((m) => ({ default: m.DecorEditor })));
 const HomeConfigTab = lazy(() => import('./settings-beranda').then((m) => ({ default: m.HomeConfigTab })));
 const tabFallback = <div className="flex h-40 items-center justify-center text-sm text-muted-foreground">Memuat...</div>;
@@ -1849,7 +1850,7 @@ export default function SettingsPage() {
 														Maintenance Mode
 													</Label>
 													<p className="text-sm text-muted-foreground">
-														Put the site in maintenance mode
+														Visitors see the maintenance page with the Enco run game. Staff who are signed in can still open the site.
 													</p>
 												</div>
 												<Switch
@@ -2168,6 +2169,7 @@ export default function SettingsPage() {
 										<HeroDisplayEditor />
 										<MascotEditor />
 										<DecorEditor />
+										<MaintenanceEditor />
 									</div>
 								</Suspense>
 							</TabsContent>

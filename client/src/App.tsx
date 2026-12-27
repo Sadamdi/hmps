@@ -2,6 +2,7 @@ import { PRODI_GUIDE_PATH } from '@shared/prodi-guide';
 import { LoadingScreen } from '@/components/LoadingScreen';
 import { ScrollToTopButton } from '@/components/public/scroll-to-top-button';
 import ProtectedRoute from '@/components/auth/protected-route';
+import { MaintenanceGate } from '@/components/maintenance-gate';
 import { Toaster } from '@/components/ui/toaster';
 import SmoothScroll from '@/components/smooth-scroll';
 import { AuthProvider, useAuth } from '@/lib/auth.tsx';
@@ -250,7 +251,9 @@ function Router() {
 		return <RouteLoadingFallback />;
 	}
 
-	return (
+	// Komunitas punya saklar maintenance sendiri, diperiksa di CommunityShell
+	const inCommunity = !!getTenantSlugFromPathname(pathname);
+	const routes = (
 		<Suspense fallback={<RouteLoadingFallback />}>
 			<Switch>
 				<Route
@@ -370,6 +373,7 @@ function Router() {
 			</Switch>
 		</Suspense>
 	);
+	return inCommunity ? routes : <MaintenanceGate path={pathname}>{routes}</MaintenanceGate>;
 }
 
 function NotFoundRoute(_props: RouteComponentProps) {

@@ -401,6 +401,13 @@
 	color: hsl(var(--muted-foreground));
 	font-size: 14.5px;
 }
+.w-list summary > .w-sign-face {
+	flex: none;
+	float: none;
+	width: 44px;
+	height: 48px;
+	margin: 0;
+}
 .w-list summary strong {
 	display: block;
 	color: hsl(var(--foreground));

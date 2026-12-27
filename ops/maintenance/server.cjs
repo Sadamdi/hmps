@@ -9,6 +9,7 @@
 const fs = require('fs');
 const http = require('http');
 const path = require('path');
+const zlib = require('zlib');
 
 const PORT = Number(process.env.MAINT_PORT || 5000);
 const HOST = process.env.MAINT_HOST || '0.0.0.0';
@@ -24,11 +25,63 @@ function logoDataUri() {
 	}
 }
 
+/**
+ * Halaman yang sama dengan mode maintenance di dashboard: isinya dari client/src/revamp/run, semuanya ditanam di satu
+ * berkas karena server aset situs juga sedang mati.
+ */
+function runPage(logo) {
+	const dir = path.join(__dirname, '..', '..', 'client', 'src', 'revamp', 'run');
+	const text = (name) => fs.readFileSync(path.join(dir, name), 'utf8');
+	const data = (name, type) => `data:${type};base64,${fs.readFileSync(path.join(dir, name)).toString('base64')}`;
+	const options = {
+		brand: 'Himatif Encoder',
+		logo: logo || undefined,
+		title: 'Situs sedang diperbarui',
+		text: 'Kami sedang memasang versi terbaru, biasanya hanya beberapa menit. Sambil menunggu, bantu Enco lari keliling kampus.',
+		atlas: JSON.parse(text('atlas.json')),
+		images: { atlas: data('atlas.webp', 'image/webp'), campusDay: data('campus-day.webp', 'image/webp'), campusNight: data('campus-night.webp', 'image/webp'), parkDay: data('park-day.webp', 'image/webp'), parkNight: data('park-night.webp', 'image/webp') },
+	};
+	let font = '';
+	try {
+		font = `@font-face{font-family:Figtree;src:url(${data('../fonts/figtree-latin.woff2', 'font/woff2')}) format('woff2');font-weight:300 900;font-display:swap}`;
+	} catch {
+		/* tanpa berkas font: memakai huruf bawaan perangkat */
+	}
+	return `<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Sedang diperbarui | ${options.brand}</title>
+<noscript><meta http-equiv="refresh" content="30"></noscript>
+<style>${font}body{margin:0;background:#ddf1fb}noscript{display:block;padding:20vh 20px;text-align:center;font:18px/1.6 system-ui,sans-serif;color:#0b1b3d}${text('run.css')}</style>
+</head>
+<body>
+<noscript><h1>${options.title}</h1><p>Kami sedang memasang versi terbaru. Halaman ini dimuat ulang tiap 30 detik.</p></noscript>
+<div id="app"></div>
+<script type="module">
+${text('run.js')}
+const options = ${JSON.stringify(options).replace(/</g, '\\u003c')};
+options.check = async () => (await fetch(location.href, { method: 'HEAD', cache: 'no-store' })).status < 500;
+createRun(document.getElementById('app'), options);
+</script>
+</body>
+</html>
+`;
+}
+
 // Dibaca sekali saat mulai: isi halaman tidak berubah selama git/npm/build berjalan.
 const logo = logoDataUri();
-const PAGE = fs
-	.readFileSync(path.join(__dirname, 'index.html'), 'utf8')
-	.replace('{{LOGO}}', logo ? `<img src="${logo}" alt="" width="40" height="40">` : '');
+let PAGE;
+try {
+	PAGE = runPage(logo);
+} catch (err) {
+	console.error('[maintenance] halaman sederhana dipakai:', err.message);
+	PAGE = fs.readFileSync(path.join(__dirname, 'index.html'), 'utf8').replace('{{LOGO}}', logo ? `<img src="${logo}" alt="" width="40" height="40">` : '');
+}
+const PLAIN = Buffer.from(PAGE);
+const GZIP = zlib.gzipSync(PLAIN, { level: 9 });
 
 const HEADERS = {
 	'Cache-Control': 'no-store',
@@ -44,15 +97,18 @@ const server = http.createServer((req, res) => {
 	const api = String(req.url || '').includes('/api/');
 	const body = api
 		? JSON.stringify({ success: false, message: 'Website sedang diperbarui. Coba lagi sebentar.', error: { code: 'MAINTENANCE' } })
-		: PAGE;
+		: null;
+	const gzip = !api && /\bgzip\b/.test(String(req.headers['accept-encoding'] || ''));
+	const payload = api ? Buffer.from(body) : gzip ? GZIP : PLAIN;
 	// 503 (bukan 502): diteruskan apa adanya oleh Nginx/Cloudflare dan dipahami mesin pencari sebagai sementara.
 	res.writeHead(503, {
 		...HEADERS,
 		'Content-Type': api ? 'application/json; charset=utf-8' : 'text/html; charset=utf-8',
-		'Content-Length': Buffer.byteLength(body),
-		...(api ? {} : { 'Content-Security-Policy': "default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; connect-src 'self'" }),
+		'Content-Length': payload.length,
+		...(gzip ? { 'Content-Encoding': 'gzip', Vary: 'Accept-Encoding' } : {}),
+		...(api ? {} : { 'Content-Security-Policy': "default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; font-src data:; connect-src 'self'" }),
 	});
-	res.end(req.method === 'HEAD' ? undefined : body);
+	res.end(req.method === 'HEAD' ? undefined : payload);
 });
 
 let attempts = 0;

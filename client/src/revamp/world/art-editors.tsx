@@ -281,6 +281,7 @@ function HistoryEditor() {
 			<EditorCard title="Sejarah" description="Bagian Sejarah di halaman Profil. Tahun, ketua, dan divisi diatur di Profil, tab Sejarah.">
 				<Choice label="Gaya" value={draft.style} disabled={off} options={[['scene', 'Bergambar'], ['classic', 'Klasik']]} onChange={(style) => set({ style })} />
 				<OrderedChoice title="Bentuk yang bisa dipilih pengunjung" hint="Yang paling atas langsung terbuka." all={MODES} value={draft.modes} disabled={off} onChange={(modes) => set({ modes })} />
+				<Toggle label="Foto ketua tiap periode" hint="Diambil otomatis dari Kelembagaan. Periode yang ketuanya masih memakai logo tampil tanpa foto." checked={draft.faces} disabled={off} onChange={(faces) => set({ faces })} />
 				<EncoChoice value={draft.enco} disabled={off} onChange={(enco) => set({ enco })} />
 				<div>
 					<h3 className="text-[15px] font-medium">Tempat tiap tahun</h3>

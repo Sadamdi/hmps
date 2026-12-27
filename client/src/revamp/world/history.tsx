@@ -4,7 +4,8 @@ import type { AboutPageTrackRecordItem } from '@shared/schema';
 import type { UiConfig } from '@shared/ui-config';
 import { PLACES, type Place } from '@shared/world';
 import { useEffect, useMemo, useRef, useState, type RefObject } from 'react';
-import { useOrganization } from '../use-organization';
+import { useApiUrl } from '@/lib/tenant-context';
+import { useQuery } from '@tanstack/react-query';
 import { SeasonSky, SeasonTile } from './season-art';
 import { SkyOrb, useSky } from './sky';
 import { PLACE_POSE, POSE_IMAGE } from './poses';
@@ -28,37 +29,57 @@ interface Year {
 	place: Place;
 	note: string;
 	photo: string;
+	/** Foto ketua dari Kelembagaan; kosong bila belum diunggah */
+	face: string;
 }
 
 const clamp = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const isCalm = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-const firstWords = (name: string) => name.toLowerCase().replace(/[^a-z\s]/g, '').split(/\s+/).slice(0, 2).join(' ');
+const nameWords = (name: string) => name.toLowerCase().replace(/[^a-z\s]/g, ' ').split(/\s+/).filter((w) => w.length > 2);
+
+interface Chair {
+	period: string;
+	name: string;
+	imageUrl: string;
+}
+/** Orang yang sama walau penulisan namanya berbeda sedikit: dua kata sama, atau satu kata sama di periode yang dimulai tahun itu. */
+function faceOf(chairs: Chair[], year: string, name: string): string {
+	const words = nameWords(name);
+	const same = (c: Chair) => nameWords(c.name).filter((w) => words.includes(w)).length;
+	const found = chairs.find((c) => same(c) >= 2) ?? chairs.find((c) => c.period.startsWith(year.slice(0, 4)) && same(c) >= 1);
+	return found ? cutout(found.imageUrl, 'cut-s') : '';
+}
 
 function useYears(records: AboutPageTrackRecordItem[], config: HistoryConfig): Year[] {
+	const url = useApiUrl('/organization/chairs');
+	const { data: chairs = NO_CHAIRS } = useQuery<Chair[]>({
+		queryKey: [url],
+		queryFn: async () => {
+			const res = await fetch(url, { credentials: 'include' });
+			if (!res.ok) throw new Error(`HTTP ${res.status}`);
+			return (await res.json()).data;
+		},
+		enabled: config.faces,
+		staleTime: 5 * 60_000,
+	});
 	return useMemo(
 		() =>
 			[...records]
 				.sort((a, b) => parseInt(a.year, 10) - parseInt(b.year, 10))
 				.map((r, i) => {
 					const extra = config.years.find((y) => y.year === r.year.trim() || y.year === r.year.slice(0, 4));
-					return { year: r.year, chair: r.chairpersonName, divisions: r.divisions || [], place: extra?.place ?? SPARE[i % SPARE.length], note: extra?.note ?? '', photo: extra?.photo ?? '' };
+					return { year: r.year, chair: r.chairpersonName, divisions: r.divisions || [], place: extra?.place ?? SPARE[i % SPARE.length], note: extra?.note ?? '', photo: extra?.photo ?? '', face: config.faces ? faceOf(chairs, r.year, r.chairpersonName) : '' };
 				}),
-		[records, config.years],
+		[records, config.years, config.faces, chairs],
 	);
 }
 
-/** Foto ketua yang sedang menjabat, bila namanya sama dengan baris terakhir sejarah. */
-function useChairPhoto(last?: Year) {
-	const { groups } = useOrganization(NO_GROUPS);
-	const chair = groups.find((g) => g.isCore)?.leaders[0];
-	return last && chair?.imageUrl && firstWords(chair.name) === firstWords(last.chair) ? cutout(chair.imageUrl, 'cut-s') : '';
-}
-const NO_GROUPS = { groupOrder: [], hiddenGroups: [], defaultPeriod: '' };
+const NO_CHAIRS: Chair[] = [];
 
-function Sign({ item, chairPhoto }: { item: Year; chairPhoto?: string }) {
+function Sign({ item }: { item: Year }) {
 	return (
 		<>
-			{item.photo ? <img src={thumb(item.photo, 320)} alt="" loading="lazy" className="w-sign-photo" /> : chairPhoto ? <span className="w-sign-face"><img src={chairPhoto} alt="" loading="lazy" /></span> : null}
+			{item.photo ? <img src={thumb(item.photo, 320)} alt="" loading="lazy" className="w-sign-photo" /> : item.face ? <span className="w-sign-face"><img src={item.face} alt="" loading="lazy" /></span> : null}
 			<b>{item.year}</b>
 			<p>Ketua: {item.chair}</p>
 			<small>{item.divisions.length} divisi</small>
@@ -113,11 +134,10 @@ function useMouseDrag(ref: RefObject<HTMLElement>, axis: 'x' | 'y') {
 interface ViewProps {
 	years: Year[];
 	config: HistoryConfig;
-	chairPhoto: string;
 }
 
 /** Berjalan ke samping melewati kampus, satu tempat tiap tahun. */
-function WalkView({ years, config, chairPhoto }: ViewProps) {
+function WalkView({ years, config }: ViewProps) {
 	const [active, setActive] = useState(0);
 	const [pad, setPad] = useState(0);
 	const scroller = useRef<HTMLDivElement>(null);
@@ -209,7 +229,7 @@ function WalkView({ years, config, chairPhoto }: ViewProps) {
 								<div key={c} className="w-walk-year">
 									<img src={WALK[`./img/walk/${y?.place ?? 'path'}-${night ? 'night' : 'day'}.webp`]} alt="" width={735} height={612} loading={c < 4 ? undefined : 'lazy'} decoding="async" draggable={false} className="w-graded" />
 									<SeasonTile index={c} night={night} />
-									{y ? <article className={cn('w-sign', i === active && 'is-active')}><Sign item={y} chairPhoto={i === n - 1 ? chairPhoto : ''} /></article> : null}
+									{y ? <article className={cn('w-sign', i === active && 'is-active')}><Sign item={y} /></article> : null}
 								</div>
 							);
 						})}
@@ -223,7 +243,7 @@ function WalkView({ years, config, chairPhoto }: ViewProps) {
 }
 
 /** Menyusuri jalan setapak dari atas ke bawah. */
-function MapView({ years, config, chairPhoto }: ViewProps) {
+function MapView({ years, config }: ViewProps) {
 	const [active, setActive] = useState(0);
 	const scroller = useRef<HTMLDivElement>(null);
 	const enco = useRef<HTMLImageElement>(null);
@@ -289,7 +309,7 @@ function MapView({ years, config, chairPhoto }: ViewProps) {
 				{config.enco !== 'off' ? <img ref={enco} src={POSE_IMAGE.wave} alt="" height={360} draggable={false} onClick={(e) => react(e.currentTarget)} className="enco-figure w-map-enco" /> : null}
 			</div>
 			<article aria-live="polite" className="w-sign is-large">
-				<Sign item={years[active] ?? years[0]} chairPhoto={active === n - 1 ? chairPhoto : ''} />
+				<Sign item={years[active] ?? years[0]} />
 				<p className="w-sign-divisions">{(years[active] ?? years[0]).divisions.join(', ')}</p>
 			</article>
 			<YearBar years={years} active={active} onPick={jump} />
@@ -304,6 +324,7 @@ function ListView({ years }: { years: Year[] }) {
 				<details key={`${y.year}-${i}`} open={i === 0}>
 					<summary>
 						<b>{y.year}</b>
+						{y.face ? <span className="w-sign-face"><img src={y.face} alt="" loading="lazy" /></span> : null}
 						<span><strong>{y.chair}</strong>{y.note || `${y.divisions.length} divisi`}</span>
 					</summary>
 					<ul>{y.divisions.map((d) => <li key={d} className="ui-tag">{d}</li>)}</ul>
@@ -317,7 +338,6 @@ function ListView({ years }: { years: Year[] }) {
 /** Sejarah ketua dan divisi dalam bentuk yang dipilih di dashboard; pengunjung bisa berganti bentuk. */
 export default function History({ records, config }: { records: AboutPageTrackRecordItem[]; config: HistoryConfig }) {
 	const years = useYears(records, config);
-	const chairPhoto = useChairPhoto(years[years.length - 1]);
 	const [picked, setPicked] = useState<Mode | null>(null);
 	const mode = picked && config.modes.includes(picked) ? picked : config.modes[0];
 	if (!years.length) return null;
@@ -329,7 +349,7 @@ export default function History({ records, config }: { records: AboutPageTrackRe
 					{config.modes.map((m) => <button key={m} type="button" aria-pressed={m === mode} onClick={() => setPicked(m)} className={cn('ui-chip ui-press', m === mode && 'is-active')}>{MODE_LABEL[m]}</button>)}
 				</div>
 			) : null}
-			{mode === 'list' ? <ListView years={years} /> : <View key={mode} years={years} config={config} chairPhoto={chairPhoto} />}
+			{mode === 'list' ? <ListView years={years} /> : <View key={mode} years={years} config={config} />}
 		</div>
 	);
 }

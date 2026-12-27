@@ -553,6 +553,23 @@ export function MascotEditor() {
 	);
 }
 
+export function MaintenanceEditor() {
+	const state = useSection('maintenance');
+	const { basePath } = useTenant();
+	const { draft, set, canEdit } = state;
+	return (
+		<EditorCard title="Halaman maintenance" description="Dilihat pengunjung di semua halaman saat Maintenance Mode menyala. Pengurus yang sudah masuk tetap bisa membuka situs.">
+			<Field label="Judul">{(id) => <Input id={id} className="h-11" value={draft.title} maxLength={60} disabled={!canEdit} onChange={(e) => set({ title: e.target.value })} />}</Field>
+			<Field label="Keterangan">{(id) => <Textarea id={id} rows={2} value={draft.text} maxLength={200} disabled={!canEdit} onChange={(e) => set({ text: e.target.value })} />}</Field>
+			<Toggle label="Game lari Enco" hint="Pengunjung bisa bermain sambil menunggu." checked={draft.game} disabled={!canEdit} onChange={(game) => set({ game })} />
+			<Button asChild variant="outline" className="h-11 w-fit">
+				<a href={`${basePath || ''}/?pratinjau=maintenance`} target="_blank" rel="noreferrer">Coba halamannya</a>
+			</Button>
+			<SaveBar state={state} />
+		</EditorCard>
+	);
+}
+
 export function DecorEditor() {
 	const state = useSection('decor');
 	const { draft, set, canEdit } = state;

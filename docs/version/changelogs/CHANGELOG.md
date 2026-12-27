@@ -9,6 +9,10 @@ SemVer per **unit kerja**. Detail lengkap: [release/](../release/) · Template: 
 
 _Tidak ada._
 
+## [4.115.0] - 2026-12-27
+
+Satu halaman maintenance untuk mode maintenance dan pemasangan versi baru, dengan game lari Enco Detail: [release/4.115.0.md](../release/4.115.0.md).
+
 ## [4.114.0] - 2026-12-27
 
 Rekomendasi per pengunjung, saran dashboard sesuai izin, gerak karangan Detail: [release/4.114.0.md](../release/4.114.0.md).

@@ -13,6 +13,7 @@ import NotFound from '@/pages/not-found';
 import { useQuery } from '@tanstack/react-query';
 import type { ReactNode } from 'react';
 import { lazy, Suspense, useCallback, useEffect } from 'react';
+import { MaintenanceGate } from '@/components/maintenance-gate';
 import { DashboardShell } from '@/components/dashboard/dashboard-layout';
 import Navbar from '@/components/public/navbar';
 import { usePublicBrand } from '@/hooks/use-public-brand';
@@ -286,6 +287,7 @@ export default function CommunityShell() {
 					<Suspense fallback={null}>
 						<NotificationStream />
 					</Suspense>
+					<MaintenanceGate path={window.location.pathname}>
 					<Suspense fallback={<TenantPageFallback />}>
 						<Switch>
 							<Route path="/" component={Home} />
@@ -331,6 +333,7 @@ export default function CommunityShell() {
 							<Route component={UnknownPage} />
 						</Switch>
 					</Suspense>
+					</MaintenanceGate>
 					</CrossTenantGuard>
 				</TenantAuthProvider>
 			</Router>

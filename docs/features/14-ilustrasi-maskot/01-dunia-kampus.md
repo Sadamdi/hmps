@@ -21,6 +21,7 @@ Kampus 3D yang dirender dari Blender menjadi petak bergambar. Petaknya disusun m
 | Kepala 12 halaman | `revamp/page-scene.tsx`, `world/strip.tsx` | `page_*`: gaya, tempat, gaya Enco, gambar sendiri |
 | Lambang | `world/emblem.tsx`, `emblem-3d.js` | `emblem` |
 | Sejarah: jalan ke samping, peta, daftar | `world/history.tsx`, `walking-enco.ts` | `history` |
+| Foto ketua tiap periode | `GET /api/organization/chairs`, dicocokkan dengan nama di sejarah | `history.faces` |
 | Visi dan misi | `world/vision.tsx` | `vision` |
 | Kepengurusan: Struktur, Gedung, Kartu | `world/team.tsx`, `revamp/structure.tsx` | `team`, `structure` |
 | Panduan calon mahasiswa | `world/guide.tsx` | `guide` |

@@ -2,6 +2,7 @@
  * Memotret dan merekam Enco 3D tanpa membuka situs.
  *   node studio.mjs lihat <pose[:benda[:arah]],...> <hasil.png>      lembar contoh untuk menilai pose baru
  *   node studio.mjs rekam <nama,... dari gerak.json | jalan> <folder> [topi,topi]
+ *   node studio.mjs lari <topi|polos,...> <folder>                  bingkai game lari, lalu susun.py lari
  * Rekamannya lalu dijadikan gambar situs dengan susun.py.
  */
 import { createRequire } from 'node:module';
@@ -15,7 +16,7 @@ const SINI = path.dirname(fileURLToPath(import.meta.url));
 const AKAR = path.join(SINI, '../../..');
 const ASET = path.join(AKAR, 'client/src/revamp/mascot');
 const [mode, daftar, keluar, topi = ''] = process.argv.slice(2);
-if (!['lihat', 'rekam'].includes(mode) || !daftar || !keluar) {
+if (!['lihat', 'rekam', 'lari'].includes(mode) || !daftar || !keluar) {
 	console.log('Pakai: studio.mjs lihat <pose:benda:arah,...> <hasil.png> | rekam <nama,...> <folder> [topi,...]');
 	process.exit(1);
 }
@@ -47,6 +48,17 @@ if (mode === 'lihat') {
 	await g.setContent(`<body style="margin:0;background:#7fa587;font:14px sans-serif;display:grid;grid-template-columns:repeat(5,300px)">${hasil.map(([n, f]) => `<div style="position:relative;height:330px"><b>${n}</b><img src="${f[0]}" style="position:absolute;left:0;top:20px;width:300px"><i style="position:absolute;left:0;right:0;top:${20 + 300 * (1 - 0.5 / 5.6)}px;border-top:1px solid red"></i>${f.slice(1).map((x, i) => `<img src="${x}" style="position:absolute;width:96px;right:0;top:${20 + i * 96}px">`).join('')}</div>`).join('')}`);
 	await g.screenshot({ path: keluar });
 	console.log(path.resolve(keluar));
+} else if (mode === 'lari') {
+	const S = 1.15;
+	const LARI = [...Array.from({ length: 8 }, (_, i) => ['gLari', i / 8, S]), ['gLompat', 0.7, S], ['gTurun', 0.7, S], ['gLuncur', 0.7, S], ['gLuncur', 0.95, S], ['gKena', 0.7, S - 0.3]];
+	const DIAM = [...Array.from({ length: 6 }, (_, i) => ['halo', 1 + (i * Math.PI) / 5 / 6, 0.35]), ...Array.from({ length: 6 }, (_, i) => ['sorak', 1 + (i * Math.PI) / 5.2 / 6, 0.2]), ['pusing', 1, 0.5], ['pusing', 1.6, 0.5]];
+	for (const nama of daftar.split(',')) {
+		const folder = path.join(keluar, nama);
+		fs.mkdirSync(folder, { recursive: true });
+		const bingkai = await g.evaluate(([d, t]) => window.bingkaiLari(d, t), [nama === 'polos' ? [...LARI, ...DIAM] : LARI, nama === 'polos' ? null : nama]);
+		bingkai.forEach((f, i) => simpan(path.join(folder, `${String(i).padStart(3, '0')}.png`), f));
+		console.log(nama, bingkai.length, 'bingkai');
+	}
 } else {
 	const GERAK = JSON.parse(fs.readFileSync(path.join(SINI, 'gerak.json'), 'utf8'));
 	fs.mkdirSync(keluar, { recursive: true });

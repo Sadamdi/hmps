@@ -1,7 +1,6 @@
 import { LoadingScreen } from '@/components/LoadingScreen';
 import { LazyBlock } from '@/components/public/lazy-block';
 import { scrollToSection as smoothScrollToSection } from '@/lib/scroll-to-section';
-import MaintenanceMode from '@/components/maintenance-mode';
 import About from '@/components/public/about';
 import AIChat from '@/components/public/ai-chat-lazy';
 import BeritaList from '@/components/public/berita';
@@ -373,10 +372,6 @@ export default function Home() {
 			setHeroTrigger(Date.now());
 		}
 	}, [location]);
-
-	if (settings?.maintenanceMode) {
-		return <MaintenanceMode />;
-	}
 
 	const savedBlocks: HomeBlockItem[] = settings?.homeConfig?.blocks?.length
 		? settings.homeConfig.blocks

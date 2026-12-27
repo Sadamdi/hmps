@@ -26,6 +26,7 @@ Semua dijalankan dari akar repo. Tidak ada yang menyentuh database produksi atau
 | `enco/ekspor-model.py`, `padat-model.mjs` | Membuat ulang `enco.glb` dari berkas perancangnya |
 | `benda3d/periksa.py`, `olah.py`, `padat.mjs` | Merapikan benda 3D unduhan (lisensi CC0) menjadi `props.glb` |
 | `kampus/cerita.py`, `musim.py`, `elemen.py`, `pasang.py` | Merender kampus dan hiasan hari besar, lalu menjadikannya gambar situs |
+| `kampus/lari.py`, `enco/atlas-lari.py`, `situs/lari.mjs` | Gambar game lari di halaman maintenance, dan pemain otomatis untuk mengujinya |
 | `situs/nangkring.mjs` | Enco berdiri, bergantung, dan mengintip di halaman mana pun tanpa menutupi isi |
 | `situs/tema.mjs` | Tangkapan layar pada tanggal dan jam tertentu |
 | `situs/santai.mjs` | Gerak yang dilakukan Enco sendiri: selingan di ilustrasi, jalan-jalan di dashboard saat sepi |

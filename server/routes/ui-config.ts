@@ -117,6 +117,26 @@ export function createUiConfigRouter({ resolveStorage, refreshSettingsCache }: U
 				sortOrder: d.sortOrder ?? 0,
 			}));
 
+	/** Ketua tiap periode yang sudah punya foto sendiri; logo bawaan tidak dihitung sebagai foto. */
+	router.get('/api/organization/chairs', async (req, res) => {
+		try {
+			const storage = resolveStorage(req);
+			const periods = ((await storage.getOrganizationPeriods()) as string[]).slice().sort();
+			const chairs = await Promise.all(
+				periods.map(async (period) => {
+					const members: { name: string; position?: string; imageUrl?: string }[] = await storage.getOrganizationMembersByPeriod(period);
+					const chair = members.find((m) => /^ketua(\s+(himpunan|umum|komunitas|organisasi|hmps|hmj)\b.*)?$/i.test(String(m.position || '').trim()));
+					return chair?.imageUrl && !isProtectedDefaultImageUrl(chair.imageUrl) ? { period, name: chair.name, imageUrl: chair.imageUrl } : null;
+				}),
+			);
+			res.setHeader('Cache-Control', 'public, max-age=60');
+			return res.json({ success: true, message: 'OK', data: chairs.filter(Boolean) });
+		} catch (error) {
+			console.error('Get organization chairs error:', error);
+			return res.status(500).json(fail('INTERNAL_ERROR', 'Gagal memuat ketua tiap periode'));
+		}
+	});
+
 	/** Semua data struktur organisasi satu periode sekaligus, supaya halaman tidak menunggu empat permintaan berurutan. */
 	router.get('/api/organization/overview', async (req, res) => {
 		const wanted = String(req.query.period || '').trim();

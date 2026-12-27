@@ -1,5 +1,5 @@
 // Panggung kosong berisi Enco 3D dari situs. Dibundel dan dibuka oleh studio.mjs.
-import { Enco, muatEnco } from '../../../client/src/revamp/mascot/model.js';
+import { Enco, muatEnco, POSE } from '../../../client/src/revamp/mascot/model.js';
 
 const aset = await muatEnco({ model: 'enco.glb', logo: 'shoulder-logo.webp', punggung: 'back-print.webp', benda: 'props.glb' });
 const kanvas = document.createElement('canvas');
@@ -76,5 +76,42 @@ window.jalan = () => {
 	}
 	enco.jalanMau = 0;
 	return hasil;
+};
+
+// ---- Bingkai game lari: tiap bingkai satu pose tetap, dilihat hampir dari samping
+const TAU = Math.PI * 2;
+let langkahLari = 0;
+POSE.gLari = () => {
+	const p = langkahLari * TAU,
+		kaki = (f) => {
+			const k = Math.sin(f), naik = Math.max(0, Math.cos(f));
+			return [0, 0.05 + naik * 0.24, k * 0.42, -k * 0.85 + naik * 0.55];
+		},
+		tangan = (f) => {
+			const k = Math.sin(f);
+			return [0.34, -0.14 + Math.max(0, k) * 0.16, 0.08 + k * 0.30, -0.5 * k, 0.25, 0, 0.9];
+		};
+	return {
+		pinggul: [0, -0.03 + Math.abs(Math.cos(p)) * 0.07, 0, 0.12, Math.sin(p) * 0.12, 0],
+		dada: [0.2, -Math.sin(p) * 0.2, 0],
+		kepala: [-0.2, Math.sin(p) * 0.04, 0],
+		KL: kaki(p), KR: kaki(p + Math.PI), L: tangan(p + Math.PI), R: tangan(p),
+		muka: [0.25, 0.3], ekor: [0.35 + Math.abs(Math.cos(p)) * 0.15, 0],
+	};
+};
+POSE.gLompat = () => ({ L: [0.40, 0.24, 0.12, 0, 0, 0.2, 0.6], R: [0.36, -0.06, -0.20, 0, 0, 0, 0.8], KL: [0, 0.30, 0.26, 0.2], KR: [0, 0.10, -0.22, 0.7], dada: [0.08, 0.1, 0], kepala: [-0.24, 0, 0], muka: [0.5, 0.6], ekor: [0.5, 0] });
+POSE.gTurun = () => ({ L: [0.46, 0.18, 0, 0, 0, 0.2, 0], R: [0.46, 0.18, 0, 0, 0, 0.2, 0], KL: [0.02, 0.12, 0.16, -0.2], KR: [0.02, 0.18, -0.02, 0.2], dada: [0.1, 0, 0], kepala: [0.06, 0, 0], muka: [0.1, 0.5], ekor: [0.7, 0] });
+POSE.gLuncur = (t) => ({ putar: [-0.95, 0, 0], geser: [0, 0.35, 0], L: [0.38, 0.06, -0.26, 0, 0, 0, 0.3], R: [0.40, 0.18 + Math.sin(t * 9) * 0.05, 0.1, 0, 0, 0.2, 0.2], KL: [0.04, 0.08, 0.16, 0.1], KR: [0.04, 0.22, 0.04, 0.5], kepala: [0.55, 0, 0], muka: [0.6, 0.4], ekor: [0.2, 0] });
+POSE.gKena = () => ({ L: [0.44, 0.16, 0.06, 0, 0, 0.4, 0], R: [0.44, 0.10, 0.16, 0, 0, 0.4, 0], putar: [-0.35, 0, 0], KL: [0.05, 0.16, 0.26, 0], KR: [0.05, 0.04, 0.10, 0], kepala: [-0.2, 0, 0.2], muka: [0, 1], geser: [0, 0.05, 0] });
+/** daftar: [pose, saat, arah]; topi: nama topi atau null. */
+window.bingkaiLari = (daftar, topi) => {
+	enco.topi(topi || null);
+	return daftar.map(([pose, saat, arah]) => {
+		siap(null, arah);
+		langkahLari = saat;
+		enco.pose(pose, 1);
+		maju(pose === 'gLari' ? 0.7 : saat || 0.7);
+		return potret();
+	});
 };
 document.title = 'siap';

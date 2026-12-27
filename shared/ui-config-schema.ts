@@ -143,6 +143,14 @@ export const mascotSchema = z.object({
 		.default([]),
 });
 
+/** Halaman yang dilihat pengunjung saat mode maintenance menyala. Saklarnya sendiri ada di pengaturan umum. */
+export const maintenanceSchema = z.object({
+	title: text(60).min(1, 'Judul belum diisi'),
+	text: text(200),
+	/** Game lari Enco */
+	game: z.boolean(),
+});
+
 export const decorSchema = z.object({
 	/** Potongan kampus di samping judul bagian */
 	campusHeadings: z.boolean(),
@@ -203,6 +211,8 @@ export const historySchema = z.object({
 	/** Bentuk yang bisa dipilih pengunjung; yang pertama langsung terbuka */
 	modes: z.array(z.enum(['walk', 'map', 'list'])).min(1, 'Pilih minimal satu bentuk').max(3).transform((v) => Array.from(new Set(v))),
 	enco: encoMode,
+	/** Foto ketua tiap periode, otomatis dari Kelembagaan */
+	faces: z.boolean(),
 	/** Tempat, catatan, dan foto tiap tahun. Nama ketua dan divisi tetap dari tab Sejarah. */
 	years: z
 		.array(z.object({ year: text(20).min(1), place: z.enum(PLACES), note: text(90), photo: artImage }))
@@ -308,6 +318,7 @@ export const UI_SECTION_SCHEMAS = {
 	profile: profileSchema,
 	mascot: mascotSchema,
 	decor: decorSchema,
+	maintenance: maintenanceSchema,
 	sky: skySchema,
 	seasons: seasonsSchema,
 	opening: openingSchema,
