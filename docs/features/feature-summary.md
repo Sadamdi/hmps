@@ -141,6 +141,7 @@ Total OpenAPI tags: **36**
 |-------------|------------|
 | Server-side permission | dashboard/admin/auth/store admin/media ops/backup |
 | Tenant isolation | community shell, `/api/c/:slug`, tenant storage, tenant DB, media, notifications, sharing |
+| Sampah konten | yang dihapus atau dicopot disimpan 30 hari dan bisa dikembalikan ke tempat semula, sesuai izin |
 | Upload validation/cleanup | general upload, editor media, home images, store images, prodi media |
 | Safe secret handling | Gemini, Google Drive, SMTP, JWT, OTP, database/backup URI |
 | Response accuracy | feature docs should use observed route/OpenAPI contract, not invented examples |

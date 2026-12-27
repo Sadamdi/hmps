@@ -2323,7 +2323,7 @@ export default function OrganizationStructureEditor() {
 					if (!open) setMemberIdPendingDelete(null);
 				}}
 				title="Hapus anggota?"
-				description="Anggota ini akan dihapus dari struktur organisasi untuk periode yang dipilih. Tindakan ini tidak dapat dibatalkan."
+				description="Anggota ini akan dihapus dari struktur organisasi untuk periode yang dipilih. Bisa dikembalikan dari menu Sampah."
 				isPending={deleteMemberMutation.isPending}
 				onConfirm={async () => {
 					if (memberIdPendingDelete == null) return;
@@ -2365,8 +2365,8 @@ export default function OrganizationStructureEditor() {
 								<li>divisi yang terdaftar untuk periode ini;</li>
 								<li>foto anggota yang tersimpan di server (unggahan lokal untuk anggota tersebut).</li>
 							</ul>
-							<span className="block text-destructive font-medium text-sm">
-								Tindakan ini tidak dapat dibatalkan.
+							<span className="block font-medium text-sm">
+								Bisa dikembalikan dari menu Sampah.
 							</span>
 						</AlertDialogDescription>
 					</AlertDialogHeader>
@@ -2380,7 +2380,7 @@ export default function OrganizationStructureEditor() {
 							{deletePeriodMutation.isPending ? (
 								<Loader2 className="h-4 w-4 animate-spin mr-2 inline" />
 							) : null}
-							Hapus permanen
+							Hapus periode
 						</Button>
 					</AlertDialogFooter>
 				</AlertDialogContent>

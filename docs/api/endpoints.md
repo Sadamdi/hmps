@@ -625,6 +625,10 @@ GET  /api/assets/trash
 PUT  /api/assets/trash
 POST /api/assets/trash/run
 POST /api/assets/trash/restore
+GET    /api/recycle
+GET    /api/recycle/:id/picture
+POST   /api/recycle/:id/restore
+DELETE /api/recycle/:id
 POST /api/admin/migrate-community-media
 ```
 

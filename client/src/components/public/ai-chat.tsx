@@ -47,6 +47,7 @@ const ALLOWED_NAV_PATHS = new Set([
 	'/dashboard/profil',
 	'/dashboard/kelembagaan',
 	'/dashboard/ilustrasi',
+	'/dashboard/sampah',
 	'/dashboard/prodi',
 	'/dashboard/users',
 	'/dashboard/roles',

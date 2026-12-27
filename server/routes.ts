@@ -59,6 +59,8 @@ import { createPublicRateLimiter as createIdentifyRateLimiter } from './middlewa
 import buyerRouter from './routes/buyer';
 import karyaRouter from './routes/karya';
 import mediaTrashRouter from './routes/media-trash';
+import recycleRouter from './routes/recycle';
+import { trackRecycle, type RecycleKind } from './services/recycle-bin';
 import embedDomainsRouter from './routes/embed-domains';
 import { setEmbedAllowlistChangeHook } from './services/embed-domain-analysis';
 import verifyRouter from './routes/verify';
@@ -968,6 +970,22 @@ const DIVISION_LABEL_MAX = 200;
 export async function registerRoutes(app: Express): Promise<Server> {
 	// Use cookie parser for handling JWT tokens
 	app.use(cookieParser());
+
+	// Yang dihapus atau dicopot dari isi berikut masuk Sampah (server/services/recycle-bin.ts)
+	const recycled: [string, RecycleKind][] = [
+		['/api/berita/:id', 'berita'],
+		['/api/library/:id', 'galeri'],
+		['/api/events/:id', 'event'],
+		['/api/event-years/:id', 'tahun'],
+		['/api/organization/members/:id', 'pengurus'],
+		['/api/organization/periods/:period', 'periode'],
+		['/api/karya/admin/projects/:id', 'karya'],
+	];
+	for (const [route, kind] of recycled) {
+		app.put(route, authenticate, trackRecycle(kind));
+		app.patch(route, authenticate, trackRecycle(kind));
+		app.delete(route, authenticate, trackRecycle(kind));
+	}
 
 	// ==================== Visitor Tracking Middleware ====================
 	// Track every public page visit. Fire-and-forget insert. Soft rate-limit per IP
@@ -9284,6 +9302,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 	// Karya Mahasiswa TI (akun mahasiswa terpisah dari staf & pembeli; situs utama saja)
 	app.use('/api/karya', karyaRouter);
 	app.use('/api/assets/trash', mediaTrashRouter);
+	app.use('/api/recycle', recycleRouter);
 	app.use('/api/embed-domains', embedDomainsRouter);
 	// Info link verifikasi email (kode + link sekali pakai)
 	app.use('/api/verify', verifyRouter);

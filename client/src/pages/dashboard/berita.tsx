@@ -614,7 +614,7 @@ export default function DashboardBerita() {
 						<>
 							Anda yakin ingin menghapus{' '}
 							<strong className="text-foreground">{beritaPendingDelete.title}</strong>?
-							Tindakan ini tidak dapat dibatalkan.
+							Bisa dikembalikan dari menu Sampah.
 						</>
 					) : null
 				}

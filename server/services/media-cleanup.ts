@@ -12,6 +12,7 @@ import path from 'path';
 import odm from '../../db/pg';
 import { listTrash, MEDIA_ROOT, purgeTrash, restoreTrash, trashPath } from '../lib/media-trash';
 import { undoDbName } from './db-sync';
+import { heldFiles, purgeEntries } from './recycle-bin';
 
 /** Folder yang diisi pengguna. Aset tetap situs (`3d`, `fonts`, `templates`) tidak ikut. */
 const ROOTS = [
@@ -28,7 +29,7 @@ const SKIP_DIRS = /^uploads\/(_quarantine|og-cache|temp[^/]*|prodi)(\/|$)/;
 /** Catatan teknis yang menyebut berkas tanpa memakainya. */
 const LOG_COLLECTIONS = new Set([
 	'fileuploads', 'tempuploads', 'activities', 'page_visits', 'visitor_stats', 'security_events',
-	'login_attempts', 'systemerrors', 'dbsyncstate', 'sessions', 'mediacleanup',
+	'login_attempts', 'systemerrors', 'dbsyncstate', 'sessions', 'mediacleanup', 'recyclebin',
 ]);
 const MIN_AGE_MS = 7 * 86_400_000;
 /** Lebih dari ini dianggap salah baca, bukan sampah sungguhan. */
@@ -131,6 +132,17 @@ async function databaseNames(): Promise<string[]> {
 	const main = odm.connection.name;
 	const tenants = ((await Community.find({}, 'dbName').lean()) as any[]).map((c) => String(c.dbName || '')).filter(Boolean);
 	return [main, ...tenants].flatMap((name) => [name, undoDbName(name)]);
+}
+
+/** Database situs utama dan semua komunitas, tanpa salinan undo. */
+async function siteDatabases() {
+	const client = odm.connection.getClient();
+	return (await databaseNames()).filter((_, i) => i % 2 === 0).map((name) => client.db(name));
+}
+
+/** Berkas yang dikembalikan lewat halaman Sampah bersama isinya, jadi tidak ditawarkan sendiri-sendiri. */
+export async function filesHeldByContent(): Promise<Set<string>> {
+	return new Set((await Promise.all((await siteDatabases()).map(heldFiles))).flat());
 }
 
 /** Isi semua dokumen (situs utama, semua komunitas termasuk yang nonaktif, salinan undo), digabung per 200 KB. */
@@ -237,6 +249,7 @@ export async function runMediaCleanup(): Promise<MediaCleanupRun> {
 			if (run.sample.length < 20) run.sample.push(f.rel);
 		}
 		ROOTS.forEach(removeEmptyDirs);
+		for (const db of await siteDatabases()) await purgeEntries(db, days);
 		const purged = purgeTrash(days);
 		run.purged = purged.files;
 		run.purgedBytes = purged.bytes;

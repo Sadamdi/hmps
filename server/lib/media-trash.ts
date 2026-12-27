@@ -76,6 +76,11 @@ export function restoreTrash(entry: TrashEntry, opts: { touch?: boolean } = {}):
 	return true;
 }
 
+/** Hapus permanen satu berkas di tempat sampah. */
+export function deleteTrash(entry: TrashEntry): void {
+	fs.rmSync(path.join(TRASH_DIR, entry.key), { force: true });
+}
+
 /** Hapus permanen isi tempat sampah yang lebih tua dari `days` hari. */
 export function purgeTrash(days: number, now = new Date()): { files: number; bytes: number } {
 	const limit = new Date(now.getTime() - days * 86_400_000).toISOString().slice(0, 10);

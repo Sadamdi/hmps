@@ -27,7 +27,7 @@ Berkas yang dihapus dari situs tidak langsung hilang. Ia pindah ke tempat sampah
 
 ## Dashboard
 
-Pengaturan, tab Keamanan, kartu **Berkas terhapus**. Hanya owner situs utama. Isinya: nyala/mati, masa simpan 1 sampai 365 hari, periksa sekarang, daftar berkas, dan tombol kembalikan.
+Halaman Sampah, kartu **Penyimpanan Sampah**. Hanya owner situs utama. Yang tampil di daftarnya hanya berkas lepas; berkas milik isi yang dihapus dikembalikan bersama isinya, lihat [Sampah konten](./11-sampah-konten.md). Isinya: nyala/mati, masa simpan 1 sampai 365 hari, periksa sekarang, daftar berkas, dan tombol kembalikan.
 
 ## API
 

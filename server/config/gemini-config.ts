@@ -521,6 +521,10 @@ export function buildPageContextPrompt(context?: PageContext): string {
 		lines.push(
 			'- Pengguna sedang berada di halaman Dashboard Profil. Jelaskan cara mengelola konten Tentang Kami (teks intro), Sejarah/Rekam Jejak (ketua himpunan per tahun + divisi), dan Filosofi Lambang (gambar + deskripsi tiap elemen lambang).',
 		);
+	} else if (pathMod.startsWith('/dashboard/sampah')) {
+		lines.push(
+			'- Pengguna sedang berada di halaman Dashboard Sampah. Isinya berita, galeri, event, karya, dan pengurus yang dihapus, serta gambar atau lampiran yang dicopot. Kembalikan membuatnya muncul lagi di tempat semula. Pembuat melihat miliknya, pemegang izin hapus melihat semua di menunya, owner melihat semuanya dan satu-satunya yang bisa menghapus permanen. Lewat masa simpan (bawaan 30 hari) isinya terhapus permanen.',
+		);
 	} else if (pathMod.startsWith('/dashboard/ilustrasi')) {
 		lines.push(
 			'- Pengguna sedang berada di halaman Dashboard Ilustrasi. Jelaskan cara memilih gambar yang mau diatur (Lambang, Sejarah, Visi dan misi, Pengurus, atau kepala halaman tiap menu), mengganti gaya, tempat, dan gaya Enco, mengunggah gambar sendiri, melihat pratinjau, lalu menekan Simpan. Izinnya: Kelola Ilustrasi, atau izin edit halaman yang bersangkutan.',

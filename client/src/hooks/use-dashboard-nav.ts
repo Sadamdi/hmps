@@ -17,6 +17,7 @@ import {
 	Settings,
 	Shield,
 	ShoppingBag,
+	Trash2,
 	UserCog,
 	type LucideIcon,
 } from 'lucide-react';
@@ -37,6 +38,9 @@ interface NavEntry {
 
 export type DashboardNavItem = NavEntry & { active: boolean };
 
+/** Sama dengan izin di server/services/recycle-bin.ts */
+const RECYCLE_PERMISSIONS = [...['berita', 'library', 'events'].flatMap((m) => ['delete', 'delete_others', 'edit', 'edit_others'].map((a) => `${m}.${a}`)), 'karya.manage', 'events.years_admin', 'organization.manage_members', 'organization.manage_periods'];
+
 const NAV: NavEntry[] = [
 	{ label: 'Dashboard', icon: LayoutDashboard, href: '/dashboard', group: 'utama', anyOf: ['dashboard.view'] },
 	{ label: 'Berita', icon: FileText, href: '/dashboard/berita', group: 'konten', anyOf: ['berita.view', 'berita.view_others', 'berita.edit', 'berita.create'] },
@@ -52,6 +56,7 @@ const NAV: NavEntry[] = [
 	{ label: 'User Management', icon: UserCog, href: '/dashboard/users', group: 'sistem', anyOf: ['users.view', 'users.view_others', 'users.edit', 'users.create'] },
 	{ label: 'Role Management', icon: Shield, href: '/dashboard/roles', group: 'sistem', anyOf: ['roles.view', 'roles.edit', 'roles.create'] },
 	{ label: 'Registration', icon: KeyRound, href: '/dashboard/registration', group: 'sistem', anyOf: ['registration.view', 'registration.manage'], mainOnly: true },
+	{ label: 'Sampah', icon: Trash2, href: '/dashboard/sampah', group: 'sistem', anyOf: RECYCLE_PERMISSIONS },
 	// Settings selalu terbuka: tiap pengguna minimal bisa mengubah profilnya sendiri
 	{ label: 'Settings', icon: Settings, href: '/dashboard/settings', group: 'sistem' },
 ];

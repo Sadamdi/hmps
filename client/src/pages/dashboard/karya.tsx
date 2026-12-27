@@ -204,7 +204,7 @@ export default function DashboardKaryaPage() {
 				<DashboardHintCard title="Karya Mahasiswa TI" description="Moderasi karya dan akun mahasiswa TI." storageKey="karya-admin-hint">
 					<ul className="list-disc space-y-1 pl-5 text-sm">
 						<li>Akun mahasiswa terpisah dari akun pengurus dan tidak punya akses ke dashboard ini.</li>
-						<li>Suspend karya = disembunyikan dari publik + catatan ke mahasiswa. Hapus = permanen beserta filenya.</li>
+						<li>Suspend karya = disembunyikan dari publik + catatan ke mahasiswa. Hapus = pindah ke menu Sampah beserta filenya.</li>
 						<li>Suspend akun = tidak bisa login sampai tanggal tertentu; blokir = permanen sampai dibuka. Karya akun itu ikut hilang dari publik.</li>
 						<li>Mode review (manual/otomatis), pendaftaran, dan unggah file diatur di tab Pengaturan.</li>
 					</ul>
@@ -358,9 +358,9 @@ function ProjectsPanel({ canManage }: { canManage: boolean }) {
 			<Dialog open={!!dialog} onOpenChange={(o) => !o && setDialog(null)}>
 				<DialogContent>
 					<DialogHeader>
-						<DialogTitle>{dialog?.action === 'delete' ? 'Hapus karya permanen?' : dialog ? ACTION_LABEL[dialog.action] : ''}</DialogTitle>
+						<DialogTitle>{dialog?.action === 'delete' ? 'Hapus karya?' : dialog ? ACTION_LABEL[dialog.action] : ''}</DialogTitle>
 						<DialogDescription>
-							{dialog?.action === 'delete' ? `"${dialog.p.title}" dan semua filenya dihapus permanen. Tidak bisa dibatalkan.` : `"${dialog?.p.title}"`}
+							{dialog?.action === 'delete' ? `"${dialog.p.title}" dan semua filenya dihapus. Bisa dikembalikan dari menu Sampah.` : `"${dialog?.p.title}"`}
 						</DialogDescription>
 					</DialogHeader>
 					{dialog && dialog.action !== 'feature' && dialog.action !== 'unfeature' ? (

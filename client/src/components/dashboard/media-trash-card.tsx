@@ -21,6 +21,7 @@ interface TrashState {
 	enabled: boolean;
 	days: number;
 	files: number;
+	loose: number;
 	bytes: number;
 	items: TrashItem[];
 	lastRun?: { at: string; scanned: number; trashed: number; restored: number; purged: number; error?: string };
@@ -54,8 +55,8 @@ export function MediaTrashCard() {
 	return (
 		<Card>
 			<CardHeader>
-				<CardTitle className="flex items-center gap-2"><Trash2 className="h-5 w-5" /> Berkas terhapus</CardTitle>
-				<CardDescription>Foto dan lampiran yang sudah tidak dipakai di berita, galeri, event, toko, atau halaman lain dipindah ke sini setiap pagi. Setelah masa simpannya habis, berkas dihapus permanen dari server.</CardDescription>
+				<CardTitle className="flex items-center gap-2"><Trash2 className="h-5 w-5" /> Penyimpanan Sampah</CardTitle>
+				<CardDescription>Berlaku untuk seluruh situs dan komunitas. Setiap pagi berkas yang tidak dipakai di halaman mana pun ikut dipindah ke Sampah, lalu yang lewat masa simpan dihapus permanen dari server.</CardDescription>
 			</CardHeader>
 			<CardContent className="space-y-5">
 				{isLoading ? (
@@ -84,7 +85,7 @@ export function MediaTrashCard() {
 						</form>
 						{state.items.length ? (
 							<div>
-								<Button type="button" variant="ghost" size="sm" aria-expanded={open} onClick={() => setOpen(!open)}>{open ? 'Sembunyikan daftar' : 'Lihat daftar'}</Button>
+								<Button type="button" variant="ghost" size="sm" aria-expanded={open} onClick={() => setOpen(!open)}>{open ? 'Sembunyikan daftar' : `Lihat ${state.loose.toLocaleString('id-ID')} berkas lepas`}</Button>
 								{open ? (
 									<ul className="mt-2 max-h-80 divide-y overflow-y-auto rounded-lg border">
 										{state.items.map((f) => (
@@ -93,10 +94,10 @@ export function MediaTrashCard() {
 												<Button type="button" variant="outline" size="sm" disabled={send.isPending} onClick={() => send.mutate({ method: 'POST', path: '/restore', body: { keys: [f.key] } })}><RotateCcw className="mr-1.5 h-3.5 w-3.5" />Kembalikan</Button>
 											</li>
 										))}
-										{state.files > state.items.length ? <li className="px-3 py-2 text-sm text-muted-foreground">dan {state.files - state.items.length} berkas lain</li> : null}
+										{state.loose > state.items.length ? <li className="px-3 py-2 text-sm text-muted-foreground">dan {state.loose - state.items.length} berkas lain</li> : null}
 									</ul>
 								) : null}
-								<p className="mt-2 text-sm text-muted-foreground">Berkas yang dikembalikan perlu dipakai lagi dalam 7 hari. Bila tidak, ia masuk ke sini lagi.</p>
+								<p className="mt-2 text-sm text-muted-foreground">Berkas lepas tidak terpasang di mana pun. Setelah dikembalikan, pakai lagi dalam 7 hari; bila tidak, ia masuk ke sini lagi.</p>
 							</div>
 						) : null}
 					</>

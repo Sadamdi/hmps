@@ -14,6 +14,7 @@ Media & Assets feature category for HMPS. This README is the local index for fea
 | [04-home-images-banner-render.md](./04-home-images-banner-render.md) | 04-home-images-banner-render.md |
 | [05-google-drive.md](./05-google-drive.md) | 05-google-drive.md |
 | [06-file-scanner-cleanup.md](./06-file-scanner-cleanup.md) | 06-file-scanner-cleanup.md |
+| [11-sampah-konten.md](./11-sampah-konten.md) | Sampah konten |
 | [07-asset-cleanup-service.md](./07-asset-cleanup-service.md) | Pembersihan berkas yang tidak dipakai |
 | [08-file-scanner-service.md](./08-file-scanner-service.md) | File Scanner Service |
 | [09-banner-theme-render-services.md](./09-banner-theme-render-services.md) | Banner Theme & Render Services |
@@ -40,6 +41,10 @@ Media & Assets feature category for HMPS. This README is the local index for fea
 | `PUT` | `/api/assets/trash` |
 | `POST` | `/api/assets/trash/run` |
 | `POST` | `/api/assets/trash/restore` |
+| `GET` | `/api/recycle` |
+| `GET` | `/api/recycle/:id/picture` |
+| `POST` | `/api/recycle/:id/restore` |
+| `DELETE` | `/api/recycle/:id` |
 
 ### gdrive
 

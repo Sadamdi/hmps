@@ -3,19 +3,22 @@ import { Router } from 'express';
 import { z } from 'zod';
 import { authenticate, authorize, mainOnly } from '../auth';
 import { listTrash, restoreTrash } from '../lib/media-trash';
-import { readMediaCleanup, runMediaCleanup, saveMediaCleanup } from '../services/media-cleanup';
+import { filesHeldByContent, readMediaCleanup, runMediaCleanup, saveMediaCleanup } from '../services/media-cleanup';
 
 const router = Router();
 router.use(authenticate, authorize(['owner']), mainOnly);
 
 async function summary() {
+	const held = await filesHeldByContent();
 	const files = listTrash();
+	const loose = files.filter((f) => !held.has(f.path));
 	const config = await readMediaCleanup();
 	return {
 		...config,
 		files: files.length,
 		bytes: files.reduce((n, f) => n + f.size, 0),
-		items: files
+		loose: loose.length,
+		items: loose
 			.sort((a, b) => b.day.localeCompare(a.day) || a.path.localeCompare(b.path))
 			.slice(0, 200)
 			.map(({ key, path, day, size }) => ({ key, path, day, size })),

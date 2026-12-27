@@ -17,6 +17,7 @@ export type DashboardEncoModule =
 	| 'prodi'
 	| 'ilustrasi'
 	| 'settings'
+	| 'sampah'
 	| 'toko';
 
 /** Lokasi halaman dalam satu modul (URL sering tetap /dashboard/...). */
@@ -42,6 +43,7 @@ export type DashboardEncoSurface =
 	| 'registration.main'
 	| 'feedback.permissions_loading'
 	| 'feedback.main'
+	| 'sampah.main'
 	| 'roles.permissions_loading'
 	| 'roles.main'
 	| 'prodi.permissions_loading'

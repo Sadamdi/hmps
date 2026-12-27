@@ -694,7 +694,7 @@ export default function DashboardEvents() {
 						title="Panduan: daftar tahun event"
 						variant="blue"
 						storageKey="dashboard-events-years"
-						description="Tahun mengelompokkan agenda kegiatan HMPS TI UIN Malang (workshop, open house, dll.). Satu atau lebih tahun bisa ditandai tampil di beranda. Hapus tahun bersifat permanen dan memerlukan konfirmasi teks.">
+						description="Tahun mengelompokkan agenda kegiatan HMPS TI UIN Malang (workshop, open house, dll.). Satu atau lebih tahun bisa ditandai tampil di beranda. Hapus tahun memerlukan konfirmasi teks dan bisa dikembalikan dari menu Sampah.">
 						<ul className="list-disc list-inside space-y-1.5 text-sm">
 							<li>
 								<strong>Langkah</strong>: (1) klik <strong>Tambah Tahun</strong> jika ada izin <code className="text-xs bg-muted px-1 rounded">events.years_admin</code> → masukkan tahun kalender (mis. <code className="text-xs bg-muted px-1 rounded">2026</code> untuk kepengurusan/kegiatan 2026); (2) klik kartu tahun untuk mengisi event di dalamnya; (3) atur <strong>tampil di Home</strong> untuk tahun yang ingin dipromosikan di beranda.
@@ -933,7 +933,7 @@ export default function DashboardEvents() {
 					</DialogHeader>
 					<div className="space-y-4">
 						<div className="p-3 rounded-lg bg-red-50 dark:bg-red-950/30 border border-red-200 dark:border-red-800 text-sm space-y-2">
-							<p className="font-semibold text-red-700 dark:text-red-400">Peringatan: Tindakan ini tidak dapat dibatalkan!</p>
+							<p className="font-semibold text-red-700 dark:text-red-400">Semua isi tahun ini ikut terhapus. Bisa dikembalikan dari menu Sampah.</p>
 							<p className="text-red-600 dark:text-red-300">
 								{deleteYearEventsCount === null
 									? 'Menghitung jumlah event...'
@@ -966,7 +966,7 @@ export default function DashboardEvents() {
 								}}
 							>
 								{deleteYearMut.isPending && <Loader2 className="h-4 w-4 mr-2 animate-spin" />}
-								Hapus Permanen
+								Hapus tahun
 							</Button>
 						</div>
 					</div>
@@ -1001,7 +1001,7 @@ export default function DashboardEvents() {
 								<strong>Contoh tidak valid</strong>: tanggal sub-event sebelum/sesudah induk secara tidak masuk akal; judul kosong; mengedit sub-event orang lain tanpa izin atau sharing.
 							</li>
 							<li>
-								<strong>Aksi baris</strong>: <strong>Akses</strong> membuka panel sharing; <strong>Edit</strong> mengubah data; <strong>Copy → Berita</strong> membuat draf berita; <strong>Hapus</strong> permanen setelah konfirmasi.
+								<strong>Aksi baris</strong>: <strong>Akses</strong> membuka panel sharing; <strong>Edit</strong> mengubah data; <strong>Copy → Berita</strong> membuat draf berita; <strong>Hapus</strong> memindahkannya ke menu Sampah.
 							</li>
 							<li>
 								<strong>Izin</strong>: sama seperti event utama: <code className="text-xs bg-muted px-1 rounded">events.create</code>, <code className="text-xs bg-muted px-1 rounded">events.edit</code>/<code className="text-xs bg-muted px-1 rounded">events.edit_others</code>, <code className="text-xs bg-muted px-1 rounded">events.publish</code>.

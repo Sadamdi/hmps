@@ -1,6 +1,6 @@
 # HMPS Versions
 
-**Current version:** `4.111.0`  
+**Current version:** `4.112.0`  
 **Policy:** setiap selesai satu unit kerja, bump SemVer dan tulis release note **lengkap** dari [version-template.md](./version-template.md).
 
 ## Structure
@@ -25,7 +25,8 @@ docs/version/
 
 | Version | Date | Title | Bump | Commits | Status |
 |---------|------|-------|------|---------|--------|
-| [`4.111.0`](./release/4.111.0.md) | 2026-12-27 | Berkas terhapus dibersihkan otomatis, form dan menu HP tidak lagi tertimpa | MINOR | 1 | **Current** |
+| [`4.112.0`](./release/4.112.0.md) | 2026-12-27 | Halaman Sampah: yang dihapus bisa dikembalikan ke tempat semula | MINOR | 1 | **Current** |
+| [`4.111.0`](./release/4.111.0.md) | 2026-12-27 | Berkas terhapus dibersihkan otomatis, form dan menu HP tidak lagi tertimpa | MINOR | 1 |  |
 | [`4.110.4`](./release/4.110.4.md) | 2026-12-27 | Skrip salin ke repo cermin tidak lagi berhenti diam-diam | PATCH | 1 |  |
 | [`4.110.3`](./release/4.110.3.md) | 2026-12-27 | Pemulihan cadangan database diperbaiki dan teruji | PATCH | 1 |  |
 | [`4.110.2`](./release/4.110.2.md) | 2026-12-27 | Notifikasi langsung tidak lagi ditolak, repo cermin disamakan | PATCH | 1 |  |

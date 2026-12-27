@@ -595,7 +595,7 @@ export default function DashboardLibrary() {
 						<>
 							Anda yakin ingin menghapus{' '}
 							<strong className="text-foreground">{itemPendingDelete.title}</strong>?
-							Tindakan ini tidak dapat dibatalkan.
+							Bisa dikembalikan dari menu Sampah.
 						</>
 					) : null
 				}
