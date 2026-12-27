@@ -31,7 +31,7 @@ Enco hadir dalam dua bentuk dari model yang sama: Enco 3D yang hidup di atas hal
 
 - `perch.js` menembak titik acak di layar dan mengenali elemen yang tepinya kelihatan: punya latar, garis, bayangan, atau memang gambar, tombol, isian, dan judul. Tidak ada daftar komponen, jadi elemen baru langsung ikut di PC dan HP, situs utama dan komunitas.
 - Tiga cara: berdiri di tepi atas (juga duduk mengayun kaki, tengkurap, melongok), bergantung terbalik di tepi bawah atau di bawah bilah atas, dan mengintip dari balik elemen.
-- Badannya diperiksa di delapan titik. Bila menutupi tulisan, tombol, foto, atau video, ukurannya dikecilkan (100, 82, 66, 52 persen, paling kecil 50 px); bila tetap tidak muat, tempat lain dicari.
+- Badannya diperiksa di 16 titik. Bila menutupi tulisan, tombol, foto, atau video, ukurannya dikecilkan (100, 82, 66, 52 persen, paling kecil 50 px); bila tetap tidak muat, tempat lain dicari.
 - Elemen yang tergulir atau hilang membuatnya terbang pulang ke lantai. Naik jauh sesekali memakai balon.
 - Dashboard: ia menetap di pojok, baru jalan-jalan setelah 25 detik tanpa kegiatan, dan pulang begitu tetikus bergerak.
 - Pengunjung tetap bisa memindahkannya, menyembunyikannya, atau menekannya untuk membuka chat.

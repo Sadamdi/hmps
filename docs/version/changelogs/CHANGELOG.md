@@ -9,6 +9,10 @@ SemVer per **unit kerja**. Detail lengkap: [release/](../release/) · Template: 
 
 _Tidak ada._
 
+## [4.110.1] - 2026-12-27
+
+Enco mengenali lencana dan ikon kecil di belakang badannya; pembuatan GitHub Release yang berhenti sejak 4.89.0 berjalan lagi. Detail: [release/4.110.1.md](../release/4.110.1.md).
+
 ## [4.110.0] - 2026-12-27
 
 Enco bisa berdiri, bergantung, dan mengintip di elemen apa pun di PC dan HP; tanggal tema musiman terisi sampai 2100 dan wisuda dibaca dari pengumuman kampus; cara membuat aset dan alatnya ada di .agents dan docs. Detail: [release/4.110.0.md](../release/4.110.0.md).

@@ -13,9 +13,9 @@ const MUAT = [1, .82, .66, .52],
 	TERKECIL = 50;
 /** Yang terlihat saat mengintip dari balik tepi elemen: sisanya dipotong di garis tepinya. */
 const TENGGELAM = .42;
-/** Titik badan yang diperiksa, sebagai pecahan tinggi badan: [ke samping, dari kaki]. */
-const BADAN = [[-.2, .2], [.2, .2], [-.22, .5], [.22, .5], [-.34, .74], [.34, .74], [-.24, .96], [.24, .96]],
-	KEPALA = [[-.34, .1], [.34, .1], [-.36, .32], [.36, .32], [0, .36], [-.24, .56], [.24, .56]];
+/** Titik badan yang diperiksa, sebagai pecahan tinggi badan: [ke samping, dari kaki]. Jarak barisnya di bawah tinggi satu lencana (26 px). */
+const BADAN = [[-.18, .08], [.18, .08], [-.2, .22], [.2, .22], [-.22, .36], [.22, .36], [0, .36], [-.24, .5], [.24, .5], [-.32, .63], [.32, .63], [0, .7], [-.34, .77], [.34, .77], [-.24, .96], [.24, .96]],
+	KEPALA = [[-.34, .08], [.34, .08], [-.36, .2], [.36, .2], [0, .2], [-.36, .32], [.36, .32], [0, .4], [-.32, .44], [.32, .44], [-.24, .57], [.24, .57]];
 /** Bagian dari tulisan (lencana, angka, keterangan), termasuk ikon dan bungkus kecil di dalamnya. */
 const bertulisan = el => {
 	el = el.closest('svg') ?? el;
@@ -303,13 +303,13 @@ export class OtakEnco {
 		return b < a ? (a + b) / 2 : jepit(x, a, b);
 	}
 	// Sopan: hindari berdiri menutupi tombol, isian, dan tautan
-	#ganggu(p, x, t = this.t) {
+	#ganggu(p, x, t = this.t, satu) {
 		let n = 0;
 		// Kaki, badan, dan kepala: judul dan paragraf di belakang kepala juga tidak boleh tertutup
 		const arah = p.jenis === 'gantung' ? 1 : -1;
 		for (const [dx, h] of p.jenis === 'intip' ? KEPALA : BADAN) {
 			const el = document.elementsFromPoint(x + dx * t, p.y + arah * h * t).find(q => !this.d.contains(q));
-			if (el && (el.closest(ISI) || bertulisan(el))) n++;
+			if (el && (el.closest(ISI) || bertulisan(el)) && ++n && satu) break;
 		}
 		return n;
 	}
@@ -319,7 +319,7 @@ export class OtakEnco {
 			const t = Math.max(TERKECIL, Math.round((p.t || this.tBiasa) * k)),
 				ruang = p.jenis === 'gantung' ? innerHeight - 20 - p.y : (p.y - (this.atas || 0)) / (p.jenis === 'intip' ? 1 - TENGGELAM : 1);
 			if (t * 1.02 > ruang || t * .42 > p.b - p.a) continue;
-			if (!this.#ganggu(p, x, t)) return t;
+			if (!this.#ganggu(p, x, t, true)) return t;
 			if (t === TERKECIL) break;
 		}
 		return 0;

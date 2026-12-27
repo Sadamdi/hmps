@@ -9,6 +9,7 @@ Dibaca sebelum menyentuh bagiannya. Tambah baris baru bersama perbaikannya.
 | Gambar musiman tidak berubah di peramban pengunjung | `assets/musim/<n>/` disimpan setahun. Gambar berubah = folder nomor baru dan `SEASON_ASSETS` diganti |
 | Enco menutupi judul atau tombol | Semua tempat berdiri harus lewat `#muat()` atau `#carikan()` di `brain.js`. Jangan menaruhnya langsung dengan `this.x` |
 | Enco menutupi ikon di dalam lencana | Elemen teratas di titik itu ikon atau bungkusnya, bukan tulisannya. `bertulisan()` memeriksa beberapa lapis ke atas selama elemennya kecil |
+| Uji lolos tetapi di gambar Enco menutupi lencana | Ujinya memakai titik periksa yang sama dengan kodenya. Alat uji harus mengukur dengan caranya sendiri, dan gambarnya tetap dilihat |
 | Enco jatuh menembus kartu | Pijakan diukur ulang tiap bingkai (`#segar`). Elemen yang bergerak atau hilang membuatnya pulang ke lantai, tidak perlu ditangani sendiri |
 | Tangan tidak menggenggam benda | Letak dan titik pegang diatur di tabel `BENDA` (`props.js`); lengannya dihitung menuju titik itu. Pose cukup mendekati |
 | Benda besar tenggelam di badan | Lengan Enco pendek, jadi benda ditarik mendekat. Benda yang bersandar di badan diberi `tetap: 1` |
@@ -46,3 +47,4 @@ Dibaca sebelum menyentuh bagiannya. Tambah baris baru bersama perbaikannya.
 | Enco terlihat sangat lambat di uji | Terlalu banyak halaman dibuka bersamaan tanpa kartu grafis. Paling banyak dua atau tiga halaman |
 | Halaman uji melewati animasi pembuka | Pembuka tidak tampil untuk peramban otomatis; pakai `pembuka: true` di `hal()` |
 | Riwayat git berbeda antara folder kerja dan GitHub | Kerja dan push dari worktree yang mengikuti `origin/main`; jangan pull atau merge di folder utama tanpa izin |
+| Push berhasil tetapi GitHub Release tidak muncul | Skripnya membaca semua catatan rilis; satu judul yang bukan `# Release vX.Y.Z — Judul` menghentikan semuanya. Setelah push, periksa hasil workflow `sync-github-release` |

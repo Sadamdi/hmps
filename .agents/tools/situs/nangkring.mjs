@@ -18,8 +18,9 @@ const letak = () => {
 	const cx = +x + d.offsetWidth / 2;
 	const kaki = +y + d.offsetHeight - (0.42 * T) / 3.54;
 	const tepi = potong ? kaki - 0.42 * T : kaki;
-	// Titik badan yang sama dengan brain.js, dihitung ulang di sini supaya ujinya tidak ikut salah
-	const isi = [[-0.2, 0.2], [0.2, 0.2], [-0.22, 0.5], [0.22, 0.5], [-0.32, 0.76], [0.32, 0.76]].filter(([a, h]) => {
+	// Kisi yang lebih rapat daripada titik di brain.js, supaya celah di antara titiknya ikut ketahuan
+	const kisi = [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8].flatMap((h) => [-0.17, 0, 0.17].map((a) => [a, h]));
+	const isi = kisi.filter(([a, h]) => {
 		const q = document.elementsFromPoint(cx + a * T, tepi + (balik ? 1 : -1) * h * T * (potong ? 0.6 : 1)).find((e) => !d.contains(e));
 		return q && (q.closest('button,a,input,h1,h2,h3,p,video,iframe,img:not([alt=""])') || ([...q.childNodes].some((k) => k.nodeType === 3 && k.data.trim()) && !q.closest('[aria-hidden="true"]')));
 	}).length;
@@ -36,15 +37,18 @@ await Promise.all(
 			await g.evaluate((y) => scrollTo(0, y), 200 + k * (hp ? 600 : 380));
 			await g.waitForTimeout(700);
 			let r = null;
+			let diam = false;
 			for (let c = 0; c < 6; c++) {
 				await g.evaluate((j) => dispatchEvent(new CustomEvent('hmps:enco-perch', { detail: j })), jenis);
 				await g.waitForTimeout(2000);
 				const a = await g.evaluate(letak);
 				await g.waitForTimeout(250);
 				r = await g.evaluate(letak);
-				if (r && a && r.jenis === jenis && !r.lantai && r.y === a.y && r.x === a.x) break;
+				// Yang sedang terbang melintas belum dinilai
+				diam = !!r && !!a && Math.abs(r.y - a.y) < 3 && Math.abs(r.x - a.x) < 3;
+				if (diam && r.jenis === jenis && !r.lantai) break;
 			}
-			const kena = r?.jenis === jenis && !r.lantai;
+			const kena = diam && r.jenis === jenis && !r.lantai;
 			if (kena) dapat[jenis]++;
 			const nama = `${hp ? 'hp' : 'pc'} ${u} ${jenis || 'berdiri'}`;
 			if (kena || r?.tembus) cek(nama, r.isi === 0 || r.tembus, r);

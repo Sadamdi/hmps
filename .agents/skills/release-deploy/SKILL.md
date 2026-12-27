@@ -19,7 +19,8 @@ description: Use when finishing a work unit: version bump, commit, push to main,
 4. Stage explicit paths. Commit as the repository owner, without AI attribution in any form.
 5. Before pushing: `git fetch` and confirm the branch is on top of `origin/main`. Never force-push.
 6. Pushing to `main` deploys automatically. The site shows a maintenance page for 3 to 5 minutes.
-7. Verify the live site on PC and phone size, and that the version on GitHub Releases matches.
+7. Verify the live site on PC and phone size.
+8. Check that the `sync-github-release` workflow succeeded and the version appears on GitHub Releases.
 
 ## Safety Checklist
 
