@@ -11,7 +11,7 @@ CERMIN="$(git rev-parse "$R/main")"
 BASIS="${2:-}"
 if [[ -z "$BASIS" ]]; then
 	POHON="$(git rev-parse "$CERMIN^{tree}")"
-	BASIS="$(git log origin/main --format='%H %T' | awk -v t="$POHON" '$2 == t { print $1; exit }')"
+	BASIS="$(git log origin/main --format='%H %T' | awk -v t="$POHON" '$2 == t && !k { k = $1 } END { print k }')"
 	[[ -n "$BASIS" ]] || { echo "Isi cermin tidak sama dengan commit mana pun di origin. Sebutkan basisnya."; exit 1; }
 fi
 BASIS="$(git rev-parse "$BASIS")"

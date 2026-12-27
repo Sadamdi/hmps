@@ -49,3 +49,4 @@ Dibaca sebelum menyentuh bagiannya. Tambah baris baru bersama perbaikannya.
 | Halaman uji melewati animasi pembuka | Pembuka tidak tampil untuk peramban otomatis; pakai `pembuka: true` di `hal()` |
 | Riwayat git berbeda antara folder kerja dan GitHub | Kerja dan push dari worktree yang mengikuti `origin/main`; jangan pull atau merge di folder utama tanpa izin |
 | Push berhasil tetapi GitHub Release tidak muncul | Skripnya membaca semua catatan rilis; satu judul yang bukan `# Release vX.Y.Z — Judul` menghentikan semuanya. Setelah push, periksa hasil workflow `sync-github-release` |
+| Skrip bash berhenti tanpa pesan dengan `set -o pipefail` | `git log ... \| awk "{...; exit}"` atau `\| head` menutup pipa lebih awal dan dianggap galat. Biarkan perintah kanan membaca sampai habis |

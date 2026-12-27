@@ -9,6 +9,10 @@ SemVer per **unit kerja**. Detail lengkap: [release/](../release/) · Template: 
 
 _Tidak ada._
 
+## [4.110.4] - 2026-12-27
+
+Alat yang menyamakan dua repo tidak lagi berhenti tanpa pesan. Detail: [release/4.110.4.md](../release/4.110.4.md).
+
 ## [4.110.3] - 2026-12-27
 
 Pemulihan cadangan berhasil di database kosong, bisa dibatalkan, dan tidak mengubah data aktif bila gagal di tengah. Alat `ops/local-db/restore.mts` menguji seluruh cadangan. Detail: [release/4.110.3.md](../release/4.110.3.md).
