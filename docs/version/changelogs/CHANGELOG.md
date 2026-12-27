@@ -9,6 +9,10 @@ SemVer per **unit kerja**. Detail lengkap: [release/](../release/) · Template: 
 
 _Tidak ada._
 
+## [4.111.0] - 2026-12-27
+
+Tempat sampah berkas 30 hari, pembersihan harian, perbaikan form masukan, menu HP, dan mode gedung Detail: [release/4.111.0.md](../release/4.111.0.md).
+
 ## [4.110.4] - 2026-12-27
 
 Alat yang menyamakan dua repo tidak lagi berhenti tanpa pesan. Detail: [release/4.110.4.md](../release/4.110.4.md).

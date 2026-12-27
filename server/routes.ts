@@ -58,6 +58,7 @@ import chatRouter from './routes/chat';
 import { createPublicRateLimiter as createIdentifyRateLimiter } from './middleware/public-rate-limit';
 import buyerRouter from './routes/buyer';
 import karyaRouter from './routes/karya';
+import mediaTrashRouter from './routes/media-trash';
 import embedDomainsRouter from './routes/embed-domains';
 import { setEmbedAllowlistChangeHook } from './services/embed-domain-analysis';
 import verifyRouter from './routes/verify';
@@ -75,6 +76,7 @@ import {
 	deriveBannerColorsFromTheme,
 } from './services/banner-theme-derive';
 import { registerUpload } from './services/file-scanner';
+import { trashPath } from './lib/media-trash';
 import { notifyPublicContent } from './services/public-content-notify';
 import {
 	applyOrganizationStructureAutoFill,
@@ -4633,7 +4635,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 					for (const f of fs.readdirSync(assetsDir)) {
 						const p = path.join(assetsDir, f);
 						try {
-							fs.unlinkSync(p);
+							trashPath(p);
 						} catch {}
 					}
 					try {
@@ -6788,7 +6790,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 											PROJECT_ROOT,
 											url.replace(/^\//, ''),
 										);
-										if (fs.existsSync(abs)) fs.unlinkSync(abs);
+										trashPath(abs);
 									} catch {}
 								}
 							}
@@ -7364,22 +7366,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
 		},
 	);
 
-	// ── Orphan Asset Cleanup — DISABLED ──
-	// Dinonaktifkan: auto-cleanup bisa false-delete file yang masih valid.
-	app.post(
-		'/api/assets/cleanup-orphans',
-		authenticate,
-		authorize(['owner']),
-		mainOnly,
-		(_req, res) => {
-			res.status(410).json({
-				message:
-					'Orphan asset cleanup telah dinonaktifkan untuk mencegah penghapusan file valid.',
-				disabled: true,
-			});
-		},
-	);
-
 	// ── Home Images routes ──
 
 	// Seed default data on startup
@@ -7696,7 +7682,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 				const fileName = `${slot}.webp`;
 				const filePath = path.join(slotDir, fileName);
 				try {
-					if (fs.existsSync(filePath)) fs.unlinkSync(filePath);
+					trashPath(filePath);
 				} catch (e) {
 					console.warn('Could not delete old home image file:', e);
 				}
@@ -7771,7 +7757,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 				const fileName = `${slot}.webp`;
 				const filePath = path.join(slotDir, fileName);
 				try {
-					if (fs.existsSync(filePath)) fs.unlinkSync(filePath);
+					trashPath(filePath);
 				} catch (e) {
 					console.warn('Could not delete home image file:', e);
 				}
@@ -7852,7 +7838,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 				const fileName = `person__${slot}.webp`;
 				const filePath = path.join(personDir, fileName);
 				try {
-					if (fs.existsSync(filePath)) fs.unlinkSync(filePath);
+					trashPath(filePath);
 				} catch (e) {
 					console.warn('Could not delete old person image file:', e);
 				}
@@ -7927,7 +7913,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 				const fileName = `person__${slot}.webp`;
 				const filePath = path.join(personDir, fileName);
 				try {
-					if (fs.existsSync(filePath)) fs.unlinkSync(filePath);
+					trashPath(filePath);
 				} catch (e) {
 					console.warn('Could not delete person image file:', e);
 				}
@@ -9297,6 +9283,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 	app.use('/api/buyer', buyerRouter);
 	// Karya Mahasiswa TI (akun mahasiswa terpisah dari staf & pembeli; situs utama saja)
 	app.use('/api/karya', karyaRouter);
+	app.use('/api/assets/trash', mediaTrashRouter);
 	app.use('/api/embed-domains', embedDomainsRouter);
 	// Info link verifikasi email (kode + link sekali pakai)
 	app.use('/api/verify', verifyRouter);

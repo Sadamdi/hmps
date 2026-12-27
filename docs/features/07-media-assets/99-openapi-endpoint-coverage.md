@@ -19,7 +19,10 @@ Asset cleanup/orphan maintenance.
 
 | Method | Path | Params / Headers | Request Body Fields |
 |--------|------|------------------|---------------------|
-| `POST` | `/api/assets/cleanup-orphans` | - | `#/components/schemas/GenericRequestBody` |
+| `GET` | `/api/assets/trash` | - | - |
+| `PUT` | `/api/assets/trash` | - | `enabled, days` |
+| `POST` | `/api/assets/trash/run` | - | - |
+| `POST` | `/api/assets/trash/restore` | - | `keys` |
 
 ---
 

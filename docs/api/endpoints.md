@@ -621,7 +621,10 @@ GET  /api/backups/monthly
 POST /api/backups/now
 POST /api/backups/restore/request-otp
 POST /api/backups/restore/confirm
-POST /api/assets/cleanup-orphans
+GET  /api/assets/trash
+PUT  /api/assets/trash
+POST /api/assets/trash/run
+POST /api/assets/trash/restore
 POST /api/admin/migrate-community-media
 ```
 

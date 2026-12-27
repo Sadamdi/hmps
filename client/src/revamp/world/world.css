@@ -970,6 +970,12 @@
 .w-crew button {
 	transition: transform 0.18s var(--ease);
 }
+/* Geser mendatar memilih orang, geser tegak tetap menggulir halaman */
+.w-room.is-open,
+.w-crowd {
+	touch-action: pan-y;
+	user-select: none;
+}
 .w-crew button[aria-pressed='true'] {
 	z-index: 5;
 	transform: translateY(-3%) scale(1.06);

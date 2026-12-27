@@ -1,3 +1,4 @@
+import { ModalLayer } from '@/components/ui/modal-layer';
 import { thumb } from '@/lib/thumb';
 import { ConfirmDeleteAlertDialog } from '@/components/dashboard/confirm-delete-alert-dialog';
 import { useMutation, useQuery } from '@tanstack/react-query';
@@ -850,12 +851,10 @@ export default function Footer() {
 
 			{/* Detail Modal */}
 			{detailCard && (
-				<div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-					<div className="absolute inset-0 bg-black/60 backdrop-blur-sm" onClick={() => setDetailCard(null)} />
-					<div className="relative bg-background dark:bg-[#0c1a3a] border border-border rounded-xl shadow-2xl w-full max-w-lg max-h-[90vh] overflow-y-auto p-6 space-y-4">
+				<ModalLayer label="Detail masukan" onClose={() => setDetailCard(null)} className="dark:bg-[#0c1a3a] max-w-lg p-6 space-y-4">
 						<div className="flex items-center justify-between">
 							<h3 className="text-lg font-semibold">Detail {typeLabels[detailCard.type] || detailCard.typeLabel || detailCard.type}</h3>
-							<button type="button" onClick={() => setDetailCard(null)} className="text-muted-foreground hover:text-foreground p-1">
+							<button type="button" aria-label="Tutup" onClick={() => setDetailCard(null)} className="text-muted-foreground hover:text-foreground p-1">
 								<svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
 							</button>
 						</div>
@@ -923,15 +922,12 @@ export default function Footer() {
 								</button>
 							</div>
 						)}
-					</div>
-				</div>
+				</ModalLayer>
 			)}
 
 			{/* Edit Modal */}
 			{editingCard && (
-				<div className="fixed inset-0 z-[60] flex items-center justify-center p-4">
-					<div className="absolute inset-0 bg-black/60 backdrop-blur-sm" onClick={() => setEditingCard(null)} />
-					<div className="relative bg-background dark:bg-[#0c1a3a] border border-border rounded-xl shadow-2xl w-full max-w-md p-6 space-y-4">
+				<ModalLayer label="Ubah masukan" onClose={() => setEditingCard(null)} className="dark:bg-[#0c1a3a] max-w-md p-6 space-y-4">
 						<h3 className="text-lg font-semibold">Ubah masukan</h3>
 						<textarea value={editBody} onChange={(e) => setEditBody(e.target.value)} rows={4} className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary/50 resize-none" />
 						<div className="flex gap-2">
@@ -940,18 +936,15 @@ export default function Footer() {
 								{editMut.isPending ? 'Menyimpan...' : 'Simpan'}
 							</button>
 						</div>
-					</div>
-				</div>
+				</ModalLayer>
 			)}
 
 			{/* Feedback Form Modal */}
 			{formOpen && (
-				<div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-					<div className="absolute inset-0 bg-black/60 backdrop-blur-sm" onClick={() => setFormOpen(false)} />
-					<div className="relative bg-background dark:bg-[#0c1a3a] border border-border rounded-xl shadow-2xl w-full max-w-lg max-h-[90vh] overflow-y-auto p-6 space-y-5">
+				<ModalLayer label="Kirim masukan" onClose={() => setFormOpen(false)} className="dark:bg-[#0c1a3a] max-w-lg p-6 space-y-5">
 						<div className="flex items-center justify-between">
 							<h3 className="text-lg font-semibold">Kirim Masukan</h3>
-							<button type="button" onClick={() => setFormOpen(false)} className="text-muted-foreground hover:text-foreground p-1">
+							<button type="button" aria-label="Tutup" onClick={() => setFormOpen(false)} className="text-muted-foreground hover:text-foreground p-1">
 								<svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
 							</button>
 						</div>
@@ -1092,7 +1085,8 @@ export default function Footer() {
 														<RichTextEditor
 															value={valStr}
 															onChange={(html) => setFieldValues((p) => ({ ...p, [f.id]: html }))}
-															height={220}
+															compact
+															height={200}
 															placeholder={f.placeholder || 'Tulis di sini...'}
 														/>
 													</Suspense>
@@ -1322,8 +1316,7 @@ export default function Footer() {
 								</button>
 							</form>
 						)}
-					</div>
-				</div>
+				</ModalLayer>
 			)}
 
 			<ConfirmDeleteAlertDialog

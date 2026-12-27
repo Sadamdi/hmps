@@ -338,6 +338,11 @@ export class OtakEnco {
 	#adaTombol() {
 		return [-.2, .2].some(dx => document.elementsFromPoint(this.x + dx * this.t, this.y - this.t * .25).some(q => !this.d.contains(q) && q.closest('button,input,select,textarea,[role="tab"]')));
 	}
+	/** Sedang melayang atau berjalan melewati tombol: tekanannya milik tombol itu, bukan Enco. */
+	#melintasTombol() {
+		if (this.mode === 'dibawa' || this.mode === 'darat' && !('jalan' in (this.kini || {}))) return false;
+		return [-.3, 0, .3].some(dx => [.1, .5, .9].some(h => document.elementsFromPoint(this.x + dx * this.t, this.y - this.t * h).some(q => !this.d.contains(q) && q.closest('button,a[href],input,select,textarea,[role="tab"]'))));
+	}
 	/** Masuk layar langsung di pojok (dashboard), bukan turun melewati isian. */
 	kePojok() {
 		if (this.mode !== 'udara') return;
@@ -1422,6 +1427,10 @@ export class OtakEnco {
 		if (this.mode !== 'dibawa') {
 			this.bx = undefined;
 			if (this.mode !== 'udara2') e.goyang *= Math.exp(-8 * dt);
+		}
+		if ((this.cekLintas = (this.cekLintas || 0) - dt) < 0) {
+			this.cekLintas = .1;
+			this.d.classList.toggle('lintas', this.#melintasTombol());
 		}
 		// Tidak menghalangi: bila ada tombol di belakangnya, ia tembus pandang, tombolnya tetap bisa ditekan, lalu ia pindah
 		if ((this.cek = (this.cek || 0) - dt) < 0) {

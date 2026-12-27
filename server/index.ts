@@ -649,6 +649,7 @@ setInterval(runTempUploadCleanup, 60 * 60 * 1000);
 import cron from 'node-cron';
 import { runMonthlyBackup } from './services/db-backup';
 import { runDbSyncJob } from './services/db-sync-job';
+import { runScheduledMediaCleanup } from './services/media-cleanup';
 import { MAIN_STORE_PATH } from '@shared/store-path';
 
 async function runBackupIfNeeded() {
@@ -680,9 +681,10 @@ cron.schedule('30 3 * * *', runBackupIfNeeded);
 // Cermin database lokal ke cloud tiap jam (hanya bila DB_SYNC_ENABLED=1).
 cron.schedule('0 * * * *', () => void runDbSyncJob());
 
-// ==================== DAILY ORPHAN ASSET CLEANUP — DISABLED ====================
-// Dinonaktifkan: auto-cleanup bisa false-delete file yang masih valid di database.
-// File asset-cleanup.ts dipertahankan sebagai referensi internal.
+// Berkas unggahan yang tidak dipakai lagi: ke tempat sampah, lalu dihapus permanen setelah masa simpan (bawaan 30 hari).
+cron.schedule('20 4 * * *', () => void runScheduledMediaCleanup().catch((e) => console.error('[Media] gagal:', e?.message)), {
+	timezone: 'Asia/Jakarta',
+});
 
 // Schedule: prodi auto-sync — every 1st of month at 03:00
 cron.schedule('0 3 1 * *', async () => {

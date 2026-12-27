@@ -14,7 +14,7 @@ Media & Assets feature category for HMPS. This README is the local index for fea
 | [04-home-images-banner-render.md](./04-home-images-banner-render.md) | 04-home-images-banner-render.md |
 | [05-google-drive.md](./05-google-drive.md) | 05-google-drive.md |
 | [06-file-scanner-cleanup.md](./06-file-scanner-cleanup.md) | 06-file-scanner-cleanup.md |
-| [07-asset-cleanup-service.md](./07-asset-cleanup-service.md) | Asset Cleanup Service |
+| [07-asset-cleanup-service.md](./07-asset-cleanup-service.md) | Pembersihan berkas yang tidak dipakai |
 | [08-file-scanner-service.md](./08-file-scanner-service.md) | File Scanner Service |
 | [09-banner-theme-render-services.md](./09-banner-theme-render-services.md) | Banner Theme & Render Services |
 | [10-home-social-feed.md](./10-home-social-feed.md) | Media sosial YouTube/Instagram: beranda, `/media/*`, fetch harian, log |
@@ -24,7 +24,7 @@ Media & Assets feature category for HMPS. This README is the local index for fea
 
 | Tag | Operations | Endpoint Family |
 |-----|------------|-----------------|
-| `assets` | 1 | Asset cleanup/orphan maintenance. |
+| `assets` | 4 | Tempat sampah dan pembersihan berkas tak terpakai. |
 | `gdrive` | 3 | Google Drive media operations. |
 | `home-images` | 12 | Home/banner image slots, person slots, render, active year, and copy flows. |
 | `upload` | 5 | General upload endpoints. |
@@ -36,7 +36,10 @@ Media & Assets feature category for HMPS. This README is the local index for fea
 
 | Method | Path |
 |--------|------|
-| `POST` | `/api/assets/cleanup-orphans` |
+| `GET` | `/api/assets/trash` |
+| `PUT` | `/api/assets/trash` |
+| `POST` | `/api/assets/trash/run` |
+| `POST` | `/api/assets/trash/restore` |
 
 ### gdrive
 

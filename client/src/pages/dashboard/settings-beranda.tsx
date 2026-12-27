@@ -925,7 +925,7 @@ export function HomeImagesTab({ canEdit, isTenant }: { canEdit: boolean; isTenan
 
 			{/* Copy dialog */}
 			{showCopyDialog && currentData && (
-				<div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
+				<div className="fixed inset-0 z-[70] flex items-center justify-center bg-black/50 p-4">
 					<div className="w-full max-w-md rounded-lg bg-background border border-border p-6 shadow-lg">
 						<h3 className="text-lg font-semibold mb-2">
 							Copy Gambar dari {currentData.year}

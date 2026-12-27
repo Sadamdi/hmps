@@ -547,7 +547,7 @@ Catatan:
 - `DELETE /api/community`
 
 ### 🧰 Admin Maintenance Utilities
-- `POST /api/assets/cleanup-orphans`
+- `GET|PUT /api/assets/trash`, `POST /api/assets/trash/run`, `POST /api/assets/trash/restore`
 - `POST /api/admin/migrate-community-media`
 
 ### 🗂 Backup & Restore

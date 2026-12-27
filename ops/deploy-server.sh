@@ -382,6 +382,10 @@ git fetch origin main
 # Lepas stage dulu: media baru yang sudah di-`git add` (belum ter-push) menjadi untracked sehingga
 # tidak dihapus oleh reset. Media juga sudah di-backup di langkah 1 dan dikembalikan di langkah 3.
 git reset -q || true
+# Media yang sudah dihapus di server tetapi penghapusannya belum ter-push (push media sekali sehari):
+# reset --hard akan memunculkannya lagi, jadi dicatat lalu dihapus ulang di langkah 3. Aset tetap (3d, fonts) tetap dipulihkan.
+DELETED_MEDIA="$BACKUP_DIR/deleted-media.txt"
+git ls-files -z --deleted -- uploads attached_assets/{benner,community,general,organization,content,filosofi} > "$DELETED_MEDIA" || true
 git reset --hard origin/main
 NEW_HEAD="$(git rev-parse HEAD)"
 CHANGED="$(git diff --name-only "$PREV_HEAD" "$NEW_HEAD" || true)"
@@ -391,6 +395,10 @@ log "=== 3/5 Restore media + .env"
 for p in "${PROTECTED_PATHS[@]}"; do
 	restore_item "$p"
 done
+if [[ -s "$DELETED_MEDIA" ]]; then
+	(cd "$APP_DIR" && xargs -0 rm -f -- < "$DELETED_MEDIA") || log "hapus ulang media warning (non-fatal)"
+	log "Media yang sudah dihapus tetap terhapus: $(tr -cd '\0' < "$DELETED_MEDIA" | wc -c) berkas"
+fi
 
 # Pengaturan Nginx tambahan (hanya menyisipkan bila belum ada; aman diulang)
 if [[ "${HMPS_APPLY_NGINX:-1}" == "1" && -f "$APP_DIR/ops/apply-nginx-thumb.sh" ]]; then

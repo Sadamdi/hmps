@@ -1,72 +1,53 @@
-# Asset Cleanup Service
+# Pembersihan berkas yang tidak dipakai
 
-**Status**: Active | **Contract Confidence**: Partial from service scan | **Category**: media assets
+**Status**: Active | **Category**: media assets
 
----
+Berkas yang dihapus dari situs tidak langsung hilang. Ia pindah ke tempat sampah, bisa dikembalikan, lalu dihapus permanen setelah masa simpannya habis (bawaan 30 hari).
 
-## Deskripsi
+## Alur
 
-Membersihkan orphan asset dan upload runtime yang tidak lagi direferensikan.
+1. **Dihapus lewat dashboard** (berita, galeri, event, toko, banner, karya): berkasnya dipindah ke `.media-trash/<tanggal>/<jalur asal>`. Folder itu di luar `uploads/`, jadi tidak bisa dibuka dari luar, dan tidak masuk git.
+2. **Pemeriksaan harian pukul 04:20 WIB**: berkas yang namanya tidak ada di database mana pun, di kode, maupun di hasil build ikut dipindah.
+3. **Dirujuk lagi** (misalnya setelah cadangan database dipulihkan): berkas di tempat sampah kembali sendiri ke tempat asalnya.
+4. **Lewat masa simpan**: dihapus permanen.
 
----
+## Yang diperiksa
 
-## User Stories
+- Database situs utama, semua komunitas termasuk yang nonaktif, dan salinan `undo_` dari pemulihan cadangan. Koleksi catatan teknis (kunjungan, aktivitas, keamanan, `fileuploads`) dilewati karena menyebut berkas tanpa memakainya.
+- Folder `uploads/` serta `attached_assets/{benner,community,general,organization,content,filosofi}`. Tidak termasuk `uploads/{_quarantine,og-cache,prodi,temp*}` dan aset tetap `attached_assets/{3d,fonts,templates}`.
+- Berkas berumur kurang dari 7 hari tidak disentuh: bisa jadi beritanya belum disimpan.
+- Salinan folder ganda (`uploads/uploads/x` saat `uploads/x` ada) dibuang kecuali jalur gandanya memang dirujuk.
 
-1. Sebagai user/admin HMPS, saya ingin memakai **Asset Cleanup Service** sesuai flow aplikasi.
-2. Sebagai maintainer, saya ingin source file dan endpoint fitur ini eksplisit agar tidak hilang saat refactor.
-3. Sebagai reviewer, saya ingin contract yang belum pasti ditandai partial, bukan dikarang.
+## Pengaman
 
----
+- Satu koleksi saja gagal dibaca: tidak ada yang dipindah.
+- Lebih dari 35% berkas (minimal 50) tampak tidak dipakai: berhenti, dianggap salah baca. Pesannya tampil di dashboard.
+- Jadwal harian hanya jalan di produksi.
+- Skrip deploy mencatat media yang sudah dihapus di server sebelum `git reset`, lalu menghapusnya lagi. Tanpa itu berkas muncul kembali dari GitHub.
 
-## Observed Endpoints From Code
+## Dashboard
 
-| Method | Endpoint | Source | Observed Input | Observed Response |
-|--------|----------|--------|----------------|-------------------|
-| POST | `/api/assets/cleanup-orphans` | `server/routes.ts#L6181` | none observed | 410 |
-| POST | `/api/store/admin/uploads/cleanup` | `server/routes/store.ts` | admin context | cleanup result |
+Pengaturan, tab Keamanan, kartu **Berkas terhapus**. Hanya owner situs utama. Isinya: nyala/mati, masa simpan 1 sampai 365 hari, periksa sekarang, daftar berkas, dan tombol kembalikan.
 
----
+## API
 
-## Observed Request Shape
+| Method | Endpoint | Body | Hasil |
+|--------|----------|------|-------|
+| GET | `/api/assets/trash` | | ringkasan dan 200 berkas terbaru |
+| PUT | `/api/assets/trash` | `{ enabled?, days? }` | ringkasan baru |
+| POST | `/api/assets/trash/run` | | periksa sekarang; 409 bila pengaman menghentikannya |
+| POST | `/api/assets/trash/restore` | `{ keys: string[] }` | kembalikan berkas pilihan |
+| POST | `/api/store/admin/uploads/cleanup` | `{ urls }` | hapus unggahan toko yang batal dipakai |
 
-No body observed for cleanup-orphans.
+## Sumber
 
----
+- `server/lib/media-trash.ts`: pindah, daftar, kembalikan, hapus permanen
+- `server/services/media-cleanup.ts`: pencarian berkas tak terpakai, pengaturan (koleksi `mediacleanup`)
+- `server/routes/media-trash.ts`, `client/src/components/dashboard/media-trash-card.tsx`
+- `ops/deploy-server.sh`
 
-## Observed Response Shape
+Kode yang menghapus unggahan memakai `trashPath()`, bukan `fs.unlink`.
 
-`/api/assets/cleanup-orphans` currently detected as 410/deprecated or disabled.
+## Uji
 
----
-
-## Technical Design / Sources
-
-- `server/services/asset-cleanup.ts`
-- `server/services/file-scanner.ts`
-
----
-
-## Business Rules From Code / Project Standards
-
-1. Validate input before execution.
-2. Enforce auth/permission server-side when protected.
-3. Use tenant context only from server-side resolver for tenant-aware operations.
-4. Never expose secrets, OTP, token, credential, backup URI, API key, password hash, or raw stack trace.
-
----
-
-## Test Scenarios
-
-| # | Scenario | Input/Action | Expected Output |
-|---|----------|--------------|-----------------|
-| 1 | Happy path | valid request/call | success response/result from source |
-| 2 | Unauthorized | missing auth where protected | 401/403 safe error |
-| 3 | Invalid input | missing/invalid required field | safe error |
-| 4 | Regression | `npm run check` | TypeScript passes |
-
----
-
-## Unknown / To Verify
-
-- Confirm exact runtime response body before publishing external API examples.
-- Confirm client-side transforms before changing payload shape.
+`UJI_DATABASE_URL=<PostgreSQL uji di komputer sendiri> npx tsx ops/verify/verify-media-trash.mts` (15 pemeriksaan, memakai folder dan database sementara).

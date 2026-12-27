@@ -4,6 +4,7 @@ import EmbedDomainReview, { useEmbedDomains } from '@/components/dashboard/embed
 import { ConfirmDeleteAlertDialog } from '@/components/dashboard/confirm-delete-alert-dialog';
 import { DashboardHintCard } from '@/components/dashboard/dashboard-hint-card';
 import DashboardLayout from '@/components/dashboard/dashboard-layout';
+import { MediaTrashCard } from '@/components/dashboard/media-trash-card';
 import SocialFeedSettingsPanel from '@/components/dashboard/social-feed-settings-panel';
 import { TenantOwnerDeleteAccountSection } from '@/components/dashboard/tenant-owner-delete-account-section';
 import { UserProfileEditor } from '@/components/dashboard/user-profile-editor';
@@ -1898,6 +1899,8 @@ export default function SettingsPage() {
 									</Card>
 								)}
 
+								{user?.role === 'owner' && !isTenant && <MediaTrashCard />}
+
 								{user?.role === 'owner' && (
 									<Card className="border-blue-200/50 bg-blue-50/30 dark:border-blue-900/50 dark:bg-blue-950/20">
 										<CardHeader>
@@ -2647,7 +2650,7 @@ export default function SettingsPage() {
 
 								{/* Custom Confirm Dialog */}
 								{showRevokeDialog && (
-									<div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
+									<div className="fixed inset-0 z-[70] flex items-center justify-center bg-black/50 p-4">
 										<div className="w-full max-w-md rounded-lg bg-background border border-border p-6 shadow-lg">
 											<h3 className="text-lg font-semibold">
 												Revoke All Sessions

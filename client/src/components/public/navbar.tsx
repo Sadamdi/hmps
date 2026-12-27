@@ -377,7 +377,7 @@ function NavbarView({
 
 	// Mobile nav: collapsed by default; trigger di header kanan (sebelah theme)
 	const [isMobileNavCollapsed, setIsMobileNavCollapsed] = useState(true);
-	const navFloating = useFloating('hmps-float-menu', !isMobileNavCollapsed);
+	const navFloating = useFloating('hmps-float-menu-2', !isMobileNavCollapsed, 'middle');
 	const [isAnimatingCollapse, setIsAnimatingCollapse] = useState(false);
 	const [isAnimatingExpand, setIsAnimatingExpand] = useState(false);
 	const idleTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -397,8 +397,8 @@ function NavbarView({
 	const isHomeLikePathRef = useRef(false);
 	const HOME_IDLE_DELAY = 3000;
 	const NON_HOME_IDLE_DELAY = 3000;
-	/** Tampilan baru: menu bernama butuh waktu baca lebih lama sebelum menutup sendiri */
-	const NAMED_MENU_IDLE_DELAY = 12_000;
+	/** Tampilan baru: menu yang dibuka lalu didiamkan menutup sendiri; sekali disentuh ia tetap terbuka */
+	const NAMED_MENU_IDLE_DELAY = 5_000;
 	const ANIM_DURATION = 600;
 	const isHomeLikePath = useMemo(() => {
 		if (location === '/') return true;
@@ -439,6 +439,7 @@ function NavbarView({
 	const triggerExpand = () => {
 		isCollapsedRef.current = false;
 		isAnimatingCollapseRef.current = false;
+		menuPinnedRef.current = false;
 		setIsMobileNavCollapsed(false);
 		setIsAnimatingCollapse(false);
 		if (collapseAnimTimeoutRef.current)
@@ -452,12 +453,14 @@ function NavbarView({
 	};
 
 	/**
-	 * Tampilan baru: menu HP menutup setelah lama tidak disentuh. Setiap sentuhan di menu atau submenunya mengulang
-	 * hitungan, dan selama submenu terbuka tidak dihitung sama sekali.
+	 * Tampilan baru: menu HP yang didiamkan menutup sendiri. Setelah menu atau submenunya disentuh, ia tetap terbuka
+	 * sampai pengunjung menggulir halaman, mengetuk di luar menu, atau pindah halaman.
 	 */
 	const menuScrollFromRef = useRef(0);
+	const menuPinnedRef = useRef(false);
 	const keepMenuOpen = () => {
 		if (!isNewUiRef.current) return;
+		menuPinnedRef.current = true;
 		menuScrollFromRef.current = window.scrollY;
 		if (isAnimatingCollapseRef.current) {
 			// Disentuh saat sedang menutup: batal menutup
@@ -472,6 +475,7 @@ function NavbarView({
 		// Pause idle collapse while any dropdown is open
 		if (idleTimeoutRef.current) clearTimeout(idleTimeoutRef.current);
 		if (openDropdownIdRef.current) return;
+		if (menuPinnedRef.current && after === undefined) return;
 		const delay = after ?? (isNewUiRef.current
 			? NAMED_MENU_IDLE_DELAY
 			: isHomeLikePathRef.current
@@ -2354,7 +2358,7 @@ function NavbarView({
 				})();
 
 				// Sentuhan di submenu ikut sampai ke sini walau panelnya dipasang di luar menu (portal React)
-				const menuTouch = isMobileNavCollapsed ? {} : { onPointerDownCapture: keepMenuOpen, onKeyDownCapture: keepMenuOpen, onScrollCapture: keepMenuOpen };
+				const menuTouch = isMobileNavCollapsed ? {} : { onPointerDownCapture: keepMenuOpen, onKeyDownCapture: keepMenuOpen, onScrollCapture: () => scheduleCollapse() };
 				if (isNewUi && settings && !settings.mobileNavBubbleEnabled) {
 					return isMobileViewport ? (
 						<Suspense fallback={null}>

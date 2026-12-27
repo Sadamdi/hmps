@@ -7,6 +7,7 @@ import { promisify } from 'util';
 import { isProcessableImage, processImage } from './image-processor';
 import { DEFAULT_IMAGE_URL, DEFAULT_MEMBER_IMAGE_PATH } from './constants/default-image';
 import { registerUpload } from './services/file-scanner';
+import { trashPath } from './lib/media-trash';
 import { guardMulter } from './lib/upload-safety';
 
 // Promisify fs functions
@@ -117,7 +118,7 @@ export function removeCommunityUploadDirectories(tenantSlug: string): void {
 		const dir = path.join(base, 'community', safe);
 		try {
 			if (fs.existsSync(dir)) {
-				fs.rmSync(dir, { recursive: true, force: true });
+				trashPath(dir);
 			}
 		} catch (e) {
 			console.warn(`removeCommunityUploadDirectories(${safe}):`, e);
@@ -503,7 +504,7 @@ export async function deleteKaryaMediaFile(url: string, studentId: string): Prom
 	const name = url.slice(prefix.length);
 	if (!/^[\w.-]+$/.test(name)) return;
 	try {
-		await fs.promises.unlink(path.join(uploadDir, 'karya', studentId, name));
+		trashPath(path.join(uploadDir, 'karya', studentId, name));
 	} catch {
 		/* sudah tidak ada */
 	}
@@ -697,7 +698,7 @@ export async function cleanupEventImages(
 
 		if (usedImageUrls.length === 0) {
 			for (const file of files) {
-				await promisify(fs.unlink)(path.join(dir, file)).catch(() => {});
+				trashPath(path.join(dir, file));
 			}
 		} else {
 			const pathMarker = `${urlPrefix}/`;
@@ -707,7 +708,7 @@ export async function cleanupEventImages(
 				.filter(Boolean);
 			for (const file of files) {
 				if (!usedFilenames.includes(file)) {
-					await promisify(fs.unlink)(path.join(dir, file)).catch(() => {});
+					trashPath(path.join(dir, file));
 				}
 			}
 		}
@@ -740,7 +741,7 @@ export async function deleteEventFileTree(
 	const dir = resolveDir(tenant);
 	try {
 		if (fs.existsSync(dir)) {
-			fs.rmSync(dir, { recursive: true, force: true });
+			trashPath(dir);
 		}
 	} catch (e) {
 		console.warn(`deleteEventFileTree(${eventId}):`, e);
@@ -1049,7 +1050,7 @@ export async function uploadFilosofiImage(
 			.reverse()
 			.slice(3);
 		for (const f of older) {
-			try { fs.unlinkSync(path.join(filosofiDir, f)); } catch {}
+			try { trashPath(path.join(filosofiDir, f)); } catch {}
 		}
 		const fileUrl = `${urlPrefix}/${fileName}`;
 		registerUploadedFile({
@@ -1213,7 +1214,7 @@ export async function deleteFile(fileUrl: string): Promise<void> {
 					category = relParts[0];
 					const nestedPath = path.join(baseDir, ...relParts);
 					if (fs.existsSync(nestedPath)) {
-						await promisify(fs.unlink)(nestedPath);
+						trashPath(nestedPath);
 						console.log(`Deleted old file: ${nestedPath}`);
 						return;
 					}
@@ -1226,13 +1227,13 @@ export async function deleteFile(fileUrl: string): Promise<void> {
 
 		// Check if file exists and delete
 		if (fs.existsSync(filePath)) {
-			await promisify(fs.unlink)(filePath);
+			trashPath(filePath);
 			console.log(`Deleted old file: ${filePath}`);
 		} else {
 			// Fallback: try direct path without category (for old files)
 			const fallbackPath = path.join(baseDir, fileName);
 			if (fs.existsSync(fallbackPath)) {
-				await promisify(fs.unlink)(fallbackPath);
+				trashPath(fallbackPath);
 				console.log(`Deleted old file (fallback): ${fallbackPath}`);
 			}
 		}
@@ -1307,7 +1308,7 @@ export async function cleanupBeritaAttachments(
 
 		if (usedAttachmentUrls.length === 0) {
 			for (const file of files) {
-				await promisify(fs.unlink)(path.join(dir, file)).catch(() => {});
+				trashPath(path.join(dir, file));
 			}
 		} else {
 			const pathMarker = `${urlPrefix}/`;
@@ -1316,7 +1317,7 @@ export async function cleanupBeritaAttachments(
 				.map((url) => path.basename(url));
 			for (const file of files) {
 				if (!usedFilenames.includes(file)) {
-					await promisify(fs.unlink)(path.join(dir, file)).catch(() => {});
+					trashPath(path.join(dir, file));
 				}
 			}
 		}
@@ -1351,7 +1352,7 @@ export async function deleteBeritaFileTree(
 	const dir = resolveDir(tenant);
 	try {
 		if (fs.existsSync(dir)) {
-			fs.rmSync(dir, { recursive: true, force: true });
+			trashPath(dir);
 		}
 	} catch (e) {
 		console.warn(`deleteBeritaFileTree(${beritaId}):`, e);
@@ -1389,7 +1390,7 @@ export async function cleanupBeritaImages(
 			if (usedImageUrls.length === 0) {
 				for (const file of files) {
 					const filePath = path.join(cleanupDir, file);
-					await promisify(fs.unlink)(filePath);
+					trashPath(filePath);
 					console.log(`Deleted: ${filePath}`);
 				}
 			} else {
@@ -1401,7 +1402,7 @@ export async function cleanupBeritaImages(
 				for (const file of files) {
 					if (!usedFilenames.includes(file)) {
 						const filePath = path.join(cleanupDir, file);
-						await promisify(fs.unlink)(filePath);
+						trashPath(filePath);
 						console.log(`🧹 Cleaned up unused image: ${filePath}`);
 					}
 				}

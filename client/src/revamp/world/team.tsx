@@ -8,7 +8,7 @@ import { cn } from '@/lib/utils';
 import type { UiConfig } from '@shared/ui-config';
 import { defaultLogo, guessRoom, ROOM_COLOR, type Room } from '@shared/world';
 import { ArrowLeft, ArrowRight, Building2, Contact, Network, Users } from 'lucide-react';
-import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
+import { useEffect, useMemo, useRef, useState, type CSSProperties, type MouseEvent, type PointerEvent } from 'react';
 import { groupSize, memberKey, type OrgGroup, type OrgMember } from '../organization';
 import { Link } from 'wouter';
 import { useOrganization } from '../use-organization';
@@ -38,6 +38,48 @@ function centred<T>(items: T[]): T[] {
 	const out: T[] = [];
 	items.forEach((item, i) => (i % 2 ? out.unshift(item) : out.push(item)));
 	return out;
+}
+
+/**
+ * Orang yang dimaksud jari. Foto berdiri rapat, jadi kotak satu orang bisa menutupi temannya:
+ * yang dipilih adalah yang tengahnya paling dekat di baris terdepan yang kepalanya setinggi titik itu.
+ */
+function personAt(stage: HTMLElement, x: number, y: number): HTMLElement | undefined {
+	const rows = Array.from(stage.querySelectorAll<HTMLElement>('.w-crew')).reverse();
+	let last: HTMLElement | undefined;
+	for (const row of rows) {
+		let best: HTMLElement | undefined;
+		let gap = Infinity;
+		for (const el of Array.from(row.querySelectorAll<HTMLElement>('button[data-person]'))) {
+			const r = el.getBoundingClientRect();
+			const d = Math.abs(x - (r.left + r.width / 2));
+			if (d < gap && d < Math.max(r.width, 44)) [best, gap] = [el, d];
+		}
+		if (!best) continue;
+		last = best;
+		if (y >= best.getBoundingClientRect().top - 2) return best;
+	}
+	return last && y >= last.getBoundingClientRect().top - 24 ? last : undefined;
+}
+
+/** Tekan atau geser jari di atas barisan untuk memilih orang. Papan ketik tetap memakai tombolnya sendiri. */
+function pointing(onPick: (index: number) => void) {
+	const pick = (e: MouseEvent<HTMLElement>) => {
+		const el = personAt(e.currentTarget, e.clientX, e.clientY);
+		if (el) onPick(Number(el.dataset.person));
+	};
+	return {
+		onClick: (e: MouseEvent<HTMLElement>) => {
+			if (e.detail > 0) pick(e);
+			else {
+				const el = (e.target as HTMLElement).closest<HTMLElement>('button[data-person]');
+				if (el) onPick(Number(el.dataset.person));
+			}
+		},
+		onPointerMove: (e: PointerEvent<HTMLElement>) => {
+			if (e.pointerType !== 'mouse' && e.buttons) pick(e);
+		},
+	};
 }
 
 /** Orang yang berdiri. Lebarnya mengikuti foto; tanpa foto diganti papan inisial. */
@@ -88,7 +130,7 @@ function DivisionTabs({ divisions, active, onPick, all }: { divisions: Division[
 }
 
 /** Barisan orang di dalam satu ruang; lebih dari 14 orang dibagi dua baris. */
-function Crew({ division, picked, onPick }: { division: Division; picked?: OrgMember; onPick?: (m: OrgMember) => void }) {
+function Crew({ division, picked }: { division: Division; /** Diisi bila orangnya bisa dipilih; penekanannya ditangani panggungnya */ picked?: OrgMember }) {
 	const rows = division.people.length > 14 ? [division.people.slice(Math.ceil(division.people.length / 2)), division.people.slice(0, Math.ceil(division.people.length / 2))] : [division.people];
 	return (
 		<>
@@ -96,8 +138,8 @@ function Crew({ division, picked, onPick }: { division: Division; picked?: OrgMe
 				<div key={r} className={cn('w-crew', rows.length > 1 && r === 0 && 'is-back')}>
 					{centred(people).map((m, i) => {
 						const className = m === division.people[0] ? 'is-leader' : undefined;
-						return onPick ? (
-							<button key={memberKey(m, i)} type="button" data-person aria-label={`${m.name}, ${m.position}`} aria-pressed={m === picked} onClick={() => onPick(m)} className={className}><Person member={m} /></button>
+						return picked ? (
+							<button key={memberKey(m, i)} type="button" data-person={division.people.indexOf(m)} aria-label={`${m.name}, ${m.position}`} aria-pressed={m === picked} className={className}><Person member={m} /></button>
 						) : (
 							<span key={memberKey(m, i)} data-person className={className}><Person member={m} small /></span>
 						);
@@ -157,7 +199,7 @@ function Building({ divisions, siteLogo, period }: { divisions: Division[]; site
 		return (
 			<div ref={top} className="scroll-mt-24">
 				<DivisionTabs divisions={divisions} active={inside.id} onPick={enter} />
-				<div className="w-room is-open" style={roomStyle(inside)}><Logo division={inside} /><Crew division={inside} picked={person} onPick={setPicked} /></div>
+				<div data-enco-skip className="w-room is-open" style={roomStyle(inside)} {...pointing((i) => setPicked(inside.people[i]))}><Logo division={inside} /><Crew division={inside} picked={person} /></div>
 				<NamePlate member={person} />
 				{inside.description ? <p className="mx-auto mt-4 max-w-2xl text-center text-muted-foreground">{inside.description}</p> : null}
 				<h3 className="mb-4 mt-8 text-center text-xl font-bold">Semua anggota {inside.label}, {inside.people.length} orang</h3>
@@ -196,7 +238,7 @@ function GroupPhoto({ divisions }: { divisions: Division[] }) {
 	const { night, sky } = useSky();
 	const [perRow, setPerRow] = useState(20);
 	const [only, setOnly] = useState('');
-	const everyone = useMemo(() => divisions.flatMap((d) => d.people.map((m) => ({ m, d: d.id }))), [divisions]);
+	const everyone = useMemo(() => divisions.flatMap((d) => d.people.map((m) => ({ m, d: d.id }))).map((e, i) => ({ ...e, i })), [divisions]);
 	const [picked, setPicked] = useState<OrgMember>();
 	const person = picked && everyone.some((e) => e.m === picked) ? picked : everyone[0]?.m;
 	useEffect(() => {
@@ -218,12 +260,12 @@ function GroupPhoto({ divisions }: { divisions: Division[] }) {
 					if (only !== id) setPicked(divisions.find((d) => d.id === id)?.people[0]);
 				}}
 			/>
-			<div className={cn('w-crowd', sky)} style={vars({ '--n': rows.length })}>
+			<div data-enco-skip className={cn('w-crowd', sky)} style={vars({ '--n': rows.length })} {...pointing((i) => { setPicked(everyone[i].m); setOnly(''); })}>
 				<Strip places={['path', 'garden', 'saintek', 'path', 'flags', 'path']} night={night} />
 				{[...rows].reverse().map((row, i) => (
 					<div key={i} className="w-crew" style={vars({ '--i': rows.length - 1 - i, zIndex: i + 1 })}>
-						{row.map(({ m, d }, k) => (
-							<button key={memberKey(m, k)} type="button" data-person aria-label={`${m.name}, ${m.position}`} aria-pressed={m === person} className={only && only !== d ? 'is-dim' : undefined} onClick={() => { setPicked(m); setOnly(''); }}>
+						{row.map(({ m, d, i: at }, k) => (
+							<button key={memberKey(m, k)} type="button" data-person={at} aria-label={`${m.name}, ${m.position}`} aria-pressed={m === person} className={only && only !== d ? 'is-dim' : undefined}>
 								<Person member={m} small />
 							</button>
 						))}
@@ -306,8 +348,8 @@ const VIEW: Record<View, { label: string; Icon: typeof Network }> = {
 	group: { label: 'Foto bersama', Icon: Users },
 };
 const HINT: Record<View, string> = {
-	building: 'Tekan satu ruang untuk masuk, lalu tekan orangnya untuk tahu namanya.',
-	group: 'Tekan orangnya untuk tahu namanya, atau pilih satu divisi.',
+	building: 'Tekan satu ruang untuk masuk, lalu tekan orangnya atau geser jari di atas barisannya.',
+	group: 'Tekan orangnya atau geser jari di atas barisannya, atau pilih satu divisi.',
 	cards: 'Semua pengurus per divisi. Tekan kartunya untuk membalik.',
 	chart: 'Tekan logo divisi untuk melihat orangnya.',
 };

@@ -40,7 +40,7 @@ Flow umum:
 
 | Method | Endpoint | Source | Observed Input | Observed Response |
 |--------|----------|--------|----------------|-------------------|
-| POST | `/api/assets/cleanup-orphans` | `server/routes.ts#L6181` | none observed in handler window | 410 |
+| POST | `/api/assets/trash/run` | `server/routes/media-trash.ts` | owner situs utama | 200, 409 |
 | POST | `/api/admin/migrate-community-media` | `server/routes.ts#L6757` | none observed in handler window | 403, 500, 200/json |
 
 ---

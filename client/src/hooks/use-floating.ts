@@ -2,17 +2,21 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react
 import type { CSSProperties, MouseEvent as ReactMouseEvent, PointerEvent as ReactPointerEvent } from 'react';
 
 /** `y` disimpan sebagai pecahan tinggi layar, supaya tetap masuk akal saat layar diputar. */
-type Spot = { side: 'left' | 'right'; y: number };
+type Spot = { side: 'left' | 'right'; /** null = tinggi bawaannya */ y: number | null };
 
 /** Ruang untuk header di atas. */
 const TOP = 72;
 const GAP = 12;
 const DRAG_FROM = 6;
+/** Sentuhan harus ditahan sebentar sebelum menggeser tombol; usapan cepat adalah menggulir halaman. */
+const HOLD_MS = 220;
+/** Dilepas sedekat ini dari tengah layar (pecahan tinggi), tombol yang bawaannya di tengah kembali tepat di tengah. */
+const MIDDLE = 0.1;
 
 const read = (key: string): Spot | null => {
 	try {
 		const spot = JSON.parse(localStorage.getItem(key) || 'null');
-		return spot && (spot.side === 'left' || spot.side === 'right') && Number.isFinite(spot.y) ? spot : null;
+		return spot && (spot.side === 'left' || spot.side === 'right') && (spot.y === null || Number.isFinite(spot.y)) ? spot : null;
 	} catch {
 		return null;
 	}
@@ -62,17 +66,17 @@ const clampY = (y: number, height: number) => Math.max(TOP, Math.min(lowest(heig
  * `box` dipasang di pembungkus `fixed`, `handle` di tombolnya. Selama `open`, pembungkus kembali ke tinggi bawaannya
  * (hanya sisi kiri/kanannya yang diikuti) supaya panel yang terbuka selalu muat.
  */
-export function useFloating(key: string, open: boolean) {
+export function useFloating(key: string, open: boolean, home: 'middle' | 'bottom' = 'bottom') {
 	useScrollDirection();
 	const boxRef = useRef<HTMLDivElement>(null);
 	const [spot, setSpot] = useState<Spot | null>(() => read(key));
 	const [top, setTop] = useState<number | null>(null);
-	const drag = useRef<{ x: number; y: number; moved: boolean } | null>(null);
+	const drag = useRef<{ x: number; y: number; moved: boolean; at: number; touch: boolean; scrollFrom?: number } | null>(null);
 	const justDragged = useRef(false);
 	const from = useRef<DOMRect | null>(null);
 
 	useEffect(() => {
-		const place = () => setTop(spot ? clampY(spot.y * window.innerHeight, 56) : null);
+		const place = () => setTop(spot?.y != null ? clampY(spot.y * window.innerHeight, 56) : null);
 		place();
 		window.addEventListener('resize', place);
 		return () => window.removeEventListener('resize', place);
@@ -82,7 +86,7 @@ export function useFloating(key: string, open: boolean) {
 	useLayoutEffect(() => {
 		const box = boxRef.current;
 		const start = from.current;
-		if (!box || !start || top == null) return;
+		if (!box || !start) return;
 		from.current = null;
 		box.style.translate = '';
 		if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
@@ -97,7 +101,7 @@ export function useFloating(key: string, open: boolean) {
 		(e: ReactPointerEvent<HTMLElement>) => {
 			justDragged.current = false;
 			if (open || e.button !== 0 || drag.current) return;
-			drag.current = { x: e.clientX, y: e.clientY, moved: false };
+			drag.current = { x: e.clientX, y: e.clientY, moved: false, at: e.timeStamp, touch: e.pointerType !== 'mouse' };
 			e.currentTarget.setPointerCapture(e.pointerId);
 		},
 		[open],
@@ -108,7 +112,12 @@ export function useFloating(key: string, open: boolean) {
 		if (!d || !boxRef.current) return;
 		const dx = e.clientX - d.x;
 		const dy = e.clientY - d.y;
+		if (d.scrollFrom != null) return window.scrollTo(0, d.scrollFrom - dy);
 		if (!d.moved && Math.hypot(dx, dy) < DRAG_FROM) return;
+		if (!d.moved && d.touch && e.timeStamp - d.at < HOLD_MS) {
+			d.scrollFrom = window.scrollY;
+			return;
+		}
 		d.moved = true;
 		boxRef.current.style.translate = `${dx}px ${dy}px`;
 	}, []);
@@ -117,6 +126,7 @@ export function useFloating(key: string, open: boolean) {
 		const d = drag.current;
 		const box = boxRef.current;
 		drag.current = null;
+		if (d?.scrollFrom != null) justDragged.current = true;
 		if (!d?.moved || !box) return;
 		justDragged.current = true;
 		const rect = box.getBoundingClientRect();
@@ -131,16 +141,17 @@ export function useFloating(key: string, open: boolean) {
 				y = clampY(above >= TOP ? above : o.bottom + GAP, rect.height);
 			}
 		});
-		const next: Spot = { side, y: y / window.innerHeight };
+		const middle = home === 'middle' && Math.abs(y + rect.height / 2 - window.innerHeight / 2) < window.innerHeight * MIDDLE;
+		const next: Spot = { side, y: middle ? null : y / window.innerHeight };
 		from.current = rect;
-		setTop(y);
+		setTop(middle ? null : y);
 		setSpot(next);
 		try {
 			localStorage.setItem(key, JSON.stringify(next));
 		} catch {
 			/* penyimpanan ditolak: berlaku untuk kunjungan ini saja */
 		}
-	}, [key]);
+	}, [key, home]);
 
 	/** Melepas tombol setelah digeser bukan berarti menekannya. */
 	const onClickCapture = useCallback((e: ReactMouseEvent<HTMLElement>) => {

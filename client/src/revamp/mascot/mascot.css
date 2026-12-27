@@ -30,6 +30,7 @@ body:has([data-chat-panel]) .eh {
 	opacity: 1;
 }
 .eh.tampil .eh-pegang,
+.eh.lintas .eh-pegang,
 .eh.sopan .eh-pegang {
 	pointer-events: none;
 }

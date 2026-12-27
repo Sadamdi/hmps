@@ -29,6 +29,7 @@ Semua dijalankan dari akar repo. Tidak ada yang menyentuh database produksi atau
 | `situs/nangkring.mjs` | Enco berdiri, bergantung, dan mengintip di halaman mana pun tanpa menutupi isi |
 | `situs/tema.mjs` | Tangkapan layar pada tanggal dan jam tertentu |
 | `situs/santai.mjs` | Gerak yang dilakukan Enco sendiri: selingan di ilustrasi, jalan-jalan di dashboard saat sepi |
+| `situs/sentuh.mjs` | Tombol menu HP, form masukan, dan orang di mode gedung benar-benar bisa ditekan |
 | `situs/main.mjs` | Enco di kepala halaman: ditekan, diajak main, papan ketik, sentuh |
 | `rilis/naik.py` | Menaikkan versi di semua berkas sekaligus |
 | `rilis/salin.sh` | Menyalin commit baru ke repo cermin yang riwayatnya berbeda, tanpa push paksa |

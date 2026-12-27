@@ -24,6 +24,8 @@ interface RichTextEditorProps {
 	value: string;
 	onChange: (content: string) => void;
 	placeholder?: string;
+	/** Formulir pengunjung: hanya alat dasar, tanpa bilah menu dan unggah gambar */
+	compact?: boolean;
 	height?: number;
 	beritaId?: string;
 	eventId?: string;
@@ -36,6 +38,7 @@ export default function RichTextEditor({
 	value,
 	onChange,
 	placeholder = 'Write your content here...',
+	compact = false,
 	height = 400,
 	beritaId,
 	eventId,
@@ -111,7 +114,8 @@ export default function RichTextEditor({
 				(window as any).tinymce.init({
 					target: editorRef.current,
 					height: height,
-					menubar: true,
+					menubar: !compact,
+					statusbar: !compact,
 					// Simplified plugins untuk menghindari conflicts
 					plugins: [
 						'advlist',
@@ -133,8 +137,9 @@ export default function RichTextEditor({
 						'wordcount',
 					],
 					// Simplified toolbar
-					toolbar:
-						'undo redo | formatselect | bold italic underline strikethrough | ' +
+					toolbar: compact
+						? 'bold italic underline | bullist numlist | link | undo redo'
+						: 'undo redo | formatselect | bold italic underline strikethrough | ' +
 						'alignleft aligncenter alignright alignjustify | ' +
 						'bullist numlist outdent indent | link image table | ' +
 						'imageRotateLeft imageRotateRight imageFlipHorizontal imageFlipVertical imageResetRotation | ' +
@@ -155,12 +160,13 @@ export default function RichTextEditor({
 					content_style: `
 						body {
 							font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-							font-size: 14px;
+							font-size: ${compact ? 16 : 14}px;
 							line-height: 1.6;
-							margin: 20px;
+							margin: ${compact ? 12 : 20}px;
 							background: ${dark ? '#0f1430' : 'white'};
 							color: ${dark ? '#e2e8f0' : '#1f2937'};
 						}
+						body[data-mce-placeholder]:not(.mce-visualblocks)::before { color: ${dark ? '#94a3b8' : '#64748b'}; }
 						a { color: ${dark ? '#38bdf8' : '#2563eb'}; }
 						h1, h2, h3, h4, h5, h6 {
 							color: ${dark ? '#ffffff' : '#333'};
@@ -552,7 +558,7 @@ export default function RichTextEditor({
 				/>
 			</div>
 
-			{showTinyMceSetupHelp && (
+			{showTinyMceSetupHelp && !compact && (
 				<div className="text-xs text-muted-foreground mt-2 p-2 bg-muted rounded">
 					<div className="mb-1">
 						<strong>🔑 API Status:</strong>
