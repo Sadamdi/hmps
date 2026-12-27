@@ -2,7 +2,7 @@
   "openapi": "3.0.3",
   "info": {
     "title": "HMPS API",
-    "version": "4.107.1",
+    "version": "4.108.0",
     "description": "Dokumentasi API otomatis (Swagger UI) dengan reusable error response, security scheme, dan contoh payload."
   },
   "servers": [
@@ -37068,6 +37068,8 @@
                 "page_profile",
                 "page_organization",
                 "page_communities",
+                "page_instagram",
+                "page_youtube",
                 "sky",
                 "guide",
                 "page_guide",
@@ -37240,6 +37242,8 @@
                 "page_profile",
                 "page_organization",
                 "page_communities",
+                "page_instagram",
+                "page_youtube",
                 "sky",
                 "guide",
                 "page_guide",

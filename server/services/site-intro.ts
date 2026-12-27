@@ -30,10 +30,11 @@ export function addSiteIntro(html: string, segments: string[], config: Pick<UiCo
 	const page = (segments[0] || '').toLowerCase();
 	const code = readSource();
 	if (!opening.enabled || !code || SKIP.has(page) || segments.includes('dashboard')) return html;
-	const hello = builtAsset(`${WORLD}/enco/hello.webp`);
+	const hello = builtAsset(`${WORLD}/enco/wave.webp`);
+	const wave = builtAsset(`${WORLD}/enco/move/wave.webp`);
 	const walk = Array.from({ length: 8 }, (_, i) => builtAsset(`${WORLD}/enco/walk${i}.webp`));
 	const places = opening.places.map((p) => [builtAsset(`${WORLD}/strip/${p}-day.webp`), builtAsset(`${WORLD}/strip/${p}-night.webp`)]);
-	if (!hello || walk.includes('') || places.flat().includes('')) return html;
-	const data = JSON.stringify({ sky: { mode: sky.mode, starts: sky.starts }, reload: opening.reload, name: opening.title, line: opening.line, logo, places, walk, hello }).replace(/</g, '\\u003c');
+	if (!hello || !wave || walk.includes('') || places.flat().includes('')) return html;
+	const data = JSON.stringify({ sky: { mode: sky.mode, starts: sky.starts }, reload: opening.reload, name: opening.title, line: opening.line, logo, places, enco: opening.encoShow, walk, hello, wave }).replace(/</g, '\\u003c');
 	return html.replace('<body>', () => `<body>\n<style>${code.css}</style>\n<script>${code.js}\nHimatifIntro.start(${data})</script>`);
 }

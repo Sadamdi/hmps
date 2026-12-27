@@ -5,7 +5,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Link } from 'wouter';
 import { useUiConfig } from '../use-ui-config';
 import './guide.css';
-import { POSE_IMAGE } from './poses';
+import { EncoFigure } from './enco-figure';
 import { useSky } from './sky';
 import { Strip } from './strip';
 
@@ -28,7 +28,7 @@ function Scene({ section }: { section: GuideSection }) {
 	return (
 		<div aria-hidden className={cn('g-scene', sky)}>
 			<img src={TILES[`./img/walk/${section.place}-${night ? 'night' : 'day'}.webp`]} alt="" width={735} height={612} loading="lazy" decoding="async" draggable={false} className="w-graded" />
-			{section.pose !== 'none' && config.mascot.enabled ? <img src={POSE_IMAGE[section.pose]} alt="" height={440} loading="lazy" decoding="async" draggable={false} className="g-enco" /> : null}
+			{section.pose !== 'none' && config.mascot.enabled ? <EncoFigure pose={section.pose} mode={config.guide.enco} className="g-enco" /> : null}
 		</div>
 	);
 }
@@ -57,7 +57,7 @@ function Closing({ section }: { section: GuideSection }) {
 			</div>
 			<div aria-hidden className="g-closing-art">
 				{section.image ? <img src={section.image} alt="" loading="lazy" className="g-closing-own" /> : <Strip places={['garden', 'path', 'saintek', 'path', section.place, 'path']} night={night} />}
-				{!section.image && section.pose !== 'none' && config.mascot.enabled ? <img src={POSE_IMAGE[section.pose]} alt="" height={440} loading="lazy" draggable={false} className="g-enco" /> : null}
+				{!section.image && section.pose !== 'none' && config.mascot.enabled ? <EncoFigure pose={section.pose} mode={config.guide.enco} className="g-enco" /> : null}
 			</div>
 		</section>
 	);

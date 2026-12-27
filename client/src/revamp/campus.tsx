@@ -3,6 +3,8 @@ import deskDark from './campus/desk-dark.webp';
 import deskLight from './campus/desk-light.webp';
 import gateDark from './campus/gate-dark.webp';
 import gateLight from './campus/gate-light.webp';
+import photospotDark from './campus/photospot-dark.webp';
+import photospotLight from './campus/photospot-light.webp';
 import rektoratDark from './campus/rektorat-dark.webp';
 import rektoratLight from './campus/rektorat-light.webp';
 import saintekDark from './campus/saintek-dark.webp';
@@ -13,6 +15,8 @@ import skylineMobileDark from './campus/skyline-mobile-dark.webp';
 import skylineMobileLight from './campus/skyline-mobile-light.webp';
 import storeDark from './campus/store-dark.webp';
 import storeLight from './campus/store-light.webp';
+import studioDark from './campus/studio-dark.webp';
+import studioLight from './campus/studio-light.webp';
 import { useSky } from './world/sky';
 
 /** Potongan kampus UIN Malang: gambar malam dan siang mengikuti suasana situs, tinggi asli untuk mencegah halaman bergeser. */
@@ -22,6 +26,8 @@ const PIECES = {
 	gate: { dark: gateDark, light: gateLight, height: 283 },
 	desk: { dark: deskDark, light: deskLight, height: 361 },
 	store: { dark: storeDark, light: storeLight, height: 369 },
+	studio: { dark: studioDark, light: studioLight, height: 302 },
+	photospot: { dark: photospotDark, light: photospotLight, height: 358 },
 } as const;
 
 export type CampusPieceName = keyof typeof PIECES;

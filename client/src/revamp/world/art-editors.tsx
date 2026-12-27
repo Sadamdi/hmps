@@ -8,7 +8,7 @@ import { cn } from '@/lib/utils';
 import type { AboutPageLambangItem, AboutPageTrackRecordItem } from '@shared/schema';
 import type { ArtSection, UiConfig } from '@shared/ui-config';
 import { parseVisionMission } from '@shared/vision-mission';
-import { guessRoom, PAGE_ART, PLACE_LABEL, PLACES, POSE_LABEL, POSES, ROOM_LABEL, ROOMS, TIME_LABEL, TIMES, type PageArt, type Place, type Pose, type Room } from '@shared/world';
+import { ENCO_ALWAYS, guessRoom, PAGE_ART, PLACE_LABEL, PLACES, POSE_LABEL, POSES, ROOM_LABEL, ROOMS, TIME_LABEL, TIMES, type EncoMode, type PageArt, type Place, type Pose, type Room } from '@shared/world';
 import { useQuery } from '@tanstack/react-query';
 import { ImagePlus, Loader2, X } from 'lucide-react';
 import { lazy, Suspense, useEffect, useId, useRef, useState, type ReactNode } from 'react';
@@ -17,10 +17,10 @@ import { loadIntro } from '../intro';
 import { useUiConfig } from '../use-ui-config';
 import { PageBanner, type PageSceneName } from '../page-scene';
 import GuideEditor from './guide-editor';
-import { POSE_IMAGE } from './poses';
+import { POSE_IMAGE, POSE_MOVE } from './poses';
 import { TimePicker, useSky } from './sky';
 import { Strip, stripImage } from './strip';
-import { helloImage, WALK_FRAMES } from './walking-enco';
+import { WALK_FRAMES } from './walking-enco';
 
 const sections = () => import('./sections');
 const HistoryPreview = lazy(() => sections().then((m) => ({ default: m.HistorySection })));
@@ -107,7 +107,12 @@ function PlaceChoice({ value, onChange, disabled }: { value: Place; onChange: (v
 	return <PictureChoice label="Tempat" value={value} disabled={disabled} onChange={onChange} options={PLACES.map((p) => ({ value: p, label: PLACE_LABEL[p], image: stripImage(p, night) }))} />;
 }
 function PoseChoice({ value, onChange, disabled }: { value: Pose; onChange: (v: Pose) => void; disabled?: boolean }) {
-	return <PictureChoice label="Gaya Enco" contain value={value} disabled={disabled} onChange={onChange} options={POSES.map((p) => ({ value: p, label: POSE_LABEL[p], image: p === 'none' ? undefined : POSE_IMAGE[p] }))} />;
+	return <PictureChoice label="Gaya Enco" contain value={value} disabled={disabled} onChange={onChange} options={POSES.flatMap((p) => (p === 'none' ? [] : [{ value: p as Pose, label: POSE_LABEL[p], image: POSE_IMAGE[p] }]))} />;
+}
+/** Saklar Enco milik satu ilustrasi. */
+export function EncoChoice({ value, onChange, disabled, always }: { value: EncoMode; onChange: (v: EncoMode) => void; disabled?: boolean; /** Enco tidak bisa dihilangkan di sini */ always?: boolean }) {
+	const options: [EncoMode, string][] = [['move', 'Bergerak'], ['still', 'Diam'], ['off', 'Tidak ada']];
+	return <Choice label="Enco" hint={always ? 'Di kepengurusan Enco selalu ada.' : undefined} value={value} disabled={disabled} options={always ? options.slice(0, 2) : options} onChange={onChange} />;
 }
 
 /** Pratinjau langsung dari nilai yang belum disimpan. */
@@ -167,7 +172,7 @@ function OpeningEditor() {
 			if (!stage.current) return;
 			setPlaying(true);
 			running.current = intro.play(
-				{ sky: { ...config.sky, mode: time }, name: draft.title, line: draft.line, logo: logo ? thumb(logo, 320) : '', places: draft.places.map((p) => [stripImage(p, false), stripImage(p, true)]), walk: WALK_FRAMES, hello: helloImage },
+				{ sky: { ...config.sky, mode: time }, name: draft.title, line: draft.line, logo: logo ? thumb(logo, 320) : '', places: draft.places.map((p) => [stripImage(p, false), stripImage(p, true)]), enco: draft.encoShow, walk: WALK_FRAMES, hello: POSE_IMAGE.wave, wave: POSE_MOVE.wave },
 				{ host: stage.current, short, done: () => setPlaying(false) },
 			);
 		} catch {
@@ -191,6 +196,7 @@ function OpeningEditor() {
 			<EditorCard title="Pembuka situs" description="Animasi saat situs utama dibuka dari luar. Pengunjung bisa melewatinya dengan menekan layar. Perubahan tampil di situs paling lama dua menit setelah disimpan.">
 				<Toggle label="Tampilkan pembuka" checked={draft.enabled} disabled={off} onChange={(enabled) => set({ enabled })} />
 				<Choice label="Saat halaman dimuat ulang" value={draft.reload} disabled={off || !draft.enabled} options={[['short', 'Versi singkat'], ['full', 'Versi utuh'], ['off', 'Tanpa pembuka']]} onChange={(reload) => set({ reload })} />
+				<Choice label="Enco" hint="Saat situs dibuka ia berjalan masuk lalu melambai. Saat dimuat ulang ia berlari melintas." value={draft.encoShow} disabled={off || !draft.enabled} options={[['always', 'Selalu'], ['first', 'Hanya saat situs dibuka'], ['off', 'Tidak ada']]} onChange={(encoShow) => set({ encoShow })} />
 				<div className="grid gap-4 md:grid-cols-2">
 					<Field label="Nama">{(id) => <Input id={id} className="h-11" value={draft.title} maxLength={32} disabled={off} onChange={(e) => set({ title: e.target.value })} />}</Field>
 					<Field label="Keterangan">{(id) => <Input id={id} className="h-11" value={draft.line} maxLength={60} disabled={off} onChange={(e) => set({ line: e.target.value })} />}</Field>
@@ -271,7 +277,7 @@ function HistoryEditor() {
 			<EditorCard title="Sejarah" description="Bagian Sejarah di halaman Profil. Tahun, ketua, dan divisi diatur di Profil, tab Sejarah.">
 				<Choice label="Gaya" value={draft.style} disabled={off} options={[['scene', 'Bergambar'], ['classic', 'Klasik']]} onChange={(style) => set({ style })} />
 				<OrderedChoice title="Bentuk yang bisa dipilih pengunjung" hint="Yang paling atas langsung terbuka." all={MODES} value={draft.modes} disabled={off} onChange={(modes) => set({ modes })} />
-				<Toggle label="Enco ikut berjalan" checked={draft.enco} disabled={off} onChange={(enco) => set({ enco })} />
+				<EncoChoice value={draft.enco} disabled={off} onChange={(enco) => set({ enco })} />
 				<div>
 					<h3 className="text-[15px] font-medium">Tempat tiap tahun</h3>
 					<ul className="mt-2 divide-y rounded-lg border">
@@ -313,7 +319,7 @@ function VisionEditor() {
 			<Preview>{draft.style === 'classic' ? <ClassicNote where="Kelembagaan, tab Visi & Misi" /> : <VisionPreview preview={draft} />}</Preview>
 			<EditorCard title="Visi dan misi" description="Tampil di halaman Kelembagaan dan beranda. Kalimatnya diatur di Kelembagaan, tab Visi & Misi.">
 				<Choice label="Gaya" value={draft.style} disabled={off} options={[['campus', 'Pemandangan kampus'], ['photos', 'Foto kegiatan'], ['board', 'Mading'], ['tour', 'Keliling kampus'], ['classic', 'Klasik']]} onChange={(style) => set({ style })} />
-				<Toggle label="Enco" checked={draft.enco} disabled={off} onChange={(enco) => set({ enco })} />
+				<EncoChoice value={draft.enco} disabled={off} onChange={(enco) => set({ enco })} />
 				<div className="grid gap-6 lg:grid-cols-2">
 					{photos ? <ImageField section="vision" label="Foto besar di belakang visi" hint="Paling bagus foto mendatar minimal 1280 piksel. Kosong memakai foto bawaan." value={draft.cover} disabled={off} onChange={(cover) => set({ cover })} /> : null}
 					<Field label="Gaya Enco di samping visi">{(id) => <Select id={id} value={draft.coverPose} disabled={off} options={POSE_OPTIONS} onChange={(coverPose) => set({ coverPose })} />}</Field>
@@ -383,13 +389,14 @@ function TeamEditor() {
 	);
 }
 
-const PAGE_TITLE: Record<PageArt, string> = { ...PAGE_ART, page_events: 'Event Himpunan', page_works: 'Karya Mahasiswa TI', page_store: 'Encoder Store', page_prodi: 'S1 Teknik Informatika', page_guide: 'Kuliah di Teknik Informatika UIN Malang', page_organization: 'Visi, Misi & Struktur Organisasi', page_communities: 'Semua Komunitas' };
+const PAGE_TITLE: Record<PageArt, string> = { ...PAGE_ART, page_events: 'Event Himpunan', page_works: 'Karya Mahasiswa TI', page_store: 'Encoder Store', page_prodi: 'S1 Teknik Informatika', page_guide: 'Kuliah di Teknik Informatika UIN Malang', page_organization: 'Visi, Misi & Struktur Organisasi', page_communities: 'Semua Komunitas', page_youtube: 'Kanal YouTube' };
 
 function PageEditor({ section }: { section: PageArt }) {
 	const state = useSection(section);
 	const { draft, set } = state;
 	const off = !state.canEdit;
 	const plain = draft.style !== 'scene';
+	const { config } = useUiConfig();
 	return (
 		<>
 			<Preview>
@@ -400,7 +407,9 @@ function PageEditor({ section }: { section: PageArt }) {
 			<EditorCard title={`Kepala halaman ${PAGE_ART[section]}`} description="Pemandangan di balik judul halaman. Pagi sampai malamnya diatur di Suasana.">
 				<Choice label="Gaya" value={draft.style} disabled={off} options={[['scene', 'Bergambar'], ['plain', 'Polos']]} onChange={(style) => set({ style })} />
 				<PlaceChoice value={draft.place} disabled={off || plain || !!draft.image} onChange={(place) => set({ place })} />
-				<PoseChoice value={draft.pose} disabled={off || plain || !!draft.image} onChange={(pose) => set({ pose })} />
+				<EncoChoice value={draft.enco} always={section === ENCO_ALWAYS} disabled={off || plain || !!draft.image} onChange={(enco) => set({ enco })} />
+				{config.mascot.enabled || section === ENCO_ALWAYS ? null : <p className="text-sm text-muted-foreground">Enco sedang dimatikan untuk seluruh situs di Settings, jadi belum tampil di sini.</p>}
+				<PoseChoice value={draft.pose} disabled={off || plain || !!draft.image || draft.enco === 'off'} onChange={(pose) => set({ pose })} />
 				<ImageField section={section} label="Gambar sendiri" hint="Menggantikan pemandangan kampus. Paling bagus gambar mendatar minimal 1280 piksel." value={draft.image} disabled={off || plain} onChange={(image) => set({ image })} />
 				<SaveBar state={state} />
 			</EditorCard>

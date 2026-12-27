@@ -128,6 +128,7 @@ export default function SocialArchivePage({ platform }: { platform: SocialPlatfo
 						: undefined
 				}
 				compact={{
+					scene: platform,
 					title,
 					line:
 						platform === 'youtube'

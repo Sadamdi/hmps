@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import { ENCO_GAITS, ENCO_MOVE_IDS } from './enco-moves';
 import { MASCOT_ACTIVITIES } from './mascot-facts';
-import { ART_IMAGE, clockMinutes, PLACES, POSES, ROOMS, TIMES } from './world';
+import { ART_IMAGE, clockMinutes, ENCO_MODES, PLACES, POSES, ROOMS, TIMES } from './world';
 
 /**
  * Validasi pengaturan tampilan. Hanya untuk server dan editor dashboard:
@@ -151,6 +151,9 @@ const flag = z.boolean();
 
 const clock = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/, 'Jam harus berformat 05:30');
 
+/** Sebelum v4.108.0 hanya menyala atau mati */
+const encoMode = z.preprocess((v) => (v === true ? 'move' : v === false ? 'off' : v ?? 'move'), z.enum(ENCO_MODES));
+
 export const skySchema = z.object({
 	/** clock = mengikuti jam di perangkat pengunjung; theme = siang di tema terang, malam di tema gelap; selain itu suasananya tetap */
 	mode: z.enum(['clock', 'theme', ...TIMES]),
@@ -169,6 +172,8 @@ export const openingSchema = z.object({
 	reload: z.enum(['short', 'full', 'off']),
 	title: text(32).min(2, 'Tulis namanya'),
 	line: text(60),
+	/** Kapan Enco lewat di pembuka: selalu, hanya saat situs dibuka, atau tidak pernah */
+	encoShow: z.enum(['always', 'first', 'off']).default('always'),
 	/** Pemandangan dari kiri ke kanan; di HP yang tengah saja yang terlihat */
 	places: z.array(z.enum(PLACES)).length(5, 'Pilih lima tempat'),
 });
@@ -187,7 +192,7 @@ export const historySchema = z.object({
 	style: z.enum(['scene', 'classic']),
 	/** Bentuk yang bisa dipilih pengunjung; yang pertama langsung terbuka */
 	modes: z.array(z.enum(['walk', 'map', 'list'])).min(1, 'Pilih minimal satu bentuk').max(3).transform((v) => Array.from(new Set(v))),
-	enco: flag,
+	enco: encoMode,
 	/** Tempat, catatan, dan foto tiap tahun. Nama ketua dan divisi tetap dari tab Sejarah. */
 	years: z
 		.array(z.object({ year: text(20).min(1), place: z.enum(PLACES), note: text(90), photo: artImage }))
@@ -198,7 +203,7 @@ export const historySchema = z.object({
 export const visionArtSchema = z.object({
 	/** campus = satu pemandangan kampus, satu tempat tiap misi; bentuk lain memakai foto atau mading */
 	style: z.enum(['campus', 'photos', 'board', 'tour', 'classic']),
-	enco: flag,
+	enco: encoMode,
 	/** Foto besar di belakang visi; kosong = foto bawaan */
 	cover: artImage,
 	coverPose: z.enum(POSES),
@@ -226,6 +231,7 @@ export const pageArtSchema = z.object({
 	style: z.enum(['scene', 'plain']),
 	place: z.enum(PLACES),
 	pose: z.enum(POSES),
+	enco: encoMode,
 	/** Gambar sendiri menggantikan pemandangan kampus */
 	image: artImage,
 });
@@ -234,6 +240,7 @@ const link = z.object({ label: text(80).min(1), href: text(300).refine(isSafeUiH
 
 /** Panduan calon mahasiswa. Isian kosong berarti memakai kalimat yang disusun otomatis dari data prodi. */
 export const guideSchema = z.object({
+	enco: encoMode,
 	title: text(120),
 	line: text(240),
 	intro: text(700),
@@ -286,4 +293,6 @@ export const UI_SECTION_SCHEMAS = {
 	page_profile: pageArtSchema,
 	page_organization: pageArtSchema,
 	page_communities: pageArtSchema,
+	page_instagram: pageArtSchema,
+	page_youtube: pageArtSchema,
 } as const;

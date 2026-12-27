@@ -7,8 +7,11 @@ interface IntroConfig {
 	logo: string;
 	/** Gambar siang dan malam tiap tempat */
 	places: string[][];
+	enco: UiConfig['opening']['encoShow'];
 	walk: string[];
+	/** Berdiri menyapa: gambar diam, lalu gambar bergeraknya */
 	hello: string;
+	wave: string;
 }
 interface IntroPlayer {
 	play(config: IntroConfig, options: { host?: HTMLElement; short?: boolean; done?: () => void }): { skip: () => void; stop: () => void };

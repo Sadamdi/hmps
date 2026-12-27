@@ -4,7 +4,8 @@
  *
  * Isi berkas ini disisipkan server langsung ke HTML (server/services/site-intro.ts) supaya tampil sebelum aplikasi
  * selesai diunduh, dan dimuat dashboard untuk pratinjau. JavaScript biasa, tanpa impor.
- * - datang dari luar: utuh, sekitar 3 detik; muat ulang atau kembali dalam 30 menit: singkat, sekitar 1 detik
+ * - datang dari luar: utuh, sekitar 3 detik, Enco berjalan masuk lalu melambai
+ * - muat ulang atau kembali dalam 30 menit: singkat, sekitar 1 detik, Enco berlari melintas
  * - tidak tampil saat berpindah di dalam situs, menuju tautan #bagian, gerak dikurangi, dan untuk mesin pencari
  * - menekan, menggulir, atau mengetik apa saja langsung melewatinya
  */
@@ -43,10 +44,22 @@
 		var count = Math.min(c.places.length, 2 * Math.ceil((box.width / tile - 1) / 2) + 1), from = (c.places.length - count) >> 1;
 		var strip = el('div', 'hi-strip', o), tiles = c.places.slice(from, from + count).map(function (p) { return img(p[night ? 1 : 0], '', strip); });
 		el('div', 'hi-ground', o);
-		var enco = el('div', 'hi-enco', o), hello = img(c.hello, 'is-on', enco), walk = opts.short ? [] : c.walk.map(function (s) { return img(s, 'is-walk', enco); });
+		var shown = c.enco !== 'off' && (c.enco === 'always' || !opts.short), enco = shown ? el('div', 'hi-enco', o) : null;
+		var walk = shown ? c.walk.map(function (s) { return img(s, 'is-walk', enco); }) : [], hello = shown && !opts.short ? img(c.hello, '', enco) : null, wave = hello ? img(c.wave, '', enco) : null;
 
-		var over = false, timers = [], t0 = performance.now(), full = !opts.short;
+		var over = false, ended = false, timers = [], t0 = performance.now(), full = !opts.short;
 		function later(fn, ms) { timers.push(setTimeout(fn, ms)); }
+		/** Satu langkah menempuh 0,16 kali tinggi Enco, jadi kakinya tidak tergelincir. `until` mengembalikan benar saat harus berhenti. */
+		function stride(speed, until) {
+			var begun = performance.now(), gap = Math.max(45, Math.min(110, enco.offsetHeight * 160 / speed)), at = -1;
+			(function next() {
+				if (at >= 0) walk[at].className = 'is-walk';
+				if (ended || until()) return;
+				at = Math.floor((performance.now() - begun) / gap) % walk.length;
+				walk[at].className = 'is-walk is-on';
+				setTimeout(next, 30);
+			})();
+		}
 
 		// Nama: tiap huruf berupa 0 atau 1 dulu, lalu menetap dari kiri ke kanan
 		var settle = letters.map(function (_, i) { return (full ? 380 : 90) + i * (full ? 62 : 26); }), last = settle[settle.length - 1] || 0;
@@ -71,30 +84,38 @@
 					t.animate([{ transform: 'translateY(108%)' }, { transform: 'none' }], { duration: 680, delay: Math.abs(i - (count - 1) / 2) * 90, easing: OUT, fill: 'both' });
 				});
 				o.classList.add('is-up');
+				if (!enco) return wait(1150);
 				return Promise.race([loaded(walk.concat(hello)), wait(700)]).then(function () {
 					if (over) return;
-					var start = performance.now(), D = 1150, step = -1;
-					enco.animate([{ transform: 'translateX(' + -(box.width / 2 + enco.offsetWidth) + 'px)' }, { transform: 'none' }], { duration: D, easing: 'cubic-bezier(.3,.3,.4,1)', fill: 'both' });
-					hello.className = '';
+					var far = box.width / 2 + enco.offsetWidth, D = 1150, start = performance.now();
+					enco.animate([{ transform: 'translateX(' + -far + 'px)' }, { transform: 'none' }], { duration: D, easing: 'cubic-bezier(.3,.3,.4,1)', fill: 'both' });
 					enco.style.opacity = 1;
 					return new Promise(function (done) {
-						(function stride() {
-							var t = performance.now() - start;
-							if (over) return done();
-							if (step >= 0) walk[step].className = 'is-walk';
-							if (t >= D - 60) {
-								hello.className = 'is-on';
-								hello.animate([{ transform: 'translateY(0)' }, { transform: 'translateY(-9%)', easing: 'cubic-bezier(.5,0,.75,0)' }, { transform: 'translateY(0)' }], { duration: 340, easing: OUT });
-								return done();
-							}
-							step = Math.floor(t / 85) % walk.length;
-							walk[step].className = 'is-walk is-on';
-							later(stride, 40);
-						})();
-					}).then(function () { return wait(650); });
+						stride(far / D * 1000, function () {
+							if (performance.now() - start < D - 60) return false;
+							hello.className = 'is-on';
+							enco.animate([{ translate: '0 0' }, { translate: '0 -9%', easing: 'cubic-bezier(.5,0,.75,0)' }, { translate: '0 0' }], { duration: 340, easing: OUT });
+							// Melambai begitu gambarnya siap; kalau belum, ia tetap berdiri
+							wave.decode().then(function () { wave.className = 'is-on'; hello.className = ''; }, function () {});
+							done();
+							return true;
+						});
+					}).then(function () { return wait(900); });
 				});
 			})
-			: (o.classList.add('is-up'), enco.style.opacity = 1, wait(last + 380));
+			: (o.classList.add('is-up'), run(), wait(last + 380));
+
+		/** Versi singkat: Enco berlari melintas dari kiri, sampai pembukanya tertutup. */
+		function run() {
+			if (!enco) return;
+			loaded(walk).then(function () {
+				if (over || performance.now() - t0 > 350) return;
+				var h = enco.offsetHeight, speed = h * 2.1;
+				enco.animate([{ transform: 'translateX(' + -1.25 * h + 'px)' }, { transform: 'translateX(' + (speed * 3.6 - 1.25 * h) + 'px)' }], { duration: 3600, fill: 'both' });
+				enco.style.opacity = 1;
+				stride(speed, function () { return false; });
+			});
+		}
 
 		function leave(quick) {
 			if (over) return;
@@ -111,7 +132,6 @@
 			close.onfinish = end;
 			setTimeout(end, D + 200);
 		}
-		var ended = false;
 		function end() { if (ended) return; ended = true; over = true; timers.forEach(clearTimeout); o.remove(); if (opts.done) opts.done(); }
 
 		// Selesai bermain lalu menunggu aplikasi, tetapi tidak pernah lebih lama dari batasnya

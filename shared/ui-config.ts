@@ -3,7 +3,7 @@ import type { z } from 'zod';
 import { ENCO_GAITS, ENCO_MOVES } from './enco-moves';
 import { MASCOT_ACTIVITIES } from './mascot-facts';
 import type { UI_SECTION_SCHEMAS } from './ui-config-schema';
-import { PLACES, POSES, ROOMS, TIMES, type Place, type Pose } from './world';
+import { ENCO_ALWAYS, ENCO_MODES, PLACES, POSES, ROOMS, TIMES, type EncoMode, type Place, type Pose } from './world';
 
 /**
  * Pengaturan tampilan situs yang diubah dari dashboard (`settings.uiConfig`).
@@ -47,17 +47,19 @@ export const UI_SECTION_PERMISSION: Record<UiSection, readonly string[]> = {
 	page_profile: [ART_PERMISSION, 'profil.edit'],
 	page_organization: [ART_PERMISSION, 'kelembagaan.edit'],
 	page_communities: [ART_PERMISSION, 'home_settings.edit'],
+	page_instagram: [ART_PERMISSION, 'home_settings.edit'],
+	page_youtube: [ART_PERMISSION, 'home_settings.edit'],
 };
 
 /** Bagian ilustrasi, sesuai urutan di dashboard. */
 export const ART_SECTIONS = [
 	'opening', 'sky', 'emblem', 'history', 'vision', 'team', 'guide',
-	'page_news', 'page_gallery', 'page_events', 'page_works', 'page_store', 'page_prodi', 'page_guide', 'page_profile', 'page_organization', 'page_communities',
+	'page_news', 'page_gallery', 'page_events', 'page_works', 'page_store', 'page_prodi', 'page_guide', 'page_profile', 'page_organization', 'page_communities', 'page_instagram', 'page_youtube',
 ] as const satisfies readonly UiSection[];
 export type ArtSection = (typeof ART_SECTIONS)[number];
 export const isArtSection = (value: string): value is ArtSection => (ART_SECTIONS as readonly string[]).includes(value);
 
-const pageArt = (place: Place, pose: Pose): UiConfig['page_news'] => ({ style: 'scene', place, pose, image: '' });
+const pageArt = (place: Place, pose: Pose): UiConfig['page_news'] => ({ style: 'scene', place, pose, enco: 'move', image: '' });
 const year = (value: string, place: Place, note = '') => ({ year: value, place, note, photo: '' });
 
 export const DEFAULT_UI_CONFIG: UiConfig = {
@@ -135,12 +137,12 @@ export const DEFAULT_UI_CONFIG: UiConfig = {
 	},
 	decor: { campusHeadings: true, campusFooter: true, menuLabels: true, search: true },
 	sky: { mode: 'clock', starts: { morning: '04:30', day: '10:00', evening: '15:00', night: '18:00' }, pick: true },
-	opening: { enabled: true, reload: 'short', title: 'Himatif Encoder', line: 'Teknik Informatika UIN Malang', places: ['mosque', 'saintek', 'rektorat', 'gate', 'store'] },
+	opening: { enabled: true, reload: 'short', title: 'Himatif Encoder', line: 'Teknik Informatika UIN Malang', encoShow: 'always', places: ['mosque', 'saintek', 'rektorat', 'gate', 'store'] },
 	emblem: { style: 'model', sway: true, explode: true },
 	history: {
 		style: 'scene',
 		modes: ['walk', 'list'],
-		enco: true,
+		enco: 'move',
 		years: [
 			year('2013', 'villa', 'Berdiri 18 Mei di Pasuruan'),
 			year('2014', 'gate'),
@@ -160,7 +162,7 @@ export const DEFAULT_UI_CONFIG: UiConfig = {
 	},
 	vision: {
 		style: 'campus',
-		enco: true,
+		enco: 'move',
 		cover: '',
 		coverPose: 'point',
 		items: [
@@ -170,7 +172,7 @@ export const DEFAULT_UI_CONFIG: UiConfig = {
 		],
 	},
 	team: { style: 'building', views: ['chart', 'building', 'cards'], logos: true, periods: true, rooms: [] },
-	guide: { title: '', line: '', intro: '', hiddenFacts: [], facts: [], blocks: [] },
+	guide: { enco: 'move', title: '', line: '', intro: '', hiddenFacts: [], facts: [], blocks: [] },
 	page_news: pageArt('board', 'read'),
 	page_gallery: pageArt('gallery', 'photo'),
 	page_events: pageArt('stage', 'flag'),
@@ -181,6 +183,8 @@ export const DEFAULT_UI_CONFIG: UiConfig = {
 	page_profile: pageArt('gate', 'wave'),
 	page_organization: pageArt('rektorat', 'salute'),
 	page_communities: pageArt('flags', 'cheer'),
+	page_instagram: pageArt('photospot', 'selfie'),
+	page_youtube: pageArt('studio', 'announce'),
 };
 
 /** Situs komunitas mulai tanpa isi khas himpunan pusat: bagian profil dan pengurus tetap klasik sampai dipilih sendiri. */
@@ -213,7 +217,9 @@ export function resolveUiConfig(raw: unknown, community = false): UiConfig {
 	const out = {} as Record<UiSection, unknown>;
 	for (const section of Object.keys(DEFAULT_UI_CONFIG) as UiSection[]) {
 		const defaults = base[section] as Record<string, unknown>;
-		const saved = source[section] && typeof source[section] === 'object' ? (source[section] as Record<string, unknown>) : {};
+		const saved = source[section] && typeof source[section] === 'object' ? { ...(source[section] as Record<string, unknown>) } : {};
+		// Sebelum v4.108.0 Enco di ilustrasi hanya menyala atau mati
+		if (typeof saved.enco === 'boolean') saved.enco = saved.enco ? 'move' : 'off';
 		out[section] = Object.fromEntries(
 			Object.entries(defaults).map(([key, fallback]) => [key, sameKind(saved[key], fallback) ? saved[key] : fallback]),
 		);
@@ -228,14 +234,17 @@ export function resolveUiConfig(raw: unknown, community = false): UiConfig {
 	// Tempat, gaya Enco, atau ruang yang tidak dikenal diganti yang netral, jangan sampai gambarnya kosong
 	const place = (v: unknown): Place => (PLACES.includes(v as Place) ? (v as Place) : 'path');
 	const pose = (v: unknown): Pose => (POSES.includes(v as Pose) ? (v as Pose) : 'wave');
+	const enco = (v: unknown): EncoMode => (ENCO_MODES.includes(v as EncoMode) ? (v as EncoMode) : 'move');
 	const modes = config.history.modes.filter((m) => ['walk', 'map', 'list'].includes(m));
 	config.history = {
 		...config.history,
+		enco: enco(config.history.enco),
 		modes: modes.length ? modes : base.history.modes,
 		years: config.history.years.filter((y) => y?.year).map((y) => ({ ...y, place: place(y.place) })),
 	};
 	config.vision = {
 		...config.vision,
+		enco: enco(config.vision.enco),
 		coverPose: pose(config.vision.coverPose),
 		items: config.vision.items.filter(Boolean).map((i) => ({ ...i, place: place(i.place), pose: pose(i.pose), friends: (Array.isArray(i.friends) ? i.friends : []).map(pose), image: i.image ?? '' })),
 	};
@@ -248,9 +257,10 @@ export function resolveUiConfig(raw: unknown, community = false): UiConfig {
 	for (const time of TIMES) if (/^\d\d:\d\d$/.test(config.sky.starts[time] ?? '')) starts[time] = config.sky.starts[time];
 	config.sky = { ...config.sky, starts };
 	const scenery = config.opening.places.map(place);
-	config.opening = { ...config.opening, places: scenery.length === base.opening.places.length ? scenery : base.opening.places };
+	config.opening = { ...config.opening, encoShow: ['always', 'first', 'off'].includes(config.opening.encoShow) ? config.opening.encoShow : 'always', places: scenery.length === base.opening.places.length ? scenery : base.opening.places };
 	config.guide = {
 		...config.guide,
+		enco: enco(config.guide.enco),
 		facts: config.guide.facts.filter((f) => f?.value && f.label),
 		blocks: config.guide.blocks
 			.filter((b) => b?.id)
@@ -259,7 +269,15 @@ export function resolveUiConfig(raw: unknown, community = false): UiConfig {
 	for (const section of ART_SECTIONS) {
 		if (!section.startsWith('page_')) continue;
 		const page = section as 'page_news';
-		config[page] = { ...config[page], place: place(config[page].place), pose: pose(config[page].pose) };
+		// Pilihan lama "Tanpa Enco" pada gaya sekarang menjadi saklarnya sendiri
+		const none = config[page].pose === 'none';
+		const mode = none ? 'off' : enco(config[page].enco);
+		config[page] = {
+			...config[page],
+			place: place(config[page].place),
+			pose: none ? base[page].pose : pose(config[page].pose),
+			enco: section === ENCO_ALWAYS && mode === 'off' ? 'move' : mode,
+		};
 	}
 	// Kelompok kalimat yang ditambahkan di versi berikutnya memakai bawaannya
 	config.mascot = {

@@ -225,6 +225,7 @@
 	pointer-events: none;
 }
 .w-walk > .w-orb {
+	z-index: 0;
 	top: 34px;
 	right: 12%;
 	font-size: 58px;

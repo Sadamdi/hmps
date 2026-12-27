@@ -175,6 +175,7 @@ export function YoutubeHomeSection() {
 					eyebrow="YouTube"
 					icon={<Youtube />}
 					title="Kanal YouTube"
+					campus={{ name: 'studio', side: 'left' }}
 					description="Video, siaran langsung, dan Shorts terbaru dari kanal resmi."
 					actions={
 						cfg.profileOrChannelUrl ? (
@@ -334,6 +335,7 @@ export function InstagramHomeSection() {
 					eyebrow="Instagram"
 					icon={<Instagram />}
 					title="Instagram"
+					campus={{ name: 'photospot', side: 'right' }}
 					description="Post dan Reels terbaru dari akun resmi."
 				/>
 

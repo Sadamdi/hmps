@@ -6,7 +6,7 @@ import { useQuery } from '@tanstack/react-query';
 import { ExternalLink, Plus, Trash2 } from 'lucide-react';
 import { lazy, useMemo } from 'react';
 import { EditorCard, Field, move, MoveButtons, SaveBar, Toggle, useSection } from '../editors';
-import { ImageField, PLACE_OPTIONS, POSE_OPTIONS, Preview, Select } from './art-editors';
+import { EncoChoice, ImageField, PLACE_OPTIONS, POSE_OPTIONS, Preview, Select } from './art-editors';
 
 const GuidePreview = lazy(() => import('./guide'));
 
@@ -36,6 +36,7 @@ export default function GuideEditor() {
 				</div>
 			</Preview>
 			<EditorCard title="Isi panduan calon mahasiswa" description="Kolom yang dikosongkan memakai kalimat otomatis dari data prodi. Perubahan juga terbaca mesin pencari.">
+				<EncoChoice value={draft.enco} disabled={off} onChange={(enco) => set({ enco })} />
 				<a href={PRODI_GUIDE_PATH} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center gap-2 text-sm font-medium text-primary hover:underline">Buka halamannya <ExternalLink className="h-4 w-4" aria-hidden /></a>
 				<div className="grid gap-4 lg:grid-cols-2">
 					<Field label="Judul halaman">{(id) => <Input id={id} className="h-11" value={draft.title} maxLength={120} placeholder="Kuliah di Teknik Informatika UIN Malang" disabled={off} onChange={(e) => set({ title: e.target.value })} />}</Field>
@@ -105,7 +106,7 @@ export default function GuideEditor() {
 											</div>
 											<div className="grid gap-4 md:grid-cols-2">
 												<Field label="Tempat">{(id) => <Select id={id} value={b.place} disabled={off || !!b.image} options={PLACE_OPTIONS} onChange={(place) => setBlock(b.id, { place })} />}</Field>
-												<Field label="Gaya Enco">{(id) => <Select id={id} value={b.pose} disabled={off || !!b.image} options={POSE_OPTIONS} onChange={(pose) => setBlock(b.id, { pose })} />}</Field>
+												<Field label="Gaya Enco">{(id) => <Select id={id} value={b.pose} disabled={off || !!b.image || draft.enco === 'off'} options={POSE_OPTIONS} onChange={(pose) => setBlock(b.id, { pose })} />}</Field>
 											</div>
 											<ImageField section="guide" label="Gambar sendiri" hint="Menggantikan pemandangan kampus di bagian ini." value={b.image} disabled={off} onChange={(image) => setBlock(b.id, { image })} />
 											{b.id.startsWith('tambahan-') ? <Button type="button" variant="outline" className="min-h-11 text-destructive" disabled={off} onClick={() => set({ blocks: all.filter((x) => x.id !== b.id) })}><Trash2 className="mr-2 h-4 w-4" aria-hidden /> Hapus bagian</Button> : null}

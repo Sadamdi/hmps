@@ -1,16 +1,34 @@
-import type { Pose } from '@shared/world';
-import carry from '../scene/enco-carry.webp';
-import flag from '../scene/enco-flag.webp';
-import photo from '../scene/enco-photo.webp';
-import read from '../scene/enco-read.webp';
-import salute from '../scene/enco-salute.webp';
-import study from '../scene/enco-study.webp';
-import wave from '../scene/enco-wave.webp';
-import work from '../scene/enco-work.webp';
-import cheer from './img/enco/cheer.webp';
-import laptop from './img/enco/laptop.webp';
-import point from './img/enco/point.webp';
-import think from './img/enco/think.webp';
+import type { Place, Pose } from '@shared/world';
 
-/** Gambar diam Enco, semuanya setinggi 440 piksel. */
-export const POSE_IMAGE: Record<Exclude<Pose, 'none'>, string> = { wave, point, cheer, read, laptop, think, photo, flag, salute, study, work, carry };
+export type VisiblePose = Exclude<Pose, 'none'>;
+
+const images = (files: Record<string, string>) =>
+	Object.fromEntries(Object.entries(files).map(([path, url]) => [path.slice(path.lastIndexOf('/') + 1, -5), url])) as Record<VisiblePose, string>;
+
+/** Gambar diam Enco: bingkai pertama dari gambar bergeraknya, jadi kotaknya sama persis dan bisa saling ditukar. */
+export const POSE_IMAGE = images(import.meta.glob<string>(['./img/enco/*.webp', '!./img/enco/walk*.webp'], { eager: true, query: '?url', import: 'default' }));
+/** Gambar bergerak, berulang tanpa putus. Direkam dari model 3D Enco. */
+export const POSE_MOVE = images(import.meta.glob<string>('./img/enco/move/*.webp', { eager: true, query: '?url', import: 'default' }));
+
+/** Yang dilakukan Enco saat berhenti di suatu tempat. */
+export const PLACE_POSE: Record<Place, VisiblePose> = {
+	villa: 'wave',
+	gate: 'wave',
+	saintek: 'study',
+	garden: 'drink',
+	mosque: 'wave',
+	flags: 'flag',
+	rektorat: 'salute',
+	laptop: 'laptop',
+	hall: 'think',
+	bazaar: 'carry',
+	court: 'trophy',
+	stage: 'dance',
+	arena: 'cheer',
+	store: 'carry',
+	board: 'read',
+	gallery: 'photo',
+	studio: 'announce',
+	photospot: 'selfie',
+	path: 'wave',
+};

@@ -4,7 +4,7 @@
  */
 export const PLACES = [
 	'villa', 'gate', 'saintek', 'garden', 'mosque', 'flags', 'rektorat', 'laptop', 'hall', 'bazaar',
-	'court', 'stage', 'arena', 'store', 'board', 'gallery', 'path',
+	'court', 'stage', 'arena', 'store', 'board', 'gallery', 'studio', 'photospot', 'path',
 ] as const;
 export type Place = (typeof PLACES)[number];
 
@@ -25,6 +25,8 @@ export const PLACE_LABEL: Record<Place, string> = {
 	store: 'Encoder Store',
 	board: 'Papan berita',
 	gallery: 'Pameran foto',
+	studio: 'Studio video',
+	photospot: 'Pojok foto',
 	path: 'Jalan kampus',
 };
 
@@ -43,7 +45,7 @@ export function timeAt(minutes: number, starts: Record<Time, string>): Time {
 	return now;
 }
 
-export const POSES = ['wave', 'point', 'cheer', 'read', 'laptop', 'think', 'photo', 'flag', 'salute', 'study', 'work', 'carry', 'none'] as const;
+export const POSES = ['wave', 'point', 'cheer', 'read', 'laptop', 'think', 'photo', 'flag', 'salute', 'study', 'work', 'carry', 'selfie', 'announce', 'trophy', 'dance', 'drink', 'none'] as const;
 export type Pose = (typeof POSES)[number];
 
 export const POSE_LABEL: Record<Pose, string> = {
@@ -59,8 +61,19 @@ export const POSE_LABEL: Record<Pose, string> = {
 	study: 'Belajar',
 	work: 'Mengetik',
 	carry: 'Mengangkat paket',
+	selfie: 'Swafoto',
+	announce: 'Memakai megafon',
+	trophy: 'Mengangkat piala',
+	dance: 'Berjoget',
+	drink: 'Minum teh',
 	none: 'Tanpa Enco',
 };
+
+/** Enco di dalam satu ilustrasi: bergerak, diam, atau tidak ada. */
+export const ENCO_MODES = ['move', 'still', 'off'] as const;
+export type EncoMode = (typeof ENCO_MODES)[number];
+/** Kepengurusan selalu ditemani Enco. */
+export const ENCO_ALWAYS = 'page_organization';
 
 export const ROOMS = ['bph', 'intelektual', 'medinfo', 'humas', 'religius', 'senor', 'techno'] as const;
 export type Room = (typeof ROOMS)[number];
@@ -118,6 +131,8 @@ export const PAGE_ART = {
 	page_profile: 'Profil',
 	page_organization: 'Kelembagaan',
 	page_communities: 'Komunitas',
+	page_instagram: 'Instagram',
+	page_youtube: 'YouTube',
 } as const;
 export type PageArt = keyof typeof PAGE_ART;
 

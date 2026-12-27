@@ -1,10 +1,11 @@
 import { cn } from '@/lib/utils';
 import type { UiConfig } from '@shared/ui-config';
-import type { PageArt, Place } from '@shared/world';
+import { ENCO_ALWAYS, type PageArt, type Place } from '@shared/world';
 import type { ReactNode } from 'react';
 import { useUiConfig } from './use-ui-config';
 import './world/banner.css';
-import { POSE_IMAGE } from './world/poses';
+import { EncoFigure } from './world/enco-figure';
+import type { VisiblePose } from './world/poses';
 import { SkyOrb, useSky } from './world/sky';
 import { Strip } from './world/strip';
 
@@ -22,7 +23,7 @@ export function PageBanner({ name, children, preview, className }: { name: PageS
 	const { night, sky } = useSky();
 	const art = preview ?? config[`page_${name}`];
 	if (art.style !== 'scene') return <div className={cn('w-banner is-plain', className)}>{children}</div>;
-	const showEnco = art.pose !== 'none' && config.mascot.enabled && !art.image;
+	const showEnco = config.mascot.enabled || `page_${name}` === ENCO_ALWAYS;
 	return (
 		<div className={cn('w-banner', sky, night ? 'dark text-foreground' : 'w-daylight', className)}>
 			{night ? <i aria-hidden="true" className="w-stars" /> : null}
@@ -33,7 +34,7 @@ export function PageBanner({ name, children, preview, className }: { name: PageS
 				) : (
 					<>
 						<Strip places={neighbours(art.place)} night={night} />
-						{showEnco ? <img src={POSE_IMAGE[art.pose as keyof typeof POSE_IMAGE]} height={440} alt="" decoding="async" draggable={false} className="w-banner-enco" /> : null}
+						{showEnco ? <EncoFigure pose={art.pose as VisiblePose} mode={art.enco} eager className="w-banner-enco" /> : null}
 					</>
 				)}
 			</div>

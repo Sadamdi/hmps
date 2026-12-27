@@ -2,7 +2,7 @@ import { useTenant } from '@/lib/tenant-context';
 import { thumb } from '@/lib/thumb';
 import { cn } from '@/lib/utils';
 import type { UiConfig } from '@shared/ui-config';
-import type { Pose } from '@shared/world';
+import type { EncoMode, Pose } from '@shared/world';
 import { useState, type CSSProperties } from 'react';
 import board1 from './img/photo/board-1.webp';
 import board2 from './img/photo/board-2.webp';
@@ -12,7 +12,7 @@ import cover from './img/photo/cover.webp';
 import mission1 from './img/photo/mission-1.webp';
 import mission2 from './img/photo/mission-2.webp';
 import mission3 from './img/photo/mission-3.webp';
-import { POSE_IMAGE } from './poses';
+import { EncoFigure } from './enco-figure';
 import { SkyOrb, useSky } from './sky';
 import { Strip } from './strip';
 import './world.css';
@@ -24,8 +24,8 @@ type Item = VisionConfig['items'][number] & { text: string };
 const DEFAULT_PHOTOS = [mission1, mission2, mission3];
 const BOARD_PHOTOS = [[board1, 'Makrab 2025'], [board2, 'STATIK 2026'], [board3, 'IT Expo 2026'], [board4, 'Monitoring divisi']];
 
-function Enco({ pose, className }: { pose: Pose; className?: string }) {
-	return pose === 'none' ? null : <img src={POSE_IMAGE[pose]} alt="" height={440} loading="lazy" decoding="async" draggable={false} className={className} />;
+function Enco({ pose, mode, className }: { pose: Pose; mode: EncoMode; className?: string }) {
+	return pose === 'none' ? null : <EncoFigure pose={pose} mode={mode} className={className} />;
 }
 
 /** Foto kegiatan, atau pemandangan kampus bila fotonya belum ada. */
@@ -63,7 +63,7 @@ function Campus({ visi, items, config }: ViewProps) {
 			<SkyOrb />
 			<div className="w-vista-head">
 				<div className="w-vista-board">
-					{config.enco ? <Enco pose={config.coverPose} className="w-vista-peek" /> : null}
+					{config.enco !== 'off' ? <Enco mode={config.enco} pose={config.coverPose} className="w-vista-peek" /> : null}
 					<div><h3>Visi</h3><p>{visi}</p></div>
 				</div>
 			</div>
@@ -73,10 +73,10 @@ function Campus({ visi, items, config }: ViewProps) {
 							<li key={i}>
 								<div aria-hidden className="w-vista-place">
 									<img src={m.image ? thumb(m.image, 960) : tile(m.place)} alt="" width={735} height={612} loading="lazy" decoding="async" draggable={false} className={m.image ? 'object-cover' : 'w-graded'} />
-									{config.enco ? (
+									{config.enco !== 'off' ? (
 										<div className="w-vista-crew">
-											{m.friends.map((pose, k) => <Enco key={k} pose={pose} />)}
-											<Enco pose={m.pose} className="is-main" />
+											{m.friends.map((pose, k) => <Enco key={k} mode={config.enco} pose={pose} />)}
+											<Enco mode={config.enco} pose={m.pose} className="is-main" />
 										</div>
 									) : null}
 								</div>
@@ -98,14 +98,14 @@ function Photos({ visi, items, config, coverPhoto }: ViewProps) {
 			<div className="w-cover">
 				{coverPhoto ? <img src={thumb(coverPhoto, 1280)} alt="" width={1280} height={853} decoding="async" className="w-cover-photo" /> : <div className={cn('w-scene w-cover-photo', sky)}><Strip places={['path', 'gate', 'path', 'saintek', 'path']} night={night} /></div>}
 				<div className="w-cover-text"><h3>Visi</h3><p>{visi}</p></div>
-				{config.enco ? <Enco pose={config.coverPose} className="w-cover-enco" /> : null}
+				{config.enco !== 'off' ? <Enco mode={config.enco} pose={config.coverPose} className="w-cover-enco" /> : null}
 			</div>
 			{items.length ? (
 				<ol className="w-missions">
 					{items.map((m, i) => (
 						<li key={i}>
 							<figure><Picture item={m} />{m.photo && m.caption ? <figcaption>{m.caption}</figcaption> : null}</figure>
-							{config.enco ? <Enco pose={m.pose} className="w-mission-enco" /> : null}
+							{config.enco !== 'off' ? <Enco mode={config.enco} pose={m.pose} className="w-mission-enco" /> : null}
 							<h3>{m.title}</h3>
 							<p>{m.text}</p>
 						</li>
@@ -128,7 +128,7 @@ function Board({ visi, items, config, community }: ViewProps) {
 				{items.map((m, i) => <article key={i} className={`w-note is-${i % 3}`}><h3>{m.title}</h3><p>{m.text}</p></article>)}
 				{photos.slice(1, 4).map(([src, text]) => <figure key={src}><img src={thumb(src, 640)} alt="" loading="lazy" /><figcaption>{text}</figcaption></figure>)}
 			</div>
-			{config.enco ? <Enco pose="read" className="w-board-enco" /> : null}
+			{config.enco !== 'off' ? <Enco mode={config.enco} pose="read" className="w-board-enco" /> : null}
 		</div>
 	);
 }
@@ -143,7 +143,7 @@ function Tour({ visi, items, config }: ViewProps) {
 			<div className={cn('w-scene', sky)}>
 				{stops.map((s, i) => <Strip key={i} places={['path', s.place, 'path']} night={night} className={cn('w-tour-stop', i === at && 'is-active')} />)}
 				<button type="button" aria-label="Lanjut ke bagian berikutnya" onClick={() => setAt((at + 1) % stops.length)}>
-					{config.enco ? <Enco key={at} pose={stop.pose === 'none' ? 'wave' : stop.pose} /> : null}
+					{config.enco !== 'off' ? <Enco key={at} mode={config.enco} pose={stop.pose === 'none' ? 'wave' : stop.pose} /> : null}
 				</button>
 			</div>
 			<div aria-live="polite" className="w-bubble"><h3>{at ? `Misi: ${stop.title}` : 'Visi'}</h3><p>{stop.text}</p></div>

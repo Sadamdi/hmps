@@ -6,6 +6,7 @@ import { PLACES, type Place } from '@shared/world';
 import { useEffect, useMemo, useRef, useState, type RefObject } from 'react';
 import { useOrganization } from '../use-organization';
 import { SkyOrb, useSky } from './sky';
+import { PLACE_POSE, POSE_IMAGE } from './poses';
 import { useWalkingEnco } from './walking-enco';
 import './world.css';
 
@@ -122,7 +123,8 @@ function WalkView({ years, config, chairPhoto }: ViewProps) {
 	const stage = useRef<HTMLDivElement>(null);
 	const enco = useRef<HTMLImageElement>(null);
 	const activeRef = useRef(0);
-	const step = useWalkingEnco(enco);
+	const pose = PLACE_POSE[years[active]?.place ?? 'path'];
+	const step = useWalkingEnco(enco, pose, config.enco);
 	const { night, sky } = useSky();
 	const n = years.length;
 	useMouseDrag(scroller, 'x');
@@ -210,7 +212,7 @@ function WalkView({ years, config, chairPhoto }: ViewProps) {
 						})}
 					</div>
 				</div>
-				{config.enco ? <img ref={enco} src={step.still} alt="" height={360} draggable={false} className="w-walk-enco" /> : null}
+				{config.enco !== 'off' ? <img ref={enco} src={POSE_IMAGE.wave} alt="" height={360} draggable={false} className="w-walk-enco" /> : null}
 			</div>
 			<YearBar years={years} active={active} onPick={pick} />
 		</>
@@ -224,7 +226,8 @@ function MapView({ years, config, chairPhoto }: ViewProps) {
 	const enco = useRef<HTMLImageElement>(null);
 	const activeRef = useRef(0);
 	const lastTop = useRef(0);
-	const step = useWalkingEnco(enco);
+	const pose = PLACE_POSE[years[active]?.place ?? 'path'];
+	const step = useWalkingEnco(enco, pose, config.enco);
 	const { night, sky } = useSky();
 	const n = years.length;
 	const EYE = 0.62;
@@ -280,7 +283,7 @@ function MapView({ years, config, chairPhoto }: ViewProps) {
 						</div>
 					))}
 				</div>
-				{config.enco ? <img ref={enco} src={step.still} alt="" height={360} draggable={false} className="w-map-enco" /> : null}
+				{config.enco !== 'off' ? <img ref={enco} src={POSE_IMAGE.wave} alt="" height={360} draggable={false} className="w-map-enco" /> : null}
 			</div>
 			<article aria-live="polite" className="w-sign is-large">
 				<Sign item={years[active] ?? years[0]} chairPhoto={active === n - 1 ? chairPhoto : ''} />

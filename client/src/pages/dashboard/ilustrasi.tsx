@@ -28,7 +28,7 @@ const GROUPS: [string, (s: ArtSection) => boolean][] = [
 	['Kepala halaman', (s) => s.startsWith('page_')],
 ];
 /** Halaman yang tidak ada di situs komunitas */
-const MAIN_ONLY: ArtSection[] = ['opening', 'guide', 'page_guide', 'page_works', 'page_prodi', 'page_communities'];
+const MAIN_ONLY: ArtSection[] = ['opening', 'guide', 'page_guide', 'page_works', 'page_prodi', 'page_communities', 'page_instagram', 'page_youtube'];
 
 export default function DashboardIlustrasi() {
 	const { hasSpecificPermission } = useAuth();
@@ -51,7 +51,7 @@ export default function DashboardIlustrasi() {
 	}, [active]);
 
 	const cover = (s: ArtSection) => {
-		const [place, pose, image] = s in COVER ? [...COVER[s as keyof typeof COVER], ''] : [config[s as PageArt].place, config[s as PageArt].pose, config[s as PageArt].image];
+		const [place, pose, image] = s in COVER ? [...COVER[s as keyof typeof COVER], ''] : [config[s as PageArt].place, config[s as PageArt].enco === 'off' ? 'none' : config[s as PageArt].pose, config[s as PageArt].image];
 		return (
 			<span className={cn('relative block h-20 overflow-hidden bg-[image:var(--sky)]', sky)}>
 				<img src={image || stripImage(place as Place, night)} alt="" loading="lazy" className="w-graded h-full w-full object-cover object-bottom" />

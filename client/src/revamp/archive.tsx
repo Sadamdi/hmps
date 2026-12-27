@@ -10,7 +10,7 @@ import { useState, type ReactNode, type SyntheticEvent } from 'react';
 import { Link } from 'wouter';
 import { CampusPiece, type CampusPieceName } from './campus';
 import { PageBanner, type PageSceneName } from './page-scene';
-import encoStill from './mascot/still.webp';
+import { EncoFigure } from './world/enco-figure';
 
 export function fallbackImage(e: SyntheticEvent<HTMLImageElement>) {
 	if (!e.currentTarget.src.endsWith(DEFAULT_IMAGE_URL)) e.currentTarget.src = DEFAULT_IMAGE_URL;
@@ -313,7 +313,7 @@ export function LoadMore({ shown, total, noun, onMore }: { shown: number; total:
 export function EmptyState({ title, text, action }: { title: string; text?: string; action?: ReactNode }) {
 	return (
 		<div className="flex flex-col items-center py-14 text-center">
-			<img src={encoStill} alt="" width={265} height={420} loading="lazy" className="mb-5 h-32 w-auto" />
+			<EncoFigure pose="think" className="mb-5 h-32 w-auto" />
 			<p className="text-lg font-semibold text-foreground">{title}</p>
 			{text ? <p className="mt-1 text-[15px] text-muted-foreground">{text}</p> : null}
 			{action ? <div className="mt-5">{action}</div> : null}
