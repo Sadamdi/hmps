@@ -2822,13 +2822,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
 					return res.status(404).json({ message: 'User not found' });
 				}
 
-				if (role) {
+				// Divisi ikut dijaga: divisi tertentu membawa izin tambahan
+				if (role || division !== undefined) {
 					const rolesByLevel = await buildRoleLevelMap(storage);
 					const requesterRole = (req.user as UserWithRole)?.role || '';
 
 					// Role paling atas (owner) tidak boleh disentuh siapa pun,
 					// termasuk oleh pemiliknya sendiri.
-					const immutable = assertTopRoleImmutable(existingUser.role, role, rolesByLevel);
+					const immutable = assertTopRoleImmutable(existingUser.role, role || undefined, rolesByLevel);
 					if (!immutable.ok) {
 						return res.status(403).json({ message: immutable.message });
 					}
@@ -2840,7 +2841,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 							message: 'Anda tidak berwenang mengubah role pengguna ini',
 						});
 					}
-					if (!canManageRole(requesterRole, role, rolesByLevel)) {
+					if (role && !canManageRole(requesterRole, role, rolesByLevel)) {
 						return res.status(403).json({
 							message: 'Anda tidak berwenang memberikan role tersebut',
 						});
@@ -5807,7 +5808,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
 		async (req, res) => {
 			try {
 				const storage = resolveStorage(req);
-				const { sourcePeriod, targetPeriod } = req.body;
+				const { sourcePeriod, targetPeriod } = req.body || {};
+				if (!isValidPeriodRange(String(sourcePeriod)) || !isValidPeriodRange(String(targetPeriod))) {
+					return res.status(400).json({ message: 'sourcePeriod dan targetPeriod wajib format YYYY-YYYY berurutan.' });
+				}
 				const result = await storage.copyPositionsFromPeriod(
 					sourcePeriod,
 					targetPeriod,
@@ -9122,10 +9126,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
 			const activity = await logActivity(activityData);
 			res.json(activity);
 		} catch (error) {
+			if ((error as Error)?.name === 'ValidationError') return res.status(400).json({ message: 'Data aktivitas tidak lengkap atau tidak dikenal' });
 			console.error('Log activity error:', error);
-			res
-				.status(500)
-				.json({ message: 'Internal server error', error: String(error) });
+			res.status(500).json({ message: 'Internal server error' });
 		}
 	});
 
@@ -9700,7 +9703,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
 	app.get(
 		'/api/divisions',
 		authenticate,
-		// requirePermission('divisions.view'), // Temporarily disabled
 		async (req, res) => {
 			try {
 				const period =
@@ -9787,7 +9789,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 	app.post(
 		'/api/divisions',
 		authenticate,
-		// requirePermission('divisions.create'), // Temporarily disabled
+		requirePermission('divisions.create', 'kelembagaan.edit'),
 		async (req, res) => {
 			try {
 				const {
@@ -9861,9 +9863,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
 	);
 
 	app.put(
-		'/api/divisions/:id',
+		'/api/divisions/:id([0-9a-fA-F]{24})', // hanya id, supaya `/order` sampai ke rutenya sendiri
 		authenticate,
-		// requirePermission('divisions.edit'), // Temporarily disabled
+		requirePermission('divisions.edit', 'kelembagaan.edit'),
 		async (req, res) => {
 			try {
 				const { id } = req.params;
@@ -9910,7 +9912,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 	app.put(
 		'/api/divisions/order',
 		authenticate,
-		requirePermission('divisions.edit'),
+		requirePermission('divisions.edit', 'kelembagaan.edit'),
 		async (req, res) => {
 			try {
 				const storage = resolveStorage(req);

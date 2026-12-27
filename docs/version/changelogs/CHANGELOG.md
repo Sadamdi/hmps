@@ -9,6 +9,10 @@ SemVer per **unit kerja**. Detail lengkap: [release/](../release/) · Template: 
 
 _Tidak ada._
 
+## [4.107.1] - 2026-12-27
+
+Menambah dan mengubah divisi memerlukan izin, urutan divisi berfungsi lagi, dan tombol melayang di HP masuk ke tepi saat digulir ke bawah. Detail: [release/4.107.1.md](../release/4.107.1.md).
+
 ## [4.107.0] - 2026-12-27
 
 Situs punya animasi pembuka bertema kampus, Enco merangkai adegannya sendiri, sampul karya dikirim dalam ukuran yang pas, dan pergantian kepengurusan lewat dashboard diperbaiki. Detail: [release/4.107.0.md](../release/4.107.0.md).

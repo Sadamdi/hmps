@@ -239,11 +239,13 @@ function SortableDivisionPositionItem({
 function SortableDivisionCard({
 	division,
 	canEdit,
+	canDelete,
 	onEdit,
 	onDelete,
 }: {
 	division: any;
 	canEdit: boolean;
+	canDelete: boolean;
 	onEdit: () => void;
 	onDelete: () => void;
 }) {
@@ -274,13 +276,15 @@ function SortableDivisionCard({
 						<Button aria-label="Edit" variant="outline" size="sm" onClick={onEdit}>
 							<Edit className="h-4 w-4" />
 						</Button>
-						<Button aria-label="Hapus"
-							variant="outline"
-							size="sm"
-							onClick={onDelete}
-							className="text-red-600 hover:text-red-700">
-							<Trash2 className="h-4 w-4" />
-						</Button>
+						{canDelete && (
+							<Button aria-label="Hapus"
+								variant="outline"
+								size="sm"
+								onClick={onDelete}
+								className="text-red-600 hover:text-red-700">
+								<Trash2 className="h-4 w-4" />
+							</Button>
+						)}
 					</>
 				)}
 			</div>
@@ -1948,6 +1952,7 @@ export default function OrganizationStructureEditor() {
 															key={division._id}
 															division={division}
 															canEdit={hasSpecificPermission('kelembagaan.edit')}
+															canDelete={hasSpecificPermission('divisions.delete')}
 															onEdit={() => {
 																setEditingDivision(division);
 																setIsDivisionEditorOpen(true);

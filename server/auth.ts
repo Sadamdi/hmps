@@ -417,7 +417,8 @@ export function authorize(allowedRoles: string[]) {
 }
 
 // Permission-based authorization middleware (tenant-aware)
-export function requirePermission(permission: string) {
+/** Cukup punya salah satu izin yang disebut. */
+export function requirePermission(...permissions: string[]) {
 	return async (req: Request, res: Response, next: NextFunction) => {
 		try {
 			if (!req.user) {
@@ -433,7 +434,7 @@ export function requirePermission(permission: string) {
 				effectivePermissions = await mainStorage.getUserPermissions(String(req.user._id));
 			}
 
-			if (!effectivePermissions.includes(permission)) {
+			if (!permissions.some((p) => effectivePermissions.includes(p))) {
 				return res.status(403).json({
 					message: 'You do not have permission to perform this action',
 				});

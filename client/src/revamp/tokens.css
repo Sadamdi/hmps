@@ -55,30 +55,41 @@ html[data-ui='new'].dark {
 	--section-tint: rgba(15, 20, 48, 0.55);
 }
 
-/* Tombol melayang menepi saat halaman digulir ke bawah, dan kembali saat digulir ke atas (hooks/use-floating.ts).
-   Sebagian tetap terlihat, jadi sekali tekan langsung membuka. */
+/* Tombol melayang masuk ke tepi layar saat halaman digulir ke bawah: tersisa 20px dengan ikonnya. Digulir ke atas, ia
+   membal kembali melayang tanpa membuka isinya (hooks/use-floating.ts). Sekali tekan saat menepi langsung membuka. */
 @media (max-width: 1023px) {
-	html[data-ui='new'] [data-float] > button,
-	html[data-ui='new'] .to-top > button {
+	html[data-ui='new'] :is([data-float], .to-top) > button {
+		--tuck: calc(100% - 8px);
+		--peek: -11px;
 		transition:
-			translate 0.32s cubic-bezier(0.23, 1, 0.32, 1),
-			scale 0.32s cubic-bezier(0.23, 1, 0.32, 1),
+			translate 0.45s cubic-bezier(0.34, 1.56, 0.64, 1),
+			box-shadow 0.3s,
 			opacity 0.2s,
 			transform 0.2s;
 	}
-	html[data-ui='new'][data-scroll='down'] [data-float]:not([data-open]) > button:not(:focus-visible) {
-		translate: 60% 0;
-		scale: 0.86;
+	html[data-ui='new'] :is([data-float][data-side='left'], .to-top) > button {
+		--tuck: calc(8px - 100%);
+		--peek: 11px;
 	}
-	html[data-ui='new'][data-scroll='down'] [data-float][data-side='left']:not([data-open]) > button:not(:focus-visible),
-	html[data-ui='new'][data-scroll='down'] .to-top > button:not(:focus-visible) {
-		translate: -60% 0;
-		scale: 0.86;
+	html[data-ui='new'] :is([data-float], .to-top) > button > svg {
+		transition:
+			translate 0.3s cubic-bezier(0.23, 1, 0.32, 1),
+			scale 0.3s cubic-bezier(0.23, 1, 0.32, 1);
+	}
+	html[data-ui='new'][data-scroll='down'] :is([data-float]:not([data-open]), .to-top) > button:not(:focus-visible) {
+		translate: var(--tuck) 0;
+		transition-timing-function: cubic-bezier(0.23, 1, 0.32, 1);
+		box-shadow: 0 4px 12px rgba(3, 8, 20, 0.3);
+	}
+	html[data-ui='new'][data-scroll='down'] :is([data-float]:not([data-open]), .to-top) > button:not(:focus-visible) > svg {
+		translate: var(--peek) 0;
+		scale: 0.75;
 	}
 }
 @media (prefers-reduced-motion: reduce) {
-	html[data-ui='new'] [data-float] > button,
-	html[data-ui='new'] .to-top > button {
+	html[data-ui='new'] :is([data-float], .to-top) > button,
+	html[data-ui='new'] :is([data-float], .to-top) > button > svg {
 		transition: none;
 	}
 }
+

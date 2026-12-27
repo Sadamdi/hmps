@@ -27,19 +27,24 @@ const lowest = (height: number) => {
 /**
  * Arah gulir halaman di `html[data-scroll]`, dipakai CSS untuk menepikan tombol melayang.
  * Menggulir ke bawah berarti sedang membaca; ke atas atau sampai puncak halaman, tombolnya kembali.
+ * Dihitung per arah supaya getaran jari tidak membuat tombol bolak-balik.
  */
 let scrollUsers = 0;
 let lastY = 0;
+let run = 0;
 const onPageScroll = () => {
 	const y = Math.max(0, window.scrollY);
-	if (Math.abs(y - lastY) < 6 && y > 80) return;
-	document.documentElement.dataset.scroll = y > lastY && y > 80 ? 'down' : 'up';
+	const step = y - lastY;
 	lastY = y;
+	run = step > 0 === run > 0 ? run + step : step;
+	const next = y < 80 || run < -12 ? 'up' : run > 24 ? 'down' : null;
+	if (next) document.documentElement.dataset.scroll = next;
 };
 function useScrollDirection() {
 	useEffect(() => {
 		if (!scrollUsers++) {
 			lastY = window.scrollY;
+			run = 0;
 			window.addEventListener('scroll', onPageScroll, { passive: true });
 		}
 		return () => {
