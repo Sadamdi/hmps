@@ -9,6 +9,10 @@ SemVer per **unit kerja**. Detail lengkap: [release/](../release/) · Template: 
 
 _Tidak ada._
 
+## [4.110.2] - 2026-12-27
+
+Sambungan notifikasi langsung mendapat jatah sendiri di nginx; alat salin ke repo cermin. Detail: [release/4.110.2.md](../release/4.110.2.md).
+
 ## [4.110.1] - 2026-12-27
 
 Enco mengenali lencana dan ikon kecil di belakang badannya; pembuatan GitHub Release yang berhenti sejak 4.89.0 berjalan lagi. Detail: [release/4.110.1.md](../release/4.110.1.md).

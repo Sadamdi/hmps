@@ -21,6 +21,7 @@ description: Use when finishing a work unit: version bump, commit, push to main,
 6. Pushing to `main` deploys automatically. The site shows a maintenance page for 3 to 5 minutes.
 7. Verify the live site on PC and phone size.
 8. Check that the `sync-github-release` workflow succeeded and the version appears on GitHub Releases.
+9. Bring the owner's mirror repository up to date with `bash .agents/tools/rilis/salin.sh <remote>`, then again with `KIRIM=1`.
 
 ## Safety Checklist
 

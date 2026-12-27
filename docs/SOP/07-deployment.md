@@ -99,4 +99,4 @@ Jangan commit nilai secret. Credential JSON service account tidak boleh masuk so
 
 ## Nginx untuk notifikasi langsung (SSE)
 
-`ops/apply-nginx-sse.sh` ikut berjalan pada setiap deploy dengan pengaman yang sama. Skrip menyamakan angka `limit_conn hmps_conn_sse` dengan `HMPS_NGINX_SSE_PER_IP` (bawaan 40). Satu WiFi kampus berbagi satu IP, jadi angka kecil membuat pengunjung berikutnya tidak menerima notifikasi langsung.
+`ops/apply-nginx-sse.sh` ikut berjalan pada setiap deploy dengan pengaman yang sama. Skrip menyamakan angka `limit_conn hmps_conn_sse` dengan `HMPS_NGINX_SSE_PER_IP` (bawaan 40) dan memberi jalur ini zona laju sendiri, `hmps_sse` (`HMPS_NGINX_SSE_RATE` 10 per detik, `HMPS_NGINX_SSE_BURST` 40). Sebelum 4.110.2 zonanya sama dengan `/api/` dengan cadangan 5, sehingga jatahnya habis oleh permintaan lain saat halaman dimuat dan sambungannya dijawab 503. Satu WiFi kampus berbagi satu IP, jadi angka kecil membuat pengunjung berikutnya tidak menerima notifikasi langsung.

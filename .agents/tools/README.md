@@ -31,6 +31,7 @@ Semua dijalankan dari akar repo. Tidak ada yang menyentuh database produksi atau
 | `situs/santai.mjs` | Gerak yang dilakukan Enco sendiri: selingan di ilustrasi, jalan-jalan di dashboard saat sepi |
 | `situs/main.mjs` | Enco di kepala halaman: ditekan, diajak main, papan ketik, sentuh |
 | `rilis/naik.py` | Menaikkan versi di semua berkas sekaligus |
+| `rilis/salin.sh` | Menyalin commit baru ke repo cermin yang riwayatnya berbeda, tanpa push paksa |
 
 ## Contoh
 

@@ -1,6 +1,6 @@
 # HMPS Versions
 
-**Current version:** `4.110.1`  
+**Current version:** `4.110.2`  
 **Policy:** setiap selesai satu unit kerja, bump SemVer dan tulis release note **lengkap** dari [version-template.md](./version-template.md).
 
 ## Structure
@@ -25,7 +25,8 @@ docs/version/
 
 | Version | Date | Title | Bump | Commits | Status |
 |---------|------|-------|------|---------|--------|
-| [`4.110.1`](./release/4.110.1.md) | 2026-12-27 | Enco tidak lagi menutupi lencana kecil, GitHub Release jalan lagi | PATCH | 1 | **Current** |
+| [`4.110.2`](./release/4.110.2.md) | 2026-12-27 | Notifikasi langsung tidak lagi ditolak, repo cermin disamakan | PATCH | 1 | **Current** |
+| [`4.110.1`](./release/4.110.1.md) | 2026-12-27 | Enco tidak lagi menutupi lencana kecil, GitHub Release jalan lagi | PATCH | 1 |  |
 | [`4.110.0`](./release/4.110.0.md) | 2026-12-27 | Enco nangkring di mana saja, tanggal otomatis sampai 2100, bekal agent lengkap | MINOR | 1 |  |
 | [`4.109.0`](./release/4.109.0.md) | 2026-12-27 | Tema musiman, Enco bertopi, dan main tangkap bareng Enco | MINOR | 1 |  |
 | [`4.108.0`](./release/4.108.0.md) | 2026-12-27 | Enco bergerak di ilustrasi, saklar Enco, ilustrasi Instagram dan YouTube | MINOR | 1 |  |
