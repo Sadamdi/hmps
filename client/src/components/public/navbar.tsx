@@ -1,6 +1,7 @@
 import { LinkedAccountItems } from '@/components/account/integration';
 import { thumb } from '@/lib/thumb';
 import { useFloating } from '@/hooks/use-floating';
+import { useTapMenu } from '@/hooks/use-tap-menu';
 import { softNavigate } from '@/lib/page-transitions';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { useToast } from '@/hooks/use-toast';
@@ -46,13 +47,14 @@ import {
 	Settings,
 	ShoppingBag,
 	Sun,
+	UserRound,
 	X,
 } from 'lucide-react';
 import { FaInstagram, FaYoutube } from 'react-icons/fa';
 import { useSocialFeed } from '@/components/public/social-feed-sections';
 import { scrollToSection as smoothScrollToSection } from '@/lib/scroll-to-section';
 import { DEFAULT_INSTAGRAM_URL, DEFAULT_YOUTUBE_URL } from '@shared/social-feed';
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { flushSync } from 'react-dom';
 import { getNavbarProps, removeNavbarSlot, setNavbarSlot, subscribeNavbar, type NavbarProps } from './navbar-store';
 import { Link, useLocation } from 'wouter';
@@ -127,6 +129,8 @@ type NavChildItem = {
 	month?: number;
 	children?: NavChildItem[];
 };
+
+const MobileBar = lazy(() => import('@/revamp/mobile-bar'));
 
 // Peta item navbar → section beranda untuk scroll otomatis
 const MONTH_NAMES = [
@@ -394,7 +398,7 @@ function NavbarView({
 	const HOME_IDLE_DELAY = 3000;
 	const NON_HOME_IDLE_DELAY = 3000;
 	/** Tampilan baru: menu bernama butuh waktu baca lebih lama sebelum menutup sendiri */
-	const NAMED_MENU_IDLE_DELAY = 6000;
+	const NAMED_MENU_IDLE_DELAY = 12_000;
 	const ANIM_DURATION = 600;
 	const isHomeLikePath = useMemo(() => {
 		if (location === '/') return true;
@@ -447,24 +451,54 @@ function NavbarView({
 		}, ANIM_DURATION + 200);
 	};
 
-	const scheduleCollapse = () => {
+	/**
+	 * Tampilan baru: menu HP menutup setelah lama tidak disentuh. Setiap sentuhan di menu atau submenunya mengulang
+	 * hitungan, dan selama submenu terbuka tidak dihitung sama sekali.
+	 */
+	const menuScrollFromRef = useRef(0);
+	const keepMenuOpen = () => {
+		if (!isNewUiRef.current) return;
+		menuScrollFromRef.current = window.scrollY;
+		if (isAnimatingCollapseRef.current) {
+			// Disentuh saat sedang menutup: batal menutup
+			if (collapseAnimTimeoutRef.current) clearTimeout(collapseAnimTimeoutRef.current);
+			isAnimatingCollapseRef.current = false;
+			setIsAnimatingCollapse(false);
+		}
+		scheduleCollapse();
+	};
+
+	const scheduleCollapse = (after?: number) => {
 		// Pause idle collapse while any dropdown is open
-		if (openDropdownIdRef.current) return;
 		if (idleTimeoutRef.current) clearTimeout(idleTimeoutRef.current);
-		const delay = isNewUiRef.current
+		if (openDropdownIdRef.current) return;
+		const delay = after ?? (isNewUiRef.current
 			? NAMED_MENU_IDLE_DELAY
 			: isHomeLikePathRef.current
 				? HOME_IDLE_DELAY
-				: NON_HOME_IDLE_DELAY;
+				: NON_HOME_IDLE_DELAY);
 		idleTimeoutRef.current = setTimeout(() => {
 			triggerCollapse();
 		}, delay);
 	};
 
+	// Pindah halaman lewat menu: lompatan ke atas halaman baru bukan guliran pengunjung, jadi menu tetap terbuka sebentar
+	useEffect(() => {
+		if (!isNewUiRef.current || !isNavOpenRef.current) return;
+		programmaticScrollRef.current = true;
+		if (programmaticScrollTimerRef.current) clearTimeout(programmaticScrollTimerRef.current);
+		programmaticScrollTimerRef.current = setTimeout(() => {
+			programmaticScrollRef.current = false;
+		}, 900);
+		scheduleCollapse(4000);
+		// eslint-disable-next-line react-hooks/exhaustive-deps
+	}, [location]);
+
 	useEffect(() => {
 		// Di non-beranda: setelah bubble/nav terbuka, selalu auto-close 5 detik (konstan),
 		// tidak peduli user sedang scroll atau tidak.
-		if (isHomeLikePath) {
+		// Tampilan baru memakai satu hitungan saja (keepMenuOpen).
+		if (isHomeLikePath || isNewUi) {
 			if (nonHomeAutoCloseTimeoutRef.current) {
 				clearTimeout(nonHomeAutoCloseTimeoutRef.current);
 				nonHomeAutoCloseTimeoutRef.current = null;
@@ -477,10 +511,8 @@ function NavbarView({
 				clearTimeout(nonHomeAutoCloseTimeoutRef.current);
 			}
 			nonHomeAutoCloseTimeoutRef.current = setTimeout(() => {
-				// Submenu sedang dibaca: jangan ditutup
-				if (isNewUiRef.current && openDropdownIdRef.current) return;
 				triggerCollapse();
-			}, isNewUi ? NAMED_MENU_IDLE_DELAY : NON_HOME_IDLE_DELAY);
+			}, NON_HOME_IDLE_DELAY);
 		} else if (nonHomeAutoCloseTimeoutRef.current) {
 			clearTimeout(nonHomeAutoCloseTimeoutRef.current);
 			nonHomeAutoCloseTimeoutRef.current = null;
@@ -491,8 +523,12 @@ function NavbarView({
 		const handleScrollActivity = () => {
 			// Jangan tutup dropdown jika scroll ini dipicu secara programatik oleh klik navbar
 			if (programmaticScrollRef.current) {
+				menuScrollFromRef.current = window.scrollY;
 				return;
 			}
+
+			// Gerakan beberapa piksel (bilah alamat HP, fokus yang berpindah) bukan menggulir
+			if (isNewUiRef.current && isNavOpenRef.current && Math.abs(window.scrollY - menuScrollFromRef.current) < 48) return;
 
 			// Close any open dropdown on manual scroll (desktop + mobile)
 			if (openDropdownIdRef.current) {
@@ -528,8 +564,23 @@ function NavbarView({
 		// Start idle timer on mount
 		scheduleCollapse();
 		window.addEventListener('scroll', handleScrollActivity, { passive: true });
+		// Mengetuk bagian lain halaman menutup menu; menggulir berakhir dengan pointercancel, jadi tidak ikut terhitung
+		const inMenu = (e: PointerEvent) => !!(e.target as Element | null)?.closest?.('.events-mobile-nav, .events-navbar-header, [data-radix-popper-content-wrapper], [role="dialog"]');
+		// Yang dihitung tempat jari turun: menu bisa menyempit sebelum jari diangkat
+		let startedInside = false;
+		const tapStart = (e: PointerEvent) => {
+			startedInside = inMenu(e);
+		};
+		const tapOutside = (e: PointerEvent) => {
+			if (!isNewUiRef.current || !isNavOpenRef.current || isAnimatingCollapseRef.current) return;
+			if (!startedInside && !inMenu(e)) triggerCollapse();
+		};
+		document.addEventListener('pointerdown', tapStart, true);
+		document.addEventListener('pointerup', tapOutside, true);
 
 		return () => {
+			document.removeEventListener('pointerdown', tapStart, true);
+			document.removeEventListener('pointerup', tapOutside, true);
 			window.removeEventListener('scroll', handleScrollActivity);
 			if (idleTimeoutRef.current) clearTimeout(idleTimeoutRef.current);
 			if (collapseAnimTimeoutRef.current)
@@ -1317,6 +1368,17 @@ function NavbarView({
 	 *   - home → scroll ke atas / navigate ke /
 	 *   - library → scroll ke section library (di beranda) / navigate ke /#library
 	 */
+	/** Menu akun di dalam menu HP ikut tercatat sebagai submenu, jadi menu tidak menutup selagi dibaca. */
+	const setAccountMenuOpen = (open: boolean) => {
+		openDropdownIdRef.current = open ? 'user-mobile' : null;
+		setOpenDropdownId(openDropdownIdRef.current);
+		keepMenuOpen();
+	};
+
+	const [sheetAccountOpen, setSheetAccountOpen] = useState(false);
+	const accountTap = useTapMenu(openDropdownId === 'user-mobile', setAccountMenuOpen);
+	const sheetAccountTap = useTapMenu(sheetAccountOpen, setSheetAccountOpen);
+
 	const handleDropdownParentClick = (item: NavItem, dropdownId: string) => {
 		if (idleTimeoutRef.current) clearTimeout(idleTimeoutRef.current);
 
@@ -1539,6 +1601,109 @@ function NavbarView({
 				</DropdownMenuItem>
 			);
 		});
+
+	const staffMenu = staffChrome ? (
+		<>
+			<div className="px-3 py-2">
+				<p className="text-sm font-medium">
+					{user.name || user.username}
+				</p>
+				<p className="text-xs text-muted-foreground capitalize">
+					{user.role}
+				</p>
+			</div>
+			<DropdownMenuSeparator />
+			{showDashLink !== false && (
+				<DropdownMenuItem asChild onClick={() => setActiveRole('staff')}>
+					{needsAbsoluteDash ? (
+						<a
+							href={absDashHref}
+							className="cursor-pointer">
+							<Settings className="mr-2 h-4 w-4" />
+							Dashboard
+						</a>
+					) : (
+						<Link
+							href="/dashboard"
+							className="cursor-pointer">
+							<Settings className="mr-2 h-4 w-4" />
+							Dashboard
+						</Link>
+					)}
+				</DropdownMenuItem>
+			)}
+			<DropdownMenuItem
+				onClick={switchToBuyerAccount}
+				className="cursor-pointer">
+				<ShoppingBag className="mr-2 h-4 w-4" />
+				Akun pembeli
+			</DropdownMenuItem>
+			<DropdownMenuItem
+				onClick={handleOpenNotifModal}
+				className="cursor-pointer">
+				{pushStatus === 'active' ? (
+					<>
+						<BellRing className="mr-2 h-4 w-4 text-green-500" />
+						Notifikasi{' '}
+						<span className="ml-1 text-xs text-green-500">
+							Aktif
+						</span>
+					</>
+				) : (
+					<>
+						<BellOff className="mr-2 h-4 w-4" />
+						Notifikasi{' '}
+						<span className="ml-1 text-xs text-muted-foreground">
+							{pushStatus === 'denied'
+								? 'Diblokir'
+								: 'Nonaktif'}
+						</span>
+					</>
+				)}
+			</DropdownMenuItem>
+			<DropdownMenuSeparator />
+			<DropdownMenuItem
+				onClick={handleLogout}
+				className="cursor-pointer text-red-500 focus:text-red-500">
+				<LogOut className="mr-2 h-4 w-4" />
+				Logout
+			</DropdownMenuItem>
+			<LinkedAccountItems as="staff" />
+		</>
+	) : null;
+	const mobileBrand = (
+		<>
+			{settings?.logoUrl ? <img src={thumb(settings.logoUrl, 320)} alt="" width={32} height={32} /> : null}
+			<span className="truncate">{settings?.navbarBrand || settings?.siteName || (isTenant ? tenantSlug || 'Komunitas' : MAIN_PORTAL_COMMUNITY_LABEL)}</span>
+		</>
+	);
+	const mobileAccount = (
+		<>
+			<button type="button" className="ui-pub-row" onClick={handleOpenNotifModal}>
+				{pushStatus === 'active' ? <BellRing aria-hidden className="h-[18px] w-[18px] text-green-500" /> : <BellOff aria-hidden className="h-[18px] w-[18px]" />}
+				Notifikasi
+			</button>
+			{staffChrome ? (
+				<DropdownMenu modal={false} open={sheetAccountOpen} onOpenChange={setSheetAccountOpen}>
+					<DropdownMenuTrigger className="ui-pub-row is-main" {...sheetAccountTap}>
+						<UserRound aria-hidden className="h-[18px] w-[18px]" />
+						<span className="truncate">{user.name || user.username}</span>
+					</DropdownMenuTrigger>
+					<DropdownMenuContent side="top" align="end" className="z-[80] max-h-[65dvh] w-64 overflow-y-auto border-border bg-card text-foreground">
+						{staffMenu}
+					</DropdownMenuContent>
+				</DropdownMenu>
+			) : buyer ? (
+				<BuyerNavMenu variant="row" />
+			) : student && !isTenant ? (
+				<StudentNavMenu variant="row" />
+			) : (
+				<Link href={loginHref} className="ui-pub-row is-main">
+					<LogIn aria-hidden className="h-[18px] w-[18px]" /> Login
+				</Link>
+			)}
+		</>
+	);
 
 	return (
 		<>
@@ -1878,7 +2043,7 @@ function NavbarView({
 									<Moon className="h-4 w-4 text-slate-500" />
 								)}
 							</button>
-							{!settings?.mobileNavBubbleEnabled && (
+							{!settings?.mobileNavBubbleEnabled && !isNewUi && (
 								<button
 									type="button"
 									aria-label={isMobileNavCollapsed ? 'Buka navigasi' : 'Tutup navigasi'}
@@ -1886,6 +2051,7 @@ function NavbarView({
 									onClick={() => {
 										if (isMobileNavCollapsed) {
 											triggerExpand();
+											menuScrollFromRef.current = window.scrollY;
 											scheduleCollapse();
 										} else {
 											triggerCollapse();
@@ -1909,7 +2075,7 @@ function NavbarView({
 				const panelClassName = `flex flex-col gap-1.5 p-2 rounded-2xl
 					           bg-background/92 backdrop-blur-md
 					           border border-border/80 shadow-xl shadow-black/10
-					           ${isAnimatingCollapse ? 'pointer-events-none' : ''}`;
+					           ${isAnimatingCollapse && !isNewUi ? 'pointer-events-none' : ''}`;
 
 				const mobileNavItemsList = (() => {
 					// Build flat list of all items including user/login at end
@@ -1973,6 +2139,7 @@ function NavbarView({
 														if (idleTimeoutRef.current)
 															clearTimeout(idleTimeoutRef.current);
 														if (nextOpen) {
+															openDropdownIdRef.current = dropdownId;
 															setOpenDropdownId(dropdownId);
 														} else {
 															openDropdownIdRef.current = null;
@@ -1983,6 +2150,8 @@ function NavbarView({
 													<DropdownMenuTrigger asChild>
 														<button
 															aria-label={item.label}
+															// Terbuka saat jari diangkat (lihat use-tap-menu.ts)
+															onPointerDown={(e) => e.preventDefault()}
 															onClick={() =>
 																handleDropdownParentClick(item, dropdownId)
 															}
@@ -2015,7 +2184,7 @@ function NavbarView({
 														align={isMobileViewport ? 'start' : 'center'}
 														sideOffset={isMobileViewport ? 10 : 8}
 														collisionPadding={isMobileViewport ? 8 : 12}
-														className={`${isNewUi ? 'w-[min(15rem,var(--radix-dropdown-menu-content-available-width))]' : 'w-[min(19rem,calc(100vw-5.5rem))]'} sm:w-56 max-h-[65vh] overflow-y-auto overscroll-contain border-border bg-card text-foreground z-50`}>
+														className={`${isNewUi ? 'w-[min(15rem,var(--radix-dropdown-menu-content-available-width))]' : 'w-[min(19rem,calc(100vw-5.5rem))]'} sm:w-56 max-h-[65vh] overflow-y-auto overscroll-contain border-border bg-card text-foreground z-[60]`}>
 														{renderNavChildren(item.children)}
 													</DropdownMenuContent>
 												</DropdownMenu>
@@ -2085,6 +2254,7 @@ function NavbarView({
 													if (idleTimeoutRef.current)
 														clearTimeout(idleTimeoutRef.current);
 													if (nextOpen) {
+														openDropdownIdRef.current = 'user-mobile';
 														setOpenDropdownId('user-mobile');
 													} else {
 														openDropdownIdRef.current = null;
@@ -2092,7 +2262,7 @@ function NavbarView({
 														scheduleCollapse();
 													}
 												}}>
-												<DropdownMenuTrigger asChild>
+												<DropdownMenuTrigger asChild {...accountTap}>
 													<button
 														aria-label="Akun"
 														style={{
@@ -2125,72 +2295,8 @@ function NavbarView({
 													align="end"
 													sideOffset={10}
 													collisionPadding={8}
-													className={`${isNewUi ? 'w-[min(15rem,var(--radix-dropdown-menu-content-available-width))]' : 'w-[min(18rem,calc(100vw-5.5rem))]'} sm:w-48 max-h-[65vh] overflow-y-auto overscroll-contain border-border bg-card text-foreground z-50`}>
-													<div className="px-3 py-2">
-														<p className="text-sm font-medium">
-															{user.name || user.username}
-														</p>
-														<p className="text-xs text-muted-foreground capitalize">
-															{user.role}
-														</p>
-													</div>
-													<DropdownMenuSeparator />
-													{showDashLink !== false && (
-														<DropdownMenuItem asChild onClick={() => setActiveRole('staff')}>
-															{needsAbsoluteDash ? (
-																<a
-																	href={absDashHref}
-																	className="cursor-pointer">
-																	<Settings className="mr-2 h-4 w-4" />
-																	Dashboard
-																</a>
-															) : (
-																<Link
-																	href="/dashboard"
-																	className="cursor-pointer">
-																	<Settings className="mr-2 h-4 w-4" />
-																	Dashboard
-																</Link>
-															)}
-														</DropdownMenuItem>
-													)}
-													<DropdownMenuItem
-														onClick={switchToBuyerAccount}
-														className="cursor-pointer">
-														<ShoppingBag className="mr-2 h-4 w-4" />
-														Akun pembeli
-													</DropdownMenuItem>
-													<DropdownMenuItem
-														onClick={handleOpenNotifModal}
-														className="cursor-pointer">
-														{pushStatus === 'active' ? (
-															<>
-																<BellRing className="mr-2 h-4 w-4 text-green-500" />
-																Notifikasi{' '}
-																<span className="ml-1 text-xs text-green-500">
-																	Aktif
-																</span>
-															</>
-														) : (
-															<>
-																<BellOff className="mr-2 h-4 w-4" />
-																Notifikasi{' '}
-																<span className="ml-1 text-xs text-muted-foreground">
-																	{pushStatus === 'denied'
-																		? 'Diblokir'
-																		: 'Nonaktif'}
-																</span>
-															</>
-														)}
-													</DropdownMenuItem>
-													<DropdownMenuSeparator />
-													<DropdownMenuItem
-														onClick={handleLogout}
-														className="cursor-pointer text-red-500 focus:text-red-500">
-														<LogOut className="mr-2 h-4 w-4" />
-														Logout
-													</DropdownMenuItem>
-													<LinkedAccountItems as="staff" />
+													className={`${isNewUi ? 'w-[min(15rem,var(--radix-dropdown-menu-content-available-width))]' : 'w-[min(18rem,calc(100vw-5.5rem))]'} sm:w-48 max-h-[65vh] overflow-y-auto overscroll-contain border-border bg-card text-foreground z-[60]`}>
+													{staffMenu}
 												</DropdownMenuContent>
 											</DropdownMenu>
 										) : (
@@ -2213,9 +2319,9 @@ function NavbarView({
 													)}
 												</button>
 												{buyer ? (
-													<BuyerNavMenu variant="icon" />
+													<BuyerNavMenu variant="icon" open={openDropdownId === 'user-mobile'} onOpenChange={setAccountMenuOpen} />
 												) : student && !isTenant ? (
-													<StudentNavMenu variant="icon" />
+													<StudentNavMenu variant="icon" open={openDropdownId === 'user-mobile'} onOpenChange={setAccountMenuOpen} />
 												) : (
 													<Link
 														href={loginHref}
@@ -2247,11 +2353,22 @@ function NavbarView({
 							);
 				})();
 
+				// Sentuhan di submenu ikut sampai ke sini walau panelnya dipasang di luar menu (portal React)
+				const menuTouch = isMobileNavCollapsed ? {} : { onPointerDownCapture: keepMenuOpen, onKeyDownCapture: keepMenuOpen, onScrollCapture: keepMenuOpen };
+				if (isNewUi && settings && !settings.mobileNavBubbleEnabled) {
+					return isMobileViewport ? (
+						<Suspense fallback={null}>
+							<MobileBar items={mobileNavItems} homeHref={bp || '/'} brand={mobileBrand} account={mobileAccount} onSelect={(link) => (link.month != null ? handleDropdownMonthClick(link.month) : link.href === (bp || '/') ? handleNavClick('home') : link.href ? handleChildNav(link.href) : undefined)} />
+						</Suspense>
+					) : null;
+				}
 				if (settings?.mobileNavBubbleEnabled) {
 					return (
 						<div
 							{...navFloating.box}
 							className={`fixed right-3 top-1/2 -translate-y-1/2 z-[55] sm:hidden events-mobile-nav ${isNewUi && !isMobileNavCollapsed ? 'ui-nav-bubble' : ''}`}
+							{...menuTouch}
+							data-sub={!!openDropdownId?.endsWith('-mobile') || undefined}
 							data-labels={ui.decor.menuLabels || undefined}>
 							{isMobileNavCollapsed ? (
 								<button
@@ -2259,6 +2376,7 @@ function NavbarView({
 									{...navFloating.handle}
 									onClick={() => {
 										triggerExpand();
+										menuScrollFromRef.current = window.scrollY;
 										scheduleCollapse();
 									}}
 									className="w-12 h-12 flex items-center justify-center rounded-full
@@ -2279,6 +2397,8 @@ function NavbarView({
 				return !isMobileNavCollapsed ? (
 					<div
 						className={`fixed right-3 top-[4.5rem] z-[55] sm:hidden events-mobile-nav ${isNewUi ? 'ui-nav-bubble' : ''}`}
+						{...menuTouch}
+						data-sub={!!openDropdownId?.endsWith('-mobile') || undefined}
 						data-labels={ui.decor.menuLabels || undefined}>
 						<div className={panelClassName}>{mobileNavItemsList}</div>
 					</div>

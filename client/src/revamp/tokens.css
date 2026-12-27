@@ -54,3 +54,31 @@ html[data-ui='new'].dark {
 	--ring: 199 89% 62%;
 	--section-tint: rgba(15, 20, 48, 0.55);
 }
+
+/* Tombol melayang menepi saat halaman digulir ke bawah, dan kembali saat digulir ke atas (hooks/use-floating.ts).
+   Sebagian tetap terlihat, jadi sekali tekan langsung membuka. */
+@media (max-width: 1023px) {
+	html[data-ui='new'] [data-float] > button,
+	html[data-ui='new'] .to-top > button {
+		transition:
+			translate 0.32s cubic-bezier(0.23, 1, 0.32, 1),
+			scale 0.32s cubic-bezier(0.23, 1, 0.32, 1),
+			opacity 0.2s,
+			transform 0.2s;
+	}
+	html[data-ui='new'][data-scroll='down'] [data-float]:not([data-open]) > button:not(:focus-visible) {
+		translate: 60% 0;
+		scale: 0.86;
+	}
+	html[data-ui='new'][data-scroll='down'] [data-float][data-side='left']:not([data-open]) > button:not(:focus-visible),
+	html[data-ui='new'][data-scroll='down'] .to-top > button:not(:focus-visible) {
+		translate: -60% 0;
+		scale: 0.86;
+	}
+}
+@media (prefers-reduced-motion: reduce) {
+	html[data-ui='new'] [data-float] > button,
+	html[data-ui='new'] .to-top > button {
+		transition: none;
+	}
+}

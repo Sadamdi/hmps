@@ -9,6 +9,10 @@ SemVer per **unit kerja**. Detail lengkap: [release/](../release/) · Template: 
 
 _Tidak ada._
 
+## [4.106.0] - 2026-12-27
+
+Panel akun di menu HP tidak lagi tertutup tombol lain, menu tetap terbuka selama disentuh, tombol melayang menepi saat menggulir, dan ada gaya menu bilah bawah seperti dashboard. Detail: [release/4.106.0.md](../release/4.106.0.md).
+
 ## [4.105.0] - 2026-12-27
 
 Ilustrasi mengikuti jam pengunjung, pengurus bisa dilihat sebagai struktur, gedung, atau kartu, visi misi dan panduan calon mahasiswa tampil baru dan diatur di dashboard, dan halaman memuat lebih sedikit berkas. Detail: [release/4.105.0.md](../release/4.105.0.md).

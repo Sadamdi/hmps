@@ -5,15 +5,20 @@ import { useBuyer, useStorePaths } from '@/hooks/use-buyer';
 import { KARYA_PATHS, karyaApi, useStudent } from '@/hooks/use-karya';
 import { queryClient } from '@/lib/queryClient';
 import { ExternalLink, FolderKanban, LogOut, ShieldCheck, ShoppingBag, UserRound } from 'lucide-react';
+import { useTapMenu } from '@/hooks/use-tap-menu';
 import { useState } from 'react';
 import { Link } from 'wouter';
 
 /** Menu profil mahasiswa (Karya TI) di kanan atas navbar — setara menu akun pembeli. */
-export function StudentNavMenu({ variant }: { variant: 'desktop' | 'icon' }) {
+export function StudentNavMenu({ variant, open: openFromNav, onOpenChange }: { variant: 'desktop' | 'icon' | 'row'; /** Di menu HP, navbar yang memegang status bukanya */ open?: boolean; onOpenChange?: (open: boolean) => void }) {
 	const { student } = useStudent();
 	const { buyer } = useBuyer();
 	const { accountHref } = useStorePaths();
 	const [busy, setBusy] = useState(false);
+	const [ownOpen, setOwnOpen] = useState(false);
+	const open = openFromNav ?? ownOpen;
+	const setOpen = onOpenChange ?? setOwnOpen;
+	const tap = useTapMenu(open, setOpen);
 	if (!student) return null;
 	const firstName = (student.name || student.email).split(/[\s@]/)[0] || 'Akun';
 
@@ -25,9 +30,14 @@ export function StudentNavMenu({ variant }: { variant: 'desktop' | 'icon' }) {
 	};
 
 	return (
-		<DropdownMenu modal={false}>
-			<DropdownMenuTrigger asChild>
-				{variant === 'desktop' ? (
+		<DropdownMenu modal={false} open={open} onOpenChange={setOpen}>
+			<DropdownMenuTrigger asChild {...tap}>
+				{variant === 'row' ? (
+					<button type="button" className="ui-pub-row is-main">
+						<UserRound aria-hidden className="h-[18px] w-[18px]" />
+						<span className="truncate">{firstName}</span>
+					</button>
+				) : variant === 'desktop' ? (
 					<button
 						type="button"
 						className="inline-flex items-center gap-1.5 rounded-lg bg-gradient-to-r from-blue-500 to-cyan-500 px-3 py-1.5 text-sm font-semibold text-white shadow-[0_2px_10px_rgba(37,99,235,0.3)] transition-all duration-200 hover:scale-[1.03]">
@@ -43,7 +53,10 @@ export function StudentNavMenu({ variant }: { variant: 'desktop' | 'icon' }) {
 					</button>
 				)}
 			</DropdownMenuTrigger>
-			<DropdownMenuContent align="end" className="z-50 w-64 border-border bg-card text-foreground">
+			<DropdownMenuContent
+				align="end"
+				{...(variant === 'icon' ? { side: 'left' as const, sideOffset: 10, collisionPadding: 8 } : variant === 'row' ? { side: 'top' as const } : {})}
+				className={variant === 'icon' ? 'z-[60] max-h-[70dvh] w-[min(16rem,var(--radix-dropdown-menu-content-available-width))] overflow-y-auto overscroll-contain border-border bg-card text-foreground' : variant === 'row' ? 'z-[80] max-h-[65dvh] w-64 overflow-y-auto border-border bg-card text-foreground' : 'z-50 w-64 border-border bg-card text-foreground'}>
 				<div className="px-3 py-2">
 					<p className="truncate text-sm font-medium">{student.name || firstName}</p>
 					<p className="truncate text-xs text-muted-foreground">{student.email}</p>

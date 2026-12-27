@@ -24,6 +24,32 @@ const lowest = (height: number) => {
 	return (bar?.height ? bar.top : window.innerHeight) - height - GAP;
 };
 
+/**
+ * Arah gulir halaman di `html[data-scroll]`, dipakai CSS untuk menepikan tombol melayang.
+ * Menggulir ke bawah berarti sedang membaca; ke atas atau sampai puncak halaman, tombolnya kembali.
+ */
+let scrollUsers = 0;
+let lastY = 0;
+const onPageScroll = () => {
+	const y = Math.max(0, window.scrollY);
+	if (Math.abs(y - lastY) < 6 && y > 80) return;
+	document.documentElement.dataset.scroll = y > lastY && y > 80 ? 'down' : 'up';
+	lastY = y;
+};
+function useScrollDirection() {
+	useEffect(() => {
+		if (!scrollUsers++) {
+			lastY = window.scrollY;
+			window.addEventListener('scroll', onPageScroll, { passive: true });
+		}
+		return () => {
+			if (--scrollUsers) return;
+			window.removeEventListener('scroll', onPageScroll);
+			delete document.documentElement.dataset.scroll;
+		};
+	}, []);
+}
+
 const clampY = (y: number, height: number) => Math.max(TOP, Math.min(lowest(height), y));
 
 /**
@@ -32,6 +58,7 @@ const clampY = (y: number, height: number) => Math.max(TOP, Math.min(lowest(heig
  * (hanya sisi kiri/kanannya yang diikuti) supaya panel yang terbuka selalu muat.
  */
 export function useFloating(key: string, open: boolean) {
+	useScrollDirection();
 	const boxRef = useRef<HTMLDivElement>(null);
 	const [spot, setSpot] = useState<Spot | null>(() => read(key));
 	const [top, setTop] = useState<number | null>(null);
@@ -126,7 +153,7 @@ export function useFloating(key: string, open: boolean) {
 
 	return {
 		side,
-		box: { ref: boxRef, style, 'data-float': '', 'data-side': side },
+		box: { ref: boxRef, style, 'data-float': '', 'data-side': side, 'data-open': open || undefined },
 		handle: { onPointerDown, onPointerMove, onPointerUp, onPointerCancel: onPointerUp, onClickCapture, style: { touchAction: 'none' } as CSSProperties },
 	};
 }

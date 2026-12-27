@@ -1328,25 +1328,20 @@ export default function SettingsPage() {
 										</p>
 									)}
 									<div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between border-t pt-4">
-										<div className="min-w-0">
-											<Label htmlFor="mobileNavBubbleEnabled">
-												Menu Mobile: Bubble Mengambang
-											</Label>
-											<p className="text-sm text-muted-foreground">
-												Ganti tombol menu navigasi mobile dari header
-												kanan-atas menjadi bubble bulat yang mengambang di
-												tepi kanan layar (posisi tengah)
-											</p>
-										</div>
-										<Switch
-											className="flex-shrink-0"
-											id="mobileNavBubbleEnabled"
-											checked={formData.mobileNavBubbleEnabled ?? false}
-											onCheckedChange={(checked) =>
-												handleSwitchChange('mobileNavBubbleEnabled', checked)
-											}
-											disabled={!canManageAnimations}
-										/>
+										<fieldset className="min-w-0 flex-1" disabled={!canManageAnimations}>
+											<legend className="text-sm font-medium">Menu di HP</legend>
+											<div className="mt-2 grid gap-2 sm:grid-cols-2">
+												{([[false, 'Bilah bawah', 'Menu utama selalu terlihat di bawah layar, sisanya di laci samping, sama seperti dashboard.'], [true, 'Tombol melayang', 'Satu tombol yang bisa digeser, membuka daftar menu di sisi layar.']] as const).map(([bubble, label, hint]) => (
+													<label key={label} className="flex min-h-11 cursor-pointer items-start gap-3 rounded-lg border border-border p-3 has-[:checked]:border-primary has-[:checked]:bg-primary/10 has-[:disabled]:cursor-not-allowed has-[:disabled]:opacity-60">
+														<input type="radio" name="mobileNavBubbleEnabled" className="mt-1 accent-primary" checked={(formData.mobileNavBubbleEnabled ?? false) === bubble} onChange={() => handleSwitchChange('mobileNavBubbleEnabled', bubble)} />
+														<span className="min-w-0">
+															<span className="block text-sm font-medium">{label}</span>
+															<span className="block text-sm text-muted-foreground">{hint}</span>
+														</span>
+													</label>
+												))}
+											</div>
+										</fieldset>
 									</div>
 									{!canManageAnimations && (
 										<p className="text-xs text-muted-foreground">
