@@ -9,6 +9,10 @@ SemVer per **unit kerja**. Detail lengkap: [release/](../release/) · Template: 
 
 _Tidak ada._
 
+## [5.0.1] - 2026-12-29
+
+Puncak RAM saat membangun turun sekitar 150 MB Detail: [release/5.0.1.md](../release/5.0.1.md).
+
 ## [5.0.0] - 2026-12-29
 
 Akses data memakai lapisan db/pg di atas PostgreSQL lokal, dengan cermin per jam dan snapshot bulanan di cloud Detail: [release/5.0.0.md](../release/5.0.0.md).

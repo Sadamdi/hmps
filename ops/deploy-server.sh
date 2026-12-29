@@ -319,7 +319,9 @@ dist_matches_head() {
 
 run_build_with_retry() {
 	local attempt max="${HMPS_BUILD_RETRIES:-2}"
-	export NODE_OPTIONS="${NODE_OPTIONS:---max-old-space-size=1280}"
+	# Batas terukur: di bawah 900 bangun gagal, di atas 1000 server 2 GB kehabisan RAM. GOMEMLIMIT untuk esbuild.
+	export NODE_OPTIONS="${NODE_OPTIONS:---max-old-space-size=960}"
+	export GOMEMLIMIT="${GOMEMLIMIT:-150MiB}"
 	for attempt in $(seq 1 "$max"); do
 		log "npm run build (attempt ${attempt}/${max})"
 		if npm run build 2>&1 | tee -a "$BACKUP_DIR/build.log"; then
