@@ -435,6 +435,11 @@ export default function Hero({
 		};
 	}, [showBanner, showText, showPerson, isHeroVisible]);
 
+	// Hero yang sudah tampil tetap tampil. Mengulang intro berarti menyetel transparan lalu tampil dalam satu tarikan;
+	// bila keduanya tergabung, React tidak melihat perubahan dan hero tertinggal transparan selamanya.
+	const shownRef = useRef(false);
+	shownRef.current = showBanner && showPerson && showText;
+
 	// Reset hasAnimated saat introKey berubah (e.g. navigasi balik ke beranda)
 	useEffect(() => {
 		hasAnimatedRef.current = false;
@@ -453,6 +458,12 @@ export default function Hero({
 			setShowText(true);
 			setTextMoveUp(true);
 			onIntroSettled?.();
+			return;
+		}
+
+		// Jaring pengaman sudah menampilkan hero sebelum fotonya siap: jangan diulang dari kosong
+		if (shownRef.current) {
+			hasAnimatedRef.current = true;
 			return;
 		}
 
@@ -532,6 +543,7 @@ export default function Hero({
 	]);
 
 	// Jaring pengaman: apa pun yang terjadi (gambar lambat, sudah ter-scroll, intro terpotong), hero tidak boleh kosong.
+	// Selama layar pemuatan masih menutupi, beri waktu lebih lama supaya intronya tetap sempat dimainkan.
 	useEffect(() => {
 		if (showText && showBanner && showPerson) return;
 		const t = setTimeout(() => {
@@ -544,9 +556,9 @@ export default function Hero({
 			setShowText(true);
 			setTextMoveUp(true);
 			onIntroSettled?.();
-		}, 1200);
+		}, assetsLoaded ? 1200 : 9000);
 		return () => clearTimeout(t);
-	}, [showText, showBanner, showPerson, onIntroSettled]);
+	}, [showText, showBanner, showPerson, onIntroSettled, assetsLoaded]);
 
 	// Belum tahu ada foto atau tidak: sisakan tempatnya, jangan tampilkan gambar cadangan sekejap
 	if (isNew && isTenant && !isPreview && !homeImagesFetched) return <div id="home" className="min-h-[70svh]" aria-hidden="true" />;

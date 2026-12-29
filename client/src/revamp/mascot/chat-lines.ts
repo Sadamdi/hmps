@@ -49,7 +49,7 @@ export const INTENTS: [pattern: RegExp, moves: EncoMoveId[], lines: string[]][] 
 ];
 
 /** Menyebut namanya sendiri di chat. */
-export const NAME_PATTERNS = [/\bnama\s*(?:ku|saya|aku|gue|gw)\s*(?:adalah|itu|:)?\s+([\p{L}'’]{2,18})/iu, /\bpanggil(?:\s+(?:saja|aja))?\s+(?:aku|saya|gue|gw)\s+(?:saja\s+|aja\s+)?([\p{L}'’]{2,18})/iu, /\b(?:aku|saya)\s+([A-Z][\p{L}'’]{2,17}),?\s+(?:dari|mahasiswa|anak|angkatan|semester)\b/u];
+export const NAME_PATTERNS = [/\bnama\s*(?:ku|saya|aku|gue|gw)\s*(?:adalah|itu|:)?\s+([A-Za-zÀ-ɏ'’]{2,18})/i, /\bpanggil(?:\s+(?:saja|aja))?\s+(?:aku|saya|gue|gw)\s+(?:saja\s+|aja\s+)?([A-Za-zÀ-ɏ'’]{2,18})/i, /\b(?:aku|saya)\s+([A-Z][A-Za-zÀ-ɏ'’]{2,17}),?\s+(?:dari|mahasiswa|anak|angkatan|semester)\b/];
 export const FORGET_PATTERN = /\b(lupakan|lupain|hapus ingatan(?:mu)? (?:tentang|soal))\s+(aku|saya|namaku|nama saya|gue|gw)\b/i;
 
 /** Yang dikerjakan di dalam jendela chat, menurut nama langkah dari server. */

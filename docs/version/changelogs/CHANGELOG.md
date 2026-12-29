@@ -9,6 +9,10 @@ SemVer per **unit kerja**. Detail lengkap: [release/](../release/) · Template: 
 
 _Tidak ada._
 
+## [5.3.1] - 2026-12-29
+
+Foto pembuka beranda di PC tidak lagi hilang setelah layar pemuatan. Detail: [release/5.3.1.md](../release/5.3.1.md).
+
 ## [5.3.0] - 2026-12-29
 
 Enco duduk, bersembunyi, masuk ke foto, dan ikut di jendela chat, dengan kepribadian untuk tiap pengunjung. Semua endpoint di /api-docs berisi contoh yang tinggal dijalankan. Penjelasan cara kerja web untuk pengurus dan agent berikutnya. Detail: [release/5.3.0.md](../release/5.3.0.md).

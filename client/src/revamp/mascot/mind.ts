@@ -114,7 +114,7 @@ export function fancy(arm: string): number {
 const NOT_NAMES = /^(aku|saya|kamu|anda|enco|admin|anonim|anonymous|tamu|guest|user|siapa|apa|ini|itu|yang|dan|di|ke|ga|gak|tidak|bukan|adalah|lagi|mau|test|tes|uji|bot)$/i;
 /** Nama depan saja, tanpa gelar dan angka. Kosong bila bukan nama. */
 export function cleanName(raw: string): string {
-	const word = raw.normalize('NFKC').replace(/\b(dr|ir|prof|pak|bu|mas|mbak|kak)\b\.?/gi, ' ').match(/\p{L}[\p{L}'’]{1,17}/u)?.[0] ?? '';
+	const word = raw.normalize('NFKC').replace(/\b(dr|ir|prof|pak|bu|mas|mbak|kak)\b\.?/gi, ' ').match(/[A-Za-zÀ-ɏ][A-Za-zÀ-ɏ'’]{1,17}/)?.[0] ?? '';
 	if (word.length < 2 || NOT_NAMES.test(word)) return '';
 	return word === word.toUpperCase() || word === word.toLowerCase() ? word[0].toUpperCase() + word.slice(1).toLowerCase() : word;
 }

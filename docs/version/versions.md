@@ -1,6 +1,6 @@
 # HMPS Versions
 
-**Current version:** `5.3.0`  
+**Current version:** `5.3.1`  
 **Policy:** setiap selesai satu unit kerja, bump SemVer dan tulis release note **lengkap** dari [version-template.md](./version-template.md).
 
 ## Structure
@@ -25,7 +25,8 @@ docs/version/
 
 | Version | Date | Title | Bump | Commits | Status |
 |---------|------|-------|------|---------|--------|
-| [`5.3.0`](./release/5.3.0.md) | 2026-12-29 | Enco hidup di chat dan di semua isi halaman, Swagger tinggal Execute | MINOR | 1 | **Current** |
+| [`5.3.1`](./release/5.3.1.md) | 2026-12-29 | Foto beranda di PC tidak lagi hilang | PATCH | 1 | **Current** |
+| [`5.3.0`](./release/5.3.0.md) | 2026-12-29 | Enco hidup di chat dan di semua isi halaman, Swagger tinggal Execute | MINOR | 1 |  |
 | [`5.2.0`](./release/5.2.0.md) | 2026-12-29 | Enco menaiki foto melayang dan mengajak bermain | MINOR | 1 |  |
 | [`5.1.1`](./release/5.1.1.md) | 2026-12-29 | Halaman Swagger selalu versi terbaru | PATCH | 1 |  |
 | [`5.1.0`](./release/5.1.0.md) | 2026-12-29 | Denyut database harian dan Swagger lengkap | MINOR | 1 |  |

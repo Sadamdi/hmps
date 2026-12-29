@@ -586,7 +586,7 @@ export class Player {
 		const won = (who: string) => rows.some((row) => row.every((i) => board[i] === who));
 		const free = () => board.map((v, i) => (v ? -1 : i)).filter((i) => i >= 0);
 		const finish = (who: string) => rows.map((row) => ({ row, mine: row.filter((i) => board[i] === who).length, open: row.find((i) => !board[i]) })).find((r) => r.mine === 2 && r.open !== undefined)?.open;
-		const ask = () => this.ask(board.some(Boolean) ? 'Giliranmu. Kamu X.' : 'Tiga sebaris! Kamu X, pilih kotaknya.', board.map((v, i) => [v || String(i + 1), () => {
+		const ask = (): void => this.ask(board.some(Boolean) ? 'Giliranmu. Kamu X.' : 'Tiga sebaris! Kamu X, pilih kotaknya.', board.map((v, i): Choice => [v || String(i + 1), () => {
 			if (v) return ask();
 			board[i] = 'X';
 			if (won('X')) return this.result('win', 'Tiga sebaris!', () => this.grid());

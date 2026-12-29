@@ -13,6 +13,7 @@ Dibaca sebelum menyentuh bagiannya. Tambah baris baru bersama perbaikannya.
 | Ketukan pada Enco tidak dijawab | Ia sedang terbang. `sapa()` menyimpan jawabannya sampai mendarat; jangan memanggil `main()` langsung |
 | Enco menutupi ikon di dalam lencana | Elemen teratas di titik itu ikon atau bungkusnya, bukan tulisannya. `bertulisan()` memeriksa beberapa lapis ke atas selama elemennya kecil |
 | Uji lolos tetapi di gambar Enco menutupi lencana | Ujinya memakai titik periksa yang sama dengan kodenya. Alat uji harus mengukur dengan caranya sendiri, dan gambarnya tetap dilihat |
+| Elemen tertinggal transparan setelah intro | Gaya diubah langsung (`el.style.opacity = '0'`) bersamaan dengan `setX(false)` lalu `setX(true)`. Bila keduanya tergabung, React tidak menulis ulang gayanya. Jangan mengulang intro pada elemen yang sudah tampil |
 | Enco jatuh menembus kartu | Pijakan diukur ulang tiap bingkai (`#segar`). Elemen yang bergerak atau hilang membuatnya pulang ke lantai, tidak perlu ditangani sendiri |
 | Enco jatuh saat tempat duduknya hilang | Pindahkan dengan `langsung()` sebelum elemennya dilepas dari halaman, jangan lewat antrean gerak biasa |
 | Tangan tidak menggenggam benda | Letak dan titik pegang diatur di tabel `BENDA` (`props.js`); lengannya dihitung menuju titik itu. Pose cukup mendekati |
@@ -49,6 +50,7 @@ Dibaca sebelum menyentuh bagiannya. Tambah baris baru bersama perbaikannya.
 
 | Gejala | Sebab dan cara menghindarinya |
 |--------|-------------------------------|
+| Typecheck lokal "0 galat", tetapi GitHub merah | Typecheck bisa butuh 3 menit. Bila dipotong `timeout`, keluarannya kosong dan terhitung nol. Yang dibaca adalah kode keluarnya, bukan jumlah barisnya |
 | `Page crashed` saat uji dibatasi `timeout` | `timeout` mematikan perambannya juga; itu bukan galat situs |
 | Alamat `/berita` berubah menjadi jalur folder Git | Git Bash mengubah argumen berawalan garis miring. Tulis tanpa garis miring atau pakai `MSYS_NO_PATHCONV=1` |
 | Situs uji menolak sambungan setelah dinyalakan | Server butuh sekitar 30 detik untuk siap |

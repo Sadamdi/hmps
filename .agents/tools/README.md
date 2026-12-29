@@ -31,6 +31,7 @@ Semua dijalankan dari akar repo. Tidak ada yang menyentuh database produksi atau
 | `situs/interaksi.mjs` | Enco menaiki hiasan bergerak dan menjawab saat ditekan; `babak` menjalankan semua permainannya |
 | `situs/interaksi.mjs ... benda` | Mendatangi tiap benda yang dikenali Enco di halaman itu |
 | `situs/chat.mjs` | Enco di tombol dan jendela chat; jawaban AI ditiru, jadi tidak memakai kuota |
+| `situs/pembuka-beranda.mjs` | Foto beranda PC tetap tampil setelah layar pemuatan, di prosesor cepat dan lambat |
 | `situs/lancar.mjs` | Gambar per detik dan tugas panjang. Jalankan sendirian |
 | `situs/swagger.mjs` | `/api-docs`: buat, ubah, hapus dengan id otomatis. Hanya server uji |
 | `situs/tema.mjs` | Tangkapan layar pada tanggal dan jam tertentu |
