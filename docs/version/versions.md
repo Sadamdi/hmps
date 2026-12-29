@@ -1,6 +1,6 @@
 # HMPS Versions
 
-**Current version:** `5.0.1`  
+**Current version:** `5.0.2`  
 **Policy:** setiap selesai satu unit kerja, bump SemVer dan tulis release note **lengkap** dari [version-template.md](./version-template.md).
 
 ## Structure
@@ -25,7 +25,8 @@ docs/version/
 
 | Version | Date | Title | Bump | Commits | Status |
 |---------|------|-------|------|---------|--------|
-| [`5.0.1`](./release/5.0.1.md) | 2026-12-29 | Pembangunan muat di RAM server | PATCH | 1 | **Current** |
+| [`5.0.2`](./release/5.0.2.md) | 2026-12-29 | Rekomendasi Enco lebih cepat | PATCH | 1 | **Current** |
+| [`5.0.1`](./release/5.0.1.md) | 2026-12-29 | Pembangunan muat di RAM server | PATCH | 1 |  |
 | [`5.0.0`](./release/5.0.0.md) | 2026-12-29 | Lapisan data dan cadangan baru | MAJOR | 1 |  |
 | [`4.115.0`](./release/4.115.0.md) | 2026-12-27 | Halaman maintenance dengan game lari Enco | MINOR | 1 |  |
 | [`4.114.0`](./release/4.114.0.md) | 2026-12-27 | Enco memberi rekomendasi untuk tiap orang | MINOR | 1 |  |

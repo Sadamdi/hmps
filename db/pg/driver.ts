@@ -10,6 +10,7 @@ import { matches, valuesAt, type Filter } from './match';
 import { projectDoc, runPipeline, sortDocs } from './aggregate';
 import { FieldKinds, SAFE_PATH, extractSql, fieldSql, ident, literal, storedName, type FieldKind } from './fields';
 import { compileGroup } from './group';
+import { sqlRegex } from './regex';
 import { applyUpdate, seedFromFilter, type UpdateContext } from './update';
 import { ObjectId, clone, decode, encode, isPlainObject, keyOf } from './values';
 
@@ -120,6 +121,13 @@ function compileField(path: string, condition: any, kinds: FieldKinds, params: a
 		if (negate) return { sql: hasNull ? `(${expr} is not null and not ${any})` : `(${expr} is null or not ${any})`, exact: true };
 		return { sql: hasNull ? `(${expr} is null or ${any})` : any, exact: true };
 	};
+	const pattern = (source: any, options?: any): Compiled => {
+		const re = source instanceof RegExp ? source : null;
+		const flags = re && options === undefined ? re.flags : options ?? '';
+		const sql = kind === 'string' && typeof flags === 'string' && (re || typeof source === 'string') ? sqlRegex(re ? re.source : source, flags) : null;
+		return sql === null ? UNKNOWN : { sql: `${expr} ~ ${add(sql)}::text`, exact: true };
+	};
+	if (condition instanceof RegExp) return pattern(condition);
 	if (!isPlainObject(condition) || !Object.keys(condition).some((k) => k.startsWith('$'))) {
 		return isPlainObject(condition) ? UNKNOWN : equals(condition, false);
 	}
@@ -148,6 +156,10 @@ function compileField(path: string, condition: any, kinds: FieldKinds, params: a
 				case '$exists':
 					if (isId) return arg ? EVERYTHING : { sql: 'false', exact: true };
 					return { sql: `(doc #> ${literal(`{${path.split('.').join(',')}}`)}) is ${arg ? 'not ' : ''}null`, exact: true };
+				case '$regex':
+					return pattern(arg, condition.$options);
+				case '$options':
+					return condition.$regex === undefined ? UNKNOWN : EVERYTHING;
 				default:
 					return UNKNOWN;
 			}

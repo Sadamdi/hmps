@@ -9,6 +9,10 @@ SemVer per **unit kerja**. Detail lengkap: [release/](../release/) · Template: 
 
 _Tidak ada._
 
+## [5.0.2] - 2026-12-29
+
+Saringan pola teks dikerjakan database Detail: [release/5.0.2.md](../release/5.0.2.md).
+
 ## [5.0.1] - 2026-12-29
 
 Puncak RAM saat membangun turun sekitar 150 MB Detail: [release/5.0.1.md](../release/5.0.1.md).

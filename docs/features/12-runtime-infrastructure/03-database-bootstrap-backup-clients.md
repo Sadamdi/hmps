@@ -27,7 +27,7 @@ Dokumentasi script dan client database yang mendukung bootstrap lokal, seed data
 |--------|-----|
 | `values.ts` | `ObjectId`, penyandian tanggal dan ID, pembandingan nilai |
 | `match.ts`, `update.ts`, `aggregate.ts` | Penyaringan, pembaruan, dan penghitungan pada dokumen |
-| `fields.ts`, `group.ts` | Terjemahan penyaringan dan pengelompokan ke SQL |
+| `fields.ts`, `regex.ts`, `group.ts` | Terjemahan penyaringan dan pengelompokan ke SQL |
 | `driver.ts` | Koneksi, tabel, indeks, kunci baris, penghapus data kedaluwarsa |
 | `schema.ts`, `model.ts`, `odm.ts` | Skema, nilai bawaan, validasi, `populate`, dan model |
 
