@@ -9,6 +9,10 @@ SemVer per **unit kerja**. Detail lengkap: [release/](../release/) · Template: 
 
 _Tidak ada._
 
+## [5.1.0] - 2026-12-29
+
+Koneksi harian ke database utama dan cadangan; /api-docs menampilkan semua endpoint Detail: [release/5.1.0.md](../release/5.1.0.md).
+
 ## [5.0.2] - 2026-12-29
 
 Saringan pola teks dikerjakan database Detail: [release/5.0.2.md](../release/5.0.2.md).

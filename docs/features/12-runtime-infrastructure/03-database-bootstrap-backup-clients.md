@@ -20,6 +20,7 @@ Dokumentasi script dan client database yang mendukung bootstrap lokal, seed data
 | Koneksi cadangan | `db/backup.ts` | Sambungan ke database cadangan |
 | Cadangan dan pemulihan | `server/services/db-backup.ts`, `server/services/db-restore.ts`, `ops/local-db/restore.mts` | Snapshot bulanan, pemulihan aman, dan uji pulih |
 | Cermin per jam | `server/services/db-sync.ts`, `server/services/db-sync-job.ts` | Salinan ke database cloud |
+| Denyut harian | `server/services/db-heartbeat.ts`, `ops/local-db/heartbeat.mts` | Koneksi, tulis, baca, dan hapus sekali sehari di database utama dan cadangan |
 
 ## Isi `db/pg/`
 

@@ -70,9 +70,10 @@ Deploy: push ke `main` memicu `ops/deploy-server.sh`. Perubahan docs saja tidak 
 - Satu database aplikasi = satu schema (situs utama dan tiap komunitas terpisah). Satu koleksi = satu tabel berisi `seq`, `id`, dan `doc`.
 - Server baru: `bash ops/local-db/setup.sh`, salin isi `/root/.hmps-db.env` ke `.env`, lalu pulihkan dari cadangan.
 - Sinkron sekarang: `npx tsx ops/local-db/sync-now.mts`. Uji pulih: lihat di bawah.
-- PC: `ops\\local-db\\pc.ps1 start|stop|status`, alamat `postgres://hmps@127.0.0.1:5432/postgres`.
+- PC: `ops\\local-db\\pc.ps1 start|stop|status`, alamat `postgres://hmps@127.0.0.1:5433/postgres` (memakai program PostgreSQL yang sudah terpasang, data terpisah).
 - Produksi (hanya dari server atau terowongan SSH): `ssh -p <port> -L 55432:127.0.0.1:5432 root@<server>`; sandi ada di `.env` server.
 - Cek: `systemctl status postgresql`, dan log `[DbSync]` di `pm2 logs hmps-app` (tiap jam menit 0; statistik/log tiap 6 jam).
+- Denyut harian 05.10 WIB (`server/services/db-heartbeat.ts`): koneksi baru ke database utama dan cadangan, tulis, baca, hapus. Menjaga database cloud tidak dijeda. Gagal 4 kali = email. Coba sekarang: `npx tsx ops/local-db/heartbeat.mts`.
 - Kueri lambat: `select query, state, now() - query_start from pg_stat_activity where state <> 'idle'`.
 - Cermin ditolak bila sumber menyusut lebih dari separuh. Periksa database lokal dulu; jangan paksa.
 - **Uji pulih** (tidak menyentuh data aktif): `npx tsx ops/local-db/restore.mts cadangan` atau `YYYY_MM`. Isi setiap koleksi dicocokkan.

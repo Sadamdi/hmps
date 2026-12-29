@@ -262,7 +262,7 @@ npm run dev
 
 ```env
 # Database
-DATABASE_URL=postgres://hmps@127.0.0.1:5432/hmps
+DATABASE_URL=postgres://hmps@127.0.0.1:5433/postgres
 DATABASE_NAME=main_site
 DISABLE_DATABASE=false
 

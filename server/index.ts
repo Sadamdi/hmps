@@ -649,6 +649,7 @@ setInterval(runTempUploadCleanup, 60 * 60 * 1000);
 import cron from 'node-cron';
 import { runMonthlyBackup } from './services/db-backup';
 import { runDbSyncJob } from './services/db-sync-job';
+import { runHeartbeat } from './services/db-heartbeat';
 import { runScheduledMediaCleanup } from './services/media-cleanup';
 import { MAIN_STORE_PATH } from '@shared/store-path';
 
@@ -680,6 +681,9 @@ cron.schedule('30 3 * * *', runBackupIfNeeded);
 
 // Cermin database lokal ke cloud tiap jam (hanya bila DB_SYNC_ENABLED=1).
 cron.schedule('0 * * * *', () => void runDbSyncJob());
+
+// Denyut harian ke database utama dan cadangan, supaya database cloud tidak dijeda (juga sekali saat server hidup).
+cron.schedule('10 5 * * *', () => void runHeartbeat(), { timezone: 'Asia/Jakarta' });
 
 // Berkas unggahan yang tidak dipakai lagi: ke tempat sampah, lalu dihapus permanen setelah masa simpan (bawaan 30 hari).
 cron.schedule('20 4 * * *', () => void runScheduledMediaCleanup().catch((e) => console.error('[Media] gagal:', e?.message)), {
@@ -995,6 +999,7 @@ process.on('unhandledRejection', (reason: any) => {
 
 	// Run backup on startup if this month not yet backed up
 	runBackupIfNeeded().catch(() => {});
+	if (process.env.NODE_ENV === 'production') setTimeout(() => void runHeartbeat(), 60_000).unref();
 
 	const server = await registerRoutes(app);
 	setupSwagger(app);

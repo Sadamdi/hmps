@@ -9492,6 +9492,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 				const role = await resolveStorage(req).createRole(roleData);
 				res.status(201).json(role);
 			} catch (error) {
+				if ((error as { code?: number })?.code === 11000) return res.status(409).json({ message: 'Peran dengan nama itu sudah ada' });
 				console.error('Error creating role:', error);
 				res.status(500).json({ message: 'Internal server error' });
 			}

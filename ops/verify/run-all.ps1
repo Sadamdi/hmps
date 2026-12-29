@@ -3,7 +3,7 @@
 $ErrorActionPreference = 'Continue'
 Set-Location (Join-Path $PSScriptRoot '..\..')
 if (-not $env:UJI_DATABASE_URL) {
-	Write-Host 'Isi dulu UJI_DATABASE_URL, misalnya postgres://uji@127.0.0.1:5432/postgres (lihat ops/local-db/pc.ps1)'
+	Write-Host 'Isi dulu UJI_DATABASE_URL, misalnya postgres://hmps@127.0.0.1:5433/postgres (lihat ops/local-db/pc.ps1)'
 	exit 1
 }
 $steps = [ordered]@{
@@ -11,6 +11,8 @@ $steps = [ordered]@{
 	'hierarki role'     = { npx tsx ops/verify/verify-role-hierarchy.mts }
 	'anti-spoofing'     = { npx tsx ops/verify/verify-anti-spoofing.mts }
 	'cermin database'   = { npx tsx ops/verify/verify-db-sync.mts }
+	'denyut database'   = { npx tsx ops/verify/verify-db-heartbeat.mts }
+	'daftar endpoint'   = { npx tsx ops/verify/verify-openapi.mts }
 	'pemulihan cadangan' = { npx tsx ops/verify/verify-db-restore.mts }
 	'sampah'            = { npx tsx ops/verify/verify-recycle-bin.mts }
 	'bersih media'      = { npx tsx ops/verify/verify-media-trash.mts }

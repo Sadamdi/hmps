@@ -2,7 +2,7 @@
   "openapi": "3.0.3",
   "info": {
     "title": "HMPS API",
-    "version": "5.0.2",
+    "version": "5.1.0",
     "description": "Dokumentasi API otomatis (Swagger UI) dengan reusable error response, security scheme, dan contoh payload."
   },
   "servers": [
@@ -3700,12 +3700,12 @@
         }
       }
     },
-    "/api/berita/{id}([a-fA-F0-9]{24})/{slug}": {
+    "/api/berita/{id}/{slug}": {
       "get": {
         "tags": [
           "berita"
         ],
-        "summary": "GET /api/berita/{id}([a-fA-F0-9]{24})/{slug}",
+        "summary": "GET /api/berita/{id}/{slug}",
         "operationId": "get_api_berita_id__a_fA_F0_9_24__slug",
         "parameters": [
           {
@@ -38212,6 +38212,98 @@
           }
         },
         "operationId": "get_api_organization_chairs"
+      }
+    },
+    "/api/og/berita/{hash}": {
+      "get": {
+        "tags": [
+          "og"
+        ],
+        "summary": "Gambar pratinjau berita untuk media sosial",
+        "operationId": "get_api_og_berita_hash",
+        "responses": {
+          "200": {
+            "description": "Berhasil",
+            "content": {
+              "image/jpeg": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          }
+        },
+        "parameters": [
+          {
+            "name": "hash",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/api/og/drive/{fileId}": {
+      "get": {
+        "tags": [
+          "og"
+        ],
+        "summary": "Gambar kecil 800 px dari Drive untuk pratinjau tautan",
+        "operationId": "get_api_og_drive_fileId",
+        "responses": {
+          "200": {
+            "description": "Berhasil",
+            "content": {
+              "image/jpeg": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          }
+        },
+        "parameters": [
+          {
+            "name": "fileId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/api-docs/spec": {
+      "get": {
+        "tags": [
+          "docs"
+        ],
+        "summary": "Dokumen OpenAPI ini dalam bentuk JSON",
+        "operationId": "get_api_docs_spec",
+        "responses": {
+          "200": {
+            "description": "Berhasil",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          }
+        }
       }
     }
   }
