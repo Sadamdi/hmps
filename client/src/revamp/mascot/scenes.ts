@@ -21,7 +21,7 @@ interface SceneOptions {
 	custom: CustomScene[];
 }
 
-const pick = <T,>(list: readonly T[]): T => list[Math.floor(Math.random() * list.length)];
+export const pick = <T,>(list: readonly T[]): T => list[Math.floor(Math.random() * list.length)];
 const OPENERS: EncoMoveId[] = ['wave', 'peek', 'think', 'stretch', 'surprised', 'clap', 'knock', 'proud', 'spin', 'pointUp', 'puzzled', 'salute'];
 const ENDINGS: EncoMoveId[] = ['salute', 'laugh', 'cheer', 'shrug', 'clap', 'proud', 'shy', 'spin', 'dab', 'hug', 'think', 'wave', 'hello', 'hero'];
 const ACTS = ENCO_MOVE_IDS.filter((id) => !['talk', 'surprised', 'announce', 'knock'].includes(id));
@@ -29,41 +29,44 @@ const GAITS: EncoGait[] = ['stay', 'stay', 'walk', 'walk', 'slide', 'moonwalk'];
 
 /* ---------- Ingatan: adegan yang sudah tampil di perangkat ini ---------- */
 
-const MEMORY_KEY = 'hmps-enco-adegan';
-const MEMORY_SIZE = 240;
-let memory: string[] | undefined;
-function seen(): string[] {
-	if (!memory) {
-		try {
-			const saved = JSON.parse(localStorage.getItem(MEMORY_KEY) || '[]');
-			memory = Array.isArray(saved) ? saved.filter((x) => typeof x === 'string').slice(-MEMORY_SIZE) : [];
-		} catch {
-			memory = [];
-		}
-	}
-	return memory;
-}
-function remember(...keys: string[]) {
-	memory = [...seen().filter((k) => !keys.includes(k)), ...keys].slice(-MEMORY_SIZE);
-	try {
-		localStorage.setItem(MEMORY_KEY, JSON.stringify(memory));
-	} catch {
-		/* penyimpanan ditolak: ingatannya berlaku selama halaman terbuka */
-	}
-}
 /** Sidik pendek untuk kalimat; kalimatnya sendiri tidak disimpan. */
-function mark(text: string): string {
+export function mark(text: string): string {
 	let h = 5381;
 	for (let i = 0; i < text.length; i++) h = ((h * 33) ^ text.charCodeAt(i)) >>> 0;
 	return `k${h.toString(36)}`;
 }
-/** Yang belum pernah didahulukan; bila semua sudah, yang paling lama tidak muncul. */
-function freshest<T>(list: readonly T[], key: (item: T) => string): T | undefined {
-	const old = seen();
-	const rank = (item: T) => old.indexOf(key(item));
-	const unseen = list.filter((item) => rank(item) < 0);
-	return unseen.length ? pick(unseen) : [...list].sort((a, b) => rank(a) - rank(b))[0];
+/** Daftar yang sudah tampil di perangkat ini, supaya yang belum pernah didahulukan. */
+export function createMemory(storageKey: string, size: number) {
+	let memory: string[] | undefined;
+	function seen(): string[] {
+		if (!memory) {
+			try {
+				const saved = JSON.parse(localStorage.getItem(storageKey) || '[]');
+				memory = Array.isArray(saved) ? saved.filter((x) => typeof x === 'string').slice(-size) : [];
+			} catch {
+				memory = [];
+			}
+		}
+		return memory;
+	}
+	function remember(...keys: string[]) {
+		memory = [...seen().filter((k) => !keys.includes(k)), ...keys].slice(-size);
+		try {
+			localStorage.setItem(storageKey, JSON.stringify(memory));
+		} catch {
+			/* penyimpanan ditolak: ingatannya berlaku selama halaman terbuka */
+		}
+	}
+	/** Yang belum pernah didahulukan; bila semua sudah, yang paling lama tidak muncul. */
+	function freshest<T>(list: readonly T[], key: (item: T) => string): T | undefined {
+		const old = seen();
+		const rank = (item: T) => old.indexOf(key(item));
+		const unseen = list.filter((item) => rank(item) < 0);
+		return unseen.length ? pick(unseen) : [...list].sort((a, b) => rank(a) - rank(b))[0];
+	}
+	return { seen, remember, freshest };
 }
+const { seen, remember, freshest } = createMemory('hmps-enco-adegan', 240);
 
 /* ---------- Membaca halaman ---------- */
 
@@ -71,11 +74,11 @@ export function pageKind(path: string, search = ''): PageKind {
 	return PAGE_KINDS.find((k) => k.path.test(path) && (!k.search || k.search.test(search))) ?? PAGE_KINDS[PAGE_KINDS.length - 1];
 }
 
-const tidy = (text: string | null | undefined, max = 52) => {
+export const tidy = (text: string | null | undefined, max = 52) => {
 	const t = (text ?? '').replace(/\s+/g, ' ').trim();
 	return t.length <= max ? t : `${t.slice(0, max - 1).replace(/\s+\S*$/, '')}…`;
 };
-const onScreen = (el: Element) => {
+export const onScreen = (el: Element) => {
 	const r = el.getBoundingClientRect();
 	return r.width > 30 && r.height > 8 && r.top > 60 && r.bottom < innerHeight && r.left >= 0 && r.right <= innerWidth + 4;
 };
@@ -116,12 +119,12 @@ export function pageLines(kind: PageKind, now = new Date()): string[] {
 
 /* ---------- Merangkai ---------- */
 
-const step = (id: EncoMoveId, extra: Partial<EncoStep> = {}): EncoStep => {
+export const step = (id: EncoMoveId, extra: Partial<EncoStep> = {}): EncoStep => {
 	const m = encoMove(id);
 	return { pose: m.pose, benda: m.prop, t: m.time, hadap: 0, bit: m.bits, kilat: m.flash ? 1 : undefined, ...extra };
 };
 /** Waktu yang cukup untuk membaca satu kalimat. */
-const readingTime = (text: string) => 1.6 + text.length * 0.055;
+export const readingTime = (text: string) => 1.6 + text.length * 0.055;
 
 function customScene(options: SceneOptions, kind: PageKind): EncoScene | null {
 	const mine = options.custom.filter((s) => s.enabled && s.steps.length && (s.topic === 'all' || s.topic === kind.topic));

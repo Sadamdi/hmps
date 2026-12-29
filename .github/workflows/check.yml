@@ -1,0 +1,47 @@
+# Pemeriksaan otomatis tiap ada kode baru di main: tipe, bahan dan perilaku Enco, rekomendasinya, dan daftar endpoint.
+# Yang butuh peramban atau database dijalankan di PC: ops/verify/run-all.ps1 dan .agents/tools/situs.
+name: Check
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - client/**
+      - server/**
+      - shared/**
+      - docs/openapi.json
+      - ops/verify/**
+      - package-lock.json
+      - .github/workflows/check.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: check-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - name: Enco, bahan dan permainannya
+        run: npx tsx ops/verify/verify-enco-play.mts
+      - name: Enco, rekomendasinya
+        if: always()
+        run: npx tsx ops/verify/verify-enco-picks.mts
+      - name: Daftar endpoint
+        if: always()
+        run: npx tsx ops/verify/verify-openapi.mts
+      - name: Tipe
+        if: always()
+        run: npx tsc --noEmit -p .

@@ -12,6 +12,7 @@ $steps = [ordered]@{
 	'anti-spoofing'     = { npx tsx ops/verify/verify-anti-spoofing.mts }
 	'cermin database'   = { npx tsx ops/verify/verify-db-sync.mts }
 	'denyut database'   = { npx tsx ops/verify/verify-db-heartbeat.mts }
+	'main bersama Enco' = { npx tsx ops/verify/verify-enco-play.mts }
 	'daftar endpoint'   = { npx tsx ops/verify/verify-openapi.mts }
 	'pemulihan cadangan' = { npx tsx ops/verify/verify-db-restore.mts }
 	'sampah'            = { npx tsx ops/verify/verify-recycle-bin.mts }

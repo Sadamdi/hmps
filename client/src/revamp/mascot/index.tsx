@@ -16,6 +16,7 @@ import type { EncoNews, EncoScene, OtakEnco } from './brain';
 import { fillMessages, readSite } from './facts';
 import { learn, markTold, nextPick, PACE, pickNews } from './picks';
 import { watchPage } from './page-events';
+import type { Player, PlayOptions } from './play';
 import { nextScene, pageKind, reaction } from './scenes';
 import { setMascotHidden, setMascotPhase, setMascotReachable, useMascotState } from './state';
 
@@ -214,6 +215,10 @@ export default function Mascot({ config }: { config: MascotConfig }) {
 	const height = HEIGHT[config.size][isMobile ? 'mobile' : 'desktop'];
 	const latest = useRef({ config, height, topic });
 	latest.current = { config, height, topic };
+	const localPath = basePath && path.startsWith(basePath) ? path.slice(basePath.length) || '/' : path;
+	const playOptions = useRef<PlayOptions>(null!);
+	// Tab halaman ada di ?tab=, jadi jenis halamannya dibaca saat dibutuhkan
+	playOptions.current = { get page() { return pageKind(localPath, window.location.search); }, kinds: config.play.kinds, allowed: config.activities, hide: () => setMascotHidden(true) };
 
 	useEffect(() => {
 		if (!shown) return setMascotPhase('off');
@@ -266,10 +271,37 @@ export default function Mascot({ config }: { config: MascotConfig }) {
 		if (alive) brain.current?.topi(hat);
 	}, [alive, hat]);
 
-	// Enco adalah tombol chat. Tombol bulat di pojok hanya muncul lagi selama ia tertutup tulisan atau tombol lain.
+	// Ditekan: bermain dengan pengunjung. Tombol chat tetap di pojok, dan Enco menetap di sebelahnya.
+	const playful = config.play.tap === 'play';
 	useEffect(() => {
 		const enco = brain.current;
-		if (!alive || !enco) return;
+		if (!alive || !enco || !playful) return;
+		let player: Player | null = null;
+		let cancelled = false;
+		enco.hormatiTombol = true;
+		void import('./play').then(({ Player }) => {
+			if (cancelled) return;
+			player = new Player(enco, () => playOptions.current);
+			enco.saatMain = (tap) => player?.tap(tap);
+		}).catch(() => {
+			/* jaringan putus: ketukan memakai sapaan bawaan */
+		});
+		// Alat uji (.agents/tools/situs/interaksi.mjs) memilih babaknya
+		const play = (e: Event) => player?.play((e as CustomEvent<string>).detail);
+		window.addEventListener('hmps:enco-play', play);
+		return () => {
+			cancelled = true;
+			window.removeEventListener('hmps:enco-play', play);
+			player?.stop();
+			enco.saatMain = undefined;
+			enco.hormatiTombol = false;
+		};
+	}, [alive, playful]);
+
+	// Pilihan pengurus: Enco adalah tombol chat. Tombol bulat di pojok hanya muncul lagi selama ia tertutup tulisan atau tombol lain.
+	useEffect(() => {
+		const enco = brain.current;
+		if (!alive || !enco || playful) return;
 		let timer = 0;
 		enco.saatKlik = () => {
 			const button = document.querySelector('.ai-chat-btn');
@@ -288,7 +320,7 @@ export default function Mascot({ config }: { config: MascotConfig }) {
 			enco.saatBisa = undefined;
 			setMascotReachable(false);
 		};
-	}, [alive]);
+	}, [alive, playful]);
 
 	// Tempat pilihan pengunjung diingat di perangkatnya dan berlaku di semua halaman
 	useEffect(() => {
@@ -313,10 +345,10 @@ export default function Mascot({ config }: { config: MascotConfig }) {
 			} catch {
 				return;
 			}
-			brain.current?.ucap('Mau tanya sesuatu? Ketuk aku.', 5000);
+			brain.current?.ucap(playful ? 'Ketuk aku, kita main! Mau tanya? Tekan tombol chat.' : 'Mau tanya sesuatu? Ketuk aku.', 5000);
 		}, 5000);
 		return () => window.clearTimeout(timer);
-	}, [alive, config.speech]);
+	}, [alive, config.speech, playful]);
 
 	// Dashboard penuh isian dan tombol, jadi Enco menetap di pojok kanan bawah
 	useEffect(() => {
@@ -351,19 +383,21 @@ export default function Mascot({ config }: { config: MascotConfig }) {
 		const enco = brain.current;
 		if (!alive || !enco) return;
 		const options = { allowed: config.activities, speech: config.speech, corner: inDashboard, custom: config.scenes };
-		const local = basePath && path.startsWith(basePath) ? path.slice(basePath.length) || '/' : path;
-		enco.adegan = () => nextScene(pageKind(local, window.location.search), options);
+		enco.adegan = () => nextScene(pageKind(localPath, window.location.search), options);
 		return () => {
 			enco.adegan = null;
 		};
-	}, [alive, config.activities, config.speech, config.scenes, inDashboard, path, basePath]);
+	}, [alive, config.activities, config.speech, config.scenes, inDashboard, localPath]);
 
 	// Tombol Coba di Dashboard > Settings
 	useEffect(() => {
 		if (!alive) return;
 		const play = (e: Event) => brain.current?.mainkan((e as CustomEvent<EncoScene>).detail);
 		// Dipakai alat uji (.agents/tools/situs/nangkring.mjs) untuk menyuruhnya nangkring tanpa menunggu
-		const perch = (e: Event) => void brain.current?.nangkring((e as CustomEvent<'' | 'gantung' | 'intip'>).detail);
+		const perch = (e: Event) => {
+			const { detail } = e as CustomEvent<'' | 'gantung' | 'intip' | { kind?: '' | 'gantung' | 'intip'; el: Element }>;
+			void (typeof detail === 'object' && detail ? brain.current?.nangkring(detail.kind, detail.el) : brain.current?.nangkring(detail));
+		};
 		window.addEventListener('hmps:enco-scene', play);
 		window.addEventListener('hmps:enco-perch', perch);
 		return () => {

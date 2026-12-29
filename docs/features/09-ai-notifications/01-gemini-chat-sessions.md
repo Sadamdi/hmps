@@ -149,9 +149,9 @@ Recommended response untuk endpoint baru tetap mengikuti SOP API:
 - Some handlers build response objects through storage/service return values; inspect service/model before changing contracts.
 - Client-side payload may include transformed fields not visible from backend static scan.
 
-## Membuka chat (4.102.0)
+## Membuka chat (5.2.0)
 
-- Enco 3D adalah tombol chat: ditekan membuka jendela chat. Di dashboard ia menetap di pojok kanan bawah sampai dipindahkan. Dilepas pelan, ia berdiri di titik itu di atas awan dan tempatnya diingat (`hmps-enco-spot`).
-- Tombol bulat `.ai-chat-btn` selalu ada untuk papan ketik, tetapi hanya terlihat bila Enco disembunyikan, tidak berjalan di perangkat itu, atau sedang tertutup tulisan (`reachable` di `client/src/revamp/mascot/state.ts`).
+- Tombol bulat `.ai-chat-btn` di kanan bawah membuka chat dan selalu tampil. Menekan Enco 3D mengajaknya bermain; pengurus bisa mengembalikan Enco menjadi tombol chat di Dashboard > Settings (`mascot.play.tap = chat`). Di dashboard ia menetap di pojok kanan bawah sampai dipindahkan. Dilepas pelan, ia berdiri di titik itu di atas awan dan tempatnya diingat (`hmps-enco-spot`).
+- Selama Enco menjadi tombol chat, tombol bulatnya hanya terlihat bila Enco disembunyikan, tidak berjalan di perangkat itu, atau sedang tertutup tulisan (`reachable` di `client/src/revamp/mascot/state.ts`).
 - Tombol bulat bisa digeser dan menempel ke sisi layar terdekat (`client/src/hooks/use-floating.ts`, kunci `hmps-float-chat`). Tombol menu HP memakai hook yang sama (`hmps-float-menu-2`), bawaannya di tengah sisi kanan. Sentuhan harus ditahan sebentar sebelum tombol bergeser; usapan cepat menggulir halaman.
 - Enco disembunyikan dan ditampilkan lagi dari tempat yang sama di jendela chat (ikon mata di kepala jendela dan tulisan di bawah kolom tulis). Footer juga punya tombol Tampilkan Enco lagi.

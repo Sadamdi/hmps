@@ -14,6 +14,28 @@ Berlaku untuk ilustrasi kampus, Enco (3D dan di dalam ilustrasi), tema musiman, 
 8. Aset pihak ketiga hanya yang berlisensi CC0 atau buatan sendiri; sumbernya dicatat di catatan rilis.
 9. `design/`, berkas `.blend`, dan rekaman mentah tidak di-commit. Yang di-commit: gambar jadi dan alat pembuatnya.
 
+## Setiap ada halaman, komponen, atau aset baru
+
+Enco menemukan elemen baru sendiri, jadi biasanya tidak ada kode yang perlu ditambah. Yang wajib dilakukan:
+
+| Yang baru | Yang dilakukan |
+|-----------|----------------|
+| Halaman atau rute | Tambahkan satu baris di `PAGE_KINDS` (`mascot/scene-lines.ts`) dengan `id` baru, lalu dialognya di `PAGE_TALKS` (`mascot/play-lines.ts`). Typecheck menolak `id` tanpa dialog. Tanpa baris ini Enco memakai bahan umum |
+| Foto melayang, stiker, gambar bergerak | Tidak perlu apa-apa. Bila tepinya tidak terbaca (tanpa latar, garis, atau gambar), beri `data-enco-perch` |
+| Elemen yang tidak boleh diinjak (peta, papan main, tanda tangan) | Beri `data-enco-skip` |
+| Tombol atau panel melayang baru | Pakai kelas `fixed`; Enco menghindarinya. Periksa ia tidak berhenti di atasnya |
+| Permainan atau obrolan baru | Tambah baris di `play-lines.ts`, atau babak baru di `turns` (`play.ts`) dan namanya di `interaksi.mjs` |
+
+Lalu uji:
+
+```bash
+npx tsx ops/verify/verify-enco-play.mts
+ALAMAT=http://localhost:5055 node .agents/tools/situs/interaksi.mjs pc <halaman>
+ALAMAT=http://localhost:5055 node .agents/tools/situs/interaksi.mjs hp <halaman>
+```
+
+Baris pertama juga berjalan sendiri di GitHub setiap push ke `main` (`.github/workflows/check.yml`). `penuh` pada menaiki hiasan bukan galat: halaman itu tidak punya tempat yang lapang di layar itu.
+
 ## Menambah pose atau benda Enco
 
 1. Tulis posenya di `POSE` (`mascot/model.js`): fungsi waktu yang mengembalikan letak tangan, kaki, badan, kepala, kelopak, dan paruh. Yang tidak ditulis memakai pose berdiri.

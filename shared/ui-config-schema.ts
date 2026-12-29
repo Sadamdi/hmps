@@ -1,6 +1,7 @@
 import { SEASON_IDS } from './seasons';
 import { z } from 'zod';
 import { ENCO_GAITS, ENCO_MOVE_IDS } from './enco-moves';
+import { PLAY_KINDS, TAP_ACTIONS } from './enco-play';
 import { MASCOT_ACTIVITIES } from './mascot-facts';
 import { PICK_KINDS, PICK_REASONS, SUGGEST_PACES } from './mascot-picks';
 import { ART_IMAGE, clockMinutes, ENCO_MODES, PLACES, POSES, ROOMS, TIMES } from './world';
@@ -107,6 +108,11 @@ export const mascotSchema = z.object({
 	activities: z.array(z.enum(MASCOT_ACTIVITIES)).max(MASCOT_ACTIVITIES.length).transform((v) => Array.from(new Set(v))),
 	/** Menanggapi yang dilakukan pengunjung: mencari, mengisi formulir, menyalin, berganti tema */
 	reacts: z.boolean(),
+	/** Saat ditekan: bermain dengan pengunjung, atau membuka chat. `kinds` = kelompok mainnya. */
+	play: z.object({
+		tap: z.enum(TAP_ACTIONS),
+		kinds: z.array(z.enum(PLAY_KINDS)).max(PLAY_KINDS.length).transform((v) => Array.from(new Set(v))),
+	}),
 	/** Rekomendasi isi situs untuk tiap pengunjung, dan saran kerja di dashboard */
 	suggest: z.object({
 		enabled: z.boolean(),

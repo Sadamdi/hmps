@@ -1,4 +1,5 @@
 import { PICK_KIND_LABEL, PICK_KINDS, PICK_REASON_LABEL, PICK_REASONS } from '@shared/mascot-picks';
+import { PLAY_KIND_LABEL, PLAY_KINDS } from '@shared/enco-play';
 import { MASCOT_ACTIVITIES, MASCOT_PLACEHOLDERS, type MascotActivity } from '@shared/mascot-facts';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -503,6 +504,25 @@ export function MascotEditor() {
 						/>
 					))}
 					<Toggle label="Menanggapi pengunjung" hint="Ikut bereaksi atas puluhan kejadian: menyukai, menyaring, memutar video, mengunggah berkas, menggulir cepat, dan lainnya." checked={draft.reacts} disabled={quiet} onChange={(reacts) => set({ reacts })} />
+				</div>
+			</div>
+			<div>
+				<h3 className="text-[15px] font-medium">Saat Enco ditekan</h3>
+				<p className="text-sm text-muted-foreground">Bermain: Enco mengajak ngobrol, main tebakan, atau kejar-kejaran, berbeda di tiap halaman. Tombol chat tetap ada di pojok kanan bawah.</p>
+				<div className="mt-3">
+					<Choice label="Yang terjadi" value={draft.play.tap} disabled={quiet} options={[['play', 'Bermain'], ['chat', 'Membuka chat']]} onChange={(tap) => set({ play: { ...draft.play, tap } })} />
+				</div>
+				<div className="mt-3 grid gap-x-8 lg:grid-cols-2">
+					{PLAY_KINDS.map((id) => (
+						<Toggle
+							key={id}
+							label={PLAY_KIND_LABEL[id][0]}
+							hint={PLAY_KIND_LABEL[id][1]}
+							checked={draft.play.kinds.includes(id)}
+							disabled={quiet || draft.play.tap !== 'play'}
+							onChange={(on) => set({ play: { ...draft.play, kinds: PLAY_KINDS.filter((k) => (k === id ? on : draft.play.kinds.includes(k))) } })}
+						/>
+					))}
 				</div>
 			</div>
 			<div>

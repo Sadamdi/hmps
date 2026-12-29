@@ -13,6 +13,7 @@ import {
 	ExternalLink,
 	Eye,
 	EyeOff,
+	MessageCircle,
 	PaperclipIcon,
 	Plus,
 	Send,
@@ -350,7 +351,9 @@ export default function AIChat({ pageContext }: AIChatProps) {
 	const floating = useFloating('hmps-float-chat', isChatOpen);
 	const mascotLabel = mascotHidden ? 'Tampilkan Enco' : 'Sembunyikan Enco';
 	/** Enco 3D menggantikan tombol bulat selama ia bisa ditekan; tombolnya tetap ada untuk papan ketik. */
-	const viaMascot = mascotPhase === 'live' && mascotReachable && !isChatOpen;
+	const viaMascot = uiConfig.mascot.play.tap === 'chat' && mascotPhase === 'live' && mascotReachable && !isChatOpen;
+	/** Enco 3D sudah berdiri di sebelahnya, jadi tombolnya bergambar balon chat, bukan Enco kedua. */
+	const encoBeside = mascotPhase === 'live' && !viaMascot;
 	useEffect(() => {
 		window.dispatchEvent(new CustomEvent('hmps:chat-toggled'));
 	}, [isChatOpen]);
@@ -940,10 +943,12 @@ export default function AIChat({ pageContext }: AIChatProps) {
 				)}
 				onClick={() => setIsChatOpen(!isChatOpen)}
 				aria-expanded={isChatOpen}
-				aria-label={isChatOpen ? 'Tutup AI Chat' : 'Buka AI Chat'}>
+				aria-label={isChatOpen ? 'Tutup chat' : 'Tanya Enco lewat chat'}>
 				<span className="absolute inset-0 translate-x-[-100%] group-hover:translate-x-[100%] transition-transform duration-700 bg-gradient-to-r from-transparent via-white/15 to-transparent pointer-events-none" />
 				{isChatOpen ? (
 					<X className="h-6 w-6" />
+				) : encoBeside ? (
+					<MessageCircle className="h-6 w-6" />
 				) : (
 					<EncoAvatar
 						size={40}

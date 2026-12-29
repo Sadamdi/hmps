@@ -1,6 +1,6 @@
 # HMPS Versions
 
-**Current version:** `5.1.1`  
+**Current version:** `5.2.0`  
 **Policy:** setiap selesai satu unit kerja, bump SemVer dan tulis release note **lengkap** dari [version-template.md](./version-template.md).
 
 ## Structure
@@ -25,7 +25,8 @@ docs/version/
 
 | Version | Date | Title | Bump | Commits | Status |
 |---------|------|-------|------|---------|--------|
-| [`5.1.1`](./release/5.1.1.md) | 2026-12-29 | Halaman Swagger selalu versi terbaru | PATCH | 1 | **Current** |
+| [`5.2.0`](./release/5.2.0.md) | 2026-12-29 | Enco menaiki foto melayang dan mengajak bermain | MINOR | 1 | **Current** |
+| [`5.1.1`](./release/5.1.1.md) | 2026-12-29 | Halaman Swagger selalu versi terbaru | PATCH | 1 |  |
 | [`5.1.0`](./release/5.1.0.md) | 2026-12-29 | Denyut database harian dan Swagger lengkap | MINOR | 1 |  |
 | [`5.0.2`](./release/5.0.2.md) | 2026-12-29 | Rekomendasi Enco lebih cepat | PATCH | 1 |  |
 | [`5.0.1`](./release/5.0.1.md) | 2026-12-29 | Pembangunan muat di RAM server | PATCH | 1 |  |

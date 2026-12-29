@@ -1,6 +1,7 @@
 // Hanya tipe: tidak ada kode zod yang ikut ke berkas halaman publik
 import type { z } from 'zod';
 import { ENCO_GAITS, ENCO_MOVES } from './enco-moves';
+import { PLAY_KINDS, TAP_ACTIONS } from './enco-play';
 import { MASCOT_ACTIVITIES } from './mascot-facts';
 import { PICK_KINDS, PICK_REASONS, SUGGEST_PACES } from './mascot-picks';
 import { SEASON_IDS, type SeasonId, type SeasonSettings } from './seasons';
@@ -125,10 +126,11 @@ export const DEFAULT_UI_CONFIG: UiConfig = {
 		energy: 'normal',
 		activities: [...MASCOT_ACTIVITIES],
 		reacts: true,
+		play: { tap: 'play', kinds: [...PLAY_KINDS] },
 		suggest: { enabled: true, dashboard: true, pace: 'normal', kinds: [...PICK_KINDS], reasons: [...PICK_REASONS] },
 		messages: {
 			greetings: ['{sapaan}! Aku Enco.', '{sapaan}, {nama}!', 'Hai, selamat datang!', 'Salam Satu Saudara Informatika!'],
-			general: ['Seret aku ke mana saja, nanti aku diam di situ.', 'Kalau didiamkan, aku ketiduran.', 'Selamat hari {hari}!', 'Tekan aku kalau mau tanya.'],
+			general: ['Seret aku ke mana saja, nanti aku diam di situ.', 'Kalau didiamkan, aku ketiduran.', 'Selamat hari {hari}!', 'Tekan aku, kita main.'],
 			news: ['Aku lagi baca kabar terbaru.', 'Sudah ada {jumlah_berita} berita di sini.', 'Satu berita lagi, lalu istirahat.'],
 			store: ['Mau lihat merchandise?', 'Pesananmu kubantu angkat.', '{produk} baru masuk, lho.'],
 			gallery: ['Senyum! Satu, dua, tiga.', 'Fotonya bagus-bagus.'],
@@ -312,6 +314,10 @@ export function resolveUiConfig(raw: unknown, community = false): UiConfig {
 			pace: SUGGEST_PACES.includes(config.mascot.suggest?.pace) ? config.mascot.suggest.pace : base.mascot.suggest.pace,
 			kinds: PICK_KINDS.filter((k) => (config.mascot.suggest?.kinds ?? base.mascot.suggest.kinds).includes(k)),
 			reasons: PICK_REASONS.filter((r) => (config.mascot.suggest?.reasons ?? base.mascot.suggest.reasons).includes(r)),
+		},
+		play: {
+			tap: TAP_ACTIONS.includes(config.mascot.play?.tap) ? config.mascot.play.tap : base.mascot.play.tap,
+			kinds: PLAY_KINDS.filter((k) => (config.mascot.play?.kinds ?? base.mascot.play.kinds).includes(k)),
 		},
 		// Gerakan yang tidak dikenal versi ini dilewati
 		scenes: (Array.isArray(config.mascot.scenes) ? config.mascot.scenes : [])

@@ -8,7 +8,7 @@
 **Tenant-Aware**: Yes  
 **Permission Scope**: Public; mengubah: `home_settings.edit`  
 **Since version**: 4.94.0  
-**Last documented version**: 4.114.0  
+**Last documented version**: 5.2.0  
 
 ---
 
@@ -27,6 +27,7 @@ Enco hadir dalam dua bentuk dari model yang sama: Enco 3D yang hidup di atas hal
 | `perch.js` | Menemukan elemen yang bisa dinangkringi |
 | `scenes.ts`, `scene-lines.ts` | Merangkai adegan dan kalimat dari isi halaman |
 | `picks.ts` | Memilih rekomendasi untuk pengunjung ini |
+| `play.ts`, `play-lines.ts` | Yang terjadi saat Enco ditekan: obrolan, tebakan, permainan, dan bahannya |
 
 ### Rekomendasi
 
@@ -51,19 +52,49 @@ Enco menawarkan berita, event, galeri, karya, dan produk satu per satu, dengan p
 ### Nangkring di elemen mana pun
 
 - `perch.js` menembak titik acak di layar dan mengenali elemen yang tepinya kelihatan: punya latar, garis, bayangan, atau memang gambar, tombol, isian, dan judul. Tidak ada daftar komponen, jadi elemen baru langsung ikut di PC dan HP, situs utama dan komunitas.
+- Foto melayang, gambar lepas, dan elemen apa pun yang sedang beranimasi dicari langsung (`document.getAnimations()`), karena hiasan sering tembus tekanan. Setengah dari kepindahannya mendahulukan yang ini.
+- Ia ikut terbawa: bergeser, naik turun, dan miring bersama elemennya. Gambar tembus pandang (PNG, WebP) dibaca bentuknya, jadi ia berdiri di garis gambarnya, bukan di kotaknya.
+- Yang terlalu miring (di atas 23 derajat) atau terlalu cepat (di atas 120 piksel per detik) tidak dinaiki.
 - Tiga cara: berdiri di tepi atas (juga duduk mengayun kaki, tengkurap, melongok), bergantung terbalik di tepi bawah atau di bawah bilah atas, dan mengintip dari balik elemen.
 - Badannya diperiksa di 16 titik. Bila menutupi tulisan, tombol, foto, atau video, ukurannya dikecilkan (100, 82, 66, 52 persen, paling kecil 50 px); bila tetap tidak muat, tempat lain dicari.
 - Elemen yang tergulir atau hilang membuatnya terbang pulang ke lantai. Naik jauh sesekali memakai balon.
 - Dashboard: ia menetap di pojok, baru jalan-jalan setelah 25 detik tanpa kegiatan, dan pulang begitu tetikus bergerak.
-- Pengunjung tetap bisa memindahkannya, menyembunyikannya, atau menekannya untuk membuka chat.
+- Pengunjung tetap bisa memindahkannya, menyembunyikannya, atau menekannya untuk bermain. Lantainya berakhir di sebelah tombol chat, jadi ia tidak berhenti di atasnya.
 
 | Atribut | Guna |
 |---------|------|
 | `data-enco-stage` | Selalu dianggap pijakan |
 | `data-enco-height` | Tinggi Enco di pijakan itu |
 | `data-enco-narrow` | Pijakan sempit yang tetap boleh |
+| `data-enco-perch` | Dianggap hiasan yang boleh dinaiki walau tepinya tidak terbaca |
 | `data-enco-skip` | Elemen dan isinya tidak dinangkringi |
 | `data-enco-floor` | Bilah yang menjadi lantai |
+
+### Saat ditekan
+
+Bawaannya Enco bermain dengan pengunjung, dan tombol chat selalu tampil di pojok kanan bawah. Pengurus bisa mengembalikannya menjadi tombol chat (`play.tap`).
+
+| Gerakan pengunjung | Jawaban Enco |
+|--------------------|--------------|
+| Ditekan sekali | Satu babak yang berbeda dari lima babak sebelumnya. Kepala, badan, dan kakinya punya kalimat sendiri |
+| Ditekan cepat berkali-kali | Geli, malu, salto, lalu pusing |
+| Ditahan | Dielus: keluar hati kecil sampai dilepas |
+| Kursor digosok di badannya (PC) | Sama seperti dielus |
+| Digeser, dikocok, dilempar | Seperti sebelumnya: berpindah, pusing, melayang turun |
+
+| Kelompok (`play.kinds`) | Babak |
+|-------------------------|-------|
+| Mengobrol | Dialog khusus halaman (40 jenis halaman), kabar, pilih mana, mengingat pilihan lama, memilihkan kartu yang sedang terlihat |
+| Tebakan dan kuis | Teka-teki, kuis komputer, dan sepuluh jenis soal karangan: hitungan, biner, heksadesimal, pola, mana yang beda, susun kata, ingat urutan |
+| Permainan | Suit, koin, dadu, tebak angka, tebak gerakan, kejar-kejaran, petak umpet, ketuk cepat, lomba diam |
+| Menerima perintah | Tiga gerakan acak untuk dipilih |
+| Cerita | Cerita pendek, pantun, lelucon, fakta |
+
+- Tulisan tangannya 468, dan soal, tebak gerakan, serta perintah dikarang saat itu juga dari puluhan ribu susunan. Yang belum pernah tampil di perangkat itu didahulukan.
+- Kalimat juga diambil dari halaman yang terbuka: judul, foto, harga, tanggal, dan dari tempatnya berpijak (foto, kartu, judul, tombol, awan).
+- Di dashboard tidak ada kejar-kejaran dan petak umpet, karena ia menetap di pojok.
+- Banyaknya sapaan, pilihan, dan rekor hanya disimpan di perangkat pengunjung (`hmps-enco-teman`, `hmps-enco-main`).
+- `play.ts` baru diunduh setelah Enco tampil.
 
 ## Enco di ilustrasi (`client/src/revamp/world/enco-figure.tsx`)
 
@@ -74,8 +105,15 @@ Enco menawarkan berita, event, galeri, karya, dan produk satu per satu, dengan p
 
 ## Pengaturan
 
-`uiConfig.mascot`: tampil atau tidak, HP, dashboard, ukuran, kelincahan, kelompok kegiatan, kalimat per halaman, adegan buatan pengurus, dan rekomendasi (`suggest`: jenis isi, alasan, seberapa sering, saran di dashboard). Adegan memakai daftar gerak di `shared/enco-moves.ts`.
+`uiConfig.mascot`: tampil atau tidak, HP, dashboard, ukuran, kelincahan, kelompok kegiatan, kalimat per halaman, adegan buatan pengurus, yang terjadi saat ditekan (`play`), dan rekomendasi (`suggest`: jenis isi, alasan, seberapa sering, saran di dashboard). Adegan memakai daftar gerak di `shared/enco-moves.ts`.
 
 ## Uji
 
-`npx tsx ops/verify/verify-enco-picks.mts` (17 pemeriksaan, tanpa database).
+| Perintah | Yang diperiksa |
+|----------|----------------|
+| `npx tsx ops/verify/verify-enco-play.mts` | Tiap jenis halaman punya dialog, tiap rute punya bahan, kalimat muat di balon, soal punya satu jawaban, semua babak jalan |
+| `npx tsx ops/verify/verify-enco-picks.mts` | Rekomendasi (17 pemeriksaan) |
+| `node .agents/tools/situs/interaksi.mjs pc\|hp <halaman> [babak]` | Di peramban: menaiki hiasan bergerak, menjawab saat ditekan dan ditahan, balon di dalam layar, tombol chat tidak tertutup |
+| `node .agents/tools/situs/nangkring.mjs pc\|hp <halaman>` | Di peramban: berdiri, bergantung, dan mengintip tanpa menutupi isi |
+
+Dua yang pertama berjalan sendiri di GitHub tiap ada kode baru (`.github/workflows/check.yml`).

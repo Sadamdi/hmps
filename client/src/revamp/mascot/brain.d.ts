@@ -12,12 +12,22 @@ export interface EncoStep {
 	t: number;
 	hadap?: number;
 	ucap?: string;
+	/** Tombol di balon kata: tulisan dan tujuannya */
+	tombol?: [label: string, target: string | Element];
+	bitUlang?: [string, string, number];
 	bit?: [string, string, number];
 	kilat?: 1;
 }
 export interface EncoScene {
 	gaya: 'stay' | 'walk' | 'slide' | 'moonwalk';
 	langkah: EncoStep[];
+}
+
+/** cara: diketuk, ditahan, dilepas setelah ditahan, atau digosok kursor. beruntun: ketukan cepat ke berapa. */
+export interface EncoTap {
+	cara: 'ketuk' | 'tahan' | 'lepas' | 'gosok';
+	bagian: 'head' | 'body' | 'feet';
+	beruntun: number;
 }
 
 /** Kabar yang disampaikan sekali per kunjungan, dengan papan tulisan atau megafon. */
@@ -78,9 +88,23 @@ export class OtakEnco {
 	atur(mode: 'bebas' | 'diam' | 'sembunyi'): void;
 	jatuhkan(): void;
 	/** Pindah ke tempat nangkring: '' berdiri di tepi atas, 'gantung' terbalik di tepi bawah, 'intip' dari balik elemen */
-	nangkring(kind: '' | 'gantung' | 'intip'): boolean;
+	nangkring(kind?: '' | 'gantung' | 'intip', el?: Element, ...then: EncoStep[]): boolean;
 	ucap(text: string, ms?: number): void;
-	ajak(text: string, choices: [label: string, action: () => void][]): void;
+	/** Butir kecil di atas kepalanya: bentuk, warna, banyaknya */
+	bit(name: string, color: string, count?: number): void;
+	ajak(text: string, choices: [label: string, action: () => void][], step?: Partial<EncoStep>, options?: { lama?: number; setara?: boolean; jajar?: boolean }): void;
+	/** Berdiri menghadap pengunjung lebih dulu, baru `start` dijalankan */
+	sapa(start: () => void): void;
+	/** Menggantikan yang sedang dilakukan dengan langkah ini; `panggil` = menjalankan sesuatu setelahnya */
+	main(steps: EncoStep[], panggil?: () => void): void;
+	/** Pindah menjauh, untuk kejar-kejaran */
+	kabur(): void;
+	/** Sedang berpijak di mana, menurut elemennya */
+	pijakan(): 'floor' | 'cloud' | 'hang' | 'peek' | 'heading' | 'photo' | 'button' | 'field' | 'card';
+	/** Disentuh. Bila diisi, menggantikan saatKlik. */
+	saatMain?: (tap: EncoTap) => void;
+	/** Tombol chat selalu tampil: Enco tidak menetap di atasnya */
+	hormatiTombol: boolean;
 	kabari(event: EncoEvent, detail?: string | Element): void;
 	selesai(event: EncoEvent): void;
 	hancur(): void;

@@ -9,6 +9,10 @@ SemVer per **unit kerja**. Detail lengkap: [release/](../release/) · Template: 
 
 _Tidak ada._
 
+## [5.2.0] - 2026-12-29
+
+Enco naik ke foto dan elemen bergerak, menekannya mengajak bermain, tombol chat selalu tampil Detail: [release/5.2.0.md](../release/5.2.0.md).
+
 ## [5.1.1] - 2026-12-29
 
 Skrip /api-docs ikut nomor versi, tidak tertahan simpanan CDN Detail: [release/5.1.1.md](../release/5.1.1.md).

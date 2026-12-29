@@ -80,7 +80,7 @@ Gunakan skills di `.agents/skills/` sesuai konteks:
 | `ai-and-notifications` | Chat Enco, alat AI, notifikasi langsung, email, web push |
 | `content-publishing` | Berita, galeri, event, dan teks siaran |
 | `performance-diagnosis` | Halaman atau server lambat, gambar berat, galat 429 dan 5xx |
-| `enco-mascot` | Pose, benda, topi, tempat nangkring, adegan, dan gerak Enco |
+| `enco-mascot` | Pose, benda, topi, tempat nangkring, permainan, adegan, dan gerak Enco. Juga setiap ada halaman atau elemen melayang baru |
 | `campus-illustration` | Ilustrasi kampus, kepala halaman, sejarah, visi misi, kepengurusan, pembuka |
 | `seasonal-theme` | Hari besar, hiasan, topi, ucapan, dan tanggalnya |
 | `browser-testing` | Memeriksa di peramban sungguhan: PC, HP, waktu, peran, komunitas, situs asli |
@@ -337,6 +337,7 @@ npm run check            # TypeScript typecheck
 npx tsx ops/verify/verify-openapi.mts # Cocokkan docs/openapi.json dengan rute
 npx tsx db/seed.ts # Seed default local data
 npx tsx .agents/tools/kalender/uji.ts # Uji tanggal tema musiman
+npx tsx ops/verify/verify-enco-play.mts # Uji bahan main Enco dan tiap halaman
 ```
 
 > Di Windows PowerShell, jalankan command dari root `hmps_new`.
@@ -413,4 +414,4 @@ Pakai graph **dulu jika MCP available**. Fall back ke Grep/Glob/Read jika server
 
 ---
 
-*Terakhir diperbarui: 2026-12-27 · Current app version: `5.1.1` — lihat `docs/version/versions.md`*
+*Terakhir diperbarui: 2026-12-27 · Current app version: `5.2.0` — lihat `docs/version/versions.md`*
