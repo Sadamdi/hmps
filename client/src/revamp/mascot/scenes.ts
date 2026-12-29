@@ -8,7 +8,11 @@ import type { MascotActivity } from '@shared/mascot-facts';
 import type { UiConfig } from '@shared/ui-config';
 import type { EncoScene, EncoStep } from './brain';
 import { seasonNow } from '../season';
-import { HOURS, PAGE_KINDS, REACTIONS, TEMPLATES, type PageKind, type ReactionName } from './scene-lines';
+import { interestIn, memories } from './diary';
+import { fancy, onForget, reward } from './mind';
+import { onOwnerChange, readPocket, writePocket, type PocketKey } from './pocket';
+import { HOURS, PAGE_KINDS, PEEK, REACTIONS, TEMPLATES, type PageKind, type ReactionName } from './scene-lines';
+import { SUBJECTS, subjectOf } from './subjects';
 
 export type CustomScene = UiConfig['mascot']['scenes'][number];
 interface SceneOptions {
@@ -38,26 +42,20 @@ export function mark(text: string): string {
 	return `k${h.toString(36)}`;
 }
 /** Daftar yang sudah tampil di perangkat ini, supaya yang belum pernah didahulukan. */
-export function createMemory(storageKey: string, size: number) {
+export function createMemory(storageKey: PocketKey, size: number) {
 	let memory: string[] | undefined;
+	onOwnerChange({ reload: () => (memory = undefined) });
+	onForget(() => (memory = undefined));
 	function seen(): string[] {
 		if (!memory) {
-			try {
-				const saved = JSON.parse(localStorage.getItem(storageKey) || '[]');
-				memory = Array.isArray(saved) ? saved.filter((x) => typeof x === 'string').slice(-size) : [];
-			} catch {
-				memory = [];
-			}
+			const saved = readPocket(storageKey);
+			memory = Array.isArray(saved) ? saved.filter((x) => typeof x === 'string').slice(-size) : [];
 		}
 		return memory;
 	}
 	function remember(...keys: string[]) {
 		memory = [...seen().filter((k) => !keys.includes(k)), ...keys].slice(-size);
-		try {
-			localStorage.setItem(storageKey, JSON.stringify(memory));
-		} catch {
-			/* penyimpanan ditolak: ingatannya berlaku selama halaman terbuka */
-		}
+		writePocket(storageKey, memory);
 	}
 	/** Yang belum pernah didahulukan; bila semua sudah, yang paling lama tidak muncul. */
 	function freshest<T>(list: readonly T[], key: (item: T) => string): T | undefined {
@@ -94,7 +92,7 @@ export function readPage(isDashboard: boolean): Record<keyof typeof TEMPLATES, s
 	const visible = (selector: string) => Array.from(root.querySelectorAll(selector)).filter((el) => !el.closest('[role="dialog"],form,table,.eh,[data-private]') && onScreen(el));
 	const texts = (selector: string) => Array.from(new Set(visible(selector).map((el) => tidy(el.textContent)).filter((t) => t.length > 3)));
 	const headings = texts('h1,h2,h3');
-	const found: Record<keyof typeof TEMPLATES, string[]> = { heading: headings, photo: [], price: [], date: [], cards: [], long: [], video: [], quiet: headings.length ? [] : ['ya'] };
+	const found: Record<keyof typeof TEMPLATES, string[]> = { heading: headings, photo: [], price: [], date: [], cards: [], long: [], video: [], thread: [], quiet: headings.length ? [] : ['ya'] };
 	if (isDashboard) return found;
 	found.photo = Array.from(new Set(visible('img[alt]').map((el) => tidy((el as HTMLImageElement).alt)).filter((t) => t.length > 5 && !/^(logo|avatar|foto|gambar|image)/i.test(t))));
 	const words = visible('p,span,time,strong').slice(0, 160).map((el) => (el.children.length ? '' : el.textContent ?? ''));
@@ -117,6 +115,127 @@ export function pageLines(kind: PageKind, now = new Date()): string[] {
 	const read = readPage(kind.dashboard === true);
 	const fromPage = (Object.keys(TEMPLATES) as (keyof typeof TEMPLATES)[]).flatMap((type) => read[type].flatMap((value) => TEMPLATES[type].map((line) => line.replace('{x}', value))));
 	return [...kind.lines, ...kind.lines, ...fromPage, ...calendarLines(now)];
+}
+
+/* ---------- Memilih kalimat: algoritma kecil di perangkat pengunjung ---------- */
+
+export interface Focus {
+	el: HTMLElement;
+	title: string;
+	/** Judul beserta isi bagiannya, untuk menebak topiknya. Di dashboard hanya judulnya. */
+	text: string;
+}
+/** Bagian yang kemungkinan besar sedang dibaca: judul yang paling dekat ke sepertiga atas layar. */
+export function focusOn(isDashboard: boolean): Focus | null {
+	const root = document.querySelector('main') ?? document.body;
+	let best: HTMLElement | null = null;
+	let near = Infinity;
+	for (const el of Array.from(root.querySelectorAll<HTMLElement>('h1,h2,h3,h4'))) {
+		if (el.closest('[role="dialog"],form,table,.eh,[data-private]') || !onScreen(el)) continue;
+		const r = el.getBoundingClientRect();
+		const far = Math.abs(r.top + r.height / 2 - innerHeight * 0.38);
+		if (far < near) [best, near] = [el, far];
+	}
+	const title = tidy(best?.textContent, 40);
+	if (!best || title.length < 4) return null;
+	const around = isDashboard ? null : best.closest('article,li,section,.ui-card') ?? best.parentElement;
+	return { el: best, title, text: `${title} ${(around?.textContent ?? '').slice(0, 320)}` };
+}
+
+type Source = 'near' | 'subject' | 'page' | 'seen' | 'hour' | 'mine' | 'memory' | 'thread';
+/** Bobot dasar tiap sumber kalimat; dikali seberapa disukai pengunjung ini dan seberapa baru dipakai. */
+const SOURCES: Record<Source, number> = { subject: 2, near: 1.3, page: 1.5, memory: 1.2, mine: 0.9, seen: 0.8, thread: 0.8, hour: 0.5 };
+export interface Remark {
+	text: string;
+	moves?: EncoMoveId[];
+	href?: string;
+}
+let spoken: { source: Source; at: number; title?: string; heard: boolean; path: string }[] = [];
+
+/** Pengunjung menanggapi (menekan Enco atau membuka yang ia tunjuk): sumber kalimat terakhirnya makin sering dipakai. */
+export function heard() {
+	const last = spoken[spoken.length - 1];
+	if (!last || last.heard || Date.now() - last.at > 14_000) return;
+	last.heard = true;
+	reward(`say:${last.source}`, true);
+}
+
+/** Satu kalimat yang paling cocok sekarang: tentang yang sedang dibaca, topiknya, kenangan bersama, atau sambungan obrolan tadi. */
+export function remark(kind: PageKind, { personal, only }: { personal?: () => string[]; only?: Source } = {}): Remark | null {
+	const now = Date.now();
+	const last = spoken[spoken.length - 1];
+	if (last && !last.heard && now - last.at > 9000) {
+		last.heard = true;
+		reward(`say:${last.source}`, false);
+	}
+	const dashboard = kind.dashboard === true;
+	const focus = focusOn(dashboard);
+	const topic = focus && subjectOf(focus.text);
+	const read = readPage(dashboard);
+	const fill = (type: keyof typeof TEMPLATES, values: string[]) => values.flatMap((v) => TEMPLATES[type].map((l) => l.replace('{x}', v)));
+	const bag: Record<Source, Remark[]> = {
+		subject: topic ? [...SUBJECTS[topic].lines, ...(interestIn(topic) >= 2.5 ? [`Topik ${SUBJECTS[topic].label} lagi. Ini kesukaanmu, kan?`, `Sudah kuduga kamu mampir ke topik ${SUBJECTS[topic].label}.`] : [])].map((text) => ({ text, moves: SUBJECTS[topic].moves })) : [],
+		near: focus ? fill('heading', [focus.title]).map((text) => ({ text })) : [],
+		page: kind.lines.map((text) => ({ text })),
+		seen: (['photo', 'price', 'date', 'cards', 'long', 'video', 'quiet'] as const).flatMap((t) => fill(t, read[t])).map((text) => ({ text })),
+		hour: calendarLines(new Date()).map((text) => ({ text })),
+		mine: (personal?.() ?? []).map((text) => ({ text })),
+		memory: dashboard ? [] : memories().map(({ text, href }) => ({ text, href })),
+		thread: last?.title && last.path === location.pathname && now - last.at < 100_000 && last.title !== focus?.title ? TEMPLATES.thread.map((l) => ({ text: l.replace('{x}', last.title!) })) : [],
+	};
+	const recent = spoken.slice(-3).map((s) => s.source);
+	const open = (Object.keys(SOURCES) as Source[]).filter((s) => bag[s].length && (!only || s === only));
+	if (!open.length) return null;
+	const odds = open.map((s) => SOURCES[s] * fancy(`say:${s}`) * (recent[recent.length - 1] === s ? 0.2 : recent.includes(s) ? 0.55 : 1) * (s === 'hour' && seasonNow() ? 2 : 1));
+	let r = Math.random() * odds.reduce((n, w) => n + w, 0);
+	const source = open.find((_, i) => (r -= odds[i]) <= 0) ?? open[0];
+	const chosen = freshest(bag[source], (x) => mark(x.text));
+	if (!chosen) return null;
+	remember(mark(chosen.text));
+	const about = source === 'near' || source === 'subject' ? focus?.title : undefined;
+	spoken = [...spoken, { source, at: now, title: about, heard: false, path: location.pathname }].slice(-6);
+	return chosen;
+}
+
+/** Mengomentari satu bagian yang baru sampai di layar, dengan gerak yang sesuai topiknya. */
+export function remarkScene(kind: PageKind, options: Pick<SceneOptions, 'allowed' | 'speech' | 'personal'>): EncoScene | null {
+	if (!options.speech || !options.allowed.includes('talk')) return null;
+	const said = remark(kind, { ...options, only: Math.random() < 0.75 ? 'subject' : 'near' }) ?? remark(kind, { ...options, only: 'near' });
+	const moves = (said?.moves ?? (['pointDown', 'think', 'crossLegs', 'clap'] as EncoMoveId[])).filter((id) => options.allowed.includes(encoMove(id).group));
+	return said && moves.length ? { gaya: 'stay', langkah: [step(pick(moves), { ucap: said.text, t: Math.max(2.6, readingTime(said.text)) })] } : null;
+}
+
+/* ---------- Ciluk ba ---------- */
+
+type Cover = keyof typeof PEEK.at;
+const coverOf = (el: Element | 'floor' | null | undefined): Cover => (!el ? 'hands' : el === 'floor' ? 'floor' : /^H[1-6]$/.test(el.tagName) ? 'heading' : /^(P|BLOCKQUOTE|FIGCAPTION|DD)$/.test(el.tagName) ? 'text' : /^(IMG|VIDEO|PICTURE|FIGURE)$/.test(el.tagName) ? 'photo' : /^(BUTTON|A)$/.test(el.tagName) && !el.querySelector('h2,h3,h4') ? 'button' : 'card');
+const COVERS: [Cover, string][] = [['heading', 'h1,h2,h3,h4'], ['text', 'p,blockquote,figcaption'], ['card', 'article,.ui-card,.bg-card.border,li,[data-enco-stage]'], ['photo', 'img,video,figure'], ['button', 'button,a']];
+
+/**
+ * Bersembunyi di balik judul bagian, deskripsi, kartu, foto, atau tombol yang sedang terlihat, lalu muncul. Jenis tempatnya
+ * digilir. Bila tidak ada yang muat, ia menutup matanya sendiri dengan sayap, jadi berlaku di halaman mana pun.
+ */
+export function peekScene({ speech, el, name }: { speech: boolean; el?: Element; name?: string }): EncoScene {
+	const root = document.querySelector('main') ?? document.body;
+	const found = COVERS.map(([cover, selector]) => ({ cover, list: Array.from(root.querySelectorAll<HTMLElement>(selector)).slice(0, 120).filter((x) => !x.closest('.eh,[data-enco-skip],[role="dialog"],nav,header,[aria-hidden="true"]') && (cover !== 'text' || (x.textContent ?? '').trim().length > 50) && onScreen(x)) })).filter((c) => c.list.length);
+	const cover = el ? null : freshest(found, (c) => `ciluk.${c.cover}`);
+	if (cover) remember(`ciluk.${cover.cover}`);
+	const line = (list: readonly string[], x = '') => {
+		const text = freshest(list.filter((l) => x || !l.includes('{x}')), mark) ?? list[0];
+		remember(mark(text));
+		return text.replace('{x}', x).replace('{n}', name ? `, ${name}` : '');
+	};
+	return {
+		gaya: 'stay',
+		langkah: [],
+		tuju: el ?? (cover ? pick(cover.list) : undefined),
+		calon: el ? [] : [...(cover?.list ?? []), ...found.flatMap((c) => c.list)].sort(() => Math.random() - 0.5).slice(0, 12),
+		ciluk: (at) => {
+			if (!speech) return {};
+			const where = coverOf(at);
+			return { sembunyi: line(PEEK.hide), tunggu: line(PEEK.wait), ba: line(PEEK.boo), sesudah: Math.random() < 0.7 ? line(PEEK.at[where], where === 'heading' ? tidy((at as Element).textContent, 34) : '') : undefined, ketahuan: line(PEEK.caught) };
+		},
+	};
 }
 
 /* ---------- Merangkai ---------- */
@@ -152,12 +271,15 @@ export function nextScene(kind: PageKind, options: SceneOptions): EncoScene | nu
 	const may = (id: EncoMoveId) => options.allowed.includes(encoMove(id).group);
 	const acts = ACTS.filter(may);
 	if (!acts.length) return null;
-	const suited = kind.acts.filter(may);
+	// Kira-kira dari dua adegan, satu berkalimat; geraknya mengikuti topik kalimatnya
+	const said = options.speech && options.allowed.includes('talk') && Math.random() < 0.55 ? remark(kind, options) : null;
+	const topical = (said?.moves ?? []).filter(may);
+	const suited = topical.length ? topical : kind.acts.filter(may);
 	let best: { act: EncoMoveId; open: EncoMoveId | null; end: EncoMoveId | null; gait: EncoGait; key: string } | undefined;
 	for (let i = 0; i < 14; i++) {
 		// Separuh kegiatan sesuai halamannya, separuh lagi apa saja
 		// Kira-kira satu dari tujuh memakai gerak yang dikarang saat itu juga
-		const act = may('improv') && Math.random() < 0.15 ? 'improv' : suited.length && Math.random() < 0.5 ? pick(suited) : pick(acts);
+		const act = !topical.length && may('improv') && Math.random() < 0.15 ? 'improv' : suited.length && Math.random() < (topical.length ? 1 : 0.5) ? pick(suited) : pick(acts);
 		const open = Math.random() < 0.6 ? pick(OPENERS) : null;
 		const end = Math.random() < 0.75 ? pick(ENDINGS) : null;
 		const gait = options.corner || !options.allowed.includes('walk') ? 'stay' : pick(GAITS);
@@ -169,20 +291,17 @@ export function nextScene(kind: PageKind, options: SceneOptions): EncoScene | nu
 	if (!best) return null;
 	const { act, open, end, gait, key } = best;
 	const steps = [open ? step(open, { t: Math.min(encoMove(open).time, 1.6) }) : null, step(act), end ? step(end, { t: Math.min(encoMove(end).time, 1.8) }) : null].filter((s): s is EncoStep => !!s);
-	const keys = [key];
-	if (options.speech && options.allowed.includes('talk') && Math.random() < 0.55) {
-		// Kira-kira satu dari empat kalimat ditujukan untuk pengunjung ini
-		const mine = options.personal && Math.random() < 0.26 ? options.personal() : [];
-		const line = freshest(mine.length ? mine : pageLines(kind), mark);
-		if (line) {
-			// Diucapkan di awal kegiatan atau sebagai penutup
-			const target = end && Math.random() < 0.4 ? steps[steps.length - 1] : steps[open ? 1 : 0];
-			target.ucap = line;
-			target.t = Math.max(target.t ?? 0, readingTime(line));
-			keys.push(mark(line));
+	if (said) {
+		// Diucapkan di awal kegiatan atau sebagai penutup
+		const target = end && !topical.length && Math.random() < 0.4 ? steps[steps.length - 1] : steps[open ? 1 : 0];
+		target.ucap = said.text;
+		target.t = Math.max(target.t ?? 0, readingTime(said.text));
+		if (said.href) {
+			target.tombol = ['Buka lagi', said.href];
+			target.t += 3;
 		}
 	}
-	remember(...keys);
+	remember(key);
 	return { gaya: gait, langkah: steps };
 }
 

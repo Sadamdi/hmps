@@ -14,7 +14,7 @@ const noStore = (_req: Request, res: Response, next: NextFunction) => {
 	res.setHeader('Cache-Control', 'private, no-store');
 	next();
 };
-const refused = `<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>API Docs</title><style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#0b1130;color:#f1f6fa;font:16px/1.6 system-ui,sans-serif}main{max-width:34rem;padding:24px}h1{font-size:1.6rem;margin:0 0 8px}a{color:#7fd3ff}</style></head><body><main><h1>Akunmu belum boleh membuka halaman ini</h1><p>API Docs hanya untuk owner, admin, ketua, wakil ketua, dan Medinfo. Butuh aksesnya? Minta owner memberi izin <b>Buka API Docs</b>.</p><p><a href="/dashboard">Kembali ke dashboard</a></p></main></body></html>`;
+const refused = `<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>API Docs</title><style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#0b1130;color:#f1f6fa;font:16px/1.6 system-ui,sans-serif}main{max-width:34rem;padding:24px}h1{font-size:1.6rem;margin:0 0 8px}a{color:#7fd3ff}</style></head><body><main><h1>API Docs hanya untuk pengurus terkait</h1><p><a href="/dashboard">Kembali ke dashboard</a></p></main></body></html>`;
 
 /** Halamannya sendiri: yang belum masuk diantar ke login lalu kembali ke sini, yang tidak berizin diberi tahu alasannya. */
 async function pageGate(req: Request, res: Response, next: NextFunction) {

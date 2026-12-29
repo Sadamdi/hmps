@@ -7,9 +7,11 @@ import { ENCO_MOVE_IDS, encoMove, type EncoMoveId } from '@shared/enco-moves';
 import type { PlayKind } from '@shared/enco-play';
 import type { MascotActivity } from '@shared/mascot-facts';
 import type { EncoStep, EncoTap, OtakEnco } from './brain';
-import { callName, dominant, fancy, nudge, rememberName, reward, type Trait } from './mind';
+import { callName, dominant, fancy, nudge, onForget, rememberName, reward, type Trait } from './mind';
 import { COMPLIMENTS, FORTUNES, STUDY, TRAIT_TALK } from './play-lines-extra';
 import { CHOICES, FACTS, FEELINGS, JOKES, MILESTONES, PAGE_TALKS, PANTUN, PLACES, QUIZ, RIDDLES, SAY, STORIES, TOUCH, type PageTalk } from './play-lines';
+import { did, played } from './diary';
+import { onOwnerChange, readPocket, writePocket } from './pocket';
 import type { PageKind } from './scene-lines';
 import { createMemory, mark, onScreen, pageLines, pick, readingTime, step, tidy } from './scenes';
 import { chooseThing, seeThings, thingLine, THING_SPECS } from './things';
@@ -39,7 +41,7 @@ const today = () => Math.floor(Date.now() / 86_400_000);
 function loadFriend(): Friend {
 	const fresh: Friend = { taps: 0, since: today(), last: today(), wins: 0, best: 0, likes: {} };
 	try {
-		const saved = JSON.parse(localStorage.getItem(FRIEND_KEY) || 'null');
+		const saved = readPocket(FRIEND_KEY);
 		if (!saved || typeof saved !== 'object') return fresh;
 		const num = (v: unknown, or: number) => (typeof v === 'number' && Number.isFinite(v) ? v : or);
 		return { taps: num(saved.taps, 0), since: num(saved.since, fresh.since), last: num(saved.last, fresh.last), wins: num(saved.wins, 0), best: num(saved.best, 0), likes: saved.likes && typeof saved.likes === 'object' ? saved.likes : {} };
@@ -47,12 +49,11 @@ function loadFriend(): Friend {
 		return fresh;
 	}
 }
+let known: Friend | undefined;
+onOwnerChange({ reload: () => (known = undefined) });
+onForget(() => (known = undefined));
 function saveFriend(friend: Friend) {
-	try {
-		localStorage.setItem(FRIEND_KEY, JSON.stringify(friend));
-	} catch {
-		/* penyimpanan ditolak: berlaku selama halaman terbuka */
-	}
+	writePocket(FRIEND_KEY, friend);
 }
 
 const memory = createMemory('hmps-enco-main', 700);
@@ -180,7 +181,9 @@ const HEARTS: [string, string, number] = ['hati', ORANGE, 4];
 const STARS: [string, string, number] = ['bintang', ORANGE, 5];
 
 export class Player {
-	private friend = loadFriend();
+	private get friend(): Friend {
+		return (known ??= loadFriend());
+	}
 	private game: Game | null = null;
 	private current = '';
 	private recent: string[] = [];
@@ -334,6 +337,7 @@ export class Player {
 		return Math.random() < chance ? () => this.ask(pick(['Lagi?', 'Satu lagi?', 'Mau lanjut?']), [['Lagi', run], ['Sudah dulu', () => this.say('wave', pick(['Oke, panggil aku kapan saja.', 'Siap. Terima kasih sudah main.', 'Dadah dulu.']))]], { id: 'wave', wait: 6 }) : undefined;
 	}
 	private result(outcome: 'win' | 'lose' | 'draw', text: string, run?: () => void) {
+		if (outcome !== 'draw' && this.current) played(this.current, outcome === 'win');
 		if (outcome === 'win') {
 			this.friend.wins++;
 			saveFriend(this.friend);
@@ -402,6 +406,7 @@ export class Player {
 	private solve({ q, right, wrong, why }: Puzzle, run: () => void) {
 		this.ask(q, shuffle([right, ...wrong]).map((label) => [label, () => {
 			const ok = label === right;
+			if (this.current) played(this.current, ok);
 			if (ok) {
 				this.friend.wins++;
 				saveFriend(this.friend);

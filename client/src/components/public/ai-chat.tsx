@@ -979,7 +979,7 @@ export default function AIChat({ pageContext }: AIChatProps) {
 
 			{/* Chat Window */}
 			{isChatOpen && (
-				<div data-chat-panel className={cn('absolute bottom-16 sm:bottom-20 w-[min(22rem,calc(100vw-1.5rem))] sm:w-96 bg-card border border-border/80 rounded-xl shadow-[0_24px_60px_rgba(0,0,0,0.55)] overflow-hidden animate-scale-in flex flex-col', floating.side === 'left' ? 'left-0' : 'right-0')}
+				<div data-chat-panel="ai" className={cn('absolute bottom-16 sm:bottom-20 w-[min(22rem,calc(100vw-1.5rem))] sm:w-96 bg-card border border-border/80 rounded-xl shadow-[0_24px_60px_rgba(0,0,0,0.55)] overflow-hidden animate-scale-in flex flex-col', floating.side === 'left' ? 'left-0' : 'right-0')}
 					style={{ maxHeight: 'min(520px, 70vh)' }}>
 					{/* Header */}
 					<div className="bg-gradient-to-r from-[#1a3a6b] to-[#0e2a56] border-b border-border/70 px-4 py-3 flex items-center gap-3 flex-shrink-0">

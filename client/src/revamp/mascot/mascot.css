@@ -19,12 +19,16 @@
 	image-rendering: pixelated;
 }
 /* Jendela chat terbuka: Enco berada di belakangnya, tidak menutupi kolom tulis */
-body:has([data-chat-panel]) .eh {
+body:has([data-chat-panel='ai']) .eh {
 	z-index: 39;
 }
 /* Sedang menemani mengobrol: ia duduk di jendelanya */
-body:has([data-chat-panel]) .eh.tamu {
+body:has([data-chat-panel='ai']) .eh.tamu {
 	z-index: 45;
+}
+/* Chat penjual adalah panel di atas halaman (z-70, ui/sheet.tsx): selama menemani di sana, ia ikut ke atasnya */
+body:has([data-chat-panel='store'][data-state='open']) .eh.tamu {
+	z-index: 72;
 }
 /* Di dalam tombol chat atau bingkai jendela chat: logonya menyingkir, tekanannya tetap milik tombol itu */
 .eh.rumah .eh-pegang {
@@ -43,7 +47,7 @@ body:has([data-chat-panel]) .eh.tamu {
 	position: fixed;
 	left: 0;
 	top: 0;
-	z-index: 47;
+	z-index: 73;
 	width: 26px;
 	height: 18px;
 	border-radius: 3px;
@@ -105,7 +109,10 @@ body:has([data-chat-panel]) .eh.tamu {
 .eh-kata {
 	position: absolute;
 	bottom: 100%;
-	left: 50%;
+	/* Geseran dan ukurannya di luar transform supaya tidak ikut dianimasikan: balon tidak pernah telat dan tidak keluar layar */
+	left: calc(50% + var(--gs, 0px));
+	translate: -50% 0;
+	scale: var(--ks, 1);
 	min-width: 44px;
 	width: max-content;
 	max-width: min(230px, 62vw);
@@ -113,7 +120,7 @@ body:has([data-chat-panel]) .eh.tamu {
 	background: #f1f6fa;
 	color: #06091f;
 	font: 600 14px/1.35 'Figtree', system-ui, sans-serif;
-	transform: translate(-50%, 8px) scale(0.6);
+	transform: translate(0, 8px) scale(0.6);
 	transform-origin: 50% 110%;
 	opacity: 0;
 	visibility: hidden;
@@ -136,7 +143,7 @@ body:has([data-chat-panel]) .eh.tamu {
 .eh-kata.ada {
 	opacity: 1;
 	visibility: visible;
-	transform: translate(calc(-50% + var(--gs, 0px)), -10px) scale(1);
+	transform: translate(0, -10px) scale(1);
 	transition: transform 0.32s cubic-bezier(0.2, 1.5, 0.4, 1), opacity 0.16s, visibility 0s;
 }
 /* Tidak cukup ruang di atas kepalanya: balon berada di bawah kaki */
@@ -146,7 +153,7 @@ body:has([data-chat-panel]) .eh.tamu {
 	transform-origin: 50% -10%;
 }
 .eh-kata.bawah.ada {
-	transform: translate(calc(-50% + var(--gs, 0px)), 0) scale(1);
+	transform: none;
 }
 .eh-kata.bawah::after {
 	top: -12px;

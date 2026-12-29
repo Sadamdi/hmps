@@ -85,6 +85,31 @@ export const CHAT_SAY = {
 	forget: ['Oke, ingatanku tentang kamu sudah kuhapus.'],
 } satisfies Record<string, string[]>;
 
+/** Obrolan antarorang: Enco kurirnya. */
+export const PEOPLE_MOVES: Record<'sent' | 'news' | 'wait' | 'long', EncoMoveId[]> = {
+	sent: ['cheer', 'salute', 'clap', 'dab', 'joy'],
+	news: ['surprised', 'joy', 'pointDown', 'cheer'],
+	wait: ['think', 'whistle', 'wave', 'peekFingers', 'phone', 'puzzled'],
+	long: ['nodOff', 'whistle', 'yawn', 'drink', 'stretch'],
+};
+export const PEOPLE_SAY: Record<'store' | 'inbox' | 'comment', Record<'open' | 'sent' | 'news', string[]>> = {
+	store: {
+		open: ['Tulis pertanyaanmu, kuantar ke penjualnya.', 'Mau tanya stok atau ukuran?', 'Aku kurirnya{n}. Silakan.'],
+		sent: ['Sudah sampai ke penjual!', 'Terkirim. Kita tunggu bareng, ya.', 'Suratmu kutaruh paling atas.'],
+		news: ['Penjualnya membalas!', 'Ada balasan, lihat di bawah.', 'Ting! Pesan masuk.'],
+	},
+	inbox: {
+		open: ['Pembeli senang kalau cepat dibalas.', 'Kubantu antar balasannya.', 'Sapa dulu, baru jawab.'],
+		sent: ['Balasanmu sudah kuantar.', 'Terkirim ke pembeli!', 'Cepat sekali balasnya. Mantap.'],
+		news: ['Ada pesan baru dari pembeli.', 'Pembelinya menulis lagi.'],
+	},
+	comment: {
+		open: ['Mau komentar{n}? Aku tunggu.', 'Tulis pendapatmu, aku jaga pulpennya.', 'Satu kalimat baik bisa bikin penulisnya senyum.', 'Kolom ini favoritku.'],
+		sent: ['Komentarmu sudah tampil!', 'Terpasang. Terima kasih sudah menulis{n}.', 'Nah, jadi ramai.', 'Semoga dibalas cepat, ya.'],
+		news: ['Ada komentar baru!'],
+	},
+};
+
 /** Pertanyaan yang ditawarkan Enco saat kolomnya masih kosong, menurut halaman yang sedang dibuka. */
 export const QUESTIONS: Record<Topic, string[]> = {
 	general: ['Himatif Encoder itu apa?', 'Kegiatan terdekat apa saja?', 'Apa berita terbaru?', 'Bagaimana cara gabung himpunan?'],

@@ -7,6 +7,8 @@ const TITIK = 32,
 	JANGAN = 'header,nav,[role="dialog"],[role="menu"],[role="listbox"],.fixed,.eh,[data-enco-skip]',
 	LARANG = `${JANGAN},[aria-hidden="true"],svg,option,img[alt=""]`,
 	JUDUL = /^H[1-4]$/,
+	/** Deskripsi dan kutipan: tepinya huruf, bukan kotak. */
+	PARAGRAF = /^(P|BLOCKQUOTE|FIGCAPTION|DD)$/,
 	BENDA = /^(IMG|VIDEO|IFRAME|CANVAS|BUTTON|INPUT|SELECT|TEXTAREA|TABLE|HR)$/,
 	/** Banyaknya kolom garis bentuk gambar tembus pandang. */
 	KOLOM = 24,
@@ -32,7 +34,7 @@ export class Tempat {
 		const lama = this.sifat.get(el);
 		if (lama !== undefined) return lama;
 		let v = 0;
-		if (JUDUL.test(el.tagName)) v = 2;else {
+		if (JUDUL.test(el.tagName)) v = 2;else if (PARAGRAF.test(el.tagName) && el.textContent.trim().length > 50) v = 3;else {
 			const c = getComputedStyle(el);
 			if (c.position !== 'fixed' && c.visibility !== 'hidden' && +c.opacity > .3) {
 				if (BENDA.test(el.tagName) && el.tagName !== 'CANVAS') v = 1;else if (warnaAda(c.backgroundColor) || c.backgroundImage !== 'none' || c.boxShadow !== 'none' || parseFloat(c.borderTopWidth) > 0 && warnaAda(c.borderTopColor)) v = 1;
@@ -82,6 +84,10 @@ export class Tempat {
 			this.jejak.set(q, { x, y, t: kini, laju: lama && kini - lama.t < 2500 ? Math.hypot(x - lama.x, y - lama.y) / Math.max(.2, (kini - lama.t) / 1000) : 0 });
 			if (this.hiasan.size >= 40) break;
 		}
+	}
+	/** Tepinya huruf: judul atau deskripsi. */
+	teks(el) {
+		return JUDUL.test(el.tagName) || PARAGRAF.test(el.tagName);
 	}
 	/** Terlalu cepat bergerak untuk dinaiki. */
 	ngebut(el) {
@@ -154,7 +160,7 @@ export class Tempat {
 const rentang = typeof document === 'undefined' ? null : document.createRange();
 /** Judul diukur dari hurufnya, bukan dari kotaknya yang selebar kolom. */
 export function kotakElemen(el) {
-	if (!JUDUL.test(el.tagName)) return el.getBoundingClientRect();
+	if (!JUDUL.test(el.tagName) && !PARAGRAF.test(el.tagName)) return el.getBoundingClientRect();
 	rentang.selectNodeContents(el);
 	const r = rentang.getClientRects()[0];
 	if (!r) return el.getBoundingClientRect();

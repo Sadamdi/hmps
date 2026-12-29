@@ -169,13 +169,16 @@ await Promise.all(
 		let keluar = 0;
 		let dijawab = 0;
 		for (let k = 0; k < 7; k++) {
+			// Di dalam tombol chat, ketukan memang milik tombolnya: tunggu ia keluar
+			await g.waitForSelector('.eh:not(.rumah):not(.lintas)', { state: 'attached', timeout: 30_000 }).catch(() => {});
 			const dulu = (await g.evaluate(lihat)).teks;
+			const sebelum = await g.evaluate(() => document.querySelector('.eh').className);
 			await ketuk(g);
 			const r = await tunggu(g, (x) => x.teks && x.teks !== dulu, 5000);
 			if (!r.teks || r.teks === dulu) continue;
 			kata.add(r.teks);
 			dijawab++;
-			if (r.jendelaChat) cek(`${nama} menekan Enco tidak membuka chat`, false);
+			if (r.jendelaChat) cek(`${nama} menekan Enco tidak membuka chat`, false, sebelum);
 			await g.waitForTimeout(420);
 			const s = await g.evaluate(lihat);
 			if (s.keluar) keluar++;

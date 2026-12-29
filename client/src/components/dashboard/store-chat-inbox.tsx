@@ -9,6 +9,7 @@ import { useToast } from '@/hooks/use-toast';
 import { apiRequest } from '@/lib/queryClient';
 import { useApiUrl, useTenant } from '@/lib/tenant-context';
 import MediaDisplay from '@/components/MediaDisplay';
+import { tellChat } from '@/revamp/mascot/chat-events';
 import { StoreChatProductCard, type ChatProductCardData } from '@/components/toko/store-chat-product-card';
 
 type ChatSummary = {
@@ -51,6 +52,7 @@ export function StoreChatInbox() {
 	const [selectedId, setSelectedId] = useState<string | null>(null);
 	const [reply, setReply] = useState('');
 	const bottomRef = useRef<HTMLDivElement | null>(null);
+	const panelRef = useRef<HTMLDivElement | null>(null);
 
 	const { data: chats = [], isLoading, isError } = useQuery<ChatSummary[]>({
 		queryKey: [listUrl],
@@ -66,17 +68,41 @@ export function StoreChatInbox() {
 	useEffect(() => {
 		// Membuka detail menandai terbaca → segarkan badge di daftar
 		if (detail) queryClient.invalidateQueries({ queryKey: [listUrl] });
-		bottomRef.current?.scrollIntoView({ block: 'end' });
+		// Hanya kotak percakapannya yang digulir, halamannya tidak ikut melompat
+		const list = bottomRef.current?.parentElement;
+		if (list) list.scrollTop = list.scrollHeight;
 	}, [detail?.messages.length, detail?._id]); // eslint-disable-line react-hooks/exhaustive-deps
+
+	// Enco pindah ke percakapan yang dibuka; isinya tidak ia ketahui
+	const openId = detail?._id;
+	const count = detail?.messages.length ?? 0;
+	const fromBuyer = detail?.messages[count - 1]?.from === 'buyer';
+	const known = useRef({ id: '', count: 0 });
+	useEffect(() => {
+		if (!openId) return;
+		// Di HP percakapannya ada di bawah daftar
+		if (window.innerWidth < 768) panelRef.current?.scrollIntoView({ block: 'start', behavior: 'smooth' });
+		tellChat({ type: 'open', where: 'inbox' });
+		return () => void tellChat({ type: 'close', where: 'inbox' });
+	}, [openId]);
+	useEffect(() => {
+		if (known.current.id === openId && count > known.current.count && fromBuyer) tellChat({ type: 'news', where: 'inbox' });
+		known.current = { id: openId ?? '', count };
+	}, [openId, count, fromBuyer]);
 
 	const replyMutation = useMutation({
 		mutationFn: async () => (await apiRequest('POST', `${detailUrl}/messages`, { text: reply.trim() })).json(),
+		onMutate: () => tellChat({ type: 'send', where: 'inbox', text: '' }),
 		onSuccess: () => {
+			tellChat({ type: 'sent', where: 'inbox' });
 			setReply('');
 			queryClient.invalidateQueries({ queryKey: [detailUrl] });
 			queryClient.invalidateQueries({ queryKey: [listUrl] });
 		},
-		onError: (e: Error) => toast({ title: 'Balasan gagal', description: e.message, variant: 'destructive' }),
+		onError: (e: Error) => {
+			tellChat({ type: 'error', where: 'inbox' });
+			toast({ title: 'Balasan gagal', description: e.message, variant: 'destructive' });
+		},
 	});
 	const statusMutation = useMutation({
 		mutationFn: async (status: 'open' | 'closed') => (await apiRequest('PATCH', detailUrl, { status })).json(),
@@ -139,13 +165,16 @@ export function StoreChatInbox() {
 					)}
 				</div>
 
-				<div className="flex min-h-[320px] flex-col gap-3">
+				<div ref={panelRef} data-chat-panel={detail ? 'inbox' : undefined} className="flex min-h-[320px] scroll-mt-28 flex-col gap-3">
 					{!detail ? (
 						<p className="m-auto text-sm text-muted-foreground">Pilih salah satu chat.</p>
 					) : (
 						<>
 							<div className="flex flex-wrap items-center justify-between gap-2">
-								<div>
+								<span data-enco-seat="head" data-enco-home className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full border border-primary/30 bg-primary/10 font-semibold text-primary">
+									<span aria-hidden>{(detail.customerName || 'P')[0].toUpperCase()}</span>
+								</span>
+								<div className="min-w-0 flex-1">
 									<p className="font-semibold">{detail.customerName || 'Pembeli'}</p>
 									<p className="text-xs text-muted-foreground">
 										{detail.products.length
@@ -191,11 +220,15 @@ export function StoreChatInbox() {
 							<div className="flex gap-2">
 								<Textarea
 									aria-label="Balasan"
+									data-chat-input
 									rows={2}
 									maxLength={1000}
 									placeholder="Tulis balasan…"
 									value={reply}
-									onChange={(e) => setReply(e.target.value)}
+									onChange={(e) => {
+										setReply(e.target.value);
+										tellChat({ type: 'type', where: 'inbox', text: '' });
+									}}
 									onKeyDown={(e) => {
 										if (e.key === 'Enter' && !e.shiftKey && reply.trim()) {
 											e.preventDefault();
@@ -208,6 +241,7 @@ export function StoreChatInbox() {
 									size="icon"
 									className="h-auto"
 									aria-label="Kirim balasan"
+									data-chat-send
 									disabled={!reply.trim() || replyMutation.isPending}
 									onClick={() => replyMutation.mutate()}>
 									{replyMutation.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}

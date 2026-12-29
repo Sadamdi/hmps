@@ -9,9 +9,13 @@ SemVer per **unit kerja**. Detail lengkap: [release/](../release/) · Template: 
 
 _Tidak ada._
 
+## [5.4.0] - 2026-12-29
+
+Enco ciluk ba di balik judul, deskripsi, kartu, dan foto; mengingat tiap pengguna secara terpisah; menemani chat penjual, kotak masuk toko, dan komentar Detail: [release/5.4.0.md](../release/5.4.0.md).
+
 ## [5.3.2] - 2026-12-29
 
-Halaman /api-docs hanya untuk owner, admin, ketua, wakil ketua, dan Medinfo. Komentar anonim tidak lagi membuka akunnya, dan beberapa bug komentar diperbaiki. Detail: [release/5.3.2.md](../release/5.3.2.md).
+API Docs hanya untuk pengurus terkait. Komentar anonim tidak lagi membuka akunnya, dan beberapa bug komentar diperbaiki. Detail: [release/5.3.2.md](../release/5.3.2.md).
 
 ## [5.3.1] - 2026-12-29
 

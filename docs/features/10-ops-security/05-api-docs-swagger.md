@@ -12,7 +12,7 @@ Fitur **Api Docs Swagger** terdokumentasi ulang dari audit code HMPS New, bukan 
 
 ## Siapa yang Boleh Membuka
 
-`/api-docs`, `/api-docs/spec`, dan `/api-docs/bantu.js` perlu masuk sebagai pengurus dengan izin `api_docs.view` (**Buka API Docs**). Bawaannya: owner, admin, ketua, wakil ketua, dan Medinfo (peran maupun divisi). Belum masuk: diantar ke login lalu kembali. Masuk tanpa izin: 403 dengan penjelasan. Sumber: `server/swagger.ts`, `server/main-storage.ts`, `server/division-permissions.ts`. Uji: `.agents/tools/situs/akses-swagger.mjs`.
+`/api-docs`, `/api-docs/spec`, dan `/api-docs/bantu.js` hanya untuk pengurus terkait, yaitu yang berizin `api_docs.view` (**Buka API Docs**). Belum masuk: diantar ke login lalu kembali. Masuk tanpa izin: 403 dengan penjelasan. Sumber: `server/swagger.ts`, `server/main-storage.ts`, `server/division-permissions.ts`. Uji: `.agents/tools/situs/akses-swagger.mjs`.
 
 ---
 

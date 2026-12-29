@@ -1,10 +1,11 @@
 /**
  * Kepribadian Enco untuk satu pengunjung. Tiap perangkat mendapat watak bawaan yang berbeda, lalu wataknya bergeser mengikuti
  * cara pengunjung memperlakukannya, dan Enco belajar ajakan mana yang disukai. Semuanya hitungan kecil di perangkat pengunjung
- * (di bawah 1 KB di localStorage): tidak ada yang dikirim ke server dan tidak ada model yang diunduh.
+ * (di bawah 1 KB di sakunya, pocket.ts): tidak ada yang dikirim ke server dan tidak ada model yang diunduh.
  */
 import type { MascotActivity } from '@shared/mascot-facts';
 import { getGuestIdentity } from '@/lib/guest-identity';
+import { emptyPocket, onOwnerChange, readPocket, writePocket } from './pocket';
 
 export const TRAITS = ['cheerful', 'playful', 'calm', 'curious', 'diligent'] as const;
 export type Trait = (typeof TRAITS)[number];
@@ -35,7 +36,7 @@ function load(): Mind {
 	if (mind) return mind;
 	const fresh = born();
 	try {
-		const saved = JSON.parse(localStorage.getItem(KEY) || 'null');
+		const saved = readPocket(KEY);
 		if (!saved || typeof saved !== 'object') {
 			mind = fresh;
 			save();
@@ -58,15 +59,15 @@ let timer = 0;
 /** Ditulis paling sering sekali per dua detik. */
 function save() {
 	if (timer || typeof window === 'undefined') return;
-	timer = window.setTimeout(() => {
-		timer = 0;
-		try {
-			localStorage.setItem(KEY, JSON.stringify(mind));
-		} catch {
-			/* penyimpanan ditolak: wataknya berlaku selama halaman terbuka */
-		}
-	}, 2000);
+	timer = window.setTimeout(flush, 2000);
 }
+function flush() {
+	if (!timer) return;
+	window.clearTimeout(timer);
+	timer = 0;
+	writePocket(KEY, mind);
+}
+onOwnerChange({ flush, reload: () => (mind = undefined) });
 
 /* ---------- Watak ---------- */
 
@@ -135,16 +136,14 @@ export function rememberName(raw: string): string {
 /** Akun yang masuk, lalu yang disebut di chat, lalu nama di kolom komentar. */
 export const callName = (): string => account || load().name || cleanName(getGuestIdentity()?.displayName ?? '');
 
+const forgotten = new Set<() => void>();
+/** Salinan di memori modul lain ikut dibuang saat pengunjung minta dilupakan. */
+export const onForget = (run: () => void) => void forgotten.add(run);
 /** Semua yang diingat Enco tentang pengunjung ini dihapus dari perangkatnya. */
 export function forget() {
+	emptyPocket();
+	forgotten.forEach((run) => run());
 	mind = born();
-	for (const key of ['hmps-enco-teman', 'hmps-enco-minat', 'hmps-enco-main', 'hmps-enco-adegan', 'hmps-enco-kunjungan']) {
-		try {
-			localStorage.removeItem(key);
-		} catch {
-			/* penyimpanan ditolak: tidak ada yang tersimpan */
-		}
-	}
 	save();
 }
 

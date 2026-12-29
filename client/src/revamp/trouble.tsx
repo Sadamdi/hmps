@@ -14,7 +14,7 @@ import { EncoFigure } from './world/enco-figure';
 function TroubleScene({ title, text, children }: { title: string; text: string; children: ReactNode }) {
 	const { config } = useUiConfig();
 	return (
-		<div className="ui-trouble">
+		<div className="ui-trouble" data-enco-page="/__lost">
 			<div aria-hidden className="ui-trouble-art">
 				{config.decor.campusHeadings ? <CampusPiece name="saintek" /> : null}
 				{config.mascot.enabled ? <EncoFigure pose="puzzled" eager className="ui-trouble-enco" /> : null}

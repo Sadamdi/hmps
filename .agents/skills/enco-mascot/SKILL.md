@@ -23,8 +23,12 @@ description: Use when changing Enco (3D poses, props, hats, perching, behavior, 
 | Lines and page-specific moves | `client/src/revamp/mascot/scene-lines.ts` |
 | What happens when he is tapped: talks, riddles, games | `client/src/revamp/mascot/play.ts`, `play-lines.ts`, `shared/enco-play.ts` |
 | Things he recognizes on a page | `client/src/revamp/mascot/things.ts` (`data-enco-thing`) |
+| Which line he says, peekaboo targets | `client/src/revamp/mascot/scenes.ts` (`remark`, `peekScene`), lines in `scene-lines.ts` |
+| Topics he understands in titles and descriptions | `client/src/revamp/mascot/subjects.ts` |
 | Personality, name, learned preferences | `client/src/revamp/mascot/mind.ts`; device only, never sent to the server |
-| Life in the chat button and window | `chat-life.ts`, `chat-lines.ts`; events from `ai-chat.tsx` through `chat-events.ts` |
+| What he remembers about a visitor | `client/src/revamp/mascot/diary.ts`; only true events, only public pages |
+| Per-account storage | `client/src/revamp/mascot/pocket.ts`; every new key goes in `KEYS` |
+| Life in the chat button and window | `chat-life.ts`, `chat-lines.ts`; events through `chat-events.ts`. Seller chat, store inbox, and comments pass `where` and an empty `text` |
 | Where he may perch | `client/src/revamp/mascot/perch.js` |
 | Decisions, physics, page reactions | `client/src/revamp/mascot/brain.js` |
 | Moves inside illustrations | `client/src/revamp/world/enco-figure.tsx`, `poses.ts`, `enco-art.ts` |
@@ -37,8 +41,9 @@ description: Use when changing Enco (3D poses, props, hats, perching, behavior, 
 4. New behavior goes through `#ke()` (movement) and `#muat()` (fits without covering content). Never set the position directly.
 5. New page: add it to `PAGE_KINDS` and `PAGE_TALKS`. New floating or decorative element: nothing, unless its edge is invisible (`data-enco-perch`) or he must stay off it (`data-enco-skip`).
 6. Run `npx tsx ops/verify/verify-enco-play.mts`.
-7. Changed the chat window or button: run `situs/chat.mjs`. Changed animation cost: run `situs/lancar.mjs` alone.
+7. Changed the chat window or button: run `situs/chat.mjs`. Changed seller chat, store inbox, or comments: `situs/obrolan.mjs`. Changed hiding: `situs/ciluk.mjs`. Changed animation cost: run `situs/lancar.mjs` alone.
 8. Run `situs/nangkring.mjs` and `situs/interaksi.mjs` for `pc` and `hp`.
+9. Before a release that touches him, run `situs/semua-halaman.mjs` in parts (`publik 1/2`, `toko`, `dashboard 1/2`) for `pc` and `hp`, and look at the screenshots.
 
 ## Safety Checklist
 

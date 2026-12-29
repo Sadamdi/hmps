@@ -1,12 +1,13 @@
 import { useEffect, useRef, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Loader2, MessageCircle, Send, X } from 'lucide-react';
+import { Hourglass, Loader2, MessageCircle, Send, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import { useToast } from '@/hooks/use-toast';
 import { useApiUrl, useTenant } from '@/lib/tenant-context';
+import { tellChat } from '@/revamp/mascot/chat-events';
 import type { StoreWaAdminPublic } from '@shared/store-wa';
 import { StoreWaAdminPicker, needsAdminChoice } from './store-wa-admin-picker';
 import { StoreChatProductCard, type ChatProductCardData } from './store-chat-product-card';
@@ -94,6 +95,24 @@ export function StoreChatPanel({ open, onOpenChange, product, waAdmins, defaultN
 		bottomRef.current?.scrollIntoView({ block: 'end' });
 	}, [chat?.messages.length, open, attach]);
 
+	// Enco menemani: ia hanya diberi tahu kejadiannya, isi percakapannya tidak
+	const count = chat?.messages.length ?? 0;
+	const waiting = chat?.messages[count - 1]?.from === 'buyer';
+	const known = useRef(0);
+	useEffect(() => {
+		if (!open) return;
+		const timer = window.setTimeout(() => tellChat({ type: 'open', where: 'store' }), 350);
+		return () => {
+			window.clearTimeout(timer);
+			known.current = 0;
+			tellChat({ type: 'close', where: 'store' });
+		};
+	}, [open]);
+	useEffect(() => {
+		if (known.current && count > known.current && !waiting) tellChat({ type: 'news', where: 'store' });
+		known.current = count;
+	}, [count, waiting]);
+
 	const invalidate = () => queryClient.invalidateQueries({ queryKey: [`${chatsUrl}/mine`] });
 
 	const sendMutation = useMutation({
@@ -106,7 +125,9 @@ export function StoreChatPanel({ open, onOpenChange, product, waAdmins, defaultN
 					body: JSON.stringify({ ...vars, customerName: name.trim() }),
 				}),
 			),
+		onMutate: () => tellChat({ type: 'send', where: 'store', text: '' }),
 		onSuccess: () => {
+			tellChat({ type: 'sent', where: 'store' });
 			setText('');
 			setAttach(null);
 			try {
@@ -116,7 +137,10 @@ export function StoreChatPanel({ open, onOpenChange, product, waAdmins, defaultN
 			}
 			invalidate();
 		},
-		onError: (e: Error) => toast({ title: 'Pesan gagal dikirim', description: e.message, variant: 'destructive' }),
+		onError: (e: Error) => {
+			tellChat({ type: 'error', where: 'store' });
+			toast({ title: 'Pesan gagal dikirim', description: e.message, variant: 'destructive' });
+		},
 	});
 
 	const waMutation = useMutation({
@@ -145,10 +169,13 @@ export function StoreChatPanel({ open, onOpenChange, product, waAdmins, defaultN
 
 	return (
 		<Sheet open={open} onOpenChange={onOpenChange}>
-			<SheetContent side="right" className="flex w-full flex-col gap-3 sm:max-w-md">
+			<SheetContent side="right" data-chat-panel="store" className="flex w-full flex-col gap-3 sm:max-w-md">
 				<SheetHeader>
 					<SheetTitle className="flex items-center gap-2">
-						<MessageCircle className="h-5 w-5" /> Chat penjual
+						<span data-enco-seat="head" data-enco-home className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-primary/40 bg-primary/10 text-primary">
+							<MessageCircle className="h-5 w-5" />
+						</span>
+						Chat penjual
 					</SheetTitle>
 					<SheetDescription>Tanya stok, ukuran, atau detail produk. Chat terhapus otomatis 7 hari setelah pesan terakhir.</SheetDescription>
 				</SheetHeader>
@@ -186,6 +213,14 @@ export function StoreChatPanel({ open, onOpenChange, product, waAdmins, defaultN
 							),
 						)
 					)}
+					{waiting && (
+						<div className="flex items-center gap-2 pt-1 text-xs text-muted-foreground">
+							<span data-enco-seat="work" data-enco-home className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full border border-primary/30 bg-primary/10 text-primary">
+								<Hourglass className="h-4 w-4" />
+							</span>
+							Pesanmu sudah sampai. Balasannya muncul di sini.
+						</div>
+					)}
 					<div ref={bottomRef} />
 				</div>
 
@@ -207,11 +242,15 @@ export function StoreChatPanel({ open, onOpenChange, product, waAdmins, defaultN
 				<div className="flex gap-2">
 					<Textarea
 						aria-label="Pesan"
+						data-chat-input
 						placeholder={attach ? 'Tulis pertanyaan tentang produk ini…' : 'Tulis pesan…'}
 						rows={2}
 						value={text}
 						maxLength={1000}
-						onChange={(e) => setText(e.target.value)}
+						onChange={(e) => {
+							setText(e.target.value);
+							tellChat({ type: 'type', where: 'store', text: '' });
+						}}
 						onKeyDown={(e) => {
 							if (e.key === 'Enter' && !e.shiftKey) {
 								e.preventDefault();
@@ -219,7 +258,7 @@ export function StoreChatPanel({ open, onOpenChange, product, waAdmins, defaultN
 							}
 						}}
 					/>
-					<Button type="button" size="icon" className="h-auto" disabled={!canSend} onClick={send} aria-label="Kirim">
+					<Button type="button" size="icon" className="h-auto" data-chat-send disabled={!canSend} onClick={send} aria-label="Kirim">
 						{sendMutation.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
 					</Button>
 				</div>

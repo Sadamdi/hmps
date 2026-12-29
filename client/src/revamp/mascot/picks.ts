@@ -6,7 +6,8 @@ import type { MascotPick, PickKind, PickReason } from '@shared/mascot-picks';
 import type { UiConfig } from '@shared/ui-config';
 import type { EncoNews } from './brain';
 import { shortTitle } from './facts';
-import { fancy } from './mind';
+import { fancy, onForget } from './mind';
+import { onOwnerChange, readPocket, writePocket } from './pocket';
 
 type Suggest = UiConfig['mascot']['suggest'];
 
@@ -25,7 +26,7 @@ let taste: Taste | undefined;
 function load(): Taste {
 	if (taste) return taste;
 	try {
-		const saved = JSON.parse(localStorage.getItem(KEY) || 'null');
+		const saved = readPocket(KEY);
 		taste = saved && typeof saved === 'object' ? { kinds: { ...saved.kinds }, tags: { ...saved.tags }, read: Array.isArray(saved.read) ? saved.read : [], told: { ...saved.told } } : structuredClone(EMPTY);
 	} catch {
 		taste = structuredClone(EMPTY);
@@ -38,12 +39,10 @@ function save() {
 	t.tags = top(t.tags, 40);
 	t.told = top(t.told, 120);
 	t.read = t.read.slice(-150);
-	try {
-		localStorage.setItem(KEY, JSON.stringify(t));
-	} catch {
-		/* penyimpanan ditolak: minatnya berlaku selama halaman terbuka */
-	}
+	writePocket(KEY, t);
 }
+onOwnerChange({ reload: () => (taste = undefined) });
+onForget(() => (taste = undefined));
 
 /** Beda tiap kunjungan, supaya dua orang dengan minat sama pun tidak mendapat urutan yang sama. */
 const session = Math.random();

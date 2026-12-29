@@ -11,6 +11,8 @@ import {
 } from '@/lib/guest-identity';
 import { useAuth } from '@/lib/auth';
 import { apiRequest } from '@/lib/queryClient';
+import { cn } from '@/lib/utils';
+import { tellChat } from '@/revamp/mascot/chat-events';
 import type { CommentItem, CommentTargetType } from '@shared/schema';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
@@ -20,9 +22,14 @@ import {
 	MessageSquare,
 	Send,
 	Trash2,
+	UserRound,
 	X,
 } from 'lucide-react';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+
+const MAX_LENGTH = 2000;
+/** Balasan bertingkat menjorok paling banyak sekian kali, supaya tetap terbaca di HP. */
+const MAX_INDENT = 2;
 
 interface CommentThreadProps {
 	targetType: CommentTargetType;
@@ -59,6 +66,16 @@ function buildTree(comments: CommentItem[]): CommentItem[] {
 	return roots;
 }
 
+/** Huruf depan nama; komentar anonim memakai gambar orang. */
+function Avatar({ name, anonymous, className, ...rest }: { name: string; anonymous?: boolean; className?: string } & React.HTMLAttributes<HTMLSpanElement>) {
+	const initials = name.trim().split(/\s+/).slice(0, 2).map((w) => w[0]).join('').toUpperCase();
+	return (
+		<span aria-hidden className={cn('flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-full border border-primary/30 bg-primary/10 text-xs font-semibold text-primary', className)} {...rest}>
+			{anonymous || !initials ? <UserRound className="h-4 w-4" /> : <span>{initials}</span>}
+		</span>
+	);
+}
+
 export default function CommentThread({
 	targetType,
 	targetId,
@@ -88,12 +105,13 @@ export default function CommentThread({
 	});
 
 	const tree = useMemo(() => buildTree(comments), [comments]);
+	const [freshId, setFreshId] = useState('');
 	const totalCount = comments.length;
 
 	return (
-		<div className={compact ? 'space-y-3' : 'space-y-4 mt-8'}>
+		<div className={compact ? 'space-y-3' : 'space-y-4 mt-8'} data-private>
 			{!compact && (
-				<h2 className="text-lg font-semibold flex items-center gap-2">
+				<h2 className="text-lg font-semibold flex items-center gap-2" data-enco-thing="comment">
 					<MessageSquare className="h-5 w-5" />
 					Komentar {totalCount > 0 && `(${totalCount})`}
 				</h2>
@@ -104,6 +122,7 @@ export default function CommentThread({
 					targetType={targetType}
 					targetId={targetId}
 					queryKey={queryKey}
+					onSent={setFreshId}
 				/>
 			)}
 
@@ -120,7 +139,7 @@ export default function CommentThread({
 					</button>
 				</p>
 			) : tree.length === 0 ? (
-				<p className="text-center py-6 text-muted-foreground text-sm">
+				<p className="rounded-lg border border-dashed border-border py-6 text-center text-sm text-muted-foreground">
 					Belum ada komentar. Jadilah yang pertama!
 				</p>
 			) : (
@@ -134,6 +153,8 @@ export default function CommentThread({
 							queryKey={queryKey}
 							mode={mode}
 							depth={0}
+							freshId={freshId}
+							onSent={setFreshId}
 						/>
 					))}
 				</div>
@@ -150,6 +171,7 @@ function CommentForm({
 	parentId,
 	queryKey,
 	onCancel,
+	onSent,
 	autoFocus,
 }: {
 	targetType: CommentTargetType;
@@ -157,6 +179,8 @@ function CommentForm({
 	parentId?: string;
 	queryKey: (string | undefined)[];
 	onCancel?: () => void;
+	/** Id komentar yang baru terkirim, untuk disorot di daftarnya */
+	onSent?: (id: string) => void;
 	autoFocus?: boolean;
 }) {
 	const { user } = useAuth();
@@ -167,6 +191,20 @@ function CommentForm({
 	const [body, setBody] = useState('');
 	const [displayName, setDisplayName] = useState(guest?.displayName || '');
 	const [isAnonymous, setIsAnonymous] = useState(false);
+
+	// Enco menemani menulis: ia hanya diberi tahu kejadiannya, tidak pernah isinya
+	const box = useRef<HTMLDivElement>(null);
+	const leave = useRef(0);
+	const sent = useRef(false);
+	useEffect(() => () => window.clearTimeout(leave.current), []);
+	const goodbye = (after: number) => {
+		window.clearTimeout(leave.current);
+		leave.current = window.setTimeout(() => tellChat({ type: 'close', where: 'comment' }), after);
+	};
+	const welcome = () => {
+		window.clearTimeout(leave.current);
+		tellChat({ type: 'open', where: 'comment', el: box.current });
+	};
 
 	const createMutation = useMutation({
 		mutationFn: async () => {
@@ -190,13 +228,19 @@ function CommentForm({
 			const res = await apiRequest('POST', '/api/comments', payload);
 			return res.json();
 		},
-		onSuccess: () => {
+		onMutate: () => tellChat({ type: 'send', where: 'comment', text: '' }),
+		onSuccess: (created: CommentItem) => {
+			sent.current = true;
 			setBody('');
+			onSent?.(created._id);
+			tellChat({ type: 'sent', where: 'comment' });
+			goodbye(9000);
 			toast({ title: parentId ? 'Balasan terkirim' : 'Komentar terkirim' });
 			queryClient.invalidateQueries({ queryKey });
 			onCancel?.();
 		},
 		onError: (err: any) => {
+			tellChat({ type: 'error', where: 'comment' });
 			toast({
 				title: 'Gagal mengirim komentar',
 				description: err.message || 'Terjadi kesalahan',
@@ -206,9 +250,12 @@ function CommentForm({
 	});
 
 	const canSubmit = body.trim().length > 0 && (user || isAnonymous || displayName.trim().length > 0);
+	const submit = () => canSubmit && !createMutation.isPending && createMutation.mutate();
 
 	return (
-		<div className="space-y-2">
+		<div ref={box} data-chat-panel="comment" className="flex gap-3" onFocus={welcome} onBlur={() => goodbye(body && !sent.current ? 25_000 : 6000)}>
+			<Avatar name={user?.name ?? displayName} anonymous={isAnonymous} data-enco-seat="head" data-enco-home className={parentId ? 'max-sm:hidden' : 'mt-0.5'} />
+			<div className="min-w-0 flex-1 space-y-2">
 			{!user && !isAnonymous && (
 				<Input
 					placeholder="Nama Anda"
@@ -223,9 +270,17 @@ function CommentForm({
 			<Textarea
 				placeholder={parentId ? 'Tulis balasan...' : 'Tulis komentar...'}
 				value={body}
-				onChange={(e) => setBody(e.target.value)}
+				data-chat-input
+				onChange={(e) => {
+					sent.current = false;
+					setBody(e.target.value);
+					tellChat({ type: 'type', where: 'comment', text: '' });
+				}}
+				onKeyDown={(e) => {
+					if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) submit();
+				}}
 				aria-label={parentId ? 'Balasan' : 'Komentar'}
-				maxLength={2000}
+				maxLength={MAX_LENGTH}
 				rows={parentId ? 2 : 3}
 				autoFocus={autoFocus}
 				className="resize-none"
@@ -238,7 +293,8 @@ function CommentForm({
 					/>
 					Kirim sebagai Anonim
 				</label>
-				<div className="flex gap-2">
+				<div className="flex items-center gap-2">
+					{body.length > MAX_LENGTH * 0.8 && <span className="text-xs tabular-nums text-muted-foreground">{MAX_LENGTH - body.length} huruf lagi</span>}
 					{onCancel && (
 						<Button variant="ghost" size="sm" onClick={onCancel}>
 							<X className="h-4 w-4 mr-1" />
@@ -247,8 +303,9 @@ function CommentForm({
 					)}
 					<Button
 						size="sm"
+						data-chat-send
 						disabled={!canSubmit || createMutation.isPending}
-						onClick={() => createMutation.mutate()}
+						onClick={submit}
 					>
 						{createMutation.isPending ? (
 							<Loader2 className="h-4 w-4 animate-spin mr-1" />
@@ -258,6 +315,7 @@ function CommentForm({
 						Kirim
 					</Button>
 				</div>
+			</div>
 			</div>
 		</div>
 	);
@@ -272,6 +330,8 @@ function CommentNode({
 	queryKey,
 	mode,
 	depth,
+	freshId,
+	onSent,
 }: {
 	comment: CommentItem;
 	targetType: CommentTargetType;
@@ -279,6 +339,8 @@ function CommentNode({
 	queryKey: (string | undefined)[];
 	mode: 'public' | 'moderation';
 	depth: number;
+	freshId: string;
+	onSent: (id: string) => void;
 }) {
 	const { user } = useAuth();
 	const { toast } = useToast();
@@ -290,6 +352,16 @@ function CommentNode({
 	const [editBody, setEditBody] = useState(comment.body);
 
 	const isModeratorMode = mode === 'moderation';
+
+	// Komentar yang baru dikirim digulirkan ke layar dan disorot sebentar
+	const fresh = freshId === comment._id;
+	const card = useRef<HTMLDivElement>(null);
+	useEffect(() => {
+		if (!fresh || !card.current) return;
+		const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+		card.current.scrollIntoView({ block: 'nearest', behavior: still ? 'auto' : 'smooth' });
+		if (!still) card.current.animate([{ boxShadow: '0 0 0 2px hsl(var(--primary))' }, { boxShadow: '0 0 0 2px transparent' }], { duration: 2200, easing: 'ease-out' });
+	}, [fresh]);
 
 	const canEdit = !isModeratorMode && comment.isOwn;
 	const canDelete = isModeratorMode || comment.isOwn;
@@ -343,11 +415,12 @@ function CommentNode({
 	});
 
 	return (
-		<div className={depth > 0 ? 'ml-6 border-l-2 border-muted pl-4' : ''}>
-			<div className="rounded-lg border bg-card p-3 space-y-1.5">
+		<div className={depth > 0 && depth <= MAX_INDENT ? 'ml-3 border-l-2 border-muted pl-3 sm:ml-6 sm:pl-4' : ''}>
+			<div ref={card} data-comment-new={fresh ? '' : undefined} className="rounded-lg border bg-card p-3 space-y-1.5 scroll-mb-24 scroll-mt-20">
 				{/* Header */}
-				<div className="flex items-center gap-2 text-sm">
-					<span className="font-medium">
+				<div className="flex flex-wrap items-center gap-2 text-sm">
+					<Avatar name={comment.displayName} anonymous={comment.isAnonymous} className="h-7 w-7 text-[10px]" />
+					<span className="min-w-0 break-words font-medium">
 						{comment.isAnonymous ? 'Anonim' : comment.displayName}
 					</span>
 					<span className="text-muted-foreground text-xs">
@@ -453,12 +526,13 @@ function CommentNode({
 
 			{/* Reply form */}
 			{replying && (
-				<div className="ml-6 mt-2">
+				<div className="mt-3 sm:ml-6">
 					<CommentForm
 						targetType={targetType}
 						targetId={targetId}
 						parentId={comment._id}
 						queryKey={queryKey}
+						onSent={onSent}
 						onCancel={() => setReplying(false)}
 						autoFocus
 					/>
@@ -477,6 +551,8 @@ function CommentNode({
 							queryKey={queryKey}
 							mode={mode}
 							depth={depth + 1}
+							freshId={freshId}
+							onSent={onSent}
 						/>
 					))}
 				</div>

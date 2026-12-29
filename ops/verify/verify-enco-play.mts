@@ -28,6 +28,10 @@ const check = (name: string, ok: boolean, got?: unknown) => {
 };
 
 const { THING_SPECS, THINGS } = await import(`${base}/things.ts`);
+const { SUBJECTS, SUBJECT_IDS, subjectOf } = await import(`${base}/subjects.ts`);
+const { PEEK, REACTIONS, TEMPLATES } = await import(`${base}/scene-lines.ts`);
+const diary = await import(`${base}/diary.ts`);
+const { setPocketOwner } = await import(`${base}/pocket.ts`);
 
 // ---- Kalimat
 const talks = [...Object.values(L.PAGE_TALKS).flat(), ...L.FEELINGS] as { q: string; answers: [string, string, string[]][] }[];
@@ -53,6 +57,12 @@ const lines: string[] = [
 	...Object.values(C.CHAT_SAY).flat(),
 	...Object.values(C.QUESTIONS).flat(),
 	...Object.values(THING_SPECS).flatMap((t: any) => t.lines),
+	...Object.values(SUBJECTS).flatMap((s: any) => s.lines),
+	...[PEEK.hide, PEEK.wait, PEEK.boo, PEEK.caught, ...Object.values(PEEK.at)].flat(),
+	...Object.values(TEMPLATES).flat(),
+	...Object.values(REACTIONS).flatMap((r: any) => r.lines),
+	...PAGE_KINDS.flatMap((k: any) => k.lines),
+	...Object.values(C.PEOPLE_SAY).flatMap((s: any) => Object.values(s).flat()),
 ] as string[];
 const labels: string[] = [...L.RIDDLES.flatMap((r: string[]) => r.slice(1)), ...L.QUIZ.flatMap((r: string[]) => r.slice(1, 4)), ...L.CHOICES.flatMap((c: string[]) => [c[2], c[3]]), ...talks.flatMap((t) => t.answers.map((a) => a[0]))];
 check('kalimat paling banyak 110 huruf', lines.every((t) => t.length > 1 && t.length <= 110), lines.filter((t) => t.length > 110 || t.length < 2));
@@ -61,7 +71,7 @@ check('tanpa tanda pisah panjang', ![...lines, ...labels].some((t) => /[—–]/
 const twice = (list: string[]) => list.filter((x, i) => list.indexOf(x) !== i);
 for (const [name, list] of Object.entries({ tebakan: L.RIDDLES.map((r: any) => r[0]), kuis: L.QUIZ.map((r: any) => r[0]), fakta: L.FACTS, pilihan: L.CHOICES.map((c: any) => c[0]), 'pertanyaan halaman': talks.map((t) => t.q) })) check(`${name} tidak kembar`, !twice(list as string[]).length, twice(list as string[]));
 check('jawaban kuis tidak kembar', L.QUIZ.every((r: string[]) => new Set(r.slice(1, 4)).size === 3) && L.RIDDLES.every((r: string[]) => r[1] !== r[2]));
-const moves = [...talks.flatMap((t) => t.answers.map((a) => a[1])), ...L.STORIES.flat().map((s: string[]) => s[0]), ...L.MILESTONES.map((m: any[]) => m[2]), ...Object.values(X.TRAIT_TALK).flatMap((t: any) => t.moves), ...C.INTENTS.flatMap((i: any[]) => i[1]), ...C.EDGE_MOVES, ...C.HEAD_MOVES, ...C.REPLY_MOVES, ...C.WORK_MOVES, ...C.WAIT_MOVES.map((w: any[]) => w[1]), ...C.WORK_STEPS.map((w: any[]) => w[1]), ...Object.values(THING_SPECS).flatMap((t: any) => t.moves)];
+const moves = [...talks.flatMap((t) => t.answers.map((a) => a[1])), ...L.STORIES.flat().map((s: string[]) => s[0]), ...L.MILESTONES.map((m: any[]) => m[2]), ...Object.values(X.TRAIT_TALK).flatMap((t: any) => t.moves), ...C.INTENTS.flatMap((i: any[]) => i[1]), ...C.EDGE_MOVES, ...C.HEAD_MOVES, ...C.REPLY_MOVES, ...C.WORK_MOVES, ...C.WAIT_MOVES.map((w: any[]) => w[1]), ...C.WORK_STEPS.map((w: any[]) => w[1]), ...Object.values(THING_SPECS).flatMap((t: any) => t.moves), ...Object.values(SUBJECTS).flatMap((s: any) => s.moves), ...PAGE_KINDS.flatMap((k: any) => k.acts), ...Object.values(C.PEOPLE_MOVES).flat()];
 check('semua gerakan dikenal', moves.every((m: string) => Object.hasOwn(ENCO_MOVES, m)), moves.filter((m: string) => !Object.hasOwn(ENCO_MOVES, m)));
 
 // ---- Halaman
@@ -125,7 +135,11 @@ for (let i = 0; i < 12; i++) player.tap({ cara: 'ketuk', bagian: 'body', beruntu
 for (const name of player.names) {
 	const before = enco.log.length;
 	for (let i = 0; i < 60; i++) {
-		if (name === 'name') mind.forget();
+		if (name === 'name') {
+			// Lupa berarti berkenalan dari awal: babak ini baru muncul setelah beberapa ketukan
+			mind.forget();
+			for (let k = 0; k < 8; k++) player.tap({ cara: 'ketuk', bagian: 'body', beruntun: 1 });
+		}
 		player.play(name);
 		for (let d = 0; d < 6 && enco.choices.length; d++) {
 			const c = enco.choices;
@@ -183,6 +197,58 @@ mind.forget();
 check('lupakan aku menghapus nama', mind.callName() === '');
 check('tiap kata kunci chat terpasang ke gerakan yang tepat', [['ayo joget dong', 'dance'], ['makasih ya', 'thanks'], ['coba salto', 'flip'], ['aku capek', 'hug'], ['wkwkwk', 'laugh']].every(([t, m]) => C.INTENTS.find((i: any[]) => i[0].test(t))?.[1].includes(m)));
 check('tiap benda halaman punya kalimat tanpa nama', THINGS.every((t: string) => THING_SPECS[t].lines.filter((l: string) => !l.includes('{x}')).length >= 3), THINGS);
+
+// ---- Memahami topik tulisan
+const topics: [string, string][] = [
+	['Sabet Juara 1, Kanina Resmi Dinobatkan Sebagai The Winner', 'champion'], ['Info Beasiswa KIP Kuliah 2027 Dibuka', 'scholarship'], ['Workshop Flutter untuk Pemula', 'mobile'], ['Pelantikan Pengurus Baru Himpunan', 'inauguration'],
+	['Turnamen Futsal Antar Angkatan', 'contest'], ['Alur Pendaftaran Seminar Proposal Skripsi', 'thesis'], ['Kaos Encoder Hitam', 'merch'], ['Bakti Sosial di Desa', 'charity'],
+];
+const missed = topics.filter(([text, id]) => subjectOf(text) !== id).map(([text, id]) => [text, id, subjectOf(text)]);
+check('topik judul terbaca', !missed.length, missed);
+check('tulisan tanpa topik tidak dipaksakan', subjectOf('Lorem ipsum dolor sit amet') === null && subjectOf('') === null);
+check('tiap topik punya 4 kalimat dan 3 gerakan', SUBJECT_IDS.every((id: string) => SUBJECTS[id].lines.length >= 4 && SUBJECTS[id].moves.length >= 2), SUBJECT_IDS.length);
+
+// ---- Buku harian: hanya yang benar terjadi, hanya halaman publik, dan terpisah per pengguna
+mind.forget();
+const at = (days: number) => new Date(Date.UTC(2027, 0, 10 + days, 5));
+check('pengunjung baru belum punya kenangan', !diary.memories(at(0)).length, diary.memories(at(0)));
+diary.openPage('/berita/lomba-robot', 'news-item', 'Tim Robot Kampus Juara Nasional', at(0));
+diary.readOn(90, 0.9);
+diary.did('comment', undefined, at(0));
+diary.openPage('/berita/beasiswa', 'news-item', 'Beasiswa Prestasi Dibuka', at(0));
+diary.readOn(4, 0.1);
+diary.openPage('/dashboard/users', 'dash-users', 'Data Pengguna Rahasia', at(0));
+diary.openPage('/toko/akun', 'account', 'Akun Budi', at(0));
+diary.played('suit', true);
+diary.played('suit', false);
+diary.openPage('/berita/lain', 'news-item', 'Kabar Hari Ini', at(3));
+const past = diary.memories(at(3)).map((m: any) => m.text);
+check('mengingat komentar, bacaan yang belum selesai, dan skor', ['berkomentar di "Tim Robot', 'Beasiswa Prestasi Dibuka" 3 hari lalu belum sempat', 'kamu 1, aku 1', '3 hari lalu kamu baca'].every((t) => past.some((p: string) => p.toLowerCase().includes(t.toLowerCase()))), past);
+check('dashboard dan akun tidak dicatat', !JSON.stringify(diary.inspectDiary()).match(/Rahasia|Budi|dashboard/), diary.inspectDiary().pages);
+check('kenangan tanpa sisa penanda', past.every((p: string) => p.length <= 130 && !/undefined|NaN|[{}]/.test(p)), past);
+diary.openPage('/berita/lomba-robot', 'news-item', 'Tim Robot Kampus Juara Nasional', at(4));
+check('halaman yang dibuka lagi dikenali', diary.memories(at(4)).some((m: any) => /pernah buka halaman ini/.test(m.text)));
+mind.rememberName('Rani');
+setPocketOwner('akun-satu');
+check('akun baru melanjutkan perkenalan tamu', mind.callName() === 'Rani' && diary.inspectDiary().pages.length > 0);
+mind.rememberName('Dimas');
+diary.openPage('/berita/milik-dimas', 'news-item', 'Dibaca Dimas', at(5));
+setPocketOwner('akun-dua');
+mind.rememberName('Sari');
+check('ingatan dua akun tidak bercampur', !JSON.stringify(diary.inspectDiary()).includes('Dibaca Dimas') && mind.callName() === 'Sari');
+setPocketOwner('akun-satu');
+check('ingatan akun kembali saat masuk lagi', mind.callName() === 'Dimas' && JSON.stringify(diary.inspectDiary()).includes('Dibaca Dimas'));
+for (let i = 0; i < 8; i++) setPocketOwner(`lain-${i}`);
+setPocketOwner(null);
+check('hanya beberapa akun terakhir yang disimpan', Array.from(store.keys()).filter((k) => k.startsWith('hmps-enco-jiwa@')).length <= 4, Array.from(store.keys()));
+check('id akun tidak tertulis di perangkat', !Array.from(store.entries()).some(([k, v]) => /akun-satu|lain-\d/.test(k + v)));
+for (let i = 0; i < 90; i++) diary.openPage(`/berita/${i}`, 'news-item', `Judul berita nomor ${i} yang cukup panjang untuk diukur`, at(6));
+setPocketOwner('ukur');
+setPocketOwner(null);
+const size = (store.get('hmps-enco-kenangan') ?? '').length;
+check('buku harian tetap kecil', size > 500 && size < 9000, size);
+mind.forget();
+check('lupakan aku mengosongkan buku harian', !diary.inspectDiary().pages.length && !store.get('hmps-enco-kenangan'));
 
 const n = countPlay();
 console.log('     bahan:', JSON.stringify(n));

@@ -351,19 +351,24 @@ export class OtakEnco {
 			c = [];
 		if (kepala && kepala.getBoundingClientRect().bottom > 20) c.push(this.#kotak(kepala, 'gantung'));
 		for (const { el, r, hias } of this.tempat.terlihat()) {
-			if (r.height < 26 || r.width < 60 || this.tempat.ngebut(el)) continue;
+			const teks = this.tempat.teks(el);
+			if (r.height < (teks ? 14 : 26) || r.width < 60 || this.tempat.ngebut(el)) continue;
 			const tambah = jenis => {
 				const p = this.#kotak(el, jenis);
 				// Mengintip dipotong di garis lurus, jadi hanya dari balik benda yang tepinya lurus
 				if (!p.curam && !(jenis === 'intip' && this.tempat.bentuk(el))) c.push(Object.assign(p, { hias }));
 			};
 			if (r.bottom > atas + 10 && r.bottom < innerHeight - TERKECIL - 60) tambah('gantung');
-			if (r.top > atas + TERKECIL && r.height > this.tBiasa * .4 && r.top < innerHeight - 60) tambah('intip');
+			// Dari balik judul dan deskripsi ia muncul di garis atas hurufnya; bagian bawahnya terpotong, jadi tebalnya tidak masalah
+			if (r.top > atas + TERKECIL && (teks || r.height > this.tBiasa * .4) && r.top < innerHeight - 40) tambah('intip');
+			if (teks) continue;
 			// Dari samping: hanya elemen bertepi lurus yang di sebelahnya masih ada ruang kosong
-			if (r.height > this.tBiasa * .6 && Math.abs(this.tempat.miring(el)) < .03 && !this.tempat.bentuk(el)) for (const sisi of [-1, 1]) {
+			if (r.height > 46 && Math.abs(this.tempat.miring(el)) < .03 && !this.tempat.bentuk(el)) for (const sisi of [-1, 1]) {
 				const ruang = sisi > 0 ? innerWidth - r.right : r.left;
 				if (ruang < TERKECIL * .5) continue;
-				const p = this.#samping({ el, jenis: 'samping', sisi, fy: acak(.25, .85), hias });
+				// Elemen pendek: badannya dikecilkan supaya potongannya tidak keluar dari tinggi elemennya
+				const pendek = r.height < this.tBiasa * .9;
+				const p = this.#samping({ el, jenis: 'samping', sisi, fy: pendek ? acak(.5, .7) : acak(.25, .85), t: pendek ? Math.max(TERKECIL, Math.round(r.height * 1.05)) : 0, hias });
 				if (!p.hilang) c.push(p);
 			}
 		}
@@ -412,13 +417,17 @@ export class OtakEnco {
 	}
 	/** Titik berdiri paling kanan di lantai. */
 	#sudut(p) {
-		return this.#masuk(p, Math.min(p.b, this.batasTombol ?? p.b));
+		const kanan = this.#masuk(p, Math.min(p.b, this.batasTombol ?? p.b));
+		if (!this.pojok) return kanan;
+		// Dashboard: bila pojoknya di depan tombol, bergeser sedikit ke kiri sampai bebas supaya keduanya bisa ditekan
+		for (let x = kanan; x >= this.#masuk(p, p.a) - 1; x -= this.t * .3) if (!this.#adaTombol(x)) return x;
+		return kanan;
 	}
 	#diSudut() {
 		return !!this.plat?.lantai && Math.abs(this.x - this.#sudut(this.plat)) < 8;
 	}
-	#adaTombol() {
-		return [-.2, .2].some(dx => document.elementsFromPoint(this.x + dx * this.t, this.y - this.t * .25).some(q => !this.d.contains(q) && q.closest('button,input,select,textarea,[role="tab"]')));
+	#adaTombol(x = this.x) {
+		return [-.2, .2].some(dx => document.elementsFromPoint(x + dx * this.t, this.y - this.t * .25).some(q => !this.d.contains(q) && q.closest('button,input,select,textarea,[role="tab"]')));
 	}
 	/** Sedang melayang atau berjalan melewati tombol: tekanannya milik tombol itu, bukan Enco. */
 	#melintasTombol() {
@@ -459,7 +468,7 @@ export class OtakEnco {
 	}
 	/** Tempat lain yang lapang, diacak supaya tidak selalu ke tempat yang sama: kebanyakan berdiri, sesekali bergantung atau mengintip. */
 	#lapang(jenis, el) {
-		const beda = p => (!el || p.el === el) && (jenis === undefined || !p.lantai && (p.jenis || '') === jenis) && !(p.lantai && this.plat?.lantai) && !(p.el && p.el === this.plat?.el),
+		const beda = p => (!el || p.el === el) && (jenis === undefined || !p.lantai && [jenis].flat().includes(p.jenis || '')) && !(p.lantai && this.plat?.lantai) && !(p.el && p.el === this.plat?.el),
 			atas = this.#panggung().filter(beda),
 			celah = this.#celah().filter(beda),
 			// Perangkat lambat tetap mendapat beberapa kali coba; yang cepat berhenti sebelum terasa
@@ -487,10 +496,13 @@ export class OtakEnco {
 	}
 	/** Langsung pindah ke tempat nangkring: '' berdiri, 'gantung', atau 'intip'. false bila tidak ada yang muat. */
 	nangkring(jenis, el, ...lalu) {
-		if (el && !this.tempat.hiasan.has(el)) this.tempat.kenal.add(el);
+		this.#kenali(el);
 		const di = this.mode === 'darat' && this.plat ? this.#lapang(jenis, el) : null;
 		if (di) this.lakukan(this.#ke(di.p, di.x), lalu.length ? lalu : { pose: 'diam', t: 3 });
 		return !!di;
+	}
+	#kenali(el) {
+		if (el && !this.tempat.hiasan.has(el)) this.tempat.kenal.add(el);
 	}
 	/** Melompat masuk ke elemen bulat; logonya digantikan Enco selama ia di dalam. */
 	masuk(el, ...lalu) {
@@ -508,7 +520,7 @@ export class OtakEnco {
 		if (this.mode === 'udara2') return this.#nanti(() => this.naik(el, bagian, ...lalu));
 		if (this.mode !== 'darat' || !this.plat || !el?.isConnected) return false;
 		const p = this.#kotak(el),
-			t = Math.min(this.tBiasa, 96, p.y - (this.atas || 0) - 2);
+			t = Math.min(this.tBiasa, this.tinggiNaik || 96, p.y - (this.atas || 0) - 2);
 		if (t < TERKECIL) return false;
 		if (this.plat.el === el && !this.plat.jenis) this.lakukan(lalu);
 		else {
@@ -1147,7 +1159,7 @@ export class OtakEnco {
 		const lama = this.jam - (this.rumahT ?? this.jam),
 			el = this.plat.el,
 			s = (pose, a, b, lain) => () => [{ pose, t: acak(a, b), hadap: 0, ...lain }];
-		return [['tempelKaca', .6, s('tempelKaca', 2.6, 4.4)], ['ketukKaca', .55, s('ketukKaca', 2.6, 3.2, { getar: el })], ['dadahKaca', .45, s('lambai', 1.8, 2.4)], ['intipKaca', .35, s('intipJari', 3, 4)], ['putarKaca', .25, s('berputar', 1, 1)], ['jogetKaca', .3, s('joget', 2.4, 3.6, { bit: ['nada', '#48BEF4', 2] })], ['kecupKaca', .2, s('kecup', 1.9, 1.9, { bitUlang: ['hati', '#FF8A54', .8] })], ['nyanyiKaca', .25, s('siul', 2.6, 4, { bitUlang: ['nada', '#48BEF4', .8] })], ['terbalikKaca', .16, () => [{ pose: 'jungkir', t: 1.35, hadap: .5 }, { pose: 'pusing', t: 1.6 }]], ['tidurKaca', k.idle > 12 ? 1.1 : .1, s('terkantuk', 7, 13, { tidur: 1 })], ['keluarKaca', lama > 9 ? (k.idle > 12 ? .1 : .3) + lama / 40 : 0, () => {
+		return [['tempelKaca', .6, s('tempelKaca', 2.6, 4.4)], ['ketukKaca', .55, s('ketukKaca', 2.6, 3.2, { getar: el })], ['dadahKaca', .45, s('lambai', 1.8, 2.4)], ['intipKaca', .35, s('intipJari', 3, 4)], ['putarKaca', .25, s('berputar', 1, 1)], ['jogetKaca', .3, s('joget', 2.4, 3.6, { bit: ['nada', '#48BEF4', 2] })], ['kecupKaca', .2, s('kecup', 1.9, 1.9, { bitUlang: ['hati', '#FF8A54', .8] })], ['nyanyiKaca', .25, s('siul', 2.6, 4, { bitUlang: ['nada', '#48BEF4', .8] })], ['terbalikKaca', .16, () => [{ pose: 'jungkir', t: 1.35, hadap: .5 }, { pose: 'pusing', t: 1.6 }]], ['tidurKaca', k.idle > 12 ? 1.1 : .1, s('terkantuk', 7, 13, { tidur: 1 })], ['keluarKaca', lama > 26 ? 4 : lama > 9 ? (k.idle > 12 ? .1 : .3) + lama / 40 : 0, () => {
 			const p = this.#lantai();
 			return [this.#ke(p, this.#sudut(p)), { pose: pilih(['regang', 'sorak', 'hormat']), t: 1.4, hadap: 0 }];
 		}]].map(([n, v, f]) => [n, v * (1 - .85 * Math.exp(-(this.jam - (this.ingat[n] ?? -99)) / 20)), f]);
@@ -1159,6 +1171,52 @@ export class OtakEnco {
 		if (!lubang) return [{ pose: diam, t: 2 }];
 		return [{ pose: diam, t: .7, umpet: 1 }, { muncul: lubang }, { pose: 'kaget', t: .9, hadap: 0 }, { pose: lubang.p.jenis === 'samping' ? 'intipSamping' : 'tengger', t: 3 }];
 	}
+	/** Ciluk ba: sembunyi penuh di balik elemen, lalu muncul di sana, di tempat lain, atau lebih cepat karena ketahuan. */
+	#ciluk(a) {
+		const bebas = this.plat?.bebas || this.hanyaLantai && !this.jalanJalan;
+		// Sekali per ciluk ba, jadi boleh mencari sedikit lebih lama daripada berpindah biasa
+		let di = null;
+		if (!bebas) {
+			const batas = performance.now() + 28;
+			for (const el of [a.tuju, ...(a.calon || [])]) {
+				if (di || !el?.isConnected || performance.now() > batas) continue;
+				this.#kenali(el);
+				di = this.#lapang(['intip', 'samping'], el);
+			}
+			di ||= this.#lapang('intip') || this.#lapang('samping');
+		}
+		// Tidak ada celah, atau sekadar ganti suasana: turun ke balik tepi bawah layar, atau menutup mata dengan sayap
+		const bawah = !this.plat?.bebas && (di ? Math.random() < .14 : Math.random() < .75),
+			kata = a.ciluk(bawah ? 'floor' : di?.p.el);
+		this.kataKetahuan = kata.ketahuan;
+		const ba = (o) => ({ pose: 'kaget', t: 1.3, lonjak: 1, hadap: 0, bit: ['bintang', '#FF8A54', 4], ucap: kata.ba, ...o });
+		if (bawah) {
+			const l = this.#lantai(),
+				bawahnya = t => ({ pose: 'tengger', t, tetap: 1, nongol: 1 });
+			return [this.#ke(l, this.pojok ? this.#sudut(l) : this.#tempat(l)), { pose: 'ancang', t: .3, tetap: 1 }, { ...bawahnya(1.9), umpet: 1, ciluk: 1, ucap: kata.sembunyi }, Math.random() < .4 ? [bawahnya(.6), { ...bawahnya(1.1), umpet: 1, ciluk: 1 }] : null, ba({ tetap: 1 }), { ...bawahnya(kata.sesudah ? 3.2 : 1.6), ucap: kata.sesudah }, { pose: 'panjat', t: .8, tetap: 1 }, { pose: pilih(['ketawa', 'girang', 'dab', 'sorak']), t: 1.9, hadap: 0 }];
+		}
+		if (!di) return [{ pose: 'malu', t: 1.9, hadap: 0, ucap: kata.sembunyi }, ba(), { pose: pilih(['ketawa', 'girang', 'intipJari']), t: kata.sesudah ? 3 : 1.6, hadap: 0, ucap: kata.sesudah }];
+		const diam = p => p.jenis === 'samping' ? 'intipSamping' : 'tengger',
+			umpet = (t, ucap) => ({ pose: diam(di.p), t, umpet: 1, ciluk: 1, ucap }),
+			lain = this.#lapang(['intip', 'samping']),
+			ragam = pilih(['biasa', 'dua', 'lama', lain && lain.p.el !== di.p.el ? 'pindah' : 'dua', 'biasa'].filter(r => r !== this.cilukLalu)),
+			habis = p => [{ pose: diam(p), t: kata.sesudah ? 3.4 : 1.8, ucap: kata.sesudah }];
+		this.cilukLalu = ragam;
+		const pergi = [this.#ke(di.p, di.x), { pose: diam(di.p), t: .7 }];
+		if (ragam === 'pindah') return [...pergi, umpet(1.6, kata.sembunyi), { muncul: lain }, ba(), habis(lain.p)];
+		if (ragam === 'dua') return [...pergi, umpet(1.2, kata.sembunyi), { pose: diam(di.p), t: .55 }, umpet(1), ba(), habis(di.p)];
+		if (ragam === 'lama') return [...pergi, umpet(2.4, kata.sembunyi), umpet(2.4, kata.tunggu), ba(), habis(di.p)];
+		const naik = di.p.jenis === 'intip' && this.#muat(this.#kotak(di.p.el), di.x);
+		return [...pergi, umpet(1.8, kata.sembunyi), ba(), habis(di.p), naik ? [{ pose: 'panjat', t: .9, naik: 1 }, { pose: pilih(['sorak', 'ketawa', 'dab', 'ayunKaki']), t: 2.2, hadap: 0 }] : null];
+	}
+	/** Kursor atau jari mendekati tempat sembunyinya. */
+	#dipergoki(x, y) {
+		if (!this.kini?.ciluk || this.mode !== 'darat' || Math.hypot(x - this.x, y - (this.y - this.t * .15)) > Math.max(60, this.t * .6)) return;
+		this.kini.ciluk = 0;
+		this.lama = 0;
+		this.antre = [{ pose: 'kaget', t: 1.4, lonjak: 1, hadap: 0, bit: ['seru', '#FF8A54', 1], ucap: this.kataKetahuan }, { pose: this.plat.jenis === 'samping' ? 'intipSamping' : 'tengger', t: 2.4, nongol: 1, tetap: 1 }];
+		this.saatKetemu?.();
+	}
 	/** Cukup lapang untuk berdiri di atas elemen yang sedang ia intip? */
 	#muatDiAtas() {
 		const t = this.plat?.el ? this.#muat(this.#kotak(this.plat.el), this.x) : 0;
@@ -1166,6 +1224,7 @@ export class OtakEnco {
 	}
 	/** Adegan menjadi langkah: cara berpindahnya disesuaikan dengan pijakan. Langkah yang bendanya belum terunduh dilewati, kecuali kalimatnya. */
 	#rangkai(a) {
+		if (a?.ciluk && this.plat) return this.#ciluk(a);
 		const langkah = (a?.langkah || []).map(k => !k.benda || this.e.bendaSiap(k.benda) ? k : k.ucap && { ...k, pose: 'bicara', benda: undefined, hadap: 0 }).filter(Boolean),
 			p = this.plat;
 		if (!langkah.length || !p) return [{ pose: 'diam', t: 2 }];
@@ -1191,9 +1250,10 @@ export class OtakEnco {
 	async mainkan(a) {
 		await this.e.siapkanBenda()?.catch(() => {});
 		for (let i = 0; i < 40 && this.mode !== 'darat'; i++) await new Promise(r => setTimeout(r, 150));
-		if (this.mode !== 'darat' || !a?.langkah?.length) return;
+		if (this.mode !== 'darat' || !(a?.langkah?.length || a?.ciluk)) return;
 		this.bangun();
-		this.tampil = this.jam + 2 + a.langkah.reduce((n, k) => n + k.t, 0);
+		// Ciluk ba memilih tempat yang tidak menutupi isi, jadi tidak perlu dijaga
+		if (!a.ciluk) this.tampil = this.jam + 2 + a.langkah.reduce((n, k) => n + k.t, 0);
 		this.lakukan(this.#rangkai(a));
 	}
 	/** Tanggapan kecil atas perbuatan pengunjung; tidak menyela ajakan atau keadaan yang sedang ditunggu. */
@@ -1201,6 +1261,12 @@ export class OtakEnco {
 		if (this.mode !== 'darat' || !this.plat || this.tamu || this.intip || this.plat.jenis || this.kini?.sampai) return;
 		this.bangun();
 		this.lakukan(this.#rangkai({ gaya: 'stay', langkah }));
+	}
+	/** Kejutan kecil saat pengunjung sampai di satu bagian; dilewati bila ia sedang mengobrol, bermain, atau menunggu sesuatu. */
+	kejutkan(a) {
+		if (this.mode !== 'darat' || !this.plat || this.tamu || this.intip || this.cara === 'diam' || this.tenang.matches || this.plat.jenis === 'bingkai' || this.kini?.sampai || this.jam < (this.diajak || 0) || this.pojok && !this.jalanJalan) return false;
+		this.lakukan(this.#rangkai(a));
+		return true;
 	}
 	/** Langkah pilihan mesin main: benda yang belum terunduh diganti berbicara biasa. */
 	main(langkah, panggil) {
@@ -1388,6 +1454,7 @@ export class OtakEnco {
 			this.kursor = [e.clientX, e.clientY];
 			this.kursorT = this.jam;
 			this.diamPengguna = this.jam;
+			this.#dipergoki(e.clientX, e.clientY);
 		};
 		const signal = this.putus.signal;
 		addEventListener('pointermove', g, {
@@ -1901,7 +1968,7 @@ export class OtakEnco {
 				this.intip = 1;
 			}
 		}
-		const umpet = this.mode === 'darat' && (this.plat?.jenis === 'intip' || this.plat?.jenis === 'samping') ? this.kini?.umpet ? 1.02 : TENGGELAM : 0;
+		const umpet = this.mode === 'darat' && (this.plat?.jenis === 'intip' || this.plat?.jenis === 'samping' || this.plat?.lantai && (this.kini?.nongol || this.kini?.lonjak)) ? this.kini?.umpet ? 1.02 : this.kini?.lonjak ? .26 : TENGGELAM : 0;
 		this.sembul = campur(this.sembul || 0, this.intip ? .46 : umpet, 1 - Math.exp(-dt * 9));
 		this.d.classList.toggle('intip', this.sembul > .23);
 		this.d.classList.toggle('tamu', !!this.tamu);
@@ -2089,9 +2156,11 @@ export class OtakEnco {
 			this.bayang.style.left = (this.W - w) / 2 + 'px';
 		}
 		if (this.gelembung.classList.contains('ada')) {
-			const g = this.gelembung.offsetWidth / 2 + 10,
+			// Badannya membesar dan mengecil saat berpindah; tulisannya tetap seukuran
+			const g = Math.min(innerWidth / 2, this.gelembung.offsetWidth / 2 + 14),
 				gs = jepit(this.x, g, innerWidth - g) - this.x;
-			this.gelembung.style.setProperty('--gs', gs + 'px');
+			this.gelembung.style.setProperty('--ks', 1 / this.skala);
+			this.gelembung.style.setProperty('--gs', gs / this.skala + 'px');
 			this.gelembung.style.setProperty('--ekor', `calc(50% - ${gs}px)`);
 			// Terlalu dekat bilah atas: balonnya pindah ke bawah kaki. Bayangan (transform) tidak dihitung, jadi tidak bolak-balik.
 			const butuh = this.gelembung.offsetHeight + 22;

@@ -413,7 +413,6 @@ export function LibraryItemDetailContent({
 			<CommentThread
 				targetType="library"
 				targetId={libraryId}
-				compact
 			/>
 		</div>
 	);

@@ -4,7 +4,7 @@ Semua endpoint ada di `/api-docs`, lengkap dengan contoh yang langsung bisa dija
 
 ## Siapa yang boleh membuka
 
-Hanya pengurus yang sudah masuk dan berizin **Buka API Docs** (`api_docs.view`): owner, admin, ketua, wakil ketua, dan Medinfo (perannya maupun divisinya). Yang belum masuk diantar ke halaman login lalu kembali ke sini; yang tidak berizin melihat penjelasannya. Akun komunitas, mahasiswa, dan pembeli tidak bisa.
+API Docs hanya untuk pengurus terkait, yaitu yang berizin **Buka API Docs** (`api_docs.view`). Yang belum masuk diantar ke halaman login lalu kembali ke sini; yang tidak berizin melihat penjelasannya. Akun komunitas, mahasiswa, dan pembeli tidak bisa.
 
 Izinnya bisa dicabut atau diberikan ke peran lain di Dashboard > Role Management, atau ke satu orang lewat pengecualian. Yang dikunci adalah halaman dokumen dan contoh datanya; endpoint publik tetap terbuka karena dipakai situs.
 

@@ -16,6 +16,10 @@ Dibaca sebelum menyentuh bagiannya. Tambah baris baru bersama perbaikannya.
 | Elemen tertinggal transparan setelah intro | Gaya diubah langsung (`el.style.opacity = '0'`) bersamaan dengan `setX(false)` lalu `setX(true)`. Bila keduanya tergabung, React tidak menulis ulang gayanya. Jangan mengulang intro pada elemen yang sudah tampil |
 | Enco jatuh menembus kartu | Pijakan diukur ulang tiap bingkai (`#segar`). Elemen yang bergerak atau hilang membuatnya pulang ke lantai, tidak perlu ditangani sendiri |
 | Enco jatuh saat tempat duduknya hilang | Pindahkan dengan `langsung()` sebelum elemennya dilepas dari halaman, jangan lewat antrean gerak biasa |
+| Enco "masuk" ke jendela tetapi tidak kelihatan | Lapisannya kalah: dialog dan panel samping memakai `z-[70]` ke atas. Atur di `mascot.css` untuk `.eh.tamu`, dan uji bahwa ia tergambar, bukan sekadar bahwa kelasnya terpasang |
+| Kejadian pertama di obrolan hilang | `chat-life.ts` diunduh saat pertama dibutuhkan. Kejadian yang datang lebih dulu ditampung di `early` (`index.tsx`) dan diputar ulang, termasuk `open` |
+| Ciluk ba selalu memakai sayap | Halamannya padat, dan hanya satu tempat yang dicoba. `peekScene()` memberi beberapa calon, lalu tepi bawah layar |
+| Komentar bersarang jadi sempit di HP | Jorokannya dibatasi dua tingkat (`MAX_INDENT`) |
 | Tangan tidak menggenggam benda | Letak dan titik pegang diatur di tabel `BENDA` (`props.js`); lengannya dihitung menuju titik itu. Pose cukup mendekati |
 | Benda besar tenggelam di badan | Lengan Enco pendek, jadi benda ditarik mendekat. Benda yang bersandar di badan diberi `tetap: 1` |
 | Tangan tidak sampai ke atas kepala | Kepalanya besar. Pose bergelantungan dengan tangan tidak mungkin; ia bergantung dengan kaki |

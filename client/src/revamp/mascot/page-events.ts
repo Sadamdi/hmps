@@ -1,4 +1,5 @@
 import type { OtakEnco } from './brain';
+import { readPocket, writePocket } from './pocket';
 import type { ReactionName } from './scene-lines';
 
 const SEARCH = 'input[type="search"],input[role="combobox"],input[inputmode="search"]';
@@ -8,7 +9,7 @@ const WRITING = 'textarea,[contenteditable="true"]';
  * Menyambungkan kejadian di halaman ke Enco. Hanya memakai peristiwa bawaan browser,
  * jadi berlaku di semua halaman tanpa menyentuh komponennya. Isi ketikan tidak pernah dibaca.
  */
-export function watchPage(getBrain: () => OtakEnco | null, react: (name: ReactionName) => void): () => void {
+export function watchPage(getBrain: () => OtakEnco | null, react: (name: ReactionName) => void, arrive: (heading: HTMLElement) => void): () => void {
 	const stop = new AbortController();
 	const { signal } = stop;
 	const tell: OtakEnco['kabari'] = (event, detail) => getBrain()?.kabari(event, detail);
@@ -68,6 +69,28 @@ export function watchPage(getBrain: () => OtakEnco | null, react: (name: Reactio
 		},
 		{ signal, passive: true },
 	);
+
+	// Gulirannya berhenti di bagian yang belum pernah dilihat: Enco boleh mengomentarinya atau mengagetkan dari baliknya
+	let rest = 0;
+	const met = new WeakSet<Element>();
+	window.addEventListener(
+		'scroll',
+		() => {
+			window.clearTimeout(rest);
+			rest = window.setTimeout(() => {
+				const heading = Array.from(document.querySelectorAll<HTMLElement>('main h2,main h3')).find((el) => {
+					if (met.has(el) || el.closest('[role="dialog"],form,.eh,[data-private],[data-enco-skip]')) return false;
+					const r = el.getBoundingClientRect();
+					return r.width > 40 && r.top > innerHeight * 0.12 && r.bottom < innerHeight * 0.75;
+				});
+				if (!heading) return;
+				met.add(heading);
+				arrive(heading);
+			}, 650);
+		},
+		{ signal, passive: true },
+	);
+	signal.addEventListener('abort', () => window.clearTimeout(rest));
 
 	const root = document.documentElement;
 	let dark = root.classList.contains('dark');
@@ -225,20 +248,16 @@ function watchActions(react: (name: ReactionName) => void, signal: AbortSignal) 
 const VISITS_KEY = 'hmps-enco-kunjungan';
 /** Kunjungan dihitung di perangkat ini saja; jarak kurang dari 30 menit masih kunjungan yang sama. */
 function countVisit(): ReactionName | null {
-	try {
-		const saved = JSON.parse(localStorage.getItem(VISITS_KEY) || 'null');
-		const now = Date.now();
-		const before = Number.isFinite(saved?.last) && Number.isFinite(saved?.count) ? (saved as { last: number; count: number }) : null;
-		if (before && now - before.last < 30 * 60_000) {
-			localStorage.setItem(VISITS_KEY, JSON.stringify({ ...before, last: now }));
-			return null;
-		}
-		const count = (before?.count ?? 0) + 1;
-		localStorage.setItem(VISITS_KEY, JSON.stringify({ count, last: now }));
-		if (!before) return null;
-		if (count % 10 === 0) return 'regular';
-		return new Date(now - 86_400_000).toDateString() === new Date(before.last).toDateString() ? 'streak' : 'again';
-	} catch {
+	const saved = readPocket(VISITS_KEY);
+	const now = Date.now();
+	const before = Number.isFinite(saved?.last) && Number.isFinite(saved?.count) ? (saved as { last: number; count: number }) : null;
+	if (before && now - before.last < 30 * 60_000) {
+		writePocket(VISITS_KEY, { ...before, last: now });
 		return null;
 	}
+	const count = (before?.count ?? 0) + 1;
+	writePocket(VISITS_KEY, { count, last: now });
+	if (!before) return null;
+	if (count % 10 === 0) return 'regular';
+	return new Date(now - 86_400_000).toDateString() === new Date(before.last).toDateString() ? 'streak' : 'again';
 }

@@ -30,6 +30,10 @@ export interface EncoScene {
 	cara?: '' | 'gantung' | 'intip';
 	/** Elemen yang ikut bergoyang bergantian */
 	tari?: Element[];
+	/** Tempat lain yang dicoba bila `tuju` tidak muat */
+	calon?: Element[];
+	/** Ciluk ba di balik `tuju` atau tempat lain yang muat; kalimatnya diminta setelah tempatnya pasti (undefined = menutup mata sendiri) */
+	ciluk?: (at?: Element | 'floor') => { sembunyi?: string; tunggu?: string; ba?: string; sesudah?: string; ketahuan?: string };
 }
 
 /** cara: diketuk, ditahan, dilepas setelah ditahan, atau digosok kursor. beruntun: ketukan cepat ke berapa. */
@@ -87,6 +91,10 @@ export class OtakEnco {
 	adegan: (() => EncoScene | null) | null;
 	mainkan(scene: EncoScene): Promise<void>;
 	tanggapi(steps: EncoStep[]): void;
+	/** Seperti mainkan, tetapi hanya bila ia sedang tidak sibuk. false bila dilewati. */
+	kejutkan(scene: EncoScene): boolean;
+	/** Dipergoki pengunjung (kursor atau jari mendekat) selagi bersembunyi */
+	saatKetemu?: () => void;
 	/** Membuka tautan dari tombol di balon kata */
 	buka: ((href: string) => void) | null;
 	tBiasa: number;
@@ -100,6 +108,8 @@ export class OtakEnco {
 	masuk(el: Element, ...then: EncoStep[]): boolean;
 	/** Naik ke tepi atas elemen melayang; at = letak dari kiri, 0 sampai 1. false bila di atasnya tidak ada ruang. */
 	naik(el: Element, at: number, ...then: EncoStep[]): boolean;
+	/** Tinggi badan terbesar saat naik ke elemen melayang */
+	tinggiNaik?: number;
 	keluar(...then: EncoStep[]): void;
 	diDalam(el?: Element): boolean;
 	langsung(steps: EncoStep[]): void;

@@ -18,7 +18,7 @@ const satu = async (akun) => {
 	if (BOLEH.includes(akun)) {
 		await g.waitForSelector('.opblock-tag-section');
 		cek(`${nama} bisa membuka`, data === 200, data);
-	} else if (TIDAK.includes(akun)) cek(`${nama} ditolak dengan penjelasan`, data === 403 && /belum boleh/.test(isi.teks), { data, ...isi });
+	} else if (TIDAK.includes(akun)) cek(`${nama} ditolak dengan penjelasan`, data === 403 && /hanya untuk pengurus terkait/.test(isi.teks), { data, ...isi });
 	else cek(`${nama} diantar ke login`, data === 401 && isi.di.startsWith('/login') && !/\/api\/berita/.test(isi.teks), { data, ...isi });
 	if (['owner', 'bph', undefined].includes(akun)) await g.screenshot({ path: `${S}/akses-${nama}.png` });
 	await g.context().close();

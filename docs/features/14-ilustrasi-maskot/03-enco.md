@@ -8,7 +8,7 @@
 **Tenant-Aware**: Yes  
 **Permission Scope**: Public; mengubah: `home_settings.edit`  
 **Since version**: 4.94.0  
-**Last documented version**: 5.3.0  
+**Last documented version**: 5.4.0  
 
 ---
 
@@ -29,8 +29,11 @@ Enco hadir dalam dua bentuk dari model yang sama: Enco 3D yang hidup di atas hal
 | `picks.ts` | Memilih rekomendasi untuk pengunjung ini |
 | `play.ts`, `play-lines.ts`, `play-lines-extra.ts` | Yang terjadi saat Enco ditekan: obrolan, tebakan, permainan, dan bahannya |
 | `things.ts` | Mengenali benda di halaman (video, tag, foto orang, lini masa, beasiswa) dan yang dilakukan padanya |
+| `subjects.ts` | Memahami topik tulisan yang sedang dibaca (35 topik) beserta gerak dan kalimatnya |
 | `mind.ts` | Kepribadian untuk pengunjung ini, nama, dan kesukaannya |
-| `chat-life.ts`, `chat-events.ts`, `chat-lines.ts`, `chat-icon.tsx` | Kehidupannya di tombol dan jendela chat |
+| `diary.ts` | Buku harian: halaman yang dibaca, yang dilakukan, skor permainan, hari bertemu |
+| `pocket.ts` | Penyimpanan di perangkat, terpisah per akun |
+| `chat-life.ts`, `chat-events.ts`, `chat-lines.ts`, `chat-icon.tsx` | Kehidupannya di tombol chat dan di semua obrolan |
 
 ### Rekomendasi
 
@@ -70,6 +73,7 @@ Enco menawarkan berita, event, galeri, karya, dan produk satu per satu, dengan p
 | `bingkai` | Di dalam bulatan tombol chat |
 
 - Ia juga bisa bersembunyi di balik satu elemen lalu muncul di elemen lain.
+- Judul bagian dan deskripsi (paragraf di atas 50 huruf) ikut menjadi tempatnya. Tepinya diukur dari hurufnya, bukan dari kotaknya.
 - Badannya diperiksa di 16 titik. Bila menutupi tulisan, tombol, foto, atau video, ukurannya dikecilkan (100, 82, 66, 52 persen, paling kecil 50 px); bila tetap tidak muat, tempat lain dicari.
 - Elemen yang tergulir atau hilang membuatnya terbang pulang ke lantai. Naik jauh sesekali memakai balon.
 - Dashboard: ia menetap di pojok, baru jalan-jalan setelah 25 detik tanpa kegiatan, dan pulang begitu tetikus bergerak.
@@ -86,7 +90,34 @@ Enco menawarkan berita, event, galeri, karya, dan produk satu per satu, dengan p
 | `data-enco-thing` | Jenis benda untuk `things.ts` |
 | `data-enco-home` | Tombol yang menjadi rumahnya |
 | `data-enco-seat` | Tempat duduknya di jendela chat: `head` atau `work` |
+| `data-enco-page` | Halaman yang alamatnya tidak menyebut jenisnya, misalnya 404: `/__lost` |
 | `data-enco-inside` | Dipasang Enco sendiri pada tombol yang sedang ditempatinya |
+
+### Ciluk ba
+
+Enco bersembunyi penuh, berkata "Ciluk...", lalu melonjak "BA!". Tempatnya digilir: judul bagian, deskripsi, kartu, foto, tombol, sisi elemen, dan tepi bawah layar atau bilah menu. Di halaman yang benar-benar padat ia menutup mata dengan sayapnya, jadi selalu ada di halaman mana pun, PC dan HP.
+
+- Empat cara: biasa, dua kali muncul, menunggu lama sambil protes, dan muncul di tempat lain.
+- Kursor atau jari yang mendekat saat ia bersembunyi membuatnya ketahuan. Jumlahnya diingat, dan pengunjung yang suka memergoki lebih sering diajak.
+- Muncul sendiri di sela kegiatan, dan saat gulirannya berhenti di bagian yang belum pernah dilihat (jeda paling cepat 16 detik).
+- `peekScene()` di `scenes.ts` memilih sasaran dan kalimatnya (`PEEK` di `scene-lines.ts`); `#ciluk()` di `brain.js` memilih tempat yang muat dan geraknya.
+
+### Memilih kalimat
+
+Setiap kali hendak bicara, `remark()` di `scenes.ts` mengumpulkan calon dari delapan sumber lalu memilih satu:
+
+| Sumber | Isinya |
+|--------|--------|
+| Topik | Judul dan isi bagian yang paling dekat ke pusat perhatian layar dicocokkan dengan 35 topik (`subjects.ts`): lomba, beasiswa, skripsi, robotika, dan lainnya. Geraknya ikut topiknya |
+| Bagian ini | Menyebut judul yang sedang dibaca |
+| Halaman | Kalimat khusus jenis halamannya (58 jenis) |
+| Kenangan | Dari buku harian: bacaan yang belum selesai (dengan tombol untuk membukanya), komentar kemarin, skor, berapa hari kenal |
+| Pribadi | Wataknya, nama pengunjung, dan jam biasa datang |
+| Sambungan | Meneruskan yang ia bicarakan tadi |
+| Yang terlihat | Foto, harga, tanggal, banyaknya kartu |
+| Waktu | Jam dan hari besar |
+
+Bobotnya dikali seberapa disukai pengunjung ini (Enco ditekan atau isinya dibuka dalam 14 detik berarti disukai), dan dikurangi bila sumbernya baru saja dipakai. Kalimat yang belum pernah tampil didahulukan. Semuanya hitungan ringan di perangkat pengunjung.
 
 ### Berinteraksi dengan isi halaman
 
@@ -103,8 +134,15 @@ Tiap perangkat mendapat watak yang berbeda: ceria, usil, kalem, kepo, dan rajin,
 | Nama panggilan | Akun yang masuk, lalu nama yang disebut di chat atau diketik di balonnya, lalu nama di komentar |
 | Ajakan yang disukai | Diterima atau diabaikan, per jenis permainan, rekomendasi, dan benda. Yang disukai lebih sering muncul, yang lain tetap dicoba sesekali |
 | Topik dan jam berkunjung | Halaman yang dibuka |
+| Bacaan | Judul, berapa kali dibuka, lama, dan sejauh mana digulir: 40 halaman isi terakhir |
+| Perbuatan | Berkomentar, menyukai, menandai, membagikan, bertanya di chat, memergoki Enco |
+| Permainan | Skor menang dan kalah per permainan |
+| Hari bertemu | Hari pertama, banyaknya hari, dan hari berturut-turut |
 
-- Hitungannya berjalan di perangkat pengunjung dan tersimpan di sana (`hmps-enco-jiwa`, di bawah 1 KB). Tidak ada yang dikirim ke server, dan tidak ada model AI yang diunduh.
+- Hitungannya berjalan di perangkat pengunjung dan tersimpan di sana, semuanya di bawah 10 KB per orang. Tidak ada yang dikirim ke server, dan tidak ada model AI yang diunduh.
+- **Terpisah per pengguna** (`pocket.ts`): tiap akun punya ingatan sendiri di komputer yang sama, dan tamu punya sendiri. Akun yang baru pertama masuk melanjutkan perkenalan sebagai tamu. Yang disimpan sebagai penanda hanya sidik pendek, dan hanya empat akun terakhir.
+- Dashboard, akun, pesanan, keranjang, dan halaman masuk tidak pernah dicatat.
+- Karena di perangkat, ingatannya tidak ikut ke HP lain.
 - Menulis "lupakan aku" di chat menghapus semuanya.
 
 ### Di tombol dan jendela chat
@@ -121,6 +159,9 @@ Lambang tombol chat adalah wajah Enco. Kadang ia masuk ke dalam tombol dan tingg
 | Jendela ditutup | Pulang ke tombolnya |
 
 - Di layar pendek tidak ada tempat di atas jendela, jadi ia menempati kepala jendela dan tidak mengeluarkan balon.
+- **Obrolan antarorang** juga ditemani: chat penjual (masuk ke kepala jendelanya, lalu duduk di sebelah pesan selama menunggu balasan), kotak masuk toko di dashboard, dan form komentar. Enco mengantar suratnya, menunggu, dan menyambut balasannya.
+- Isi obrolan antarorang tidak pernah diberikan kepadanya: `tellChat()` mengirim kejadiannya saja, dengan tulisan kosong.
+- Obrolan baru cukup diberi `data-chat-panel="<nama>"`, `data-chat-input`, `data-chat-send`, tempat duduk `data-enco-seat`, dan memanggil `tellChat({ type, where })`. Kalimatnya di `PEOPLE_SAY` (`chat-lines.ts`).
 - `ai-chat.tsx` hanya mengabarkan kejadian lewat `tellChat()`. Tanpa Enco 3D (gerak dikurangi, disembunyikan, perangkat lemah), chat berjalan seperti biasa.
 
 ### Saat ditekan
@@ -137,13 +178,13 @@ Bawaannya Enco bermain dengan pengunjung, dan tombol chat selalu tampil di pojok
 
 | Kelompok (`play.kinds`) | Babak |
 |-------------------------|-------|
-| Mengobrol | Dialog khusus halaman (40 jenis halaman), kabar, pilih mana, mengingat pilihan lama, memilihkan kartu yang sedang terlihat, berkenalan, menceritakan wataknya, memuji, latihan napas, menanggapi benda di halaman |
+| Mengobrol | Dialog khusus halaman (58 jenis halaman), kabar, pilih mana, mengingat pilihan lama, memilihkan kartu yang sedang terlihat, berkenalan, menceritakan wataknya, memuji, latihan napas, menanggapi benda di halaman |
 | Tebakan dan kuis | Teka-teki, kuis komputer, dan sepuluh jenis soal karangan: hitungan, biner, heksadesimal, pola, mana yang beda, susun kata, ingat urutan; sulap tebak angka |
 | Permainan | Suit, koin, dadu, tebak angka, tebak gerakan, kejar-kejaran, petak umpet, ketuk cepat, lomba diam, adu cepat, bola dalam gelas, tic-tac-toe, tarik tambang |
 | Menerima perintah | Tiga gerakan acak untuk dipilih, foto bersama, diberi makan, dininabobokan |
 | Cerita | Cerita pendek, pantun, lelucon, fakta, ramalan, tip belajar |
 
-- Tulisan tangannya 468, dan soal, tebak gerakan, serta perintah dikarang saat itu juga dari puluhan ribu susunan. Yang belum pernah tampil di perangkat itu didahulukan.
+- Tulisan tangannya 507, dan soal, tebak gerakan, serta perintah dikarang saat itu juga dari puluhan ribu susunan. Yang belum pernah tampil di perangkat itu didahulukan.
 - Kalimat juga diambil dari halaman yang terbuka: judul, foto, harga, tanggal, dan dari tempatnya berpijak (foto, kartu, judul, tombol, awan).
 - Di dashboard tidak ada kejar-kejaran dan petak umpet, karena ia menetap di pojok.
 - Banyaknya sapaan, pilihan, dan rekor hanya disimpan di perangkat pengunjung (`hmps-enco-teman`, `hmps-enco-main`).
@@ -169,6 +210,9 @@ Bawaannya Enco bermain dengan pengunjung, dan tombol chat selalu tampil di pojok
 | `node .agents/tools/situs/interaksi.mjs pc\|hp <halaman> [babak]` | Di peramban: menaiki hiasan bergerak, menjawab saat ditekan dan ditahan, balon di dalam layar, tombol chat tidak tertutup |
 | `node .agents/tools/situs/interaksi.mjs pc\|hp <halaman> benda` | Mendatangi tiap benda yang dikenali di halaman itu |
 | `node .agents/tools/situs/chat.mjs pc\|hp <halaman>` | Logo, masuk tombol, dan semua kejadian di jendela chat; jawabannya ditiru |
+| `node .agents/tools/situs/ciluk.mjs pc\|hp [halaman]` | Ciluk ba di balik judul, deskripsi, kartu, dan foto; ketahuan saat didekati |
+| `node .agents/tools/situs/obrolan.mjs pc\|hp` | Chat penjual, kotak masuk toko, dan form komentar |
+| `node .agents/tools/situs/semua-halaman.mjs pc\|hp [bagian] [i/n]` | Semua halaman: publik, toko, akun, Ruang Mahasiswa, dashboard, komunitas |
 | `node .agents/tools/situs/lancar.mjs pc\|hp <halaman>` | Gambar per detik dan tugas panjang |
 | `node .agents/tools/situs/nangkring.mjs pc\|hp <halaman>` | Di peramban: berdiri, bergantung, dan mengintip tanpa menutupi isi |
 

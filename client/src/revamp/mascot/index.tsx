@@ -16,11 +16,13 @@ import type { EncoNews, EncoScene, OtakEnco } from './brain';
 import { fillMessages, readSite } from './facts';
 import { onChat, type ChatEvent } from './chat-events';
 import type { ChatLife } from './chat-life';
-import { nudge, personalLines, reward, setAccountName, temper, visit } from './mind';
+import { did, openPage, readOn, type Deed } from './diary';
+import { callName, fancy, nudge, personalLines, reward, setAccountName, temper, visit } from './mind';
+import { setPocketOwner } from './pocket';
 import { learn, markTold, nextPick, PACE, pickNews } from './picks';
 import { watchPage } from './page-events';
 import type { Player, PlayOptions } from './play';
-import { nextScene, pageKind, reaction } from './scenes';
+import { heard, nextScene, pageKind, peekScene, reaction, remarkScene, tidy } from './scenes';
 import { seeThings, thingScene } from './things';
 import { setMascotHidden, setMascotPhase, setMascotReachable, useMascotState } from './state';
 
@@ -44,6 +46,9 @@ const TOPICS: [RegExp, keyof MascotConfig['messages']][] = [
 	[/\/(kelembagaan|profil)(\/|$)/, 'organization'],
 ];
 const TAP_HINT_KEY = 'hmps-enco-ketuk';
+/** Halaman yang alamatnya tidak menyebut jenisnya (404, halaman galat) menandai dirinya dengan data-enco-page. */
+const kindNow = (path: string) => pageKind(document.querySelector<HTMLElement>('[data-enco-page]')?.dataset.encoPage ?? path, window.location.search);
+const DEEDS: Partial<Record<string, Deed>> = { like: 'like', share: 'share', bookmark: 'bookmark', download: 'download' };
 const topicOf = (path: string) => TOPICS.find(([re]) => re.test(path))?.[1] ?? 'general';
 
 /** Perangkat yang sebaiknya tidak menjalankan 3D: hemat data, memori kecil, tanpa WebGL2, atau gerak dikurangi. */
@@ -235,7 +240,7 @@ export default function Mascot({ config }: { config: MascotConfig }) {
 	const localPath = basePath && path.startsWith(basePath) ? path.slice(basePath.length) || '/' : path;
 	const playOptions = useRef<PlayOptions>(null!);
 	// Tab halaman ada di ?tab=, jadi jenis halamannya dibaca saat dibutuhkan
-	playOptions.current = { get page() { return pageKind(localPath, window.location.search); }, kinds: config.play.kinds, allowed: config.activities, hide: () => setMascotHidden(true) };
+	playOptions.current = { get page() { return kindNow(localPath); }, kinds: config.play.kinds, allowed: config.activities, hide: () => setMascotHidden(true) };
 
 	useEffect(() => {
 		if (!shown) return setMascotPhase('off');
@@ -303,6 +308,7 @@ export default function Mascot({ config }: { config: MascotConfig }) {
 			if (cancelled) return;
 			player = new Player(enco, () => playOptions.current);
 			enco.saatMain = (tap) => {
+				heard();
 				nudge(tap.cara === 'ketuk' ? (tap.beruntun > 2 ? 'playful' : 'cheerful') : 'calm', 0.02);
 				enco.sifat = temper();
 				player?.tap(tap);
@@ -324,7 +330,32 @@ export default function Mascot({ config }: { config: MascotConfig }) {
 
 	// Wataknya untuk pengunjung ini: bawaan tiap perangkat berbeda, lalu bergeser mengikuti kebiasaannya
 	const { user: account } = useAuth();
-	useEffect(() => setAccountName(account?.name), [account?.name]);
+	useEffect(() => {
+		setPocketOwner(account?._id);
+		setAccountName(account?.name);
+	}, [account?._id, account?.name]);
+	// Buku harian: halaman publik apa yang dibuka, berapa lama, dan sejauh mana dibaca
+	useEffect(() => {
+		if (!alive) return;
+		let since = Date.now();
+		let ready = false;
+		const start = window.setTimeout(() => {
+			ready = true;
+			// Alamat lengkap: berita komunitas dikenang sebagai milik komunitasnya, juga saat ia sedang di situs utama
+			openPage(path, kindNow(localPath).id, tidy(document.querySelector('main h1')?.textContent, 80));
+		}, 1800);
+		const note = () => {
+			const now = Date.now();
+			const room = document.documentElement.scrollHeight - innerHeight;
+			if (ready && !document.hidden) readOn(Math.min(12, (now - since) / 1000), room > 40 ? scrollY / room : 1);
+			since = now;
+		};
+		const timer = window.setInterval(note, 6000);
+		return () => {
+			window.clearTimeout(start);
+			window.clearInterval(timer);
+		};
+	}, [alive, localPath]);
 	useEffect(() => {
 		visit(topic, localPath);
 		if (alive && brain.current) brain.current.sifat = temper();
@@ -348,7 +379,8 @@ export default function Mascot({ config }: { config: MascotConfig }) {
 			void import('./chat-life').then(({ ChatLife }) => {
 				if (cancelled) return;
 				life = new ChatLife(enco, () => chatOptions.current);
-				early.filter((e) => e.type !== 'open').forEach((e) => life?.tell(e));
+				// Chat Enco yang sudah terbuka dikenali ChatLife sendiri; obrolan lain diputar ulang dari awal
+				early.filter((e) => e.type !== 'open' || (e.where ?? 'ai') !== 'ai').forEach((e) => life?.tell(e));
 				early = [];
 			}).catch(() => {
 				asked = false;
@@ -359,7 +391,7 @@ export default function Mascot({ config }: { config: MascotConfig }) {
 			if (life) life.tell(event);
 			else early.push(event);
 		});
-		if (document.querySelector('[data-chat-panel]')) start();
+		if (document.querySelector('[data-chat-panel="ai"]')) start();
 		return () => {
 			cancelled = true;
 			stop();
@@ -414,7 +446,7 @@ export default function Mascot({ config }: { config: MascotConfig }) {
 			} catch {
 				return;
 			}
-			if (!document.querySelector('[data-chat-panel]')) brain.current?.ucap(playful ? 'Ketuk aku, kita main! Mau tanya? Tekan tombol chat.' : 'Mau tanya sesuatu? Ketuk aku.', 5000);
+			if (!document.querySelector('[data-chat-panel="ai"]')) brain.current?.ucap(playful ? 'Ketuk aku, kita main! Mau tanya? Tekan tombol chat.' : 'Mau tanya sesuatu? Ketuk aku.', 5000);
 		}, 5000);
 		return () => window.clearTimeout(timer);
 	}, [alive, config.speech, playful]);
@@ -426,7 +458,7 @@ export default function Mascot({ config }: { config: MascotConfig }) {
 		enco.hanyaLantai = enco.pojok = inDashboard;
 		if (inDashboard) enco.kePojok();
 		const besideChat = () => {
-			const left = document.querySelector('[data-chat-panel]')?.getBoundingClientRect().left;
+			const left = document.querySelector('[data-chat-panel="ai"]')?.getBoundingClientRect().left;
 			enco.batasKanan = left !== undefined && left > enco.tBiasa * 1.4 ? left - 8 : null;
 		};
 		besideChat();
@@ -453,12 +485,22 @@ export default function Mascot({ config }: { config: MascotConfig }) {
 		if (!alive || !enco) return;
 		const options = { allowed: config.activities, speech: config.speech, corner: inDashboard, custom: config.scenes, personal: () => personalLines() };
 		const things = { allowed: config.activities, speech: config.speech, dashboard: inDashboard };
-		// Hampir separuh adegannya tentang benda yang sedang terlihat: video, tag, foto, beasiswa, dan lainnya
-		enco.adegan = () => (Math.random() < 0.45 ? thingScene(things) : null) ?? nextScene(pageKind(localPath, window.location.search), options);
+		const mayPeek = config.activities.includes('play');
+		// Ciluk ba, benda yang sedang terlihat, atau adegan halamannya; ciluk ba mengikuti selera pengunjung ini
+		enco.adegan = () => {
+			if (mayPeek && Math.random() < 0.2 * fancy('scene:peek')) return peekScene({ speech: config.speech, name: callName() });
+			return (Math.random() < 0.42 ? thingScene(things) : null) ?? nextScene(kindNow(localPath), options);
+		};
+		enco.saatKetemu = () => {
+			did('found', '');
+			nudge('playful', 0.03);
+			reward('scene:peek', true);
+		};
 		return () => {
 			enco.adegan = null;
+			enco.saatKetemu = undefined;
 		};
-	}, [alive, config.activities, config.speech, config.scenes, inDashboard, localPath]);
+	}, [alive, config.activities, config.speech, config.scenes, inDashboard, localPath, basePath]);
 
 	// Tombol Coba di Dashboard > Settings
 	useEffect(() => {
@@ -481,17 +523,40 @@ export default function Mascot({ config }: { config: MascotConfig }) {
 			const scene = thingScene({ allowed: config.activities, speech: config.speech, dashboard: false, only: detail });
 			if (scene) void brain.current?.mainkan(scene);
 		};
+		// Ciluk ba: di balik elemen tertentu, atau di mana pun yang muat (semua-halaman.mjs, ciluk.mjs)
+		const peek = (e: Event) => void brain.current?.mainkan(peekScene({ speech: config.speech, el: (e as CustomEvent<Element | undefined>).detail ?? undefined, name: callName() }));
+		window.addEventListener('hmps:enco-peek', peek);
 		window.addEventListener('hmps:enco-thing', thing);
 		window.addEventListener('hmps:enco-scene', play);
 		window.addEventListener('hmps:enco-perch', perch);
 		return () => {
+			window.removeEventListener('hmps:enco-peek', peek);
 			window.removeEventListener('hmps:enco-thing', thing);
 			window.removeEventListener('hmps:enco-scene', play);
 			window.removeEventListener('hmps:enco-perch', perch);
 		};
 	}, [alive, config.activities, config.speech]);
 
-	useEffect(() => (alive && config.reacts ? watchPage(() => brain.current, (name) => brain.current?.tanggapi(reaction(name, config.speech))) : undefined), [alive, config.reacts, config.speech]);
+	useEffect(() => {
+		if (!alive || !config.reacts) return;
+		let last = Date.now();
+		return watchPage(
+			() => brain.current,
+			(name) => {
+				const deed = DEEDS[name];
+				if (deed && !inDashboard) did(deed);
+				if (deed) heard();
+				brain.current?.tanggapi(reaction(name, config.speech));
+			},
+			(heading) => {
+				// Tidak di tiap bagian: ada jeda, dan peluangnya mengikuti selera pengunjung
+				if (Date.now() - last < 16_000 || Math.random() > 0.62) return;
+				const peek = config.activities.includes('play') && Math.random() < 0.45 * fancy('scene:peek');
+				const scene = peek ? peekScene({ speech: config.speech, el: heading, name: callName() }) : remarkScene(kindNow(localPath), { allowed: config.activities, speech: config.speech, personal: () => personalLines() });
+				if (scene && brain.current?.kejutkan(scene)) last = Date.now();
+			},
+		);
+	}, [alive, config.reacts, config.speech, config.activities, inDashboard, localPath]);
 
 	// Pemberitahuan di pojok layar: ikut senang bila berhasil, bingung bila gagal
 	const { toasts } = useToast();

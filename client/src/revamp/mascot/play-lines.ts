@@ -306,6 +306,81 @@ export interface PageTalk {
 const t = (q: string, ...answers: Answer[]): PageTalk => ({ q, answers });
 
 export const PAGE_TALKS: Record<PageId, PageTalk[]> = {
+	lost: [
+		t('Kamu tersesat atau sengaja ke sini?', ['Tersesat', 'pointDown', ['Tekan tombol ke beranda. Aku ikut di belakang.']], ['Sengaja', 'laugh', ['Penjelajah sejati. Tidak ada apa-apa di sini, tapi terima kasih sudah mampir.']]),
+		t('Kira-kira halamannya ke mana?', ['Pindah alamat', 'inspect', ['Coba cari judulnya lewat tombol cari.']], ['Salah ketik', 'type', ['Satu huruf saja bisa bikin nyasar.']], ['Diculik', 'surprised', ['Jangan-jangan aku tersangkanya.']]),
+		t('Mau main sebentar sebelum pulang?', ['Mau', 'juggle', ['Tekan aku lagi, kupilihkan permainannya.']], ['Pulang saja', 'wave', ['Hati-hati di jalan.']]),
+	],
+	join: [
+		t('Mau buat akun apa?', ['Mahasiswa', 'trophy', ['Karyamu nanti bisa tampil di sini.']], ['Pembeli', 'bag', ['Riwayat belanjamu jadi tersimpan rapi.']], ['Lihat dulu', 'peek', ['Silakan, pintunya tidak dikunci.']]),
+		t('Passwordnya mau yang seperti apa?', ['Panjang', 'clap', ['Bagus. Kalimat pendek juga boleh, asal unik.']], ['Gampang diingat', 'think', ['Jangan tanggal lahir, ya. Itu gampang ditebak.']]),
+	],
+	'student-auth': [
+		t('Mau unggah karya atau lihat-lihat?', ['Unggah', 'trophy', ['Siapkan judul, deskripsi, dan gambarnya.']], ['Lihat-lihat', 'peek', ['Tidak perlu masuk kalau cuma lihat.']]),
+		t('Passwordnya masih ingat?', ['Ingat', 'dab', ['Hebat. Jangan dikasih tahu ke aku.']], ['Lupa', 'think', ['Pakai tautan lupa password, ya.']]),
+	],
+	'work-tag': [
+		t('Cari karya sejenis buat apa?', ['Inspirasi', 'think', ['Ambil idenya, buat versimu sendiri.']], ['Pembanding', 'inspect', ['Lihat apa yang belum ada, itu peluangmu.']], ['Iseng', 'dance', ['Iseng juga awal dari banyak karya.']]),
+		t('Sudah ketemu yang menarik?', ['Sudah', 'clap', ['Buka dan coba demonya.']], ['Belum', 'march', ['Coba tag lain, masih banyak.']]),
+	],
+	'student-page': [
+		t('Kamu kenal orangnya?', ['Kenal', 'hug', ['Bilang ke dia, Enco titip salam.']], ['Belum', 'hello', ['Karyanya bisa jadi bahan kenalan.']], ['Ini aku', 'surprised', ['Wah! Boleh minta tanda tangan?']]),
+		t('Karya mana yang paling kamu suka?', ['Yang pertama', 'pointUp', ['Yang pertama selalu berkesan.']], ['Semuanya', 'heart', ['Jawaban paling aman, dan paling hangat.']]),
+	],
+	guide: [
+		t('Kamu calon mahasiswa?', ['Iya', 'cheer', ['Selamat datang lebih awal!']], ['Orang tua', 'bow', ['Selamat datang, Bapak atau Ibu. Tanyakan apa saja.']], ['Penasaran saja', 'wave', ['Boleh. Siapa tahu berubah pikiran.']]),
+		t('Apa yang paling bikin ragu?', ['Matematika', 'hug', ['Banyak yang mulai dari nol. Dicicil saja.']], ['Belum bisa ngoding', 'type', ['Di semester satu semua diajari dari awal.']], ['Biaya', 'book', ['Ada beberapa beasiswa. Lihat di halaman prodi.']]),
+		t('Bayanganmu kuliah di sini?', ['Seru', 'joy', ['Betul, apalagi waktu kodenya jalan.']], ['Berat', 'lift', ['Berat, tapi ditanggung ramai-ramai.']]),
+	],
+	'lecturer-item': [
+		t('Mau menghubungi beliau?', ['Mau bimbingan', 'book', ['Bawa pertanyaan yang jelas, satu sampai tiga saja.']], ['Mau tanya nilai', 'surprised', ['Pakai bahasa paling halus yang kamu punya.']], ['Cuma lihat', 'salute', ['Silakan. Kita hormat bersama.']]),
+		t('Pesan ke dosen enaknya jam berapa?', ['Pagi', 'clap', ['Pilihan bagus. Jam kerja, tentu saja.']], ['Malam', 'yawn', ['Tahan dulu sampai besok pagi.']]),
+	],
+	'course-item': [
+		t('Sudah ambil mata kuliah ini?', ['Sudah', 'trophy', ['Bagikan tips ke adik tingkatmu.']], ['Sedang', 'type', ['Semangat! Aku ikut duduk di belakang.']], ['Belum', 'book', ['Intip materinya dulu, biar tidak kaget.']]),
+		t('Belajarnya enaknya bagaimana?', ['Baca', 'book', ['Coret-coret pinggirnya juga boleh.']], ['Praktik', 'pushup', ['Tangan yang mengetik, otak yang ingat.']]),
+	],
+	'lab-item': [
+		t('Pernah praktikum di sini?', ['Pernah', 'type', ['Komputer nomor berapa favoritmu?']], ['Belum', 'inspect', ['Nanti waktu praktikum, sapa aku.']]),
+		t('Yang paling sering ketinggalan di lab?', ['Flashdisk', 'box', ['Setiap semester pasti ada satu.']], ['Semangat', 'hug', ['Kuambilkan. Ini, pegang.']], ['Botol minum', 'drink', ['Sudah jadi koleksi penjaga lab.']]),
+	],
+	accreditation: [
+		t('Butuh sertifikatnya?', ['Butuh', 'pointDown', ['Biasanya untuk daftar kerja atau beasiswa. Unduh di sini.']], ['Cuma lihat', 'proud', ['Lihat boleh, bangga juga boleh.']]),
+		t('Menurutmu apa yang bikin kampus bagus?', ['Dosennya', 'bow', ['Setuju. Sabarnya luar biasa.']], ['Teman-temannya', 'hug', ['Teman begadang tidak ada gantinya.']], ['Kantinnya', 'iceCream', ['Jawaban paling jujur hari ini.']]),
+	],
+	portal: [
+		t('Lagi cari sistem apa?', ['Akademik', 'book', ['Untuk nilai dan KRS, biasanya yang itu.']], ['Belajar daring', 'type', ['Cek tugasnya sebelum tengah malam.']], ['Lupa', 'puzzled', ['Baca keterangannya satu per satu, pasti ketemu.']]),
+		t('Password portalmu sama semua?', ['Beda-beda', 'clap', ['Bagus! Aman.']], ['Sama', 'surprised', ['Ganti satu per satu, ya. Mulai dari email.']]),
+	],
+	service: [
+		t('KKM-mu kapan?', ['Tahun ini', 'bag', ['Siapkan daftar bawaan dari sekarang.']], ['Masih lama', 'lounge', ['Nikmati dulu kasur di rumah.']], ['Sudah lewat', 'photo', ['Fotonya masih disimpan, kan?']]),
+		t('Tugasmu di kelompok KKM?', ['Dokumentasi', 'photo', ['Yang paling jarang ada di foto.']], ['Masak', 'hot', ['Pahlawan kelompok.']], ['Ngobrol sama warga', 'talk', ['Kunci semua program kerja.']]),
+	],
+	scholarships: [
+		t('Sudah ada beasiswa incaran?', ['Sudah', 'cheer', ['Cek tanggal tutupnya, lalu cicil berkasnya.']], ['Belum', 'inspect', ['Baca satu per satu, tandai yang syaratnya cocok.']]),
+		t('Bagian tersulit daftar beasiswa?', ['Esai', 'type', ['Ceritakan satu hal nyata, jangan semuanya.']], ['Berkas', 'box', ['Satu map, satu daftar periksa.']], ['Wawancara', 'talk', ['Latihan di depan cermin, atau di depanku.']]),
+		t('Kalau dapat, dipakai untuk apa?', ['Kuliah', 'book', ['Pas sekali.']], ['Laptop', 'type', ['Alat tempur, itu masuk akal.']], ['Orang tua', 'heart', ['Aku terharu.']]),
+	],
+	notices: [
+		t('Pengumuman yang kamu tunggu sudah ada?', ['Sudah', 'cheer', ['Catat tanggalnya sekarang juga.']], ['Belum', 'meditate', ['Sabar. Cek lagi besok pagi.']]),
+		t('Biasanya tahu pengumuman dari mana?', ['Grup kelas', 'phone', ['Tenggelam di antara stiker, ya?']], ['Halaman ini', 'heart', ['Pengunjung teladan.']], ['Mendadak', 'surprised', ['Seperti hidup pada umumnya.']]),
+	],
+	'dash-trash': [
+		t('Cari yang terhapus?', ['Iya', 'inspect', ['Cari judulnya, lalu pulihkan.']], ['Bersih-bersih', 'box', ['Yang dihapus permanen tidak bisa kembali, ya.']]),
+		t('Tipe yang suka menghapus atau menyimpan?', ['Menghapus', 'dab', ['Lega, ya.']], ['Menyimpan', 'hugKnees', ['Siapa tahu nanti perlu. Aku paham.']]),
+	],
+	'dash-campus': [
+		t('Data apa yang diperbarui?', ['Dosen', 'bow', ['Cek ejaan gelarnya dua kali.']], ['Kurikulum', 'book', ['Pastikan SKS-nya sesuai.']], ['Pengumuman', 'announce', ['Judul yang jelas menyelamatkan banyak orang.']]),
+		t('Datanya dari sumber resmi?', ['Resmi', 'clap', ['Mantap. Itu yang utama.']], ['Belum yakin', 'phone', ['Konfirmasi dulu ke prodi, ya.']]),
+	],
+	'dash-profile': [
+		t('Lagi mengubah apa?', ['Sejarah', 'book', ['Tahun dan nama jangan sampai tertukar.']], ['Visi misi', 'proud', ['Sesuaikan dengan yang disahkan.']], ['Foto', 'photo', ['Pilih yang wajahnya kelihatan semua.']]),
+		t('Sudah dilihat di HP hasilnya?', ['Sudah', 'clap', ['Kebanyakan pengunjung memang pakai HP.']], ['Belum', 'phone', ['Coba buka sebentar, biar yakin.']]),
+	],
+	'dash-join': [
+		t('Pendaftarnya banyak?', ['Banyak', 'joy', ['Bagi tugas memeriksanya.']], ['Sedikit', 'announce', ['Sebarkan lagi pengumumannya.']]),
+		t('Seleksinya berat?', ['Berat', 'hug', ['Pilih yang mau belajar, bukan yang sudah jago.']], ['Ringan', 'salute', ['Tetap adil untuk semuanya, ya.']]),
+	],
 	home: [
 		t('Mau mulai dari mana?', ['Yang terbaru', 'pointDown', ['Gulir ke bawah, berita terbaru ada di sana.']], ['Yang seru', 'cheer', ['Galeri dan event paling ramai fotonya.']], ['Keliling dulu', 'march', ['Ayo, aku pemandunya.']]),
 		t('Baru pertama ke sini?', ['Iya', 'hello', ['Selamat datang! Menunya ada di bilah atas atau bawah.']], ['Sudah sering', 'hug', ['Rumah sendiri, kalau begitu.']]),
