@@ -1,6 +1,6 @@
 {
   "name": "rest-express",
-  "version": "5.1.0",
+  "version": "5.1.1",
   "type": "module",
   "license": "MIT",
   "scripts": {
@@ -12,8 +12,7 @@
     "check": "tsc",
     "generate-sitemap": "node scripts/generate-sitemap.js",
     "generate-favicon": "bash scripts/generate-favicon.sh",
-    "deploy-seo": "bash scripts/deploy-seo.sh",
-    "docs:api-html": "node scripts/generate-api-docs-html.mjs"
+    "deploy-seo": "bash scripts/deploy-seo.sh"
   },
   "dependencies": {
     "@dnd-kit/core": "^6.3.1",

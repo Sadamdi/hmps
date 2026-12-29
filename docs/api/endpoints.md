@@ -675,7 +675,7 @@ Sitemap helper: `server/services/seo-sitemap.ts` (image/video namespaces for Goo
 
 - Static spec: [`../openapi.json`](../openapi.json)
 - HTML viewer: [`../api-docs.html`](../api-docs.html)
-- Regenerate HTML: `npm run docs:api-html`
+- Pemeriksa: `npx tsx ops/verify/verify-openapi.mts`
 
 ---
 

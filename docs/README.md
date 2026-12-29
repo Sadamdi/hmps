@@ -104,7 +104,7 @@ docs/
 1. Mulai dari `AGENTS.md` di root repo.
 2. Cek versi Current di `docs/version/versions.md`.
 3. Untuk fitur: baca category README + feature doc terkait.
-4. Untuk API: `endpoints.md` + OpenAPI; regenerasi HTML dengan `npm run docs:api-html`.
+4. Untuk API: `endpoints.md` + OpenAPI, lalu cocokkan dengan `npx tsx ops/verify/verify-openapi.mts`.
 5. Setelah selesai unit kerja: bump SemVer memakai `version-template.md` (SOP 11).
 
 Terakhir diperbarui: 2026-12-27

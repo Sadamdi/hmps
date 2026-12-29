@@ -1,4 +1,4 @@
-import type { Express } from 'express';
+import type { Express, Request, Response } from 'express';
 import fs from 'node:fs';
 import path from 'node:path';
 import swaggerUi from 'swagger-ui-express';
@@ -15,9 +15,9 @@ export function setupSwagger(app: Express) {
 	// "Try it out" memakai alamat situs yang sedang dibuka
 	document.servers = [{ url: '/' }];
 	app.get('/api-docs/spec', (_req, res) => res.json(document));
-	app.use(
-		'/api-docs',
-		swaggerUi.serve,
-		swaggerUi.setup(document, { customSiteTitle: 'API HIMATIF ENCODER', swaggerOptions: { docExpansion: 'none', filter: true, tagsSorter: 'alpha', operationsSorter: 'alpha' } }),
-	);
+	// Skrip pembukanya memuat seluruh dokumen dan disimpan CDN berjam-jam, jadi alamatnya ikut versi
+	const page = swaggerUi
+		.generateHTML(document, { customSiteTitle: 'API HIMATIF ENCODER', swaggerOptions: { docExpansion: 'none', filter: true, tagsSorter: 'alpha', operationsSorter: 'alpha' } })
+		.replace('swagger-ui-init.js', `swagger-ui-init.js?v=${document.info?.version ?? ''}`);
+	app.use('/api-docs', swaggerUi.serve, (_req: Request, res: Response) => res.type('html').send(page));
 }

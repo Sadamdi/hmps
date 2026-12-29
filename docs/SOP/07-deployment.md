@@ -47,7 +47,7 @@ Tidak ada Docker/CI resmi di repo saat ini. Catatan ops lokal (gitignore): `docs
 
 | Script | Status |
 |--------|--------|
-| `dev`, `build`, `start`, `check`, `docs:api-html` | Aktif / dipakai |
+| `dev`, `build`, `start`, `check` | Aktif / dipakai |
 | `dev:banner-render`, `start:banner-render` | Aktif |
 | `generate-sitemap`, `generate-favicon`, `deploy-seo` | Tercantum di package.json — **file script bisa hilang**; verifikasi sebelum dipakai di deploy |
 

@@ -79,7 +79,7 @@ File: `server/middleware/ddos-protection.ts`.
 1. Keep Swagger/OpenAPI aligned with endpoints; sync `info.version` dengan app version.
 2. Do not expose internal-only endpoints as public stable API unless intended.
 3. Static docs should not include secrets or local credential paths.
-4. Regenerate HTML via `npm run docs:api-html` setelah OpenAPI berubah.
+4. Jalankan `npx tsx ops/verify/verify-openapi.mts` setelah OpenAPI berubah.
 
 ## Operational Verification
 

@@ -9,6 +9,10 @@ SemVer per **unit kerja**. Detail lengkap: [release/](../release/) · Template: 
 
 _Tidak ada._
 
+## [5.1.1] - 2026-12-29
+
+Skrip /api-docs ikut nomor versi, tidak tertahan simpanan CDN Detail: [release/5.1.1.md](../release/5.1.1.md).
+
 ## [5.1.0] - 2026-12-29
 
 Koneksi harian ke database utama dan cadangan; /api-docs menampilkan semua endpoint Detail: [release/5.1.0.md](../release/5.1.0.md).

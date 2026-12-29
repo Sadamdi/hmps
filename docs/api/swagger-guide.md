@@ -9,19 +9,12 @@ HMPS menyimpan dokumentasi API statis di folder `docs/`.
 | `docs/openapi.json` | Spesifikasi OpenAPI utama, sekaligus isi halaman `/api-docs` di situs |
 | `/api-docs/spec` | Dokumen yang sama dalam bentuk JSON |
 | `ops/verify/verify-openapi.mts` | Mencocokkan dokumen dengan rute di kode |
-| `docs/api-docs.html` | HTML viewer sederhana |
+| `docs/api-docs.html` | Penampil tanpa server; membaca `openapi.json` langsung, tidak perlu dibuat ulang |
 | `docs/swagger-ui/` | Asset Swagger UI |
-| `scripts/generate-api-docs-html.mjs` | Generator HTML docs |
-
-## Generate HTML
-
-```bash
-npm run docs:api-html
-```
 
 ## Kapan Update
 
-Update OpenAPI/HTML ketika:
+Update OpenAPI ketika:
 
 - endpoint baru ditambahkan,
 - request/response berubah,

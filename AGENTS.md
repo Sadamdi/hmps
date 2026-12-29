@@ -334,7 +334,7 @@ npm run dev              # Run development server
 npm run build            # Build frontend + bundle backend
 npm start                # Run production bundle
 npm run check            # TypeScript typecheck
-npm run docs:api-html    # Generate API docs HTML from OpenAPI
+npx tsx ops/verify/verify-openapi.mts # Cocokkan docs/openapi.json dengan rute
 npx tsx db/seed.ts # Seed default local data
 npx tsx .agents/tools/kalender/uji.ts # Uji tanggal tema musiman
 ```
@@ -413,4 +413,4 @@ Pakai graph **dulu jika MCP available**. Fall back ke Grep/Glob/Read jika server
 
 ---
 
-*Terakhir diperbarui: 2026-12-27 · Current app version: `5.1.0` — lihat `docs/version/versions.md`*
+*Terakhir diperbarui: 2026-12-27 · Current app version: `5.1.1` — lihat `docs/version/versions.md`*
