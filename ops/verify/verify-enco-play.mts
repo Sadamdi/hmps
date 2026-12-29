@@ -282,7 +282,9 @@ check('waktu dalam kata', [0, 1, 6, 21, 90, 500].map((h) => whenText(lalu(h), si
 check('semua kalimat isi muat di balon', isi.flatMap((_, i) => kata(i, isi[0])).every((l: string) => l.length <= 130 && !/undefined|NaN|[{}]/.test(l)));
 
 // ---- Format jawaban AI
-const { parseChat, ChatText } = await import('../../client/src/components/public/chat-text.tsx');
+const { readFileSync: bacaBerkas } = await import('node:fs');
+const { ChatText } = await import('../../client/src/components/public/chat-text.tsx');
+const { parseChat, readableMath } = await import('../../client/src/lib/chat-markup.ts');
 const { renderToStaticMarkup } = await import('react-dom/server');
 const React = (await import('react')).default;
 (globalThis as any).React = React;
@@ -293,6 +295,50 @@ check('tebal dan daftar tampil, penandanya hilang', (contoh.match(/<strong/g) ??
 check('judul, nomor, miring, kode, tautan', ['## Judul', '1. satu\n2. dua', 'ini *miring* ya', 'pakai `npm run dev`', '[Berita](/berita)', 'lihat https://uin-malang.ac.id.'].map(tampil).join('').match(/font-bold|<ol|<em|<code|href="\/berita"|href="https:\/\/uin-malang.ac.id"/g)?.length === 6);
 check('tulisan AI tidak pernah menjadi HTML', !/<img|<script|javascript:/i.test(['<img src=x onerror=alert(1)>', '<script>1</script>', '[x](javascript:alert(1))', '**<img src=x>**'].map(tampil).join('').replace(/&lt;/g, '')));
 check('perkalian dan nama_berkas tidak ikut miring', !/<em|<strong/.test(tampil('2 * 3 * 4 dan nama_berkas_saya')), tampil('2 * 3 * 4 dan nama_berkas_saya'));
+const B = '`'.repeat(3);
+/** [nama, tulisan AI, harus ada di hasilnya, tidak boleh ada] */
+const FORMAT: [string, string, (string | RegExp)[], (string | RegExp)[]?][] = [
+	['tabel', '| Nama | Biaya |\n|:--|--:|\n| **Kaos** | Rp 50.000 |\n| Stiker \\| A5 | `a|b` |', ['<table', '<th scope="col"', 'text-right', /<strong[^>]*>Kaos<\/strong>/, 'Stiker | A5', '>a|b</code>'], ['|:--', '| Nama']],
+	['tabel tanpa garis tepi', 'A | B\n--- | ---\n1 | 2', ['<table', '>2</td>'], ['---']],
+	['kotak centang', '- [x] Daftar\n- [ ] Bayar', ['aria-label="Selesai"', 'aria-label="Belum"'], ['[x]', '[ ]']],
+	['daftar bertingkat', '1. Satu\n   - rinci\n     - lebih rinci\n2. Dua', ['ml-4', 'ml-8', '>2.</span>']],
+	['nomor semua satu', '1. a1\n1. b1\n1. c1', ['>3.</span>']],
+	['nomor berlanjut sesudah kode', `1. Pasang\n${B}bash\nnpm i\n${B}\n2. Jalankan`, ['>2.</span>', '<pre', 'bash']],
+	['huruf berurutan', 'a. satu\nb. dua', ['<ol'], ['a. satu']],
+	['kode apa adanya', `${B}html\n<b>**tebal**</b> &amp; https://contoh.id\n${B}`, ['&lt;b&gt;**tebal**&lt;/b&gt; &amp;amp; https://contoh.id', 'Salin'], ['<strong']],
+	['kode bergelombang', '~~~\nx = 1\n~~~', ['<pre'], ['~~~']],
+	['tebal miring coret sorot', '***a*** **b *c* d** ~~e~~ ==f== __g__ _h_', ['<strong', '<em>c</em>', '<s>e</s>', '<mark', '<em>h</em>'], ['*', '~~', '==', '_h_']],
+	['kutipan berisi daftar', '> **Catatan**\n> - satu\n> - dua', ['<blockquote', '<li', '<strong'], ['&gt;']],
+	['kotak peringatan', '> [!WARNING]\n> Batas akhir besok.', ['Peringatan', 'Batas akhir besok.'], ['[!']],
+	['judul semua tingkat', '# A\n### B\n###### C', [/aria-level="3"/, /aria-level="6"/], ['#']],
+	['garis pemisah', 'a\n\n---\n\nb', ['<hr'], ['---']],
+	['HTML ringan', 'a<br>b <b>c</b> H<sub>2</sub>O x<sup>2</sup> <u>g</u>', ['<br/>', /<strong[^>]*>c</, '<sub>2</sub>', '<sup>2</sup>', '<u'], ['&lt;']],
+	['entitas', 'A &amp; B &nbsp;&rarr; C &#39;d&#39;', ['A &amp; B', '→'], ['&amp;amp;', 'nbsp', '#39']],
+	['escape', '\\*bukan miring\\* 5 \\# 1', ['*bukan miring* 5 # 1'], ['<em', '\\']],
+	['tautan', '[Prodi](/prodi "Judul") <https://a.id/x> https://b.id/y_(z). mail [m](mailto:a@b.id)', ['href="/prodi"', 'href="https://a.id/x"', 'href="https://b.id/y_(z)"', 'href="mailto:a@b.id"'], ['Judul']],
+	['gambar', '![Logo](/uploads/logo.png) ![Luar](https://a.id/x.png)', ['<img src="/uploads/logo.png" alt="Logo"', 'href="https://a.id/x.png"'], ['![']],
+	['rumus', 'Luas $\\pi r^2$, \\(x_1 \\leq 5\\)\n\n$$\\frac{a+b}{2} \\times \\sqrt{c}$$', ['π r²', 'x₁ ≤ 5', '(a+b)/2 × √(c)'], ['$', '\\', 'frac']],
+	['uang bukan rumus', 'Harganya $5 dan $6, Rp 10.000', ['$5 dan $6'], ['<span']],
+	['catatan kaki', 'Fakta[^1]\n\n[^1]: Sumbernya', ['<sup>1</sup>', '1. Sumbernya'], ['[^']],
+	['emoji dan tanda baca', '📍 Tempat: "Aula" — (lantai 2); 50% & <3!', ['📍 Tempat:', '50% &amp; &lt;3!']],
+	['tanda bukan format', '2 * 3 * 4, 5*3*2, a_b_c, C++, ~5 menit, ** kosong **, 10 - 2, x == y', ['2 * 3 * 4, 5*3*2, a_b_c, C++, ~5 menit', 'x == y'], ['<em', '<strong', '<mark']],
+	['titik dua sesudah tebal', '**Kapan**: besok\n**Di mana**: aula', ['</strong>: besok<br/>', '</strong>: aula']],
+	['tebal lintas baris', '**dua\nbaris**', [/<strong[^>]*>dua<br\/>baris<\/strong>/], ['**']],
+	['tabel terpotong', '| Nama | Biaya |\n|---|---|\n| Kaos |', ['<table', 'Kaos']],
+	['alamat berbahaya', '[a](//jahat.id) [b](data:text/html,x) [c](/\\\\jahat.id) <img src=x onerror=alert(1)>', ['a', 'b'], ['href="//', 'href="data', 'href="/\\', '<img']],
+];
+for (const [nama, tulisan, ada, tidak = []] of FORMAT) {
+	const hasil = tampil(tulisan);
+	const teks = hasil.replace(/class="[^"]*"/g, '');
+	const kurang = ada.filter((x) => (typeof x === 'string' ? !hasil.includes(x) : !x.test(hasil)));
+	const lebih = tidak.filter((x) => (typeof x === 'string' ? teks.includes(x) : x.test(teks)));
+	check(`format chat: ${nama}`, !kurang.length && !lebih.length, { kurang: kurang.map(String), lebih: lebih.map(String), hasil: teks.slice(0, 500) });
+}
+check('rumus terbaca', readableMath('\\sum_{i=1}^{n} x_i \\neq \\infty') === 'Σᵢ₌₁ⁿ xᵢ ≠ ∞', readableMath('\\sum_{i=1}^{n} x_i \\neq \\infty'));
+const waktuMulai = performance.now();
+for (const x of ['**'.repeat(4000), '['.repeat(4000), '*a '.repeat(3000), '| a '.repeat(2000), '`'.repeat(4001), '> '.repeat(900) + 'x', '$'.repeat(4000), '<b>'.repeat(2000)]) tampil(x);
+check('tulisan aneh tidak membuat macet', performance.now() - waktuMulai < 2500, Math.round(performance.now() - waktuMulai));
+check('tanpa pola yang ditolak iPhone lama', !/\(\?<[=!]/.test(bacaBerkas(new URL('../../client/src/lib/chat-markup.ts', import.meta.url), 'utf8') + bacaBerkas(new URL('../../client/src/components/public/chat-text.tsx', import.meta.url), 'utf8')));
 check('jawaban terpotong tetap rapi', !tampil('Ini **belum selesai').includes('**') && parseChat('```\nkode').length === 1);
 
 const n = countPlay();

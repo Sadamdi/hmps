@@ -138,7 +138,13 @@ Bendanya didatangi, garis tepinya menyala sebentar, lalu Enco menceritakan isiny
 - **Yang sedang diperhatikan**: kursor diam 0,9 detik di satu benda, atau benda di tengah layar HP sesudah berhenti menggulir, mengundang Enco datang bercerita. Paling cepat 14 detik sekali.
 - **Dashboard tidak dibaca**: di sana ada data orang.
 
-Ia juga mempromosikan isi situs: berita, event, galeri, karya, produk, beasiswa (pengumuman 90 hari terakhir), dan video (180 hari terakhir).
+Ia juga mempromosikan isi situs: berita, event, galeri, karya, produk, pengumuman kampus, video YouTube, dan unggahan Instagram.
+
+| Sumber | Yang diambil otomatis | Kapan Enco tahu |
+|--------|-----------------------|-----------------|
+| Berita, event, galeri, karya, produk | Semua yang terbit | Begitu disimpan |
+| Pengumuman di halaman Prodi (`content.studentHub.announcements`) | Beasiswa 90 hari terakhir; KKM, kalender, UKT, wisuda, penelitian, skripsi 60 hari terakhir. Judulnya saja, karena isinya bisa memuat nama dan NIM. Yang disembunyikan pengurus tidak ikut | Paling lama dua menit sesudah sinkron Prodi |
+| YouTube dan Instagram (`socialFeedCache`) | 10 video dan siaran (180 hari), 10 unggahan Instagram (90 hari). Siaran yang sedang berjalan didahulukan. Sumber yang dimatikan tidak ikut | Paling lama dua menit sesudah sinkron media sosial |
 
 ### Kepribadian
 

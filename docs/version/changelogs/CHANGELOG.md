@@ -9,6 +9,10 @@ SemVer per **unit kerja**. Detail lengkap: [release/](../release/) · Template: 
 
 _Tidak ada._
 
+## [5.6.0] - 2026-12-29
+
+Enco mengabarkan yang baru dari halaman Prodi, YouTube, dan Instagram. Chat menampilkan tabel, kode, dan semua format jawaban AI. Detail: [release/5.6.0.md](../release/5.6.0.md).
+
 ## [5.5.0] - 2026-12-29
 
 Enco menceritakan isi kartu, foto, dan tulisan yang ia tunjuk, dan isi baru langsung dikenali. Jawaban AI di chat tampil berformat. Detail: [release/5.5.0.md](../release/5.5.0.md).

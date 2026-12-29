@@ -49,7 +49,7 @@ await Promise.all(
 		const g = await hal(b, { hp, jam: 10, akun: u.includes('dashboard') ? 'owner' : undefined });
 		await g.addInitScript(() => {
 			const asli = window.fetch;
-			const JAWAB = 'Ada **tiga berita** terbaru minggu ini:\n\n• **Juara robot**: tim kampus menang\n• **Kelas baru**: dibuka [di sini](/berita)\n\n1. Buka *Media*\n2. Pilih `Berita`\n\nBaca **"Sabet Juara 1"**?';
+			const JAWAB = 'Ada **tiga berita** terbaru minggu ini:\n\n• **Juara robot**: tim kampus menang\n• **Kelas baru**: dibuka [di sini](/berita)\n\n1. Buka *Media*\n2. Pilih `Berita`\n\nBaca **"Sabet Juara 1"**?\n\n### Biaya\n| Barang | Harga | Keterangan |\n|:--|--:|:-:|\n| Kaos lengan panjang | Rp 95.000 | ukuran S sampai XXL |\n| Stiker | Rp 9.000 | A5 |\n\n- [x] Daftar\n- [ ] Bayar\n  - lewat transfer\n\n> [!TIP]\n> Datang lebih awal.\n\n```bash\nnpm run dev -- --host 0.0.0.0 --port 5000 --open /berita/terbaru\n```\n\nRumus: $x^2 \\leq 10$. Lihat https://uin-malang.ac.id/berita';
 			const tunda = (ms) => new Promise((r) => setTimeout(r, ms));
 			window.fetch = (url, opsi) => {
 				if (/\/chat\/uji\//.test(String(url))) return Promise.resolve(Response.json({ messages: window.dijawab ? [{ role: 'user', content: 'berita terbaru' }, { role: 'assistant', content: JAWAB }] : [] }));
@@ -112,10 +112,15 @@ await Promise.all(
 		await foto('6-jawaban');
 		const bentuk = await g.evaluate(() => {
 			const p = document.querySelector('[data-chat-panel]');
-			const isi = [...p.querySelectorAll('ul')].pop()?.parentElement;
-			return { tebal: isi?.querySelectorAll('strong').length, butir: isi?.querySelectorAll('ul li').length, nomor: isi?.querySelectorAll('ol li').length, miring: isi?.querySelectorAll('em').length, kode: isi?.querySelectorAll('code').length, tautan: isi?.querySelector('a')?.getAttribute('href'), mentah: /\*\*|•|`|\]\(/.test(isi?.textContent ?? '**'), luber: !!isi && isi.scrollWidth > isi.clientWidth + 1 };
+			const isi = p.querySelector('table')?.closest('.space-y-2');
+			return { tebal: isi?.querySelectorAll('strong').length, butir: isi?.querySelectorAll('ul li').length, nomor: isi?.querySelectorAll('ol li').length, miring: isi?.querySelectorAll('em').length, kode: isi?.querySelectorAll('code').length, tautan: isi?.querySelector('a')?.getAttribute('href'), tabel: isi?.querySelectorAll('tbody td').length, centang: isi?.querySelectorAll('[role="img"][aria-label]').length, salin: isi?.querySelectorAll('pre').length, kutip: isi?.querySelectorAll('blockquote').length, lebar: !!isi && isi.getBoundingClientRect().right > p.getBoundingClientRect().right, mentah: /\*\*|•|`|\]\(|\|---?|\$|\[x\]|###/.test(isi?.textContent ?? '**'), luber: !!isi && isi.scrollWidth > isi.clientWidth + 1 };
 		});
-		cek(`${nama} jawaban tampil berformat`, bentuk.tebal === 4 && bentuk.butir === 2 && bentuk.nomor === 2 && bentuk.miring === 1 && bentuk.kode === 1 && bentuk.tautan === '/berita' && !bentuk.mentah && !bentuk.luber, bentuk);
+		for (const [n, cari] of [['8', 'table'], ['9', 'pre']]) {
+			await g.evaluate((c) => document.querySelector(`[data-chat-panel] ${c}`)?.scrollIntoView({ block: 'center' }), cari);
+			await g.waitForTimeout(250);
+			await foto(`${n}-format`);
+		}
+		cek(`${nama} jawaban tampil berformat`, bentuk.tebal === 4 && bentuk.butir === 5 && bentuk.nomor === 2 && bentuk.miring === 1 && bentuk.kode === 2 && bentuk.tabel === 6 && bentuk.centang === 2 && bentuk.salin === 1 && bentuk.kutip === 1 && !bentuk.lebar && bentuk.tautan === '/berita' && !bentuk.mentah && !bentuk.luber, bentuk);
 
 		await g.evaluate(() => (window.gagalkan = true));
 		await g.fill('[data-chat-input]', 'namaku Rani');

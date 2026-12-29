@@ -4,7 +4,7 @@ import { PICK_KINDS, PICK_REASONS, type MascotPick } from '../../shared/mascot-p
 const store = new Map<string, string>();
 (globalThis as any).localStorage = { getItem: (k: string) => store.get(k) ?? null, setItem: (k: string, v: string) => void store.set(k, v), removeItem: (k: string) => void store.delete(k) };
 process.env.DATABASE_URL ||= 'postgres://tidak@127.0.0.1:1/dipakai';
-const { reasonsFor } = await import('../../server/services/mascot-picks.ts');
+const { reasonsFor, noticesOf, postsOf, instagramStale } = await import('../../server/services/mascot-picks.ts');
 const client = await import('../../client/src/revamp/mascot/picks.ts');
 
 let pass = 0;
@@ -54,5 +54,24 @@ check('semua alasan dimatikan: hanya yang sesuai minat', run(6, '/', 'general', 
 const line = client.pickNews({ pick: { ...many[8], title: 'Seminar Nasional: Teknologi' }, reason: 'soon' }, '/encoderstore');
 check('kalimat lengkap tanpa sisa penanda', !/[{}]/.test(line.teks) && /3 hari lagi/.test(line.teks) && line.papan?.[0] === 'H-3', line);
 check('produk memakai alamat toko', client.pickNews({ pick: { ...many[32], href: 'kaos' }, reason: 'hidden' }, '/encoderstore').href === '/encoderstore/kaos');
+// ---- Pengumuman Prodi dan media sosial: yang baru otomatis ikut
+const { plainCaption } = await import('../../shared/content-facts.ts');
+const recent = (at: unknown, days: number) => now - new Date(at as string).getTime() < days * DAY;
+const kabar = (category: string, days: number, url = `${category}-${days}`) => ({ title: `Kabar ${category} ${days}`, category, url, publishedAt: new Date(now - days * DAY).toUTCString() });
+const kampus = noticesOf({ hiddenAnnouncements: ['rahasia'], announcements: [kabar('beasiswa', 70), kabar('kkm', 3), kabar('kkm', 200), kabar('thesis', 1), kabar('thesis', 2), kabar('kalender', 5), kabar('lainnya', 4), kabar('ukt', 2, 'rahasia')] }, recent);
+check('pengumuman terbaru tiap kategori, menuju tabnya', kampus.map((k) => k.tab).sort().join() === 'beasiswa,kalender,kkm,pengumuman,skripsi', kampus.map((k) => [k.a.title, k.tab]));
+check('pengumuman yang disembunyikan tidak ikut', !kampus.some((k) => k.a.url === 'rahasia'));
+const unggah = (id: string, title: string, days: number, extra = {}) => ({ id, title, publishedAt: new Date(now - days * DAY).toISOString(), ...extra });
+const cache = { youtube: [unggah('yt-a', 'Video lama', 400), unggah('yt-b', 'Video baru', 2), unggah('yt-c', 'Siaran sekarang', 500, { isLive: true })], instagram: [unggah('ig-a', '🔥 *Rekap lomba!* 🔥', 1), unggah('ig-b', '🔥', 1)] };
+const sosial = postsOf({ socialFeedCache: cache }, recent);
+check('video, siaran, dan Instagram terbaru', sosial.map((v) => v.id).join() === 'yt-c,yt-b,ig-a', sosial.map((v) => v.id));
+check('sumber yang dimatikan tidak ikut', !postsOf({ socialFeedCache: cache, socialFeedConfig: { instagram: { enabled: false } } }, recent).some((v) => v.platform === 'instagram'));
+const profil = (days: number, enabled = true) => ({ socialFeedConfig: { instagram: { enabled } }, socialFeedCache: { profiles: { instagram: { updatedAt: new Date(now - days * DAY - 1000).toISOString() } } } });
+check('Instagram yang berhenti terbaca dilaporkan, yang lancar atau dimatikan tidak', instagramStale(profil(52)) === 52 && !instagramStale(profil(1)) && !instagramStale(profil(52, false)) && !instagramStale({}) && !instagramStale(null), instagramStale(profil(52)));
+check('siaran langsung menjadi alasan', reasonsFor([raw('media', 'yt-c', 500, { live: true })] as any, new Map())[0].reasons.includes('live'));
+check('caption tanpa emoji dan bintang', plainCaption('🎬🔥 *SPARTIVAL 2026 RECAP IS HERE!* 🔥🎬') === 'SPARTIVAL 2026 RECAP IS HERE!' && plainCaption('❤️‍🔥 *Terima kasih!* ❤️‍🔥') === 'Terima kasih!', [plainCaption('❤️‍🔥 *Terima kasih!* ❤️‍🔥')]);
+const sebut = (extra: Partial<MascotPick>, reason: any = 'new') => client.pickNews({ pick: { id: 'x', kind: 'media', title: 'Rekap Lomba', href: '/instagram', reasons: [reason], tags: [], at: new Date(now).toISOString(), ...extra }, reason }, '/toko');
+check('Instagram tidak disebut video', [1, 2, 3].every(() => !/video|tonton/i.test(sebut({}).teks + sebut({}).tombol)), sebut({}));
+check('pengumuman menyebut topiknya, bukan beasiswa', [1, 2, 3].every(() => { const n = sebut({ kind: 'scholarship', href: '/prodi?tab=kkm', tags: ['kkm'] }); return !/beasiswa|\{/i.test(n.teks + n.tombol) && n.href === '/prodi?tab=kkm'; }), sebut({ kind: 'scholarship', tags: ['kkm'] }));
 console.log(`total=${pass + fail} pass=${pass} fail=${fail}`);
 process.exit(fail ? 1 : 0);

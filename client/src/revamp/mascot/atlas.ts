@@ -5,7 +5,7 @@
  *   2. yang tertulis di halaman itu sendiri, jadi isi yang baru terbit atau kartu dari media sosial tetap dikenali.
  * Tidak ada yang perlu didaftarkan saat menambah berita, event, album, produk, karya, atau unggahan.
  */
-import { clip, daysUntil, firstSentence, labelled, squeeze, trimNews, whenText, type FactKind } from '@shared/content-facts';
+import { clip, daysUntil, firstSentence, labelled, plainCaption, squeeze, trimNews, whenText, type FactKind } from '@shared/content-facts';
 import type { MascotPick, PickKind } from '@shared/mascot-picks';
 import { lastVisit } from './diary';
 import { hasRead, likesTag } from './picks';
@@ -35,6 +35,10 @@ const clean = (part: string) => {
 };
 /** Alamat menjadi "jenis/akhiran", sama untuk alamat lama maupun baru. */
 export function linkKey(href: string): string | null {
+	const post = /(?:[?&]v=|youtu\.be\/|\/(?:shorts|live)\/)([\w-]{11})(?![\w-])/.exec(href)?.[1] ?? null;
+	if (post) return `media/yt-${post.toLowerCase()}`;
+	const insta = /instagram\.com\/(?:p|reel|tv)\/([\w-]+)/.exec(href)?.[1];
+	if (insta) return `media/ig-${insta.toLowerCase()}`;
 	const path = clean(href.split(/[?#]/)[0]).replace(/\/+$/, '');
 	const local = root && path.startsWith(root) ? path.slice(root.length) : path;
 	const parts = local.split('/').filter(Boolean);
@@ -47,9 +51,10 @@ export function setAtlas(picks: MascotPick[], storePath: string, basePath = '') 
 	root = clean(basePath).replace(/\/+$/, '');
 	byLink = new Map();
 	for (const p of picks) {
-		if (p.kind === 'scholarship' || p.kind === 'media') continue;
+		if (p.kind === 'scholarship') continue;
 		const tail = clean(p.href.split('/').pop() ?? '');
-		byLink.set(`${p.kind}/${tail}`, p).set(`${p.kind}/${p.id.slice(p.kind.length + 1).toLowerCase()}`, p);
+		if (p.kind !== 'media') byLink.set(`${p.kind}/${tail}`, p);
+		byLink.set(`${p.kind}/${p.id.slice(p.kind.length + 1).toLowerCase()}`, p);
 	}
 }
 export const atlasSize = () => new Set(byLink.values()).size;
@@ -66,6 +71,7 @@ export function entrySays(entry: MascotPick, { here, now = new Date() }: { here?
 	const when = whenText(entry.at, now);
 	const past = daysUntil(entry.at, now) < 0;
 	const met = lastVisit();
+	if (reasons.includes('live') && kind === 'media') add('Ini sedang siaran langsung. Masuk, yuk!');
 	if (kind === 'event') {
 		const over = daysUntil(facts.end ?? entry.at, now) < 0;
 		add(!past && when && `Mulainya ${when}. Catat, ya.`, past && !over && 'Yang ini sedang berlangsung!', over && when && `Acaranya ${when}. Ceritanya masih ada di sini.`);
@@ -143,7 +149,7 @@ export type Shape = 'card' | 'photo' | 'fact' | 'passage' | 'heading' | 'action'
 /** Semua yang diketahui Enco tentang satu elemen. `says` kosong bila memang tidak ada yang pasti. */
 export function knowledgeOf(el: HTMLElement, shape: Shape, now = new Date()): Knowledge {
 	const link = el instanceof HTMLAnchorElement ? el : (el.closest('a') ?? (shape === 'card' ? el.querySelector<HTMLAnchorElement>('a[href]') : null));
-	const inside = link && link.origin === location.origin ? entryFor(link.pathname) : undefined;
+	const inside = link ? (link.origin === location.origin ? entryFor(link.pathname) : /youtu|instagram/.test(link.hostname) ? entryFor(link.href) : undefined) : undefined;
 	const here = entryFor(location.pathname);
 	const entry = inside && inside.id !== here?.id ? inside : undefined;
 	const title = clip(entry?.title || headingOf(el), 60);
@@ -172,7 +178,7 @@ export function knowledgeOf(el: HTMLElement, shape: Shape, now = new Date()): Kn
 		return known(label.length > 3 ? [`Tekan ini untuk "${label}".`, `"${label}" ada di sini. Coba tekan.`] : [], label);
 	}
 	const says = entry ? entrySays(entry, { here, now }) : [];
-	const outside = !entry && link && title ? link.hostname : '';
-	const caption = /instagram|tiktok/.test(outside) ? [`Captionnya: "${clip(title, 88)}"`] : /youtu/.test(outside) ? [`Videonya soal "${clip(title, 80)}".`, `Judulnya "${clip(title, 80)}". Tonton, yuk.`] : [];
-	return known([...says, ...caption, ...cardSays(el, now).filter((l) => !/^(Harganya|Sudah \d)/.test(l) || !says.some((s) => /^(Harganya|Sudah dibaca)/.test(s)))], `${title} ${entry?.facts?.gist ?? ''} ${entry?.tags.join(' ') ?? ''}`);
+	const outside = link && title ? link.hostname : '';
+	const caption = /instagram|tiktok/.test(outside) ? [`Captionnya: "${clip(plainCaption(entry?.title || headingOf(el)), 88)}"`] : /youtu/.test(outside) ? [`Videonya soal "${clip(title, 80)}".`, `Judulnya "${clip(title, 80)}". Tonton, yuk.`] : [];
+	return known([...(caption.length ? [...says.slice(0, 1), ...caption, ...says.slice(1)] : says), ...cardSays(el, now).filter((l) => !/^(Harganya|Sudah \d)/.test(l) || !says.some((s) => /^(Harganya|Sudah dibaca)/.test(s)))], `${title} ${entry?.facts?.gist ?? ''} ${entry?.tags.join(' ') ?? ''}`);
 }

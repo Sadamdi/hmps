@@ -242,6 +242,12 @@ def main():
         out({"ok": False, "error": "checkpoint: Instagram minta verifikasi akun dummy, login manual di app lalu export ulang cookie"})
         return 4
     except Exception as e:  # noqa: BLE001
+        # Sesi tersimpan tanpa ID akun (TypeError dari pustakanya) dan akun yang ditahan sama-sama butuh sesi baru
+        broken = isinstance(e, TypeError) and "NoneType" in str(e)
+        if broken or type(e).__name__ in ("AccountSuspended", "LoginRequired"):
+            why = "sesi tersimpan rusak" if broken else f"akun pembaca ditahan Instagram ({type(e).__name__})"
+            out({"ok": False, "error": f"{why}: pasang sesi baru di Dashboard > Settings > Media Sosial Beranda"})
+            return 4
         out({"ok": False, "error": f"{type(e).__name__}: {str(e)[:200]}"})
         return 1
 

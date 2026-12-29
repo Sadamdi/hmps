@@ -14,6 +14,19 @@ const LABELS: [FactKind, RegExp][] = [
 ];
 export const squeeze = (text: string | null | undefined) => (text ?? '').replace(/\s+/g, ' ').trim();
 /** Dipotong di batas kata, dengan elipsis. */
+/** Caption media sosial tanpa emoji dan penanda tebal, supaya enak diucapkan. */
+export const plainCaption = (text: string | null | undefined) =>
+	squeeze((text ?? '').replace(/[\uD800-\uDFFF\u2190-\u21FF\u2300-\u23FF\u2600-\u27BF\u2B00-\u2BFF\uFE00-\uFE0F\u200B-\u200D]/g, ' ').replace(/[*~`]|(^|\s)_|_(?=\s|$)/g, '$1')).replace(/^[\s\-–|•·:.,]+/, '');
+/** Tentang pengumuman kampus, ditentukan dari kategorinya saat disinkronkan. Tab adalah tab di halaman Prodi. */
+export const NOTICE_TABS: Record<string, { tab: string; about: string }> = {
+	beasiswa: { tab: 'beasiswa', about: 'beasiswa' },
+	kkm: { tab: 'kkm', about: 'KKM' },
+	thesis: { tab: 'skripsi', about: 'skripsi' },
+	kalender: { tab: 'kalender', about: 'kalender akademik' },
+	ukt: { tab: 'pengumuman', about: 'UKT' },
+	wisuda: { tab: 'pengumuman', about: 'wisuda' },
+	penelitian: { tab: 'pengumuman', about: 'penelitian' },
+};
 export function clip(text: string | null | undefined, max: number): string {
 	const t = squeeze(text);
 	if (t.length <= max) return t;

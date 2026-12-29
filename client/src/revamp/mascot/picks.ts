@@ -147,6 +147,14 @@ const NOUN: Record<PickKind, string> = { news: 'Berita', event: 'Event', gallery
 const ACTION: Record<PickKind, string> = { news: 'Baca', event: 'Lihat event', gallery: 'Lihat foto', work: 'Lihat karya', product: 'Lihat produk', scholarship: 'Lihat beasiswa', media: 'Tonton' };
 const BOARD: Partial<Record<PickReason, string>> = { live: 'Sekarang', new: 'Baru!', rising: 'Naik daun', popular: 'Populer' };
 /** {x} = judul, {n} = jenisnya, {t} = topik yang disukai */
+/** Jenis yang lebih tepat daripada nama kelompoknya: Instagram bukan video, pengumuman bukan selalu beasiswa. */
+const isPost = (p: MascotPick) => p.kind === 'media' && p.href.startsWith('/instagram');
+const isNotice = (p: MascotPick) => p.kind === 'scholarship' && !p.tags.includes('beasiswa');
+export const pickNoun = (p: MascotPick) => (isPost(p) ? 'Unggahan' : isNotice(p) ? 'Pengumuman' : NOUN[p.kind]);
+const pickAction = (p: MascotPick) => (isPost(p) ? 'Lihat Instagram' : isNotice(p) ? 'Lihat pengumuman' : ACTION[p.kind]);
+type Said = Partial<Record<PickReason | 'taste', string[]>>;
+const POST_LINES: Said = { new: ['Instagram kita baru posting: {x}', 'Unggahan baru: {x}', 'Sudah kamu like? {x}'], taste: ['Sudah lihat unggahan ini? {x}', 'Dari Instagram kita: {x}'] };
+const NOTICE_LINES: Said = { new: ['Pengumuman {t} baru: {x}', 'Ada kabar soal {t}: {x}', 'Jangan sampai kelewat: {x}'], taste: ['Sudah baca pengumuman ini? {x}', 'Soal {t}: {x}'] };
 const LINES: Record<PickReason | 'taste', string[]> = {
 	live: ['{x} sedang berlangsung!', 'Lagi jalan sekarang: {x}.'],
 	soon: ['{x}, {when}.', 'Catat, ya: {x} {when}.'],
@@ -159,7 +167,7 @@ const LINES: Record<PickReason | 'taste', string[]> = {
 const OWN_LINES: Partial<Record<PickKind, Partial<Record<PickReason | 'taste', string[]>>>> = {
 	product: { new: ['{x} baru masuk toko.', 'Toko kedatangan {x}. Lihat, yuk.'], hidden: ['Sudah lihat {x} di toko?', '{x} ada di Encoder Store, lho.', 'Kutemani lihat {x}?'], popular: ['Paling dicari di toko: {x}'] },
 	scholarship: { new: ['Ada info beasiswa: {x}', 'Kabar beasiswa baru: {x}. Cek syaratnya.', 'Siapa tahu rezekimu: {x}'], taste: ['Sudah cek info beasiswa? {x}', 'Beasiswa, siapa tahu cocok: {x}'] },
-	media: { new: ['Video baru: {x}', 'Tayang di YouTube kita: {x}', 'Siapkan camilan. {x}'], taste: ['Istirahat sebentar, tonton {x}?', 'Sudah nonton {x}?'] },
+	media: { live: ['Kita sedang siaran langsung: {x}', 'Lagi live sekarang! {x}'], new: ['Video baru: {x}', 'Tayang di YouTube kita: {x}', 'Siapkan camilan. {x}'], taste: ['Istirahat sebentar, tonton {x}?', 'Sudah nonton {x}?'] },
 };
 let lineTurn = Math.floor(session * 50);
 
@@ -169,8 +177,10 @@ export function pickNews(found: NonNullable<ReturnType<typeof nextPick>>, storeP
 	const midnight = (d: Date) => new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
 	const days = Math.round((midnight(new Date(pick.at)) - midnight(now)) / 86_400_000);
 	const when = days <= 0 ? 'hari ini' : days === 1 ? 'besok' : `${days} hari lagi`;
-	const lines = (OWN_LINES[pick.kind]?.[reason] ?? LINES[reason]).filter((l) => because || !l.includes('{t}'));
-	const text = lines[lineTurn++ % lines.length].replace('{x}', title).replace('{n}', NOUN[pick.kind]).replace('{t}', because ?? '').replace('{when}', when);
+	const topic = isNotice(pick) ? pick.tags[0]?.replace(/^(kkm|ukt)$/, (t) => t.toUpperCase()) : because;
+	const own = isPost(pick) ? POST_LINES : isNotice(pick) ? NOTICE_LINES : OWN_LINES[pick.kind];
+	const lines = (own?.[reason] ?? LINES[reason]).filter((l) => topic || !l.includes('{t}'));
+	const text = lines[lineTurn++ % lines.length].replace('{x}', title).replace('{n}', pickNoun(pick)).replace('{t}', topic ?? '').replace('{when}', when);
 	const board = reason === 'soon' ? `H-${Math.max(0, days)}` : reason !== 'taste' ? BOARD[reason] : undefined;
 	return {
 		id: `saran-${pick.id}`,
@@ -178,7 +188,7 @@ export function pickNews(found: NonNullable<ReturnType<typeof nextPick>>, storeP
 		papan: board && (reason === 'live' || reason === 'soon' || lineTurn % 2) ? [board === 'H-0' ? 'Hari ini' : board, title] : undefined,
 		teks: text,
 		href: pick.kind === 'product' ? `${storePath}/${pick.href}` : pick.href,
-		tombol: ACTION[pick.kind],
+		tombol: pickAction(pick),
 	};
 }
 

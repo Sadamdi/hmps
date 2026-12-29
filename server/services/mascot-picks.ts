@@ -1,4 +1,4 @@
-import { clip, firstSentence, labelled, linesOf, trimNews } from '@shared/content-facts';
+import { clip, firstSentence, labelled, linesOf, NOTICE_TABS, plainCaption, trimNews } from '@shared/content-facts';
 import { PICK_KINDS, type MascotPick, type MascotTip, type PickFacts, type PickKind, type PickReason } from '@shared/mascot-picks';
 import type { NextFunction, Request, Response } from 'express';
 import { KaryaProject } from '../models/karya';
@@ -29,6 +29,8 @@ interface Raw {
 	/** Punya gambar dan cukup isi, jadi pantas diangkat walau sepi */
 	complete: boolean;
 	facts?: PickFacts;
+	/** Siaran langsung yang sedang berjalan */
+	live?: boolean;
 }
 
 /** Pembaca berbeda per alamat: separuh terbaru dan separuh sebelumnya dari 60 hari terakhir. */
@@ -84,7 +86,7 @@ export function reasonsFor(items: Raw[], reads: Map<string, Reads>, now = Date.n
 		const quiet = middle >= 4 ? middle * 0.6 : -1;
 		const usual = median(mine.map((m) => m.growth)) || 1;
 		for (const { item, recent, total, growth, age } of mine) {
-			const reasons: PickReason[] = [];
+			const reasons: PickReason[] = item.live ? ['live'] : [];
 			if (kind === 'event') {
 				// Tanggal selesai tersimpan pukul 00.00, jadi harinya sendiri masih dihitung berlangsung
 				const over = now - (item.end ?? item.at).getTime() > DAY;
@@ -128,6 +130,37 @@ const gistOf = (text: unknown) => {
 	return gist.length > 24 ? gist : '';
 };
 
+type Recent = (at: unknown, days: number) => boolean;
+/** Pengumuman terbaru tiap kategori; yang disembunyikan pengurus tidak ikut. Judulnya saja: isinya bisa memuat nama dan NIM. */
+export function noticesOf(hub: any, recent: Recent) {
+	const hidden = new Set((hub?.hiddenAnnouncements ?? []).map(String));
+	const count: Record<string, number> = {};
+	return ((hub?.announcements ?? []) as any[])
+		.filter((a) => a?.title && !hidden.has(String(a.url)) && recent(a.publishedAt, a.category === 'beasiswa' ? 90 : 60))
+		.sort((a, b) => new Date(b.publishedAt).getTime() - new Date(a.publishedAt).getTime())
+		.map((a) => ({ a, ...(NOTICE_TABS[a.category] ?? { tab: 'pengumuman', about: 'kampus' }) }))
+		.filter(({ about }) => (count[about] = (count[about] ?? 0) + 1) <= (about === 'beasiswa' ? 6 : about === 'skripsi' ? 1 : 3));
+}
+/** Video dan unggahan terbaru, plus siaran yang sedang berjalan. Sumber yang dimatikan pengurus tidak ikut. */
+export function postsOf(settings: any, recent: Recent) {
+	const from = (platform: 'youtube' | 'instagram', days: number, max: number): any[] => {
+		if (settings?.socialFeedConfig?.[platform]?.enabled === false) return [];
+		return ((settings?.socialFeedCache?.[platform] ?? []) as any[])
+			.filter((v) => v?.id && plainCaption(v.title).length > 5 && (v.isLive || recent(v.publishedAt ?? v.firstSeenAt, days)))
+			.map((v) => ({ ...v, platform }))
+			.sort((a, b) => Number(!!b.isLive) - Number(!!a.isLive) || new Date(b.publishedAt ?? b.firstSeenAt).getTime() - new Date(a.publishedAt ?? a.firstSeenAt).getTime())
+			.slice(0, max);
+	};
+	return [...from('youtube', 180, 10), ...from('instagram', 90, 10)];
+}
+
+/** Berapa hari Instagram gagal terbaca; 0 bila lancar. Profil hanya diperbarui saat pengambilannya berhasil, sedangkan statusnya tetap "ok" karena arsip lama dipakai. */
+export function instagramStale(settings: any, now = Date.now()): number {
+	const last = new Date(settings?.socialFeedCache?.profiles?.instagram?.updatedAt ?? NaN).getTime();
+	const days = Math.floor((now - last) / DAY);
+	return settings?.socialFeedConfig?.instagram?.enabled !== false && days >= 3 ? days : 0;
+}
+
 async function collect(models: any, isTenant: boolean): Promise<Raw[]> {
 	const list = (query: any): Promise<any[]> => query.lean().catch(() => []);
 	const [news, events, albums, works, products, prodi, settings] = await Promise.all([
@@ -136,15 +169,15 @@ async function collect(models: any, isTenant: boolean): Promise<Raw[]> {
 		list(models.Library.find({ published: true }).sort({ createdAt: -1 }).limit(80).select('title createdAt activityDate tags images')),
 		isTenant ? [] : list(KaryaProject.find({ status: 'approved', visibility: 'public' }).sort({ createdAt: -1 }).limit(80).select('title slug createdAt publishedAt tags summary coverMediaId')),
 		list(models.StoreProduct.find({ published: true }).sort({ createdAt: -1 }).limit(60).select('name slug createdAt stock price thumbnail shortDescription')),
-		// Pengumuman beasiswa hasil sinkron halaman Prodi, dan video dari cache media sosial: tidak ada permintaan ke luar
-		isTenant || !models.ProdiContent ? [] : list(models.ProdiContent.find({}).limit(1).select('studentHub.announcements')),
-		models.Settings ? list(models.Settings.find({}).limit(1).select('socialFeedCache.youtube')) : [],
+		// Pengumuman kampus hasil sinkron halaman Prodi, dan unggahan dari cache media sosial: tidak ada permintaan ke luar
+		isTenant || !models.ProdiContent ? [] : list(models.ProdiContent.find({}).limit(1).select('content.studentHub.announcements content.studentHub.hiddenAnnouncements')),
+		models.Settings ? list(models.Settings.find({}).limit(1).select('socialFeedCache.youtube socialFeedCache.instagram socialFeedCache.live socialFeedConfig')) : [],
 	]);
 	const placeOf = await placesOf(models.Berita, 'content', news);
 	const eventPlace = (e: any) => shortPlace(linesOf(e.description, 3000).map(labelled).find((f) => f?.kind === 'place')?.value ?? '');
 	const recent = (at: unknown, days: number) => Date.now() - new Date(at as string).getTime() < days * DAY;
-	const scholarships = ((prodi[0]?.studentHub?.announcements ?? []) as any[]).filter((a) => a?.category === 'beasiswa' && a.title && recent(a.publishedAt, 90)).slice(0, 8);
-	const videos = ((settings[0]?.socialFeedCache?.youtube ?? []) as any[]).filter((v) => v?.title && !v.isLive && recent(v.publishedAt ?? v.firstSeenAt, 180)).slice(0, 8);
+	const notices = noticesOf(prodi[0]?.content?.studentHub, recent);
+	const posts = postsOf(settings[0], recent);
 	const date = (...v: unknown[]) => new Date((v.find(Boolean) as string) ?? 0);
 	return [
 		...news.map((n): Raw => ({ id: String(n._id), kind: 'news', title: n.title, href: `/berita/${n.slug || n._id}`, keys: [n.slug, String(n._id)].filter(Boolean), at: date(n.createdAt), tags: words(n.tags), complete: !!n.image && String(n.excerpt || '').length > 40, facts: facts({ gist: gistOf(n.excerpt), place: placeOf(n), reads: Number(n.viewCount) || 0 }) })),
@@ -159,8 +192,8 @@ async function collect(models: any, isTenant: boolean): Promise<Raw[]> {
 		...works.map((w): Raw => ({ id: String(w._id), kind: 'work', title: w.title, href: `/ruang-mahasiswa/karya/${w.slug}`, keys: [w.slug], at: date(w.publishedAt, w.createdAt), tags: words(w.tags), complete: !!w.coverMediaId && String(w.summary || '').length > 20, facts: facts({ gist: gistOf(w.summary) }) })),
 		// Stok 0 berarti habis; -1 berarti tidak dibatasi
 		...products.filter((p) => p.stock !== 0).map((p): Raw => ({ id: String(p._id), kind: 'product', title: p.name, href: p.slug, keys: [p.slug], at: date(p.createdAt), tags: [], complete: !!p.thumbnail, facts: facts({ gist: gistOf(p.shortDescription), price: Number(p.price) || 0, stock: p.stock > 0 ? p.stock : undefined }) })),
-		...scholarships.map((a): Raw => ({ id: slugOf(a.title).slice(0, 60), kind: 'scholarship', title: a.title, href: '/prodi?tab=beasiswa', keys: [], at: date(a.publishedAt), tags: ['beasiswa'], complete: false })),
-		...videos.map((v): Raw => ({ id: String(v.id), kind: 'media', title: v.title, href: '/youtube', keys: [], at: date(v.publishedAt, v.firstSeenAt), tags: [], complete: false })),
+		...notices.map(({ a, tab, about }): Raw => ({ id: slugOf(a.title).slice(0, 60), kind: 'scholarship', title: a.title, href: `/prodi?tab=${tab}`, keys: [], at: date(a.publishedAt), tags: [about.toLowerCase()], complete: false })),
+		...posts.map((v): Raw => ({ id: String(v.id), kind: 'media', title: plainCaption(v.title), href: v.platform === 'instagram' ? '/instagram' : '/youtube', keys: [], at: date(v.publishedAt, v.firstSeenAt), tags: [], complete: false, live: v.isLive === true })),
 	].filter((r) => r.title && !Number.isNaN(r.at.getTime()));
 }
 
@@ -176,7 +209,7 @@ function reads(key: string, isTenant: boolean) {
 
 /** Isi diterbitkan, diubah, atau dihapus: Enco mengenali keadaan barunya pada permintaan berikutnya. */
 export function refreshPicksOnWrite(req: Request, res: Response, next: NextFunction) {
-	if (req.method !== 'GET' && /\/(berita|events?|library|karya|store|prodi)(\/|$)/.test(req.path) && !/\/(chats?|cart|orders?|comments?)(\/|$)/.test(req.path)) res.on('finish', () => res.statusCode < 300 && cache.clear());
+	if (req.method !== 'GET' && /\/(berita|events?|library|karya|store|prodi|social-feed)(\/|$)/.test(req.path) && !/\/(chats?|cart|orders?|comments?)(\/|$)/.test(req.path)) res.on('finish', () => res.statusCode < 300 && cache.clear());
 	next();
 }
 
@@ -249,6 +282,11 @@ export async function getMascotTips({ key, models, permissions, isTenant, userId
 		const doc: any = await one(models.ProdiContent?.findOne({}).select('syncWarnings') ?? { lean: async () => null });
 		const n = doc?.syncWarnings?.length ?? 0;
 		return n ? { id: `prodi-${n}`, area: 'prodi', text: `${n} sumber halaman Prodi belum terbaca.`, href: '/dashboard/prodi', action: 'Periksa' } : null;
+	});
+
+	add(can('social_feed.edit', 'social_feed.sync'), async () => {
+		const days = instagramStale(await one(models.Settings?.findOne({}).select('socialFeedConfig socialFeedCache.profiles') ?? { lean: async () => null }));
+		return days ? { id: `instagram-${Math.floor(days / 7)}`, area: 'settings', text: `Instagram belum terambil ${days} hari. Sesinya perlu diperbarui.`, board: [`${days} hari`, 'Instagram tidak terbaca'], href: '/dashboard/settings', action: 'Perbarui sesi' } : null;
 	});
 
 	// Kabar isi situs, untuk siapa pun yang boleh membuka menunya

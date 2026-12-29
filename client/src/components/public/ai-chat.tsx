@@ -2,6 +2,7 @@ import { Button } from '@/components/ui/button';
 import { useAuth } from '@/lib/auth';
 import { ALL_IMAGE_ACCEPT } from '@/lib/image-accept';
 import { useApiUrl, useTenant } from '@/lib/tenant-context';
+import { outsideCode, shortUrl } from '@/lib/chat-markup';
 import { cn } from '@/lib/utils';
 import { tellChat } from '@/revamp/mascot/chat-events';
 import { EncoChatIcon } from '@/revamp/mascot/chat-icon';
@@ -202,38 +203,22 @@ function parseMessageActions(text: string): {
 		})
 		.trimEnd();
 
-	// URL mentah dari kalimat biasa (menghindari quote/kurung berlebih)
-	const PLAIN_URL_REGEX = /https?:\/\/[^\s<>"']+/gi;
+	// Tautan ke luar di kalimatnya juga mendapat tombol. Alamat di dalam kode dibiarkan
 	const seenUrls = new Set(linkActions.map((l) => l.url));
-	const cleanText = withStructuredLinksRemoved
-		// Tautan Markdown ke luar menjadi tombol, namanya tetap di kalimatnya
-		.replace(/\[([^\]\n]{1,160})\]\((https?:\/\/[^\s)]+)\)/gi, (_, label: string, rawUrl: string) => {
-			const url = sanitizeExtractedUrl(rawUrl);
-			if (!isSafeExternalUrl(url)) return label;
-			if (!seenUrls.has(url)) {
-				seenUrls.add(url);
-				linkActions.push({ url, label: `Buka ${label.replace(/[*_`]/g, '')}` });
-			}
-			return /^https?:/i.test(label) ? '' : label;
-		})
-		.replace(PLAIN_URL_REGEX, (rawUrl) => {
-			const normalized = sanitizeExtractedUrl(rawUrl);
-			if (!isSafeExternalUrl(normalized)) return rawUrl;
-			if (!seenUrls.has(normalized)) {
-				seenUrls.add(normalized);
-				let label = normalized;
-				try {
-					const u = new URL(normalized);
-					label = u.hostname + (u.pathname && u.pathname !== '/' ? u.pathname : '');
-				} catch {
-					/* fallback ke url mentah */
-				}
-				linkActions.push({ url: normalized, label: `Buka ${label}` });
-			}
-			return '';
-		})
-		.replace(/[ \t]+\n/g, '\n')
-		.trimEnd();
+	const offer = (rawUrl: string, name?: string) => {
+		const url = sanitizeExtractedUrl(rawUrl);
+		if (!isSafeExternalUrl(url) || seenUrls.has(url)) return;
+		seenUrls.add(url);
+		linkActions.push({ url, label: `Buka ${(name && !/^https?:/i.test(name) ? name.replace(/[*_`~]/g, '') : shortUrl(url)).trim()}` });
+	};
+	outsideCode(withStructuredLinksRemoved, (part) => {
+		part.replace(/\[([^\]\n]{1,160})\]\(\s*<?(https?:\/\/[^\s)>]+)|https?:\/\/[^\s<>"'`|)]+/gi, (all, name?: string, url?: string) => {
+			offer(url ?? all, name);
+			return all;
+		});
+		return part;
+	});
+	const cleanText = withStructuredLinksRemoved.replace(/[ \t]+\n/g, '\n').trimEnd();
 
 	return { cleanText, navActions, linkActions };
 }
