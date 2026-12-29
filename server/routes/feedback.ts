@@ -809,8 +809,9 @@ router.patch(
 	},
 );
 
+// Hanya id data: tanpa pola ini '/manage/footer-display' di bawah ikut tertangkap
 router.patch(
-	'/manage/:id',
+	'/manage/:id([a-fA-F0-9]{24})',
 	authenticate,
 	requirePermission('feedback.manage'),
 	async (req, res) => {

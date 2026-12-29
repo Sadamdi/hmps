@@ -39,7 +39,7 @@ const run = (n: number, path = '/', topic = 'general', s = suggest) => Array.fro
 });
 const first = run(12);
 check('dua belas saran pertama semuanya berbeda', new Set(first.map((f) => f.pick.id)).size === 12, first.map((f) => f.pick.id));
-check('semua jenis kebagian', new Set(first.map((f) => f.pick.kind)).size === 5, first.map((f) => f.pick.kind));
+check('semua jenis kebagian', new Set(first.map((f) => f.pick.kind)).size === PICK_KINDS.length, first.map((f) => f.pick.kind));
 check('jenis yang sama tidak beruntun tiga kali', !first.some((f, i) => i > 1 && f.pick.kind === first[i - 1].pick.kind && f.pick.kind === first[i - 2].pick.kind), first.map((f) => f.pick.kind));
 check('alasannya beragam', new Set(first.map((f) => f.reason)).size >= 3, first.map((f) => f.reason));
 

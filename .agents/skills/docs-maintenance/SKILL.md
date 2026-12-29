@@ -16,6 +16,8 @@ Use for documentation updates under `docs/**`, `README.md`, `AGENTS.md`, and `.a
 - `docs/version/version-template.md`
 - `docs/features/feature-summary.md`
 - `docs/features/feature-template.md`
+- `docs/architecture/cara-kerja-web.md` (overview for newcomers; keep it true)
+- `ops/openapi/catalog.mts` (source of `docs/openapi.json` and `docs/api/daftar-endpoint.md`), `docs/api/swagger-guide.md`
 - `docs/api/endpoints.md`
 - `docs/architecture/project-structure.md`
 

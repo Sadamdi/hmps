@@ -9,6 +9,10 @@ SemVer per **unit kerja**. Detail lengkap: [release/](../release/) · Template: 
 
 _Tidak ada._
 
+## [5.3.0] - 2026-12-29
+
+Enco duduk, bersembunyi, masuk ke foto, dan ikut di jendela chat, dengan kepribadian untuk tiap pengunjung. Semua endpoint di /api-docs berisi contoh yang tinggal dijalankan. Penjelasan cara kerja web untuk pengurus dan agent berikutnya. Detail: [release/5.3.0.md](../release/5.3.0.md).
+
 ## [5.2.0] - 2026-12-29
 
 Enco naik ke foto dan elemen bergerak, menekannya mengajak bermain, tombol chat selalu tampil Detail: [release/5.2.0.md](../release/5.2.0.md).

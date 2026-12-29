@@ -27,7 +27,7 @@ const documented = new Set<string>();
 for (const p of Object.keys(doc.paths)) for (const m of METHODS) if (doc.paths[p][m]) documented.add(`${m} ${shape(p)}`);
 
 const missing = [
-	...Array.from(direct).filter((k) => k.split(' ')[1].startsWith('/api') && !documented.has(k)),
+	...Array.from(direct).filter((k) => k.split(' ')[1].startsWith('/api/') && !documented.has(k)),
 	...nested.filter((n) => !Array.from(documented).some((k) => k.startsWith(`${n.method} /api`) && (n.path === '/' || k.endsWith(n.path)))).map((n) => `${n.method} …${n.path} (${n.file})`),
 ];
 const stale = Array.from(documented).filter((k) => {

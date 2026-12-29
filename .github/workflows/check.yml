@@ -11,6 +11,8 @@ on:
       - server/**
       - shared/**
       - docs/openapi.json
+      - docs/api/**
+      - ops/openapi/**
       - ops/verify/**
       - package-lock.json
       - .github/workflows/check.yml
@@ -42,6 +44,9 @@ jobs:
       - name: Daftar endpoint
         if: always()
         run: npx tsx ops/verify/verify-openapi.mts
+      - name: Dokumen API sesuai katalog
+        if: always()
+        run: npx tsx ops/openapi/build.mts --periksa
       - name: Tipe
         if: always()
         run: npx tsc --noEmit -p .

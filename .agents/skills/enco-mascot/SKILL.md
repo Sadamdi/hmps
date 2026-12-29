@@ -22,6 +22,9 @@ description: Use when changing Enco (3D poses, props, hats, perching, behavior, 
 | Move usable in scenes and the dashboard | `shared/enco-moves.ts` |
 | Lines and page-specific moves | `client/src/revamp/mascot/scene-lines.ts` |
 | What happens when he is tapped: talks, riddles, games | `client/src/revamp/mascot/play.ts`, `play-lines.ts`, `shared/enco-play.ts` |
+| Things he recognizes on a page | `client/src/revamp/mascot/things.ts` (`data-enco-thing`) |
+| Personality, name, learned preferences | `client/src/revamp/mascot/mind.ts`; device only, never sent to the server |
+| Life in the chat button and window | `chat-life.ts`, `chat-lines.ts`; events from `ai-chat.tsx` through `chat-events.ts` |
 | Where he may perch | `client/src/revamp/mascot/perch.js` |
 | Decisions, physics, page reactions | `client/src/revamp/mascot/brain.js` |
 | Moves inside illustrations | `client/src/revamp/world/enco-figure.tsx`, `poses.ts`, `enco-art.ts` |
@@ -34,7 +37,8 @@ description: Use when changing Enco (3D poses, props, hats, perching, behavior, 
 4. New behavior goes through `#ke()` (movement) and `#muat()` (fits without covering content). Never set the position directly.
 5. New page: add it to `PAGE_KINDS` and `PAGE_TALKS`. New floating or decorative element: nothing, unless its edge is invisible (`data-enco-perch`) or he must stay off it (`data-enco-skip`).
 6. Run `npx tsx ops/verify/verify-enco-play.mts`.
-7. Run `situs/nangkring.mjs` and `situs/interaksi.mjs` for `pc` and `hp`.
+7. Changed the chat window or button: run `situs/chat.mjs`. Changed animation cost: run `situs/lancar.mjs` alone.
+8. Run `situs/nangkring.mjs` and `situs/interaksi.mjs` for `pc` and `hp`.
 
 ## Safety Checklist
 

@@ -1,6 +1,6 @@
 # Peta proyek
 
-Mau mengubah sesuatu, mulai dari sini. Daftar lengkap fitur ada di `docs/features/feature-summary.md`, endpoint di `docs/api/endpoints.md`.
+Mau mengubah sesuatu, mulai dari sini. Belum kenal webnya: `docs/architecture/cara-kerja-web.md`. Daftar fitur ada di `docs/features/feature-summary.md`, endpoint beserta letak kodenya di `docs/api/daftar-endpoint.md`.
 
 ## Tampilan publik
 
@@ -25,7 +25,7 @@ Mau mengubah sesuatu, mulai dari sini. Daftar lengkap fitur ada di `docs/feature
 | Tema musiman | `shared/seasons.ts`, `shared/season-dates.ts`, `client/src/revamp/season.ts`, `world/season-*.tsx` |
 | Tanggal wisuda resmi | `server/services/campus-days.ts` |
 | Enco di ilustrasi | `client/src/revamp/world/enco-figure.tsx`, `enco-art.ts`, `poses.ts` |
-| Enco 3D | `client/src/revamp/mascot/`: `model.js` tubuh dan pose, `props.js` benda, `topi.js` topi, `brain.js` perilaku, `perch.js` tempat nangkring, `scenes.ts` adegan, `scene-lines.ts` kalimat |
+| Enco 3D | `client/src/revamp/mascot/`: `model.js` tubuh dan pose, `props.js` benda, `topi.js` topi, `brain.js` perilaku, `perch.js` tempat nangkring, `scenes.ts` adegan, `scene-lines.ts` kalimat, `play.ts` permainan, `things.ts` benda di halaman, `mind.ts` kepribadian, `chat-life.ts` di jendela chat |
 | Pembuka situs | `client/src/revamp/intro.ts`, `server/services/site-intro.ts` |
 | Editor dashboard | `client/src/revamp/world/{art-editors,seasons-editor,guide-editor}.tsx`, `mascot-scenes-editor.tsx` |
 
@@ -50,6 +50,7 @@ Disimpan lewat `PUT /api/settings/ui/:section` (`server/routes/ui-config.ts`).
 | Izin dan divisi | `server/division-permissions.ts`, override per orang di koleksi pengguna |
 | Komunitas | `docs/architecture/multi-tenant.md`; alamat halaman `/<slug>/...`, API `/api/c/<slug>/...` |
 | HTML untuk mesin pencari | `server/services/seo-html.ts`, `seo-sitemap.ts`, `shared/seo-titles.ts` |
+| Contoh dan dokumen API | `ops/openapi/catalog.mts` (sumber), `server/swagger.ts`, `docs/api/swagger-bantu.js` |
 | Tugas terjadwal | `server/index.ts`, bagian `cron.schedule` |
 | Unggahan | `server/upload.ts`, `server/image-processor.ts` |
 

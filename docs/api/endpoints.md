@@ -1,7 +1,8 @@
 # 🔗 API Endpoints — HMPS Project HIMATIF ENCODER
 
-> Endpoint inventory berdasarkan `server/routes.ts`, modular routers, store router, dan public SSR routes.  
-> **App version:** lihat [`docs/version/versions.md`](../version/versions.md) (**4.14.7**). Terakhir sync docs: 2026-08-12.
+> **Daftar lengkap dan selalu terbaru: [daftar-endpoint.md](daftar-endpoint.md)** (dibuat dari kode). Mencobanya: `/api-docs`, caranya di [swagger-guide.md](swagger-guide.md).
+>
+> Halaman ini memuat aturan umum dan catatan perilaku yang tidak terlihat dari daftar itu.
 
 ---
 

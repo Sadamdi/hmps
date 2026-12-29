@@ -19,7 +19,9 @@
 - Protected endpoint wajib auth dan permission middleware/helper.
 - Tenant-aware endpoint wajib resolve slug server-side.
 - Upload endpoint wajib validate file.
-- New endpoint wajib update `docs/api/endpoints.md` dan (jika publik/stabil) `docs/openapi.json`.
+- Endpoint baru wajib punya baris contoh di `ops/openapi/catalog.mts`, lalu `npx tsx ops/openapi/build.mts`. Cara: [`swagger-guide.md`](../api/swagger-guide.md). Perilaku yang perlu dijelaskan masuk `docs/api/endpoints.md`.
+- Id dari alamat atau isian diperiksa bentuknya sebelum dicari; id yang salah menjawab 404 atau 400, bukan 500.
+- Rute dengan kata tetap (`/manage/setelan`) ditulis sebelum rute berparameter (`/manage/:id`), atau parameternya diberi pola.
 - Setelah unit kerja selesai, bump versi di `docs/version/`.
 
 ## Response Convention

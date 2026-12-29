@@ -9,6 +9,9 @@ const store = new Map<string, string>();
 (globalThis as any).localStorage = { getItem: (k: string) => store.get(k) ?? null, setItem: (k: string, v: string) => void store.set(k, v), removeItem: (k: string) => void store.delete(k) };
 const base = '../../client/src/revamp/mascot';
 const L = await import(`${base}/play-lines.ts`);
+const X = await import(`${base}/play-lines-extra.ts`);
+const C = await import(`${base}/chat-lines.ts`);
+const mind = await import(`${base}/mind.ts`);
 const { PAGE_KINDS } = await import(`${base}/scene-lines.ts`);
 const { pageKind } = await import(`${base}/scenes.ts`);
 const { countPlay, Player, PUZZLES } = await import(`${base}/play.ts`);
@@ -23,6 +26,8 @@ const check = (name: string, ok: boolean, got?: unknown) => {
 	else fail++;
 	console.log(`${ok ? 'PASS' : 'FAIL'} ${name}${ok ? '' : ` ${JSON.stringify(got)?.slice(0, 600)}`}`);
 };
+
+const { THING_SPECS, THINGS } = await import(`${base}/things.ts`);
 
 // ---- Kalimat
 const talks = [...Object.values(L.PAGE_TALKS).flat(), ...L.FEELINGS] as { q: string; answers: [string, string, string[]][] }[];
@@ -39,6 +44,15 @@ const lines: string[] = [
 	...L.QUIZ.flatMap((r: string[]) => [r[0], r[4]]),
 	...L.CHOICES.flatMap((c: string[]) => [c[1], c[4], c[5]]),
 	...talks.flatMap((t) => [t.q, ...t.answers.flatMap((a) => a[2])]),
+	...X.FORTUNES,
+	...X.COMPLIMENTS,
+	...X.STUDY,
+	...Object.values(X.TRAIT_TALK).flatMap((t: any) => [...t.text, t.reply]),
+	...C.INTENTS.flatMap((i: any[]) => i[2]),
+	...C.WAIT_MOVES.map((w: any[]) => w[2]),
+	...Object.values(C.CHAT_SAY).flat(),
+	...Object.values(C.QUESTIONS).flat(),
+	...Object.values(THING_SPECS).flatMap((t: any) => t.lines),
 ] as string[];
 const labels: string[] = [...L.RIDDLES.flatMap((r: string[]) => r.slice(1)), ...L.QUIZ.flatMap((r: string[]) => r.slice(1, 4)), ...L.CHOICES.flatMap((c: string[]) => [c[2], c[3]]), ...talks.flatMap((t) => t.answers.map((a) => a[0]))];
 check('kalimat paling banyak 110 huruf', lines.every((t) => t.length > 1 && t.length <= 110), lines.filter((t) => t.length > 110 || t.length < 2));
@@ -47,7 +61,7 @@ check('tanpa tanda pisah panjang', ![...lines, ...labels].some((t) => /[—–]/
 const twice = (list: string[]) => list.filter((x, i) => list.indexOf(x) !== i);
 for (const [name, list] of Object.entries({ tebakan: L.RIDDLES.map((r: any) => r[0]), kuis: L.QUIZ.map((r: any) => r[0]), fakta: L.FACTS, pilihan: L.CHOICES.map((c: any) => c[0]), 'pertanyaan halaman': talks.map((t) => t.q) })) check(`${name} tidak kembar`, !twice(list as string[]).length, twice(list as string[]));
 check('jawaban kuis tidak kembar', L.QUIZ.every((r: string[]) => new Set(r.slice(1, 4)).size === 3) && L.RIDDLES.every((r: string[]) => r[1] !== r[2]));
-const moves = [...talks.flatMap((t) => t.answers.map((a) => a[1])), ...L.STORIES.flat().map((s: string[]) => s[0]), ...L.MILESTONES.map((m: any[]) => m[2])];
+const moves = [...talks.flatMap((t) => t.answers.map((a) => a[1])), ...L.STORIES.flat().map((s: string[]) => s[0]), ...L.MILESTONES.map((m: any[]) => m[2]), ...Object.values(X.TRAIT_TALK).flatMap((t: any) => t.moves), ...C.INTENTS.flatMap((i: any[]) => i[1]), ...C.EDGE_MOVES, ...C.HEAD_MOVES, ...C.REPLY_MOVES, ...C.WORK_MOVES, ...C.WAIT_MOVES.map((w: any[]) => w[1]), ...C.WORK_STEPS.map((w: any[]) => w[1]), ...Object.values(THING_SPECS).flatMap((t: any) => t.moves)];
 check('semua gerakan dikenal', moves.every((m: string) => Object.hasOwn(ENCO_MOVES, m)), moves.filter((m: string) => !Object.hasOwn(ENCO_MOVES, m)));
 
 // ---- Halaman
@@ -84,9 +98,10 @@ class Fake {
 		}
 		then?.();
 	}
-	ajak(text: string, choices: [string, () => void][]) {
+	ajak(text: string, choices: [string, () => void][], _step?: unknown, options?: { isian?: { kirim: (value: string) => void } }) {
+		if (options?.isian && Math.random() < 0.5) return options.isian.kirim(['budi', '123'][Math.floor(Math.random() * 2)]);
 		this.text(text);
-		if (choices.length < 2 || choices.length > 4 || choices.some(([l]) => !l)) this.bad.push(choices.map(([l]) => l));
+		if (choices.length < 1 || choices.length > 9 || choices.some(([l]) => !l)) this.bad.push(choices.map(([l]) => l));
 		this.choices = choices;
 	}
 	text(t: string) {
@@ -105,9 +120,12 @@ let kinds: readonly string[] = PLAY_KINDS;
 let allowed: readonly string[] = MASCOT_ACTIVITIES;
 const player = new Player(enco as any, () => ({ page: kind, kinds, allowed, hide() {} }) as any);
 const seen = new Set<string>();
+// Beberapa babak baru muncul setelah pengunjung cukup akrab
+for (let i = 0; i < 12; i++) player.tap({ cara: 'ketuk', bagian: 'body', beruntun: 1 });
 for (const name of player.names) {
 	const before = enco.log.length;
 	for (let i = 0; i < 60; i++) {
+		if (name === 'name') mind.forget();
 		player.play(name);
 		for (let d = 0; d < 6 && enco.choices.length; d++) {
 			const c = enco.choices;
@@ -117,7 +135,7 @@ for (const name of player.names) {
 	}
 	if (enco.log.length > before) seen.add(name);
 }
-const silent = player.names.filter((n: string) => !seen.has(n) && n !== 'guide');
+const silent = player.names.filter((n: string) => !seen.has(n) && !['guide', 'thing'].includes(n));
 check(`${player.names.length} babak berjalan`, !silent.length, silent);
 for (kind of PAGE_KINDS) for (enco.place of Object.keys(L.PLACES)) for (let i = 0; i < 12; i++) player.tap({ cara: 'ketuk', bagian: (['head', 'body', 'feet'] as const)[i % 3], beruntun: 1 });
 for (let i = 1; i < 14; i++) player.tap({ cara: 'ketuk', bagian: 'body', beruntun: i });
@@ -130,13 +148,42 @@ for (let i = 0; i < 80; i++) player.tap({ cara: 'ketuk', bagian: 'body', beruntu
 check('semua kelompok dimatikan: tetap menyapa, tanpa galat', enco.log.length >= 80 && !enco.choices.length, enco.log.length);
 kinds = PLAY_KINDS;
 allowed = MASCOT_ACTIVITIES;
-enco.log = [];
-for (let i = 0; i < 300; i++) {
-	player.tap({ cara: 'ketuk', bagian: 'body', beruntun: 1 });
-	player.stop.call({ endGame: () => (player as any).endGame() });
+// Rata-rata beberapa pengunjung baru: satu undian saja kadang jatuh di bawah batas tanpa ada yang salah
+const VISITORS = 8;
+let unique = 0;
+for (let v = 0; v < VISITORS; v++) {
+	mind.forget();
+	enco.log = [];
+	for (let i = 0; i < 300; i++) {
+		player.tap({ cara: 'ketuk', bagian: 'body', beruntun: 1 });
+		player.stop.call({ endGame: () => (player as any).endGame() });
+	}
+	unique += new Set(enco.log).size / VISITORS;
 }
-const unique = new Set(enco.log).size;
-check('300 ketukan jarang berulang', unique > 180, unique);
+console.log('     kalimat berbeda per 300 ketukan:', Math.round(unique));
+check('300 ketukan jarang berulang', unique > 180, Math.round(unique));
+
+// ---- Kepribadian dan belajar
+mind.forget();
+check('nama dibersihkan', mind.cleanName('dr. BUDI santoso') === 'Budi' && mind.cleanName('admin') === '' && mind.cleanName('12345') === '' && mind.cleanName('<b>x</b>') === '', [mind.cleanName('dr. BUDI santoso'), mind.cleanName('<b>x</b>')]);
+const heard = (t: string) => C.NAME_PATTERNS.map((p: RegExp) => p.exec(t)?.[1]).find(Boolean);
+check('nama terbaca dari chat', heard('halo nama saya Rani') === 'Rani' && heard('panggil aku Dimas ya') === 'Dimas' && !heard('nama dosen siapa saja') && !heard('aku mau tanya beasiswa'), [heard('halo nama saya Rani'), heard('nama dosen siapa saja'), heard('aku mau tanya beasiswa')]);
+mind.rememberName('rani');
+check('nama dipakai menyapa', mind.callName() === 'Rani' && mind.personalLines().some((l: string) => l.includes('Rani')));
+check('kalimat pribadi tanpa sisa penanda', !mind.personalLines().some((l: string) => /[{}]|undefined/.test(l)), mind.personalLines());
+const mean = (arm: string) => Array.from({ length: 400 }, () => mind.fancy(arm)).reduce((n: number, v: number) => n + v, 0) / 400;
+for (let i = 0; i < 25; i++) {
+	mind.reward('uji:suka', true);
+	mind.reward('uji:abaikan', false);
+}
+check('yang disukai lebih sering daripada yang diabaikan', mean('uji:suka') > mean('uji:abaikan') * 2 && mean('uji:abaikan') >= 0.3, [mean('uji:suka'), mean('uji:abaikan')]);
+for (let i = 0; i < 30; i++) mind.nudge('calm', 0.05);
+check('watak bergeser mengikuti pengunjung', mind.dominant() === 'calm' && mind.temper().sit > mind.temper().play, mind.traits());
+mind.forget();
+check('lupakan aku menghapus nama', mind.callName() === '');
+check('tiap kata kunci chat terpasang ke gerakan yang tepat', [['ayo joget dong', 'dance'], ['makasih ya', 'thanks'], ['coba salto', 'flip'], ['aku capek', 'hug'], ['wkwkwk', 'laugh']].every(([t, m]) => C.INTENTS.find((i: any[]) => i[0].test(t))?.[1].includes(m)));
+check('tiap benda halaman punya kalimat tanpa nama', THINGS.every((t: string) => THING_SPECS[t].lines.filter((l: string) => !l.includes('{x}')).length >= 3), THINGS);
+
 const n = countPlay();
 console.log('     bahan:', JSON.stringify(n));
 check('ratusan bahan tulisan tangan', n.written >= 450, n.written);

@@ -19,6 +19,8 @@ interface SceneOptions {
 	/** Menetap di pojok (dashboard): tidak berpindah tempat */
 	corner: boolean;
 	custom: CustomScene[];
+	/** Kalimat untuk pengunjung ini saja (mind.ts) */
+	personal?: () => string[];
 }
 
 export const pick = <T,>(list: readonly T[]): T => list[Math.floor(Math.random() * list.length)];
@@ -169,7 +171,9 @@ export function nextScene(kind: PageKind, options: SceneOptions): EncoScene | nu
 	const steps = [open ? step(open, { t: Math.min(encoMove(open).time, 1.6) }) : null, step(act), end ? step(end, { t: Math.min(encoMove(end).time, 1.8) }) : null].filter((s): s is EncoStep => !!s);
 	const keys = [key];
 	if (options.speech && options.allowed.includes('talk') && Math.random() < 0.55) {
-		const line = freshest(pageLines(kind), mark);
+		// Kira-kira satu dari empat kalimat ditujukan untuk pengunjung ini
+		const mine = options.personal && Math.random() < 0.26 ? options.personal() : [];
+		const line = freshest(mine.length ? mine : pageLines(kind), mark);
 		if (line) {
 			// Diucapkan di awal kegiatan atau sebagai penutup
 			const target = end && Math.random() < 0.4 ? steps[steps.length - 1] : steps[open ? 1 : 0];

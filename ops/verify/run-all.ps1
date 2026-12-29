@@ -14,6 +14,7 @@ $steps = [ordered]@{
 	'denyut database'   = { npx tsx ops/verify/verify-db-heartbeat.mts }
 	'main bersama Enco' = { npx tsx ops/verify/verify-enco-play.mts }
 	'daftar endpoint'   = { npx tsx ops/verify/verify-openapi.mts }
+	'dokumen API'       = { npx tsx ops/openapi/build.mts --periksa }
 	'pemulihan cadangan' = { npx tsx ops/verify/verify-db-restore.mts }
 	'sampah'            = { npx tsx ops/verify/verify-recycle-bin.mts }
 	'bersih media'      = { npx tsx ops/verify/verify-media-trash.mts }

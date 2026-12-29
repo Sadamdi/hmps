@@ -17,7 +17,7 @@ import { logLoginAttempt } from '../models/login-attempt';
 import { accountLockRemaining, recordAccountLoginFailure, resetAccountLoginFailures } from '../middleware/account-login-throttle';
 import { createPublicRateLimiter } from '../middleware/public-rate-limit';
 import { createLoginLimiter } from '../security';
-import { createOtpChallenge, verifyOtpChallenge, OtpError, RateLimitError } from '../services/otp';
+import { isChallengeId, createOtpChallenge, verifyOtpChallenge, OtpError, RateLimitError } from '../services/otp';
 import { MAIN_STORE_PATH, TENANT_STORE_PATH } from '@shared/store-path';
 import {
 	authenticateBuyer,
@@ -372,7 +372,7 @@ router.post('/link-staff/verify', authLimiter, authenticate, async (req, res) =>
 	const info = staffEmailOf(req);
 	if ('error' in info) return fail(res, 400, info.error, 'STAFF_EMAIL_MISSING');
 	try {
-		const ch: any = await OtpChallenge.findById(parsed.data.challengeId).lean();
+		const ch: any = isChallengeId(parsed.data.challengeId) ? await OtpChallenge.findById(parsed.data.challengeId).lean() : null;
 		if (!ch || String(ch.userId) !== String(info.user._id)) return fail(res, 400, 'Kode OTP tidak valid', 'OTP_INVALID');
 		const r = await verifyOtpChallenge({ challengeId: parsed.data.challengeId, code: parsed.data.code, purpose: 'buyer_link_staff' });
 		if (r.email !== info.email) return fail(res, 400, 'Kode OTP tidak valid', 'OTP_INVALID');
@@ -502,7 +502,7 @@ router.post('/email/verify', authenticateBuyer, authLimiter, async (req, res) =>
 	if (!parsed.success) return fail(res, 400, 'Kode OTP 6 digit wajib diisi', 'VALIDATION_ERROR');
 	const me = await getBuyer(req);
 	try {
-		const ch: any = await OtpChallenge.findById(parsed.data.challengeId).lean();
+		const ch: any = isChallengeId(parsed.data.challengeId) ? await OtpChallenge.findById(parsed.data.challengeId).lean() : null;
 		if (!ch || String(ch.userId) !== String(me._id)) return fail(res, 400, 'Kode OTP tidak valid', 'OTP_INVALID');
 		const r = await verifyOtpChallenge({ challengeId: parsed.data.challengeId, code: parsed.data.code, purpose: 'buyer_email_change' });
 		if (await Customer.exists({ email: r.email, _id: { $ne: me._id } })) return fail(res, 409, 'Email ini sudah dipakai akun lain', 'EMAIL_REGISTERED');
@@ -663,7 +663,7 @@ router.post('/delete', authenticateBuyer, authLimiter, async (req, res) => {
 	if (!parsed.success) return fail(res, 400, 'Kode OTP 6 digit wajib diisi', 'VALIDATION_ERROR');
 	const me = await getBuyer(req);
 	try {
-		const ch: any = await OtpChallenge.findById(parsed.data.challengeId).lean();
+		const ch: any = isChallengeId(parsed.data.challengeId) ? await OtpChallenge.findById(parsed.data.challengeId).lean() : null;
 		if (!ch || String(ch.userId) !== String(me._id)) return fail(res, 400, 'Kode OTP tidak valid', 'OTP_INVALID');
 		await verifyOtpChallenge({ challengeId: parsed.data.challengeId, code: parsed.data.code, purpose: 'buyer_delete' });
 		// Akun Store dihapus pemiliknya → login Karya tidak membuatnya lagi

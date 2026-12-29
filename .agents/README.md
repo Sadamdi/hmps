@@ -4,6 +4,8 @@ Bekal kerja untuk AI agent mana pun yang mengerjakan repo ini. `AGENTS.md` di ak
 
 | Bagian | Isi |
 |--------|-----|
+| [`../docs/architecture/cara-kerja-web.md`](../docs/architecture/cara-kerja-web.md) | Baca pertama: cara kerja seluruh web |
+| [`../docs/api/daftar-endpoint.md`](../docs/api/daftar-endpoint.md) | Semua endpoint, siapa yang boleh, letak kodenya |
 | [`knowledge/alur-kerja.md`](./knowledge/alur-kerja.md) | Urutan kerja dari permintaan sampai situs asli diperiksa |
 | [`knowledge/peta-proyek.md`](./knowledge/peta-proyek.md) | Mau mengubah X, buka berkas mana |
 | [`knowledge/jebakan.md`](./knowledge/jebakan.md) | Kesalahan yang pernah terjadi dan cara menghindarinya |

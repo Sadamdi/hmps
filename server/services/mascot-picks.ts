@@ -57,7 +57,8 @@ function lastPart(path: string): string {
 	}
 }
 
-const slugOf = (text: string) => text.toLowerCase().normalize('NFKD').replace(/[^\w\s-]/g, '').trim().replace(/[\s_-]+/g, '-').replace(/^-+|-+$/g, '');
+/** Bagian akhir alamat event dan album, dibuat dari judulnya. */
+export const slugOf = (text: string) => String(text ?? '').toLowerCase().normalize('NFKD').replace(/[^\w\s-]/g, '').trim().replace(/[\s_-]+/g, '-').replace(/^-+|-+$/g, '');
 const words = (list: unknown): string[] => Array.from(new Set((Array.isArray(list) ? list : []).map((t) => String(t).trim().toLowerCase()).filter((t) => t.length > 2 && t.length < 40))).slice(0, 6);
 const median = (list: number[]) => (list.length ? [...list].sort((a, b) => a - b)[Math.floor(list.length / 2)] : 0);
 
@@ -97,13 +98,19 @@ export function reasonsFor(items: Raw[], reads: Map<string, Reads>, now = Date.n
 
 async function collect(models: any, isTenant: boolean): Promise<Raw[]> {
 	const list = (query: any): Promise<any[]> => query.lean().catch(() => []);
-	const [news, events, albums, works, products] = await Promise.all([
+	const [news, events, albums, works, products, prodi, settings] = await Promise.all([
 		list(models.Berita.find({ published: true }).sort({ createdAt: -1 }).limit(150).select('title slug createdAt tags image excerpt')),
 		list(models.Event.find({ published: true }).sort({ startDate: -1 }).limit(80).select('title startDate endDate thumbnail description')),
 		list(models.Library.find({ published: true }).sort({ createdAt: -1 }).limit(80).select('title createdAt activityDate tags images')),
 		isTenant ? [] : list(KaryaProject.find({ status: 'approved', visibility: 'public' }).sort({ createdAt: -1 }).limit(80).select('title slug createdAt publishedAt tags summary coverMediaId')),
 		list(models.StoreProduct.find({ published: true }).sort({ createdAt: -1 }).limit(60).select('name slug createdAt stock thumbnail shortDescription')),
+		// Pengumuman beasiswa hasil sinkron halaman Prodi, dan video dari cache media sosial: tidak ada permintaan ke luar
+		isTenant || !models.ProdiContent ? [] : list(models.ProdiContent.find({}).limit(1).select('studentHub.announcements')),
+		models.Settings ? list(models.Settings.find({}).limit(1).select('socialFeedCache.youtube')) : [],
 	]);
+	const recent = (at: unknown, days: number) => Date.now() - new Date(at as string).getTime() < days * DAY;
+	const scholarships = ((prodi[0]?.studentHub?.announcements ?? []) as any[]).filter((a) => a?.category === 'beasiswa' && a.title && recent(a.publishedAt, 90)).slice(0, 8);
+	const videos = ((settings[0]?.socialFeedCache?.youtube ?? []) as any[]).filter((v) => v?.title && !v.isLive && recent(v.publishedAt ?? v.firstSeenAt, 180)).slice(0, 8);
 	const date = (...v: unknown[]) => new Date((v.find(Boolean) as string) ?? 0);
 	return [
 		...news.map((n): Raw => ({ id: String(n._id), kind: 'news', title: n.title, href: `/berita/${n.slug || n._id}`, keys: [n.slug, String(n._id)].filter(Boolean), at: date(n.createdAt), tags: words(n.tags), complete: !!n.image && String(n.excerpt || '').length > 40 })),
@@ -118,6 +125,8 @@ async function collect(models: any, isTenant: boolean): Promise<Raw[]> {
 		...works.map((w): Raw => ({ id: String(w._id), kind: 'work', title: w.title, href: `/ruang-mahasiswa/karya/${w.slug}`, keys: [w.slug], at: date(w.publishedAt, w.createdAt), tags: words(w.tags), complete: !!w.coverMediaId && String(w.summary || '').length > 20 })),
 		// Stok 0 berarti habis; -1 berarti tidak dibatasi
 		...products.filter((p) => p.stock !== 0).map((p): Raw => ({ id: String(p._id), kind: 'product', title: p.name, href: p.slug, keys: [p.slug], at: date(p.createdAt), tags: [], complete: !!p.thumbnail })),
+		...scholarships.map((a): Raw => ({ id: slugOf(a.title).slice(0, 60), kind: 'scholarship', title: a.title, href: '/prodi?tab=beasiswa', keys: [], at: date(a.publishedAt), tags: ['beasiswa'], complete: false })),
+		...videos.map((v): Raw => ({ id: String(v.id), kind: 'media', title: v.title, href: '/youtube', keys: [], at: date(v.publishedAt, v.firstSeenAt), tags: [], complete: false })),
 	].filter((r) => r.title && !Number.isNaN(r.at.getTime()));
 }
 

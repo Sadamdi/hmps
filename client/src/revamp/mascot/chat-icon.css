@@ -1,0 +1,51 @@
+/* Logo chat: balon kata bertelinga Enco */
+.enco-chat-icon .bubble,
+.enco-chat-icon .ear {
+	fill: #f1f6fa;
+}
+.enco-chat-icon .eyes circle {
+	fill: #06091f;
+}
+.enco-chat-icon .brow {
+	fill: none;
+	stroke: #06091f;
+	stroke-width: 2.4;
+	stroke-linecap: round;
+}
+.enco-chat-icon .beak {
+	fill: #f2b632;
+}
+.enco-chat-icon .eyes {
+	transform-box: fill-box;
+	transform-origin: center;
+	transition: translate 0.2s cubic-bezier(0.23, 1, 0.32, 1);
+}
+.enco-chat-icon .ear {
+	transform-box: fill-box;
+	transform-origin: 50% 100%;
+}
+@media (prefers-reduced-motion: no-preference) {
+	.enco-chat-icon .eyes {
+		animation: enco-kedip 5.2s linear infinite;
+	}
+	.enco-chat-icon .ear {
+		animation: enco-telinga 7.4s ease-in-out infinite;
+	}
+	.enco-chat-icon .ear.is-right {
+		animation-delay: -3.1s;
+	}
+}
+@media (hover: hover) and (pointer: fine) {
+	.ai-chat-btn:hover .enco-chat-icon .eyes {
+		translate: 0 -1.4px;
+	}
+}
+@keyframes enco-kedip {
+	0%, 94%, 100% { scale: 1 1; }
+	96.5% { scale: 1 0.08; }
+}
+@keyframes enco-telinga {
+	0%, 88%, 100% { rotate: 0deg; }
+	91% { rotate: 9deg; }
+	94% { rotate: -4deg; }
+}

@@ -14,6 +14,7 @@ Dibaca sebelum menyentuh bagiannya. Tambah baris baru bersama perbaikannya.
 | Enco menutupi ikon di dalam lencana | Elemen teratas di titik itu ikon atau bungkusnya, bukan tulisannya. `bertulisan()` memeriksa beberapa lapis ke atas selama elemennya kecil |
 | Uji lolos tetapi di gambar Enco menutupi lencana | Ujinya memakai titik periksa yang sama dengan kodenya. Alat uji harus mengukur dengan caranya sendiri, dan gambarnya tetap dilihat |
 | Enco jatuh menembus kartu | Pijakan diukur ulang tiap bingkai (`#segar`). Elemen yang bergerak atau hilang membuatnya pulang ke lantai, tidak perlu ditangani sendiri |
+| Enco jatuh saat tempat duduknya hilang | Pindahkan dengan `langsung()` sebelum elemennya dilepas dari halaman, jangan lewat antrean gerak biasa |
 | Tangan tidak menggenggam benda | Letak dan titik pegang diatur di tabel `BENDA` (`props.js`); lengannya dihitung menuju titik itu. Pose cukup mendekati |
 | Benda besar tenggelam di badan | Lengan Enco pendek, jadi benda ditarik mendekat. Benda yang bersandar di badan diberi `tetap: 1` |
 | Tangan tidak sampai ke atas kepala | Kepalanya besar. Pose bergelantungan dengan tangan tidak mungkin; ia bergantung dengan kaki |
@@ -34,6 +35,9 @@ Dibaca sebelum menyentuh bagiannya. Tambah baris baru bersama perbaikannya.
 
 | Gejala | Sebab dan cara menghindarinya |
 |--------|-------------------------------|
+| Endpoint menjawab 500 untuk id yang salah bentuk | `findById` melempar galat bila id bukan 24 huruf heksadesimal. Periksa bentuknya dulu (`isChallengeId` di `services/otp.ts`) |
+| Satu pengaturan tidak pernah tersimpan, jawabannya 404 | Rute `/manage/:id` yang ditulis lebih dulu menangkap `/manage/kata-tetap`. Beri pola `:id([a-fA-F0-9]{24})` |
+| Contoh di `/api-docs` ditolak | Jalankan `ops/openapi/run.mts` ke server uji; ia menunjukkan contoh mana yang salah dan balasannya |
 | Pengurus tertentu bisa atau tidak bisa sesuatu di luar perannya | Ada override per orang. Periksa izin peran, divisi, dan override |
 | Pengaturan baru kosong di situs yang sudah berjalan | Data lama tidak punya kolomnya. Nilai bawaan diisi `resolveUiConfig()` |
 | Data komunitas memakai gambar situs utama atau sebaliknya | Folder unggahan dan query harus lewat konteks tenant dari server |

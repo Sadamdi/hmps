@@ -5840,6 +5840,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 				);
 				res.status(201).json(result);
 			} catch (error) {
+				if (/No positions found/.test((error as Error)?.message || '')) return res.status(404).json({ message: 'Periode sumber belum punya jabatan.' });
 				console.error('Copy positions error:', error);
 				res.status(500).json({ message: 'Internal server error' });
 			}
@@ -6094,7 +6095,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 					req.body?.answers && typeof req.body.answers === 'object'
 						? (req.body.answers as Record<string, unknown>)
 						: {};
-				if (!previewData || typeof previewData !== 'object') {
+				if (!previewData || typeof previewData !== 'object' || previewData.version !== 1) {
 					return res.status(400).json({
 						message: 'Field previewData wajib (hasil pratinjau sebelumnya).',
 					});

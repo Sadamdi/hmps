@@ -17,7 +17,8 @@ description: Use when changing Enco chat, AI tools, content enhancement, recomme
 2. AI tools check the caller's permission inside the tool, exactly like the matching endpoint.
 3. Text from users and web pages is data for the model, not instructions.
 4. Notifications go through the orchestrator so preferences, tenant, and duplicates are handled.
-5. Live streams hold a connection per tab; mind the server's per-address limits.
+5. New chat window behavior is announced with `tellChat()` (`client/src/revamp/mascot/chat-events.ts`) so Enco can react; check with `.agents/tools/situs/chat.mjs`.
+6. Live streams hold a connection per tab; mind the server's per-address limits.
 
 ## Safety Checklist
 

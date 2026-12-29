@@ -1,7 +1,7 @@
 /** Isi situs yang boleh direkomendasikan Enco. Pilihan akhirnya dibuat di perangkat pengunjung. */
-export const PICK_KINDS = ['news', 'event', 'gallery', 'work', 'product'] as const;
+export const PICK_KINDS = ['news', 'event', 'gallery', 'work', 'product', 'scholarship', 'media'] as const;
 export type PickKind = (typeof PICK_KINDS)[number];
-export const PICK_KIND_LABEL: Record<PickKind, string> = { news: 'Berita', event: 'Event', gallery: 'Galeri', work: 'Karya mahasiswa', product: 'Produk toko' };
+export const PICK_KIND_LABEL: Record<PickKind, string> = { news: 'Berita', event: 'Event', gallery: 'Galeri', work: 'Karya mahasiswa', product: 'Produk toko', scholarship: 'Info beasiswa', media: 'Video terbaru' };
 
 export const PICK_REASONS = ['live', 'soon', 'new', 'rising', 'popular', 'hidden'] as const;
 export type PickReason = (typeof PICK_REASONS)[number];

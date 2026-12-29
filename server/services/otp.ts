@@ -202,6 +202,9 @@ export async function createOtpChallenge(params: {
 	return { challengeId, expiresAt, ttlMinutes, withLink };
 }
 
+/** Id yang salah bentuk dianggap tidak ditemukan; tanpa ini basis data melempar galat dan pengguna menerima 500. */
+export const isChallengeId = (id: unknown): boolean => /^[a-f0-9]{24}$/i.test(String(id));
+
 export async function verifyOtpChallenge(params: {
 	challengeId: string;
 	code: string;
@@ -209,7 +212,7 @@ export async function verifyOtpChallenge(params: {
 }): Promise<{ valid: true; email: string; userId: string | null; pendingPasswordHash: string | null }> {
 	const { challengeId, code, purpose } = params;
 
-	const challenge = await OtpChallenge.findById(challengeId);
+	const challenge = isChallengeId(challengeId) ? await OtpChallenge.findById(challengeId) : null;
 	if (!challenge) {
 		throw new OtpError('Kode OTP tidak ditemukan atau sudah expired');
 	}
@@ -270,7 +273,7 @@ export async function verifyAndIssueResetToken(params: {
 	const { challengeId, code, purpose } = params;
 	const resetTtl = params.resetTokenTtlMinutes ?? 10;
 
-	const challenge = await OtpChallenge.findById(challengeId);
+	const challenge = isChallengeId(challengeId) ? await OtpChallenge.findById(challengeId) : null;
 	if (!challenge) {
 		throw new OtpError('Kode OTP tidak ditemukan atau sudah expired');
 	}
@@ -356,7 +359,7 @@ export async function validateResetToken(params: {
 }): Promise<{ email: string; userId: string | null }> {
 	const { challengeId, resetToken, purpose } = params;
 
-	const challenge = await OtpChallenge.findById(challengeId);
+	const challenge = isChallengeId(challengeId) ? await OtpChallenge.findById(challengeId) : null;
 	if (!challenge) {
 		throw new OtpError('Sesi tidak ditemukan atau sudah expired');
 	}
@@ -399,7 +402,7 @@ export async function consumeResetTokenSession(params: {
 	challengeId: string;
 }): Promise<void> {
 	const { challengeId } = params;
-	const challenge = await OtpChallenge.findById(challengeId);
+	const challenge = isChallengeId(challengeId) ? await OtpChallenge.findById(challengeId) : null;
 	if (!challenge) {
 		throw new OtpError('Sesi tidak ditemukan atau sudah expired');
 	}

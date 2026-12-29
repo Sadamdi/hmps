@@ -24,7 +24,7 @@ import { logActivity } from '../models/activity';
 import { accountLockRemaining, recordAccountLoginFailure, resetAccountLoginFailures } from '../middleware/account-login-throttle';
 import { createPublicRateLimiter } from '../middleware/public-rate-limit';
 import { createLoginLimiter } from '../security';
-import { createOtpChallenge, verifyOtpChallenge, OtpError, RateLimitError } from '../services/otp';
+import { isChallengeId, createOtpChallenge, verifyOtpChallenge, OtpError, RateLimitError } from '../services/otp';
 import { getKaryaSettings, KaryaProject, KaryaSettings, KaryaShortlink, KaryaStudent, KaryaStudentSession } from '../models/karya';
 import {
 	authenticateStudent,
@@ -619,7 +619,7 @@ router.post('/auth/delete', authenticateStudent, authLimiter, async (req, res) =
 	if (!parsed.success) return fail(res, 400, 'Kode OTP 6 digit wajib diisi', 'VALIDATION_ERROR');
 	const me = await getStudent(req);
 	try {
-		const ch: any = await OtpChallenge.findById(parsed.data.challengeId).lean();
+		const ch: any = isChallengeId(parsed.data.challengeId) ? await OtpChallenge.findById(parsed.data.challengeId).lean() : null;
 		if (!ch || String(ch.userId) !== String(me._id)) return fail(res, 400, 'Kode OTP tidak valid', 'OTP_INVALID');
 		await verifyOtpChallenge({ challengeId: parsed.data.challengeId, code: parsed.data.code, purpose: 'karya_delete' });
 		await purgeStudent(me._id);

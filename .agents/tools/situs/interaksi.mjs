@@ -2,6 +2,7 @@
  * Memeriksa Enco di halaman mana pun: bisa menaiki hiasan yang bergerak, dan menjawab saat ditekan dan ditahan.
  *   node interaksi.mjs pc|hp [halaman,halaman]      misalnya: node interaksi.mjs hp ,berita,EncoderStore,dashboard
  *   node interaksi.mjs pc berita babak            menjalankan semua jenis obrolan dan permainan satu per satu
+ *   node interaksi.mjs pc prodi benda             mendatangi tiap benda yang dikenali di halaman (video, tag, foto, beasiswa)
  * Halaman kosong berarti beranda. Jalankan setiap ada halaman baru, komponen melayang baru, atau perubahan di client/src/revamp/mascot.
  */
 import { A, buka, cek, hal, S, tutup } from './dasar.mjs';
@@ -85,7 +86,7 @@ async function naikHiasan(g, i) {
 
 /** Semua babak di play.ts dijalankan bergantian; tombol pertamanya ditekan dan Enco dikejar di permainan yang memintanya. */
 async function semuaBabak(g, nama, i) {
-	const daftar = 'react page feeling choice recall guide riddle quiz puzzle suit coin dice number charade chase hide fast statue order story joke pantun fact'.split(' ');
+	const daftar = 'react page feeling choice recall guide riddle quiz puzzle suit coin dice number charade chase hide fast statue order story joke pantun fact thing name self compliment breath fortune study magic watch reflex cups grid tug photo feed lullaby'.split(' ');
 	const diam = [];
 	const luar = [];
 	for (const babak of daftar) {
@@ -94,13 +95,13 @@ async function semuaBabak(g, nama, i) {
 		const r = await tunggu(g, (x) => x.teks && x.teks !== dulu, 4500);
 		if (!r.teks || r.teks === dulu) {
 			// Hanya ada bila syaratnya terpenuhi: pernah menjawab, ada kartu yang terlihat, dan boleh berpindah tempat
-			if (!['recall', 'guide', ...(nama.includes('dashboard') ? ['chase', 'hide'] : [])].includes(babak)) diam.push(babak);
+			if (!['recall', 'guide', 'thing', 'name', 'self', ...(nama.includes('dashboard') ? ['chase', 'hide'] : [])].includes(babak)) diam.push(babak);
 			continue;
 		}
 		await g.waitForTimeout(400);
 		const s = await g.evaluate(lihat);
 		if (s.keluar) luar.push(babak);
-		if (['charade', 'suit', 'order', 'quiz'].includes(babak)) await g.screenshot({ path: `${S}/babak-${alat}-${i}-${babak}.png` });
+		if (['charade', 'suit', 'order', 'quiz', 'grid', 'name', 'thing'].includes(babak)) await g.screenshot({ path: `${S}/babak-${alat}-${i}-${babak}.png` });
 		if (['chase', 'hide', 'fast'].includes(babak)) {
 			await g.waitForTimeout(babak === 'hide' ? 4500 : 1500);
 			await g.screenshot({ path: `${S}/babak-${alat}-${i}-${babak}.png` });
@@ -117,6 +118,29 @@ async function semuaBabak(g, nama, i) {
 	cek(`${nama} semua balon di dalam layar`, !luar.length, luar.join(' '));
 }
 
+/** Menggulir halaman dan mendatangi tiap jenis benda yang dikenali Enco, satu kali per jenis. */
+async function semuaBenda(g, nama, i) {
+	const kenal = new Set();
+	const salah = [];
+	const tinggi = await g.evaluate(() => document.documentElement.scrollHeight - innerHeight);
+	for (let k = 0; k < 7; k++) {
+		await g.evaluate((y) => scrollTo(0, y), (tinggi * k) / 6);
+		await g.waitForTimeout(900);
+		await g.evaluate(() => dispatchEvent(new CustomEvent('hmps:enco-thing', { detail: '?' })));
+		const ada = (await g.evaluate(() => document.documentElement.dataset.encoThings || '')).split(' ').filter((x) => x && !kenal.has(x));
+		for (const jenis of ada.slice(0, 3)) {
+			kenal.add(jenis);
+			await g.evaluate((x) => dispatchEvent(new CustomEvent('hmps:enco-thing', { detail: x })), jenis);
+			await g.waitForTimeout(3600);
+			const s = await g.evaluate(lihat);
+			if (!s.badan || s.keluar) salah.push(jenis);
+			await g.screenshot({ path: `${S}/benda-${alat}-${i}-${jenis}.png` });
+		}
+	}
+	console.log('kenal', nama, [...kenal].join(' ') || '(tidak ada)');
+	cek(`${nama} Enco tetap di layar saat mendatangi benda`, !salah.length, salah.join(' '));
+}
+
 await Promise.all(
 	halaman.map(async (u, i) => {
 		const nama = `${alat} ${u}`;
@@ -125,6 +149,10 @@ await Promise.all(
 		await g.waitForSelector('.eh', { state: 'attached', timeout: 45_000 });
 		await g.waitForTimeout(3000);
 
+		if (process.argv[4] === 'benda') {
+			await semuaBenda(g, nama, i);
+			return cek(`${nama} tanpa galat`, !g.galat.length, g.galat.slice(0, 4));
+		}
 		if (process.argv[4] === 'babak') {
 			await semuaBabak(g, nama, i);
 			return cek(`${nama} tanpa galat`, !g.galat.length, g.galat.slice(0, 4));

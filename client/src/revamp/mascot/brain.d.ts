@@ -17,10 +17,19 @@ export interface EncoStep {
 	bitUlang?: [string, string, number];
 	bit?: [string, string, number];
 	kilat?: 1;
+	/** Mata dan kepalanya mengarah ke elemen ini */
+	lirik?: Element;
+	mundur?: 1;
+	tidur?: 1;
 }
 export interface EncoScene {
 	gaya: 'stay' | 'walk' | 'slide' | 'moonwalk';
 	langkah: EncoStep[];
+	/** Benda di halaman yang dituju: dinaiki bila muat, ditunjuk bila tidak */
+	tuju?: Element;
+	cara?: '' | 'gantung' | 'intip';
+	/** Elemen yang ikut bergoyang bergantian */
+	tari?: Element[];
 }
 
 /** cara: diketuk, ditahan, dilepas setelah ditahan, atau digosok kursor. beruntun: ketukan cepat ke berapa. */
@@ -81,6 +90,21 @@ export class OtakEnco {
 	/** Membuka tautan dari tombol di balon kata */
 	buka: ((href: string) => void) | null;
 	tBiasa: number;
+	x: number;
+	y: number;
+	/** Pengali tiap kelompok kegiatan, dari kepribadiannya (mind.ts) */
+	sifat?: Partial<Record<string, number>>;
+	/** Menemani di jendela chat: dipanggil tiap kali langkahnya habis, menggantikan kegiatan bebasnya */
+	tamu: (() => EncoStep[]) | null;
+	/** Melompat masuk ke elemen bulat (tombol, bingkai foto). false bila tidak bisa. */
+	masuk(el: Element, ...then: EncoStep[]): boolean;
+	/** Naik ke tepi atas elemen melayang; at = letak dari kiri, 0 sampai 1. false bila di atasnya tidak ada ruang. */
+	naik(el: Element, at: number, ...then: EncoStep[]): boolean;
+	keluar(...then: EncoStep[]): void;
+	diDalam(el?: Element): boolean;
+	langsung(steps: EncoStep[]): void;
+	/** Langkah berjalan di pijakannya sekarang; at = 0 sampai 1 */
+	kePetak(at: number, extra?: Partial<EncoStep>): EncoStep;
 	besar(height: number): void;
 	/** Topi hari besar; kosong = tanpa topi */
 	topi(name: string): void;
@@ -88,11 +112,11 @@ export class OtakEnco {
 	atur(mode: 'bebas' | 'diam' | 'sembunyi'): void;
 	jatuhkan(): void;
 	/** Pindah ke tempat nangkring: '' berdiri di tepi atas, 'gantung' terbalik di tepi bawah, 'intip' dari balik elemen */
-	nangkring(kind?: '' | 'gantung' | 'intip', el?: Element, ...then: EncoStep[]): boolean;
+	nangkring(kind?: '' | 'gantung' | 'intip' | 'samping', el?: Element, ...then: EncoStep[]): boolean;
 	ucap(text: string, ms?: number): void;
 	/** Butir kecil di atas kepalanya: bentuk, warna, banyaknya */
 	bit(name: string, color: string, count?: number): void;
-	ajak(text: string, choices: [label: string, action: () => void][], step?: Partial<EncoStep>, options?: { lama?: number; setara?: boolean; jajar?: boolean }): void;
+	ajak(text: string, choices: [label: string, action: () => void][], step?: Partial<EncoStep>, options?: { lama?: number; setara?: boolean; jajar?: boolean; isian?: { contoh: string; kirim: (value: string) => void } }): void;
 	/** Berdiri menghadap pengunjung lebih dulu, baru `start` dijalankan */
 	sapa(start: () => void): void;
 	/** Menggantikan yang sedang dilakukan dengan langkah ini; `panggil` = menjalankan sesuatu setelahnya */

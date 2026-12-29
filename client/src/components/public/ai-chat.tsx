@@ -3,6 +3,8 @@ import { useAuth } from '@/lib/auth';
 import { ALL_IMAGE_ACCEPT } from '@/lib/image-accept';
 import { useApiUrl, useTenant } from '@/lib/tenant-context';
 import { cn } from '@/lib/utils';
+import { tellChat } from '@/revamp/mascot/chat-events';
+import { EncoChatIcon } from '@/revamp/mascot/chat-icon';
 import { setMascotHidden, useMascotState } from '@/revamp/mascot/state';
 import { useUiConfig } from '@/revamp/use-ui-config';
 import { useFloating } from '@/hooks/use-floating';
@@ -13,7 +15,6 @@ import {
 	ExternalLink,
 	Eye,
 	EyeOff,
-	MessageCircle,
 	PaperclipIcon,
 	Plus,
 	Send,
@@ -348,6 +349,7 @@ export default function AIChat({ pageContext }: AIChatProps) {
 	const inDashboard = /(^|\/)dashboard(\/|$)/.test(pageContext?.path || '');
 	const canToggleMascot =
 		mascotPhase === 'live' || (isNewUi && uiConfig.mascot.enabled && mascotHidden && (!inDashboard || uiConfig.mascot.showInDashboard));
+	const wasOpen = useRef(false);
 	const floating = useFloating('hmps-float-chat', isChatOpen);
 	const mascotLabel = mascotHidden ? 'Tampilkan Enco' : 'Sembunyikan Enco';
 	/** Enco 3D menggantikan tombol bulat selama ia bisa ditekan; tombolnya tetap ada untuk papan ketik. */
@@ -356,6 +358,9 @@ export default function AIChat({ pageContext }: AIChatProps) {
 	const encoBeside = mascotPhase === 'live' && !viaMascot;
 	useEffect(() => {
 		window.dispatchEvent(new CustomEvent('hmps:chat-toggled'));
+		if (isChatOpen) tellChat({ type: 'open' });
+		else if (wasOpen.current) tellChat({ type: 'close' });
+		wasOpen.current = isChatOpen;
 	}, [isChatOpen]);
 	const [chatList, setChatList] = useState<ChatSummary[]>([]);
 	const [activeChatId, setActiveChatId] = useState<string | null>(null);
@@ -379,6 +384,15 @@ export default function AIChat({ pageContext }: AIChatProps) {
 	>(null);
 	/** Setelah klik tombol NAV, tawaran teks dibersihkan; dipakai lagi jika user Batal di overlay. */
 	const lastNavOfferFromBotRef = useRef<NavAction[] | null>(null);
+	// Pertanyaan yang ditawarkan Enco ditulis di kolom; pengunjung sendiri yang mengirimnya
+	useEffect(() => {
+		const fill = (e: Event) => {
+			setInputMessage(String((e as CustomEvent<string>).detail ?? ''));
+			textareaRef.current?.focus();
+		};
+		window.addEventListener('hmps:chat-fill', fill);
+		return () => window.removeEventListener('hmps:chat-fill', fill);
+	}, []);
 	const { permissions } = useAuth();
 	const { isTenant, slug, basePath } = useTenant();
 	const chatApiBase = useApiUrl('/chat');
@@ -495,6 +509,7 @@ export default function AIChat({ pageContext }: AIChatProps) {
 			if (data.chat) {
 				setActiveChatId(data.chat._id);
 				setMessages([INITIAL_MESSAGE]);
+				tellChat({ type: 'new' });
 				setPendingNav(null);
 				setNavOfferWaitingConfirm(null);
 				lastNavOfferFromBotRef.current = null;
@@ -514,6 +529,7 @@ export default function AIChat({ pageContext }: AIChatProps) {
 					credentials: 'include',
 				});
 				setChatList((prev) => prev.filter((c) => c._id !== chatId));
+				tellChat({ type: 'delete' });
 				if (activeChatId === chatId) {
 					setActiveChatId(null);
 					setMessages([INITIAL_MESSAGE]);
@@ -623,6 +639,7 @@ export default function AIChat({ pageContext }: AIChatProps) {
 		e: React.ChangeEvent<HTMLTextAreaElement>
 	) => {
 		setInputMessage(e.target.value);
+		tellChat({ type: 'type', text: e.target.value });
 		e.target.style.height = 'auto';
 		e.target.style.height =
 			Math.min(e.target.scrollHeight, 120) + 'px';
@@ -717,6 +734,7 @@ export default function AIChat({ pageContext }: AIChatProps) {
 		setImagePreview(null);
 		setIsLoading(true);
 		setAgentSteps([]);
+		tellChat({ type: 'send', text: rawInput });
 
 		try {
 			let response;
@@ -801,6 +819,7 @@ export default function AIChat({ pageContext }: AIChatProps) {
 						if (ev.event === 'step' && (ev.data as any)?.step) {
 							const step = (ev.data as any).step as AgentStep;
 							setAgentSteps((prev) => upsertAgentStep(prev, step));
+							if (step.status === 'running') tellChat({ type: 'step', label: step.label });
 						} else if (ev.event === 'done' && (ev.data as any)?.chat) {
 							finalChat = (ev.data as any).chat;
 						} else if (ev.event === 'error') {
@@ -835,6 +854,7 @@ export default function AIChat({ pageContext }: AIChatProps) {
 						linkActions.length > 0 ? linkActions : undefined,
 				};
 				setMessages((prev) => [...prev, botResponse]);
+				tellChat({ type: 'reply', text: cleanText, hasLink: navActions.length + linkActions.length > 0 });
 				if (navActions.length > 0) {
 					lastNavOfferFromBotRef.current = navActions;
 					setNavOfferWaitingConfirm(navActions);
@@ -869,6 +889,7 @@ export default function AIChat({ pageContext }: AIChatProps) {
 					linkActions.length > 0 ? linkActions : undefined,
 			};
 			setMessages((prev) => [...prev, botResponse]);
+			tellChat({ type: 'reply', text: cleanText, hasLink: navActions.length + linkActions.length > 0 });
 			if (navActions.length > 0) {
 				lastNavOfferFromBotRef.current = navActions;
 				setNavOfferWaitingConfirm(navActions);
@@ -884,6 +905,8 @@ export default function AIChat({ pageContext }: AIChatProps) {
 				timestamp: new Date(),
 			};
 			setMessages((prev) => [...prev, errorMessage]);
+			tellChat({ type: 'reply', text: errorMessage.text, hasLink: false });
+			tellChat({ type: 'error' });
 		} finally {
 			setIsLoading(false);
 		}
@@ -906,6 +929,7 @@ export default function AIChat({ pageContext }: AIChatProps) {
 		const file = e.target.files?.[0];
 		if (file) {
 			setImageFile(file);
+			tellChat({ type: 'attach' });
 			const reader = new FileReader();
 			reader.onload = (ev) =>
 				setImagePreview(ev.target?.result as string);
@@ -937,6 +961,7 @@ export default function AIChat({ pageContext }: AIChatProps) {
 			{/* Toggle Button */}
 			<Button
 				{...floating.handle}
+				data-enco-home
 				className={cn(
 					'ai-chat-btn relative overflow-hidden group h-12 w-12 sm:h-14 sm:w-14 transition-[opacity,transform,background-color] duration-200',
 					viaMascot && 'pointer-events-none scale-75 opacity-0 focus-visible:pointer-events-auto focus-visible:scale-100 focus-visible:opacity-100',
@@ -947,15 +972,8 @@ export default function AIChat({ pageContext }: AIChatProps) {
 				<span className="absolute inset-0 translate-x-[-100%] group-hover:translate-x-[100%] transition-transform duration-700 bg-gradient-to-r from-transparent via-white/15 to-transparent pointer-events-none" />
 				{isChatOpen ? (
 					<X className="h-6 w-6" />
-				) : encoBeside ? (
-					<MessageCircle className="h-6 w-6" />
 				) : (
-					<EncoAvatar
-						size={40}
-						state="idle"
-						className="ring-2 ring-cyan-400/40 shadow-[0_0_10px_rgba(34,211,238,0.35)]"
-						alt="Buka chat Enco"
-					/>
+					<EncoChatIcon className="!h-9 !w-9 sm:!h-10 sm:!w-10" />
 				)}
 			</Button>
 
@@ -965,11 +983,9 @@ export default function AIChat({ pageContext }: AIChatProps) {
 					style={{ maxHeight: 'min(520px, 70vh)' }}>
 					{/* Header */}
 					<div className="bg-gradient-to-r from-[#1a3a6b] to-[#0e2a56] border-b border-border/70 px-4 py-3 flex items-center gap-3 flex-shrink-0">
-						<EncoAvatar
-							state={mascotState}
-							size={44}
-							className="flex-shrink-0 border border-cyan-400/50 bg-cyan-500/15 shadow-[0_0_12px_rgba(34,211,238,0.25)]"
-						/>
+						<span data-enco-seat="head" data-enco-home className="flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-full border border-cyan-400/50 bg-cyan-500/15">
+							{encoBeside ? <EncoChatIcon className="!h-8 !w-8" /> : <EncoAvatar state={mascotState} size={42} />}
+						</span>
 						<div className="min-w-0 flex-1">
 							<h3 className="font-semibold text-slate-100 text-sm leading-none">
 								Enco
@@ -981,7 +997,10 @@ export default function AIChat({ pageContext }: AIChatProps) {
 						{/* Action buttons */}
 						<div className="flex items-center gap-1">
 							<button
-								onClick={() => setShowHistory(!showHistory)}
+								onClick={() => {
+									if (!showHistory) tellChat({ type: 'history' });
+									setShowHistory(!showHistory);
+								}}
 								className="p-1.5 rounded-lg text-cyan-300/70 hover:text-cyan-200 hover:bg-white/10 transition-colors"
 								title="Riwayat Chat">
 								<Clock className="h-4 w-4" />
@@ -1082,9 +1101,10 @@ export default function AIChat({ pageContext }: AIChatProps) {
 
 					{/* Messages Area */}
 					<div className="flex-1 px-4 py-4 overflow-y-auto bg-background space-y-3 scroll-smooth min-h-0">
-						{messages.map((msg) => (
+						{messages.map((msg, i) => (
 							<div
 								key={msg.id}
+								data-chat-last={i === messages.length - 1 ? '' : undefined}
 								className={`flex ${msg.isBot ? 'items-start gap-2' : 'justify-end'}`}>
 								{msg.isBot && (
 									<EncoAvatar
@@ -1169,7 +1189,7 @@ export default function AIChat({ pageContext }: AIChatProps) {
 
 						{isLoading && (
 							<div className="flex items-start gap-2">
-								<div className="flex-shrink-0 w-7 h-7 rounded-full bg-primary/20 border border-primary/30 flex items-center justify-center">
+								<div data-enco-seat="work" data-enco-home className={cn('flex-shrink-0 rounded-full bg-primary/20 border border-primary/30 flex items-center justify-center', encoBeside ? 'h-14 w-14' : 'h-7 w-7')}>
 									<svg
 										xmlns="http://www.w3.org/2000/svg"
 										className="h-4 w-4 text-cyan-300"
@@ -1364,6 +1384,7 @@ export default function AIChat({ pageContext }: AIChatProps) {
 
 							<textarea
 								ref={textareaRef}
+								data-chat-input
 								rows={1}
 								placeholder="Ketik pesanmu... (Ctrl+Enter kirim)"
 								className="flex-1 min-w-0 bg-secondary/60 border border-border/60 rounded-lg px-3 py-1.5 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-primary/60 focus:ring-1 focus:ring-primary/30 transition-colors resize-none overflow-hidden"
@@ -1375,6 +1396,8 @@ export default function AIChat({ pageContext }: AIChatProps) {
 
 							<button
 								onClick={handleSendMessage}
+								data-chat-send
+								aria-label="Kirim pesan"
 								disabled={
 									isLoading ||
 									(!inputMessage.trim() && !imageFile)

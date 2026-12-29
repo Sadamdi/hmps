@@ -24,6 +24,8 @@ Enco menemukan elemen baru sendiri, jadi biasanya tidak ada kode yang perlu dita
 | Foto melayang, stiker, gambar bergerak | Tidak perlu apa-apa. Bila tepinya tidak terbaca (tanpa latar, garis, atau gambar), beri `data-enco-perch` |
 | Elemen yang tidak boleh diinjak (peta, papan main, tanda tangan) | Beri `data-enco-skip` |
 | Tombol atau panel melayang baru | Pakai kelas `fixed`; Enco menghindarinya. Periksa ia tidak berhenti di atasnya |
+| Bagian dengan isi khas (daftar beasiswa, video, orang) | Biasanya dikenali sendiri. Periksa dengan `interaksi.mjs <alat> <halaman> benda`; bila tidak, beri `data-enco-thing="<jenis>"` atau tambahkan jenisnya di `things.ts` |
+| Perubahan di jendela chat | Kabarkan lewat `tellChat()`, lalu uji `chat.mjs` |
 | Permainan atau obrolan baru | Tambah baris di `play-lines.ts`, atau babak baru di `turns` (`play.ts`) dan namanya di `interaksi.mjs` |
 
 Lalu uji:

@@ -16,7 +16,7 @@ export function watchPage(getBrain: () => OtakEnco | null, react: (name: Reactio
 	document.addEventListener(
 		'focusin',
 		({ target }) => {
-			if (!(target instanceof HTMLElement) || target.matches('input[type="password"]')) return;
+			if (!(target instanceof HTMLElement) || target.matches('input[type="password"]') || target.closest('.eh,[data-chat-panel]')) return;
 			if (target.matches(SEARCH)) tell('mencari', target);
 			else if (target.matches(WRITING)) tell('menulis');
 			else if (target.matches('input,select')) tell('isi', target);

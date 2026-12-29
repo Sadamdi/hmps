@@ -28,6 +28,7 @@
 
 Setiap kali merencanakan atau mengimplementasikan fitur, **WAJIB** baca:
 
+0. `docs/architecture/cara-kerja-web.md` — Gambaran seluruh web, baca paling dulu
 1. `docs/SOP/01-development-workflow.md` — Alur kerja pengembangan
 2. `docs/SOP/02-code-standards.md` — Naming convention & code style
 3. `docs/SOP/06-api-design.md` — Standar API design
@@ -42,7 +43,7 @@ Setiap kali merencanakan atau mengimplementasikan fitur, **WAJIB** baca:
 12. `docs/architecture/dependency-graph.md` — Dependency graph & AI context
 13. `docs/architecture/multi-tenant.md` — Aturan multi-tenant/community
 14. `docs/features/feature-summary.md` — Cek fitur yang sudah ada
-15. `docs/api/endpoints.md` — Cek endpoint yang sudah didefinisikan
+15. `docs/api/daftar-endpoint.md` — Semua endpoint, izin, dan letak kodenya (dibuat otomatis); cara mencoba dan menambah: `docs/api/swagger-guide.md`
 16. `docs/todo/master-todo.md` — Cek progress saat ini
 17. `docs/version/versions.md` — Versi Current + policy bump per unit kerja
 18. `docs/SOP/13-publikasi-berita-dan-broadcast.md` — Alur berita, galeri, event, dan teks WA grup/status
@@ -334,6 +335,7 @@ npm run dev              # Run development server
 npm run build            # Build frontend + bundle backend
 npm start                # Run production bundle
 npm run check            # TypeScript typecheck
+npx tsx ops/openapi/build.mts # Susun docs/openapi.json dan daftar endpoint dari ops/openapi/catalog.mts
 npx tsx ops/verify/verify-openapi.mts # Cocokkan docs/openapi.json dengan rute
 npx tsx db/seed.ts # Seed default local data
 npx tsx .agents/tools/kalender/uji.ts # Uji tanggal tema musiman
@@ -414,4 +416,4 @@ Pakai graph **dulu jika MCP available**. Fall back ke Grep/Glob/Read jika server
 
 ---
 
-*Terakhir diperbarui: 2026-12-27 · Current app version: `5.2.0` — lihat `docs/version/versions.md`*
+*Terakhir diperbarui: 2026-12-27 · Current app version: `5.3.0` — lihat `docs/version/versions.md`*

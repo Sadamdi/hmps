@@ -29,6 +29,10 @@ Semua dijalankan dari akar repo. Tidak ada yang menyentuh database produksi atau
 | `kampus/lari.py`, `enco/atlas-lari.py`, `situs/lari.mjs` | Gambar game lari di halaman maintenance, dan pemain otomatis untuk mengujinya |
 | `situs/nangkring.mjs` | Enco berdiri, bergantung, dan mengintip di halaman mana pun tanpa menutupi isi |
 | `situs/interaksi.mjs` | Enco menaiki hiasan bergerak dan menjawab saat ditekan; `babak` menjalankan semua permainannya |
+| `situs/interaksi.mjs ... benda` | Mendatangi tiap benda yang dikenali Enco di halaman itu |
+| `situs/chat.mjs` | Enco di tombol dan jendela chat; jawaban AI ditiru, jadi tidak memakai kuota |
+| `situs/lancar.mjs` | Gambar per detik dan tugas panjang. Jalankan sendirian |
+| `situs/swagger.mjs` | `/api-docs`: buat, ubah, hapus dengan id otomatis. Hanya server uji |
 | `situs/tema.mjs` | Tangkapan layar pada tanggal dan jam tertentu |
 | `situs/santai.mjs` | Gerak yang dilakukan Enco sendiri: selingan di ilustrasi, jalan-jalan di dashboard saat sepi |
 | `situs/sentuh.mjs` | Tombol menu HP, form masukan, dan orang di mode gedung benar-benar bisa ditekan |

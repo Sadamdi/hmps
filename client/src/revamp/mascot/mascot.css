@@ -22,6 +22,35 @@
 body:has([data-chat-panel]) .eh {
 	z-index: 39;
 }
+/* Sedang menemani mengobrol: ia duduk di jendelanya */
+body:has([data-chat-panel]) .eh.tamu {
+	z-index: 45;
+}
+/* Di dalam tombol chat atau bingkai jendela chat: logonya menyingkir, tekanannya tetap milik tombol itu */
+.eh.rumah .eh-pegang {
+	pointer-events: none;
+}
+[data-enco-inside] > * {
+	opacity: 0;
+	transform: scale(0.6);
+}
+[data-enco-inside] > *,
+[data-enco-home] > * {
+	transition: opacity 0.18s ease-out, transform 0.28s cubic-bezier(0.23, 1, 0.32, 1);
+}
+/* Pesan yang terbang ke Enco */
+.eh-surat {
+	position: fixed;
+	left: 0;
+	top: 0;
+	z-index: 47;
+	width: 26px;
+	height: 18px;
+	border-radius: 3px;
+	background: linear-gradient(to bottom right, transparent 49%, #b9c6d8 50%, transparent 54%) 0 0 / 50% 70% no-repeat, linear-gradient(to bottom left, transparent 49%, #b9c6d8 50%, transparent 54%) 100% 0 / 50% 70% no-repeat, #f1f6fa;
+	box-shadow: 0 3px 10px rgba(6, 9, 31, 0.3);
+	pointer-events: none;
+}
 /* Di atas tombol atau teks: tembus pandang dan tidak menghalangi sentuhan */
 .eh.sopan canvas {
 	opacity: 0.32;
@@ -137,8 +166,25 @@ body:has([data-chat-panel]) .eh {
 	padding: 0 14px;
 	cursor: pointer;
 }
-.eh-kata.ada .eh-ajak {
+.eh-kata.ada .eh-ajak,
+.eh-kata.ada .eh-isian {
 	pointer-events: auto;
+}
+.eh-isian input {
+	margin-top: 8px;
+	width: 100%;
+	min-height: 44px;
+	border: 1px solid #7f91a8;
+	border-radius: 8px;
+	background: #ffffff;
+	color: #06091f;
+	/* 16 px: HP tidak memperbesar halaman saat kolomnya ditekan */
+	font: 500 16px 'Figtree', system-ui, sans-serif;
+	padding: 0 12px;
+}
+.eh-isian input:focus-visible {
+	outline: 3px solid #1d4fd7;
+	outline-offset: 1px;
 }
 .eh-ajak:first-of-type:not(:last-of-type) {
 	border-color: #48bef4;
@@ -189,6 +235,7 @@ body:has([data-chat-panel]) .eh {
 }
 @media print {
 	.eh,
+	.eh-surat,
 	.eh-bit {
 		display: none;
 	}

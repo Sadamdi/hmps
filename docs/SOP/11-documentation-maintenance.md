@@ -9,7 +9,7 @@ SOP ini mengatur cara menjaga dokumentasi HMPS tetap code-accurate setelah perub
 1. Current codebase implementation.
 2. `docs/features/feature-summary.md`.
 3. Feature docs under `docs/features/<category>/`.
-4. `docs/api/endpoints.md` and OpenAPI files.
+4. `ops/openapi/catalog.mts` (sumber `docs/openapi.json` dan `docs/api/daftar-endpoint.md`), dan `docs/api/endpoints.md` untuk catatan perilaku.
 5. `docs/version/` (versions + release notes + changelog).
 6. SOP and architecture docs.
 
@@ -17,8 +17,9 @@ SOP ini mengatur cara menjaga dokumentasi HMPS tetap code-accurate setelah perub
 
 | Change | Required Docs |
 |--------|---------------|
-| New endpoint | feature doc, category README, endpoints.md, OpenAPI if public/stable |
-| Endpoint request/response change | feature doc observed contract, endpoints.md, OpenAPI |
+| New endpoint | feature doc, category README, satu baris di `ops/openapi/catalog.mts`, lalu `npx tsx ops/openapi/build.mts` |
+| Endpoint request/response change | feature doc observed contract, contohnya di `ops/openapi/catalog.mts`, lalu `build.mts` |
+| Cara kerja web berubah (bagian baru, tugas terjadwal, alur deploy) | `docs/architecture/cara-kerja-web.md` |
 | New frontend route/page | feature doc or auxiliary route inventory, feature summary |
 | New component/hook/lib affecting feature | feature doc or auxiliary runtime doc |
 | New service/model/storage | feature doc technical design and feature summary coverage |

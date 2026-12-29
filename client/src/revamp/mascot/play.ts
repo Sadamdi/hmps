@@ -7,9 +7,12 @@ import { ENCO_MOVE_IDS, encoMove, type EncoMoveId } from '@shared/enco-moves';
 import type { PlayKind } from '@shared/enco-play';
 import type { MascotActivity } from '@shared/mascot-facts';
 import type { EncoStep, EncoTap, OtakEnco } from './brain';
+import { callName, dominant, fancy, nudge, rememberName, reward, type Trait } from './mind';
+import { COMPLIMENTS, FORTUNES, STUDY, TRAIT_TALK } from './play-lines-extra';
 import { CHOICES, FACTS, FEELINGS, JOKES, MILESTONES, PAGE_TALKS, PANTUN, PLACES, QUIZ, RIDDLES, SAY, STORIES, TOUCH, type PageTalk } from './play-lines';
 import type { PageKind } from './scene-lines';
 import { createMemory, mark, onScreen, pageLines, pick, readingTime, step, tidy } from './scenes';
+import { chooseThing, seeThings, thingLine, THING_SPECS } from './things';
 
 export interface PlayOptions {
 	page: PageKind;
@@ -179,6 +182,7 @@ const STARS: [string, string, number] = ['bintang', ORANGE, 5];
 export class Player {
 	private friend = loadFriend();
 	private game: Game | null = null;
+	private current = '';
 	private recent: string[] = [];
 	private greeted = false;
 	private stopped = false;
@@ -212,6 +216,22 @@ export class Player {
 		story: { kind: 'story', weight: 1.2, run: () => this.story() },
 		joke: { kind: 'story', weight: 1.2, run: () => this.two(fresh(JOKES, ([q]) => mark(q)), 'laugh') },
 		pantun: { kind: 'story', weight: 0.8, run: () => this.two(fresh(PANTUN, ([q]) => mark(q)), 'cheer') },
+		thing: { kind: 'talk', weight: 2.6, when: () => seeThings(this.options().page.dashboard === true).length > 0, run: () => this.thing() },
+		name: { kind: 'talk', weight: 1.1, when: () => !callName() && this.friend.taps > 3, run: () => this.askName() },
+		self: { kind: 'talk', weight: 0.8, when: () => this.friend.taps > 5, run: () => this.aboutMe() },
+		compliment: { kind: 'talk', weight: 1.1, run: () => this.say(pick(['thanks', 'heart', 'clap', 'kiss']), freshText(COMPLIMENTS).replace('{n}', callName() ? `, ${callName()}` : ''), { bit: HEARTS }) },
+		breath: { kind: 'talk', weight: 0.7, run: () => this.breath() },
+		fortune: { kind: 'story', weight: 1.1, run: () => this.two(['Kubaca bola kristalku...', freshText(FORTUNES)], 'shrug') },
+		study: { kind: 'story', weight: 1, run: () => this.say(pick(['book', 'type', 'pointUp']), freshText(STUDY)) },
+		magic: { kind: 'riddle', weight: 1, run: () => this.magic() },
+		watch: { kind: 'riddle', weight: 1.4, when: () => this.moves(CLEAR).length > 5, run: () => this.watch() },
+		reflex: { kind: 'game', weight: 1.1, run: () => this.reflex() },
+		cups: { kind: 'game', weight: 1, run: () => this.cups() },
+		grid: { kind: 'game', weight: 1.2, run: () => this.grid() },
+		tug: { kind: 'game', weight: 1, run: () => this.tug() },
+		photo: { kind: 'order', weight: 1.3, when: () => this.moves(['selfie']).length > 0, run: () => this.photo() },
+		feed: { kind: 'order', weight: 1.1, run: () => this.feed() },
+		lullaby: { kind: 'order', weight: 0.8, run: () => this.lullaby() },
 		fact: { kind: 'story', weight: 1.4, run: () => this.say(pick(['pointUp', 'book', 'think', 'inspect']), freshText(FACTS)) },
 	};
 
@@ -264,8 +284,11 @@ export class Player {
 	private next(part: EncoTap['bagian']): () => void {
 		const { kinds } = this.options();
 		const open = Object.entries(this.turns).filter(([name, t]) => (t.kind === null || kinds.includes(t.kind)) && !this.recent.includes(name) && (!t.when || t.when()));
-		let r = Math.random() * open.reduce((n, [, t]) => n + t.weight, 0);
-		const [name, turn] = open.find(([, t]) => (r -= t.weight) <= 0) ?? ['react', this.turns.react];
+		// Babak yang biasanya disambut pengunjung ini lebih sering keluar
+		const odds = open.map(([name, t]) => t.weight * fancy(`play:${name}`));
+		let r = Math.random() * odds.reduce((n, w) => n + w, 0);
+		const [name, turn] = open.find((_, i) => (r -= odds[i]) <= 0) ?? ['react', this.turns.react];
+		this.current = name;
 		this.recent = [...this.recent, name].slice(-Math.min(5, Math.max(0, open.length - 2)));
 		return name === 'react' ? () => this.react(part) : turn.run;
 	}
@@ -294,7 +317,17 @@ export class Player {
 	}
 	private ask(text: string, choices: Choice[], { id = 'think', even = false, wait = 9 }: { id?: EncoMoveId; even?: boolean; wait?: number } = {}) {
 		const { pose, benda } = this.with(id);
-		this.enco.ajak(text, choices, { pose, benda }, { lama: wait + readingTime(text), setara: even, jajar: choices.every(([label]) => label.length <= (choices.length > 2 ? 8 : 11)) });
+		const arm = this.current && `play:${this.current}`;
+		const time = wait + readingTime(text);
+		if (arm) {
+			const ignored = window.setTimeout(() => reward(arm, false), time * 1000 + 400);
+			choices = choices.map(([label, then]) => [label, () => {
+				window.clearTimeout(ignored);
+				reward(arm, true);
+				then();
+			}]);
+		}
+		this.enco.ajak(text, choices, { pose, benda }, { lama: time, setara: even, jajar: choices.every(([label]) => label.length <= (choices.length > 2 ? 8 : 11)) });
 	}
 	/** Menawarkan satu babak lagi; tidak setiap kali, supaya tidak terasa memaksa. */
 	private again(run: () => void, chance = 0.6): (() => void) | undefined {
@@ -515,6 +548,153 @@ export class Player {
 				this.result(n >= 15 ? 'win' : 'draw', n === 0 ? 'Belum ditekan sama sekali.' : `${n} kali!${record ? ' Rekor baru.' : ` Rekormu ${this.friend.best}.`}`, () => this.fast());
 			},
 		);
+	}
+	/** Tekan begitu Enco melompat. */
+	private reflex() {
+		this.say('crouch', 'Tekan aku begitu aku melompat. Jangan duluan!', { t: 2.4 }, () => {
+			let go = 0;
+			const wait = window.setTimeout(() => {
+				go = performance.now();
+				this.enco.main([this.with('jump', { t: 2, ucap: 'Sekarang!' })]);
+			}, 1300 + Math.random() * 3200);
+			this.startGame(
+				8,
+				() => {
+					const ms = Math.round(performance.now() - go);
+					this.endGame();
+					if (!go) return this.result('lose', 'Terlalu cepat, aku belum lompat.', () => this.reflex());
+					this.result(ms < 450 ? 'win' : 'draw', `${ms} milidetik.`, () => this.reflex());
+				},
+				() => this.result('lose', 'Kelewat!', () => this.reflex()),
+				() => window.clearTimeout(wait),
+			);
+			this.enco.main([this.with('crouch', { t: 7 })]);
+		});
+	}
+	private cups() {
+		const spots = ['Kiri', 'Tengah', 'Kanan'];
+		this.enco.main([this.with('juggle', { t: 2.4, ucap: 'Bolanya kusembunyikan di bawah gelas...' })], () =>
+			this.ask('Di gelas yang mana?', spots.map((spot) => [spot, () => {
+				const real = pick(spots);
+				this.result(real === spot ? 'win' : 'lose', `Ada di ${real.toLowerCase()}.`, () => this.cups());
+			}]), { even: true }),
+		);
+	}
+	/** Tiga sebaris: pengunjung X, Enco O. */
+	private grid(board: string[] = Array(9).fill('')) {
+		const rows = [[0, 1, 2], [3, 4, 5], [6, 7, 8], [0, 3, 6], [1, 4, 7], [2, 5, 8], [0, 4, 8], [2, 4, 6]];
+		const won = (who: string) => rows.some((row) => row.every((i) => board[i] === who));
+		const free = () => board.map((v, i) => (v ? -1 : i)).filter((i) => i >= 0);
+		const finish = (who: string) => rows.map((row) => ({ row, mine: row.filter((i) => board[i] === who).length, open: row.find((i) => !board[i]) })).find((r) => r.mine === 2 && r.open !== undefined)?.open;
+		const ask = () => this.ask(board.some(Boolean) ? 'Giliranmu. Kamu X.' : 'Tiga sebaris! Kamu X, pilih kotaknya.', board.map((v, i) => [v || String(i + 1), () => {
+			if (v) return ask();
+			board[i] = 'X';
+			if (won('X')) return this.result('win', 'Tiga sebaris!', () => this.grid());
+			if (!free().length) return this.result('draw', 'Penuh, seri.', () => this.grid());
+			// Sesekali lengah, supaya bisa dikalahkan
+			const move = Math.random() < 0.8 ? finish('O') ?? finish('X') ?? (board[4] ? undefined : 4) : undefined;
+			board[move ?? pick(free())] = 'O';
+			if (won('O')) return this.result('lose', 'Aku tiga sebaris.', () => this.grid());
+			if (!free().length) return this.result('draw', 'Penuh, seri.', () => this.grid());
+			ask();
+		}]), { even: true, wait: 20 });
+		ask();
+	}
+	private tug() {
+		let pull = 0;
+		this.say('proud', 'Tarik tambang! Tekan aku secepatnya.', { t: 1.8 }, () => {
+			this.startGame(
+				6,
+				() => {
+					pull++;
+					this.enco.bit('debu', '#ADBED3', 2);
+					this.enco.ucap(pull > 10 ? 'Aduh, licin!' : 'Hrrgh!', 700);
+				},
+				() => this.result(pull >= 13 ? 'win' : 'lose', `${pull} tarikan.`, () => this.tug()),
+			);
+			this.enco.main([this.with('pull', { t: 6.5 })]);
+		});
+	}
+
+	/* ---------- Lebih dekat ---------- */
+
+	/** Membahas benda yang sedang terlihat: video, tag, foto, beasiswa, produk. */
+	private thing() {
+		const thing = chooseThing(seeThings(this.options().page.dashboard === true));
+		if (!thing) return this.react();
+		const text = thingLine(thing);
+		const { link, kind } = thing;
+		const act = pick(THING_SPECS[kind].moves);
+		if (!link || link.origin !== location.origin) return this.say(act, text);
+		this.ask(text, [['Buka', () => {
+			reward(`thing:${kind}`, true);
+			link.click();
+		}], ['Yang lain', () => {
+			reward(`thing:${kind}`, false);
+			this.thing();
+		}]], { id: act });
+	}
+	private askName() {
+		const text = 'Aku belum tahu namamu. Siapa?';
+		const { pose } = this.with('hello');
+		this.enco.ajak(text, [['Rahasia', () => this.say('peekFingers', 'Oke, kupanggil Teman saja.')]], { pose }, {
+			lama: 16,
+			isian: { contoh: 'Nama panggilan', kirim: (value) => {
+				const name = rememberName(value);
+				this.say(name ? 'joy' : 'puzzled', name ? `Salam kenal, ${name}! Kusimpan di perangkatmu saja.` : 'Itu nama atau kata sandi?', name ? { bit: HEARTS } : {});
+			} },
+		});
+	}
+	/** Wataknya sekarang, dan bagaimana mengubahnya. */
+	private aboutMe() {
+		const now = dominant();
+		const { text, moves } = TRAIT_TALK[now];
+		const others = shuffle((Object.keys(TRAIT_TALK) as Trait[]).filter((t) => t !== now)).slice(0, 2);
+		this.ask(pick(text), [['Aku suka', () => {
+			nudge(now, 0.08);
+			this.say(pick(moves), 'Kalau begitu aku tetap begini.', { bit: HEARTS });
+		}], ...others.map((t): Choice => [TRAIT_TALK[t].wish, () => {
+			nudge(t, 0.22);
+			nudge(now, -0.08);
+			this.say(pick(TRAIT_TALK[t].moves), TRAIT_TALK[t].reply);
+		}])], { even: true });
+	}
+	private breath() {
+		const round = [this.with('meditate', { ucap: 'Tarik napas... empat hitungan.', t: 4 }), this.with('meditate', { ucap: 'Tahan...', t: 3 }), this.with('meditate', { ucap: 'Hembuskan pelan-pelan...', t: 5 })];
+		this.enco.main([...round, ...round], () => this.say('thanks', 'Lebih enak? Ulangi kapan saja.'));
+	}
+	/** Tebak pikiran: hasilnya selalu setengah dari angka yang ditambahkan. */
+	private magic() {
+		const half = int(2, 9);
+		const next = (text: string, then: () => void) => this.ask(text, [['Sudah', then]], { id: 'think', wait: 16 });
+		next('Pikirkan satu angka. Jangan bilang siapa-siapa.', () => next(`Kalikan dua, lalu tambah ${half * 2}.`, () => next('Bagi dua, lalu kurangi angka pertamamu.', () => this.enco.main([this.with('starGaze', { t: 2, ucap: 'Hmm, kulihat...' })], () => this.say('trophy', `Hasilnya ${half}!`, { bit: STARS }, this.again(() => this.magic(), 0.4))))));
+	}
+	/** Tiga gerakan berurutan, lalu ditanya salah satunya. */
+	private watch() {
+		const three = shuffle(this.moves(CLEAR)).slice(0, 3);
+		const n = int(0, 2);
+		this.enco.main([this.with('salute', { t: 1.6, ucap: 'Perhatikan tiga gerakan.' }), ...three.map((id) => ({ ...this.with(id), t: Math.min(encoMove(id).time, 2) }))], () =>
+			this.solve({ q: `Gerakan ${['pertama', 'kedua', 'ketiga'][n]} apa?`, right: encoMove(three[n]).label, wrong: three.filter((_, i) => i !== n).map((id) => encoMove(id).label) }, () => this.watch()),
+		);
+	}
+	private photo() {
+		const poses: [string, EncoMoveId][] = shuffle<[string, EncoMoveId]>([['Hormat', 'salute'], ['Gaya dab', 'dab'], ['Swafoto', 'selfie'], ['Pahlawan', 'hero'], ['Kecup jauh', 'kiss'], ['Bersila', 'crossLegs']]).slice(0, 3);
+		this.ask('Foto bareng! Aku bergaya apa?', poses.map(([label, id]) => [label, () => {
+			this.enco.main([this.with('stretch', { t: 1, ucap: 'Tiga...' }), this.with('proud', { t: 0.9, ucap: 'Dua...' }), this.with('wave', { t: 0.9, ucap: 'Satu...' }), { ...this.with(id, { t: 2.6 }), kilat: 1 }], () => this.say('clap', pick(['Bagus! Kusimpan di ingatanku.', 'Kamu tidak berkedip, hebat.', 'Tangkap layarnya, biar abadi.'])));
+		}]), { id: 'photo', even: true });
+	}
+	private feed() {
+		this.ask('Aku lapar. Kasih apa, ya?', [['Es krim', () => this.enco.main([this.with('iceCream', { t: 4.5, ucap: 'Dingin, manis!' })], () => this.say('joy', 'Kenyang. Terima kasih!', { bit: HEARTS }))], ['Teh hangat', () => this.enco.main([this.with('drink', { t: 4.5, ucap: 'Sruput...' })], () => this.say('thanks', 'Hangat sampai ke ekor.'))], ['Pedas level 10', () => this.enco.main([this.with('hot', { t: 3, ucap: 'Huaaah, pedas!' }), this.with('drink', { t: 3.4, ucap: 'Air, air!' })], () => this.say('dizzy', 'Kapok. Besok lagi.'))]], { even: true });
+	}
+	/** Dinyanyikan sampai tidur; ditekan berarti dibangunkan. */
+	private lullaby() {
+		this.ask('Aku mengantuk. Nyanyikan?', [['Nina bobo', () => {
+			this.startGame(16, () => {
+				this.endGame();
+				this.enco.main([this.with('surprised', { t: 0.8 }), this.with('stretch', { t: 2, ucap: 'Hoaam. Sudah pagi?' })]);
+			}, () => this.say('stretch', 'Tidurku nyenyak. Terima kasih.'));
+			this.enco.main([this.with('nodOff', { t: 3, ucap: 'Nina bobo...' }), { ...this.with(pick(['sleepSide', 'curlUp', 'sleepFront']), { t: 14 }), tidur: 1 }]);
+		}], ['Jangan tidur', () => this.say('pushup', 'Siap, aku olahraga saja.')]], { id: 'yawn', even: true });
 	}
 	private statue() {
 		const touch = matchMedia('(hover: none)').matches;

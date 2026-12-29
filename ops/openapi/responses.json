@@ -1,0 +1,8748 @@
+{
+ "delete /api/berita/{id}": {
+  "status": 200,
+  "body": {
+   "message": "Berita deleted successfully"
+  }
+ },
+ "delete /api/berita/{id}/attach-event/{eventId}": {
+  "status": 200,
+  "body": {
+   "_id": "000000000000000000000000",
+   "yearId": "000000000000000000000000",
+   "parentId": null,
+   "title": "Contoh",
+   "description": "teks",
+   "thumbnail": "/uploads/contoh.webp",
+   "thumbnailSource": "teks",
+   "gdriveFileId": "",
+   "startDate": "2098-01-01T00:00:00.000Z",
+   "endDate": "2098-01-01T00:00:00.000Z",
+   "month": 4,
+   "attachments": [],
+   "published": false,
+   "createdBy": "000000000000000000000000",
+   "relatedBerita": [
+    "000000000000000000000000"
+   ],
+   "relatedGalleryIds": [],
+   "viewCount": 0,
+   "sourceBeritaId": null,
+   "createdAt": "2098-01-01T00:00:00.000Z",
+   "updatedAt": "2098-01-01T00:00:00.000Z",
+   "__v": 0
+  }
+ },
+ "delete /api/buyer/sessions/{id}": {
+  "status": 200,
+  "body": {
+   "success": true
+  }
+ },
+ "delete /api/chat/": {
+  "status": 400,
+  "body": {
+   "error": "No user ID found"
+  }
+ },
+ "delete /api/chat/{id}": {
+  "status": 400,
+  "body": {
+   "error": "No user ID or chat ID found"
+  }
+ },
+ "delete /api/comments/{id}": {
+  "status": 200,
+  "body": {
+   "message": "Comment deleted",
+   "deletedCount": 1
+  }
+ },
+ "delete /api/community": {
+  "status": 403,
+  "body": {
+   "message": "Endpoint ini hanya untuk konteks komunitas"
+  }
+ },
+ "delete /api/divisions/{id}": {
+  "status": 200,
+  "body": {
+   "message": "Division deleted successfully"
+  }
+ },
+ "delete /api/embed-domains/{host}": {
+  "status": 200,
+  "body": {
+   "success": true,
+   "message": "Domain dihapus dari catatan",
+   "data": null
+  }
+ },
+ "delete /api/event-years/{id}": {
+  "status": 200,
+  "body": {
+   "message": "Event year deleted"
+  }
+ },
+ "delete /api/events/{id}": {
+  "status": 200,
+  "body": {
+   "message": "Event deleted"
+  }
+ },
+ "delete /api/events/{id}/attach-berita/{beritaId}": {
+  "status": 200,
+  "body": {
+   "_id": "000000000000000000000000",
+   "yearId": "000000000000000000000000",
+   "parentId": null,
+   "title": "Contoh",
+   "description": "teks",
+   "thumbnail": "/uploads/contoh.webp",
+   "thumbnailSource": "teks",
+   "gdriveFileId": "",
+   "startDate": "2098-01-01T00:00:00.000Z",
+   "endDate": "2098-01-01T00:00:00.000Z",
+   "month": 4,
+   "attachments": [],
+   "published": false,
+   "createdBy": "000000000000000000000000",
+   "relatedBerita": [
+    "000000000000000000000000"
+   ],
+   "relatedGalleryIds": [],
+   "viewCount": 0,
+   "sourceBeritaId": null,
+   "createdAt": "2098-01-01T00:00:00.000Z",
+   "updatedAt": "2098-01-01T00:00:00.000Z",
+   "__v": 0
+  }
+ },
+ "delete /api/feedback/bug-report/{id}": {
+  "status": 200,
+  "body": {
+   "message": "Bug report deleted"
+  }
+ },
+ "delete /api/feedback/manage/{id}": {
+  "status": 200,
+  "body": {
+   "message": "Feedback deleted"
+  }
+ },
+ "delete /api/feedback/own/{id}": {
+  "status": 404,
+  "body": {
+   "message": "Feedback not found"
+  }
+ },
+ "delete /api/home-images/{year}": {
+  "status": 200,
+  "body": {
+   "message": "Deleted"
+  }
+ },
+ "delete /api/home-images/{year}/person/{slot}": {
+  "status": 404,
+  "body": {
+   "message": "Year not found"
+  }
+ },
+ "delete /api/home-images/{year}/slot/{slot}": {
+  "status": 404,
+  "body": {
+   "message": "Year not found"
+  }
+ },
+ "delete /api/karya/admin/projects/{id}": {
+  "status": 200,
+  "body": {
+   "success": true,
+   "message": "Karya dihapus permanen",
+   "data": null
+  }
+ },
+ "delete /api/karya/admin/shortlinks/{id}": {
+  "status": 200,
+  "body": {
+   "success": true,
+   "message": "Shortlink dihapus",
+   "data": null
+  }
+ },
+ "delete /api/karya/admin/students/{id}": {
+  "status": 200,
+  "body": {
+   "success": true,
+   "message": "Akun dan semua karyanya dihapus",
+   "data": null
+  }
+ },
+ "delete /api/karya/auth/sessions/{id}": {
+  "status": 200,
+  "body": {
+   "success": true,
+   "message": "Sesi dicabut",
+   "data": null
+  }
+ },
+ "delete /api/karya/me/projects/{id}": {
+  "status": 404,
+  "body": {
+   "success": false,
+   "message": "Karya tidak ditemukan",
+   "error": {
+    "code": "NOT_FOUND"
+   }
+  }
+ },
+ "delete /api/karya/me/projects/{id}/media/{mediaId}": {
+  "status": 404,
+  "body": {
+   "success": false,
+   "message": "Karya tidak ditemukan",
+   "error": {
+    "code": "NOT_FOUND"
+   }
+  }
+ },
+ "delete /api/karya/me/shortlinks/{id}": {
+  "status": 200,
+  "body": {
+   "success": true,
+   "message": "Shortlink dihapus",
+   "data": null
+  }
+ },
+ "delete /api/library/{id}": {
+  "status": 200,
+  "body": {
+   "message": "Library item deleted successfully"
+  }
+ },
+ "delete /api/notifications/webpush/unsubscribe": {
+  "status": 200,
+  "body": {
+   "message": "Unsubscribed"
+  }
+ },
+ "delete /api/organization/members/{id}": {
+  "status": 200,
+  "body": {
+   "message": "Organization member deleted successfully"
+  }
+ },
+ "delete /api/organization/periods/{period}": {
+  "status": 200,
+  "body": {
+   "message": "Periode \"2098-2099\" beserta anggota, jabatan, divisi, dan berkas lokal terkait telah dihapus."
+  }
+ },
+ "delete /api/organization/positions/{period}": {
+  "status": 204
+ },
+ "delete /api/recycle/{id}": {
+  "status": 404,
+  "body": {
+   "success": false,
+   "message": "Tidak ada di Sampah",
+   "error": {
+    "code": "NOT_FOUND",
+    "details": []
+   }
+  }
+ },
+ "delete /api/registration/codes/{id}": {
+  "status": 200,
+  "body": {
+   "message": "Kode berhasil direvoke"
+  }
+ },
+ "delete /api/registration/codes/{id}/permanent": {
+  "status": 200,
+  "body": {
+   "message": "Kode dihapus permanen"
+  }
+ },
+ "delete /api/registration/communities/{id}": {
+  "status": 404,
+  "body": {
+   "message": "Komunitas tidak ditemukan"
+  }
+ },
+ "delete /api/roles/{id}": {
+  "status": 200,
+  "body": {
+   "message": "Role deleted successfully"
+  }
+ },
+ "delete /api/sharing/{entityType}/{entityId}/access/{userId}": {
+  "status": 200,
+  "body": {
+   "message": "Access revoked"
+  }
+ },
+ "delete /api/store/admin/bundles/{id}": {
+  "status": 200,
+  "body": {
+   "ok": true,
+   "softDeleted": true
+  }
+ },
+ "delete /api/store/admin/campaigns/{id}": {
+  "status": 200,
+  "body": {
+   "ok": true
+  }
+ },
+ "delete /api/store/admin/categories/{id}": {
+  "status": 200,
+  "body": {
+   "ok": true
+  }
+ },
+ "delete /api/store/admin/orders": {
+  "status": 400,
+  "body": {
+   "message": "Konfirmasi wajib: kirim { \"confirm\": true }"
+  }
+ },
+ "delete /api/store/admin/orders/{orderNo}": {
+  "status": 200,
+  "body": {
+   "ok": true
+  }
+ },
+ "delete /api/store/admin/products/{id}": {
+  "status": 200,
+  "body": {
+   "ok": true,
+   "softDeleted": true
+  }
+ },
+ "delete /api/store/admin/reviews/{id}": {
+  "status": 404,
+  "body": {
+   "message": "Ulasan tidak ditemukan"
+  }
+ },
+ "delete /api/store/admin/shares/{shareId}": {
+  "status": 200,
+  "body": {
+   "ok": true
+  }
+ },
+ "delete /api/store/cart/bundles/{bundleId}": {
+  "status": 200,
+  "body": {
+   "ok": true
+  }
+ },
+ "delete /api/store/cart/items/{productId}": {
+  "status": 200,
+  "body": {
+   "ok": true
+  }
+ },
+ "delete /api/store/reviews/{id}": {
+  "status": 404,
+  "body": {
+   "message": "Ulasan tidak ditemukan"
+  }
+ },
+ "delete /api/system-errors/{id}": {
+  "status": 404,
+  "body": {
+   "message": "Bug tidak ditemukan"
+  }
+ },
+ "delete /api/users/{id}": {
+  "status": 200,
+  "body": {
+   "message": "User deleted successfully"
+  }
+ },
+ "get /api-docs/spec": {
+  "status": 200,
+  "body": {
+   "openapi": "teks",
+   "info": {
+    "title": "Contoh",
+    "version": "teks",
+    "description": "teks"
+   },
+   "servers": [
+    {
+     "url": "/uploads/contoh.webp"
+    }
+   ],
+   "components": {
+    "securitySchemes": {
+     "pengurus": {
+      "type": "apiKey",
+      "in": "teks",
+      "name": "Contoh",
+      "description": "teks"
+     },
+     "pembeli": {
+      "type": "apiKey",
+      "in": "teks",
+      "name": "Contoh",
+      "description": "teks"
+     },
+     "mahasiswa": {
+      "type": "apiKey",
+      "in": "teks",
+      "name": "Contoh",
+      "description": "teks"
+     },
+     "monitorKey": {
+      "type": "http",
+      "scheme": "teks",
+      "description": "teks"
+     }
+    },
+    "schemas": {
+     "ErrorResponse": {
+      "type": "object",
+      "required": [
+       "teks"
+      ],
+      "properties": {
+       "message": {
+        "type": "string",
+        "example": "teks"
+       },
+       "code": {
+        "type": "string",
+        "example": "teks"
+       },
+       "errors": {
+        "type": "array",
+        "items": {}
+       }
+      }
+     },
+     "ValidationIssue": {
+      "type": "object",
+      "properties": {
+       "field": {
+        "type": "string",
+        "example": "teks"
+       },
+       "message": {
+        "type": "string",
+        "example": "teks"
+       }
+      }
+     }
+    },
+    "responses": {
+     "BadRequest": {
+      "description": "teks",
+      "content": {
+       "kunci": {
+        "schema": {},
+        "examples": {}
+       }
+      }
+     },
+     "Unauthorized": {
+      "description": "teks",
+      "content": {
+       "kunci": {
+        "schema": {},
+        "examples": {}
+       }
+      }
+     },
+     "Forbidden": {
+      "description": "teks",
+      "content": {
+       "kunci": {
+        "schema": {},
+        "examples": {}
+       }
+      }
+     },
+     "NotFound": {
+      "description": "teks",
+      "content": {
+       "kunci": {
+        "schema": {},
+        "examples": {}
+       }
+      }
+     },
+     "ValidationError": {
+      "description": "teks",
+      "content": {
+       "kunci": {
+        "schema": {},
+        "examples": {}
+       }
+      }
+     },
+     "TooManyRequests": {
+      "description": "teks",
+      "content": {
+       "kunci": {
+        "schema": {},
+        "examples": {}
+       }
+      }
+     },
+     "InternalServerError": {
+      "description": "teks",
+      "content": {
+       "kunci": {
+        "schema": {},
+        "examples": {}
+       }
+      }
+     },
+     "ServiceUnavailable": {
+      "description": "teks",
+      "content": {
+       "kunci": {
+        "schema": {},
+        "examples": {}
+       }
+      }
+     }
+    }
+   },
+   "paths": {
+    "kunci": {
+     "post": {
+      "tags": [
+       "teks"
+      ],
+      "summary": "teks",
+      "operationId": "teks",
+      "security": [],
+      "responses": {
+       "200": {
+        "description": "teks"
+       },
+       "400": {
+        "$ref": "teks"
+       },
+       "401": {
+        "$ref": "teks"
+       },
+       "403": {
+        "$ref": "teks"
+       },
+       "404": {
+        "$ref": "teks"
+       },
+       "422": {
+        "$ref": "teks"
+       },
+       "429": {
+        "$ref": "teks"
+       },
+       "500": {
+        "$ref": "teks"
+       }
+      },
+      "description": "teks",
+      "x-siapa": "teks",
+      "x-harap": [
+       10
+      ],
+      "requestBody": {
+       "required": true,
+       "content": {
+        "kunci": {}
+       }
+      }
+     }
+    }
+   },
+   "tags": [
+    {
+     "name": "Contoh",
+     "description": "teks"
+    }
+   ]
+  }
+ },
+ "get /api/account/integration": {
+  "status": 200,
+  "body": {
+   "success": true,
+   "data": {
+    "sessions": [
+     {
+      "key": "teks",
+      "type": "staff",
+      "scope": "main",
+      "email": "contoh@example.com",
+      "name": "Contoh",
+      "current": true
+     }
+    ],
+    "groups": [],
+    "unlinked": [
+     {
+      "key": "teks",
+      "type": "staff",
+      "scope": "main",
+      "email": "contoh@example.com",
+      "name": "Contoh",
+      "current": true
+     }
+    ]
+   }
+  }
+ },
+ "get /api/assets/trash": {
+  "status": 200,
+  "body": {
+   "success": true,
+   "message": "OK",
+   "data": {
+    "enabled": true,
+    "days": 10,
+    "lastRun": {
+     "at": "2098-01-01T00:00:00.000Z",
+     "scanned": 3,
+     "trashed": 3,
+     "trashedBytes": 10,
+     "restored": 0,
+     "purged": 0,
+     "purgedBytes": 0,
+     "sample": [
+      "teks"
+     ]
+    },
+    "files": 10,
+    "bytes": 10,
+    "loose": 10,
+    "items": [
+     {
+      "key": "teks",
+      "path": "teks",
+      "day": "2098-01-01",
+      "size": 10
+     }
+    ]
+   }
+  }
+ },
+ "get /api/auth/firebase-config": {
+  "status": 200,
+  "body": {
+   "success": true,
+   "data": {
+    "enabled": false,
+    "config": null
+   }
+  }
+ },
+ "get /api/auth/login-targets": {
+  "status": 200,
+  "body": {
+   "targets": [
+    {
+     "scope": "main",
+     "slug": "contoh",
+     "name": "Contoh"
+    }
+   ]
+  }
+ },
+ "get /api/auth/me": {
+  "status": 200,
+  "body": {
+   "_id": "000000000000000000000000",
+   "username": "Contoh",
+   "name": "Contoh",
+   "email": "contoh@example.com",
+   "role": "owner",
+   "division": "",
+   "divisionLabel": "teks",
+   "permissionOverrides": {
+    "allow": [],
+    "deny": []
+   },
+   "tokenVersion": 0,
+   "lastLogin": "2098-01-01T00:00:00.000Z",
+   "createdAt": "2098-01-01T00:00:00.000Z",
+   "updatedAt": "2098-01-01T00:00:00.000Z",
+   "__v": 0,
+   "authScope": "teks"
+  }
+ },
+ "get /api/auth/permissions": {
+  "status": 200,
+  "body": {
+   "permissions": [
+    "teks"
+   ]
+  }
+ },
+ "get /api/auth/sessions": {
+  "status": 200,
+  "body": [
+   {
+    "_id": "000000000000000000000000",
+    "userId": "000000000000000000000000",
+    "sessionId": "teks",
+    "userAgent": "teks",
+    "ip": "teks",
+    "device": "teks",
+    "os": "",
+    "browser": "",
+    "location": "",
+    "revokedAt": null,
+    "createdAt": "2098-01-01T00:00:00.000Z",
+    "lastActive": "2098-01-01T00:00:00.000Z",
+    "__v": 0
+   }
+  ]
+ },
+ "get /api/backups/monthly": {
+  "status": 200,
+  "body": []
+ },
+ "get /api/berita": {
+  "status": 200,
+  "body": [
+   {
+    "_id": "000000000000000000000000",
+    "title": "Contoh",
+    "slug": "contoh",
+    "excerpt": "teks",
+    "image": "/uploads/contoh.webp",
+    "imageSource": "teks",
+    "gdriveFileId": null,
+    "tags": [
+     "teks"
+    ],
+    "published": true,
+    "viewCount": 10,
+    "authorId": "000000000000000000000000",
+    "author": "teks",
+    "sourceEventId": null,
+    "relatedGalleryIds": [],
+    "createdAt": "2098-01-01T00:00:00.000Z",
+    "updatedAt": "2098-01-01T00:00:00.000Z",
+    "__v": 0,
+    "authorsDisplay": "teks",
+    "authors": [
+     "teks"
+    ],
+    "relatedGalleryPreview": [],
+    "linkedEventsPreview": []
+   }
+  ]
+ },
+ "get /api/berita/{id}": {
+  "status": 200,
+  "body": {
+   "_id": "000000000000000000000000",
+   "title": "Contoh",
+   "slug": "contoh",
+   "excerpt": "teks",
+   "content": "teks",
+   "image": "/uploads/contoh.webp",
+   "imageSource": "teks",
+   "gdriveFileId": null,
+   "tags": [
+    "teks"
+   ],
+   "published": true,
+   "viewCount": 10,
+   "authorId": "000000000000000000000000",
+   "author": "teks",
+   "sourceEventId": null,
+   "relatedGalleryIds": [],
+   "attachments": [
+    {
+     "name": "Contoh",
+     "url": "https://example.com/contoh",
+     "type": "link",
+     "source": "url",
+     "_id": "000000000000000000000000"
+    }
+   ],
+   "createdAt": "2098-01-01T00:00:00.000Z",
+   "updatedAt": "2098-01-01T00:00:00.000Z",
+   "__v": 0,
+   "authorsDisplay": "teks",
+   "authors": [
+    "teks"
+   ],
+   "relatedGalleryPreview": [],
+   "linkedEventsPreview": []
+  }
+ },
+ "get /api/berita/{id}/{slug}": {
+  "status": 200,
+  "body": {
+   "_id": "000000000000000000000000",
+   "title": "Contoh",
+   "slug": "contoh",
+   "excerpt": "teks",
+   "content": "teks",
+   "image": "/uploads/contoh.webp",
+   "imageSource": "teks",
+   "gdriveFileId": null,
+   "tags": [
+    "teks"
+   ],
+   "published": true,
+   "viewCount": 10,
+   "authorId": "000000000000000000000000",
+   "author": "teks",
+   "sourceEventId": null,
+   "relatedGalleryIds": [],
+   "attachments": [
+    {
+     "name": "Contoh",
+     "url": "https://example.com/contoh",
+     "type": "link",
+     "source": "url",
+     "_id": "000000000000000000000000"
+    }
+   ],
+   "createdAt": "2098-01-01T00:00:00.000Z",
+   "updatedAt": "2098-01-01T00:00:00.000Z",
+   "__v": 0,
+   "authorsDisplay": "teks",
+   "authors": [
+    "teks"
+   ],
+   "relatedGalleryPreview": [],
+   "linkedEventsPreview": []
+  }
+ },
+ "get /api/berita/{id}/events": {
+  "status": 200,
+  "body": []
+ },
+ "get /api/berita/{id}/related": {
+  "status": 200,
+  "body": [
+   {
+    "_id": "000000000000000000000000",
+    "title": "Contoh",
+    "excerpt": "teks",
+    "image": "/uploads/contoh.webp",
+    "author": "teks",
+    "createdAt": "2098-01-01T00:00:00.000Z",
+    "slug": "contoh",
+    "tags": [
+     "teks"
+    ]
+   }
+  ]
+ },
+ "get /api/berita/manage": {
+  "status": 200,
+  "body": [
+   {
+    "_id": "000000000000000000000000",
+    "title": "Contoh",
+    "slug": "contoh",
+    "excerpt": "teks",
+    "content": "teks",
+    "image": "/uploads/contoh.webp",
+    "imageSource": "teks",
+    "tags": [
+     "teks"
+    ],
+    "published": false,
+    "authorId": "000000000000000000000000",
+    "author": "teks",
+    "sourceEventId": "000000000000000000000000",
+    "attachments": [],
+    "createdAt": "2098-01-01T00:00:00.000Z",
+    "updatedAt": "2098-01-01T00:00:00.000Z",
+    "gdriveFileId": "",
+    "viewCount": 0,
+    "relatedGalleryIds": [],
+    "__v": 0,
+    "authorsDisplay": "teks",
+    "authors": [
+     "teks"
+    ]
+   }
+  ]
+ },
+ "get /api/berita/slug/{slug}": {
+  "status": 200,
+  "body": {
+   "_id": "000000000000000000000000",
+   "title": "Contoh",
+   "slug": "contoh",
+   "excerpt": "teks",
+   "content": "teks",
+   "image": "/uploads/contoh.webp",
+   "imageSource": "teks",
+   "gdriveFileId": null,
+   "tags": [
+    "teks"
+   ],
+   "published": true,
+   "viewCount": 10,
+   "authorId": "000000000000000000000000",
+   "author": "teks",
+   "sourceEventId": null,
+   "relatedGalleryIds": [],
+   "attachments": [
+    {
+     "name": "Contoh",
+     "url": "https://example.com/contoh",
+     "type": "link",
+     "source": "url",
+     "_id": "000000000000000000000000"
+    }
+   ],
+   "createdAt": "2098-01-01T00:00:00.000Z",
+   "updatedAt": "2098-01-01T00:00:00.000Z",
+   "__v": 0,
+   "authorsDisplay": "teks",
+   "authors": [
+    "teks"
+   ],
+   "relatedGalleryPreview": [],
+   "linkedEventsPreview": []
+  }
+ },
+ "get /api/berita/slug/{slug}/events": {
+  "status": 200,
+  "body": []
+ },
+ "get /api/berita/slug/{slug}/related": {
+  "status": 200,
+  "body": [
+   {
+    "_id": "000000000000000000000000",
+    "title": "Contoh",
+    "excerpt": "teks",
+    "image": "/uploads/contoh.webp",
+    "author": "teks",
+    "createdAt": "2098-01-01T00:00:00.000Z",
+    "slug": "contoh",
+    "tags": [
+     "teks"
+    ]
+   }
+  ]
+ },
+ "get /api/buyer/addresses": {
+  "status": 200,
+  "body": {
+   "success": true,
+   "data": []
+  }
+ },
+ "get /api/buyer/favorites": {
+  "status": 200,
+  "body": {
+   "success": true,
+   "data": [
+    "000000000000000000000000"
+   ]
+  }
+ },
+ "get /api/buyer/me": {
+  "status": 200,
+  "body": {
+   "success": true,
+   "data": {
+    "customer": {
+     "id": "000000000000000000000000",
+     "email": "contoh@example.com",
+     "emailVerified": true,
+     "name": "Contoh",
+     "phone": "081200000000",
+     "hasPassword": true,
+     "googleLinked": false,
+     "addresses": [],
+     "previousLoginAt": "2098-01-01T00:00:00.000Z",
+     "notifyPrefs": {
+      "orderStatus": true,
+      "paymentReminders": true
+     },
+     "createdAt": "2098-01-01T00:00:00.000Z",
+     "alsoStaff": false
+    }
+   }
+  }
+ },
+ "get /api/buyer/orders": {
+  "status": 200,
+  "body": {
+   "success": true,
+   "data": [
+    {
+     "_id": "000000000000000000000000",
+     "orderNo": "teks",
+     "invoiceAccessToken": "teks",
+     "items": [
+      {
+       "lineKind": "teks",
+       "productId": "000000000000000000000000",
+       "bundleId": null,
+       "name": "Contoh",
+       "slug": "contoh",
+       "variantId": "",
+       "variantLabel": "",
+       "qty": 1,
+       "unitPrice": 10,
+       "lineSubtotal": 10,
+       "currency": "teks",
+       "bundleComponentSnapshot": [],
+       "preOrderSnapshot": {
+        "wasPreOrder": false,
+        "estimatedReadyAt": null
+       }
+      }
+     ],
+     "subtotal": 10,
+     "taxAmount": 0,
+     "shippingCost": 0,
+     "total": 10,
+     "fulfillment": "pickup",
+     "customerName": "Contoh",
+     "status": "paid",
+     "paymentPlan": "teks",
+     "dpAmount": 0,
+     "amountPaid": 10,
+     "balanceDue": 0,
+     "settleBy": null,
+     "paymentStatus": "teks",
+     "cancelRequestedAt": "2098-01-01T00:00:00.000Z",
+     "createdAt": "2098-01-01T00:00:00.000Z",
+     "payOnWeb": true,
+     "store": {
+      "label": "teks",
+      "basePath": ""
+     },
+     "invoicePath": "/uploads/contoh.webp"
+    }
+   ]
+  }
+ },
+ "get /api/buyer/sessions": {
+  "status": 200,
+  "body": {
+   "success": true,
+   "data": [
+    {
+     "id": "000000000000000000000000",
+     "device": "teks",
+     "userAgent": "teks",
+     "ip": "teks",
+     "location": "teks",
+     "lastActive": "2098-01-01T00:00:00.000Z",
+     "createdAt": "2098-01-01T00:00:00.000Z",
+     "current": true
+    }
+   ]
+  }
+ },
+ "get /api/chat/{id}/messages": {
+  "status": 400,
+  "body": {
+   "error": "No user ID or chat ID found"
+  }
+ },
+ "get /api/chat/all": {
+  "status": 200,
+  "body": {
+   "chats": []
+  }
+ },
+ "get /api/chat/debug/apikeys": {
+  "status": 404,
+  "body": {
+   "message": "Endpoint tidak ditemukan"
+  }
+ },
+ "get /api/chat/history": {
+  "status": 200,
+  "body": {
+   "history": []
+  }
+ },
+ "get /api/comments/": {
+  "status": 200,
+  "body": [
+   {
+    "_id": "000000000000000000000000",
+    "targetType": "teks",
+    "targetId": "000000000000000000000000",
+    "parentId": null,
+    "userId": null,
+    "displayName": "Contoh",
+    "isAnonymous": false,
+    "body": "teks",
+    "editedAt": "2098-01-01T00:00:00.000Z",
+    "createdAt": "2098-01-01T00:00:00.000Z",
+    "updatedAt": "2098-01-01T00:00:00.000Z",
+    "isOwn": false
+   }
+  ]
+ },
+ "get /api/comments/count": {
+  "status": 200,
+  "body": {
+   "count": 2
+  }
+ },
+ "get /api/comments/manage": {
+  "status": 200,
+  "body": [
+   {
+    "_id": "000000000000000000000000",
+    "targetType": "teks",
+    "targetId": "000000000000000000000000",
+    "parentId": null,
+    "userId": null,
+    "displayName": "Contoh",
+    "isAnonymous": false,
+    "body": "teks",
+    "editedAt": "2098-01-01T00:00:00.000Z",
+    "createdAt": "2098-01-01T00:00:00.000Z",
+    "updatedAt": "2098-01-01T00:00:00.000Z"
+   }
+  ]
+ },
+ "get /api/communities": {
+  "status": 200,
+  "body": [
+   {
+    "_id": "000000000000000000000000",
+    "name": "Contoh",
+    "slug": "contoh",
+    "logoUrl": "",
+    "description": "teks"
+   }
+  ]
+ },
+ "get /api/dashboard/active-visitors": {
+  "status": 200,
+  "body": {
+   "count": 2,
+   "byPath": [
+    {
+     "path": "/uploads/contoh.webp",
+     "count": 8
+    }
+   ]
+  }
+ },
+ "get /api/dashboard/activities": {
+  "status": 200,
+  "body": [
+   {
+    "_id": "000000000000000000000000",
+    "type": "berita",
+    "action": "teks",
+    "title": "Contoh",
+    "description": "teks",
+    "userId": "000000000000000000000000",
+    "userName": "Contoh",
+    "userRole": "teks",
+    "entityId": "000000000000000000000000",
+    "entityTitle": "Contoh",
+    "timestamp": "2098-01-01T00:00:00.000Z",
+    "createdAt": "2098-01-01T00:00:00.000Z",
+    "updatedAt": "2098-01-01T00:00:00.000Z",
+    "__v": 0
+   }
+  ]
+ },
+ "get /api/dashboard/berita-leaderboard": {
+  "status": 200,
+  "body": {
+   "leaderboard": [
+    {
+     "beritaId": "000000000000000000000000",
+     "title": "Contoh",
+     "slug": "contoh",
+     "views": 10,
+     "publishDate": "2098-01-01T00:00:00.000Z",
+     "path": "/uploads/contoh.webp"
+    }
+   ],
+   "range": "teks",
+   "metric": "teks"
+  }
+ },
+ "get /api/dashboard/content-performance": {
+  "status": 200,
+  "body": {
+   "berita": {
+    "total": 10
+   },
+   "library": {
+    "total": 10
+   },
+   "engagementRate": 1.5,
+   "totalPageviews7d": 10,
+   "uniqueVisitors7d": 10,
+   "days": 10
+  }
+ },
+ "get /api/dashboard/engagement-heatmap": {
+  "status": 200,
+  "body": {
+   "matrix": [
+    [
+     10
+    ]
+   ],
+   "days": [
+    "teks"
+   ],
+   "peakHour": "teks",
+   "peakDay": "teks",
+   "maxCount": 10,
+   "rangeDays": 10
+  }
+ },
+ "get /api/dashboard/login-attempts": {
+  "status": 200,
+  "body": {
+   "total": 10,
+   "failed": 10,
+   "successful": 10,
+   "days": 7,
+   "bruteForceIps": [],
+   "topFailedIps": [
+    {
+     "ip": "teks",
+     "attempts": 10
+    }
+   ]
+  }
+ },
+ "get /api/dashboard/processes": {
+  "status": 200,
+  "body": {
+   "success": true,
+   "data": {
+    "supported": false,
+    "sampledAt": 10,
+    "intervalSec": 0,
+    "cores": 10,
+    "memTotal": 10,
+    "totals": {
+     "cpu": 0,
+     "memBytes": 0,
+     "diskReadRate": 0,
+     "diskWriteRate": 0,
+     "netRxRate": 0,
+     "netTxRate": 0,
+     "processCount": 0
+    },
+    "processes": [],
+    "sort": "teks",
+    "dir": "teks"
+   }
+  }
+ },
+ "get /api/dashboard/security-monitor": {
+  "status": 200,
+  "body": {
+   "threatLevel": "teks",
+   "totalBlocked24h": 10,
+   "days": 7,
+   "breakdown": [
+    {
+     "type": "ddos",
+     "count": 10
+    }
+   ],
+   "topSuspiciousIps": [
+    {
+     "ip": "teks",
+     "hits": 10,
+     "types": [
+      "teks"
+     ]
+    }
+   ],
+   "timeline": [
+    {
+     "hour": "teks",
+     "count": 10
+    }
+   ]
+  }
+ },
+ "get /api/dashboard/stats": {
+  "status": 200,
+  "body": {
+   "totalBerita": 10,
+   "totalMediaItems": 10,
+   "activeMemberCount": 1,
+   "alumniMemberCount": 10
+  }
+ },
+ "get /api/dashboard/system-health": {
+  "status": 200,
+  "body": {
+   "cpu": {
+    "usage": 0,
+    "cores": 10,
+    "model": "teks",
+    "speed": 1.5
+   },
+   "ram": {
+    "total": 10,
+    "used": 10,
+    "free": 10,
+    "usage": 10
+   },
+   "disk": {
+    "total": null,
+    "used": 10,
+    "available": 10,
+    "usage": 0
+   },
+   "uptime": {
+    "system": 1.5,
+    "process": 1.5,
+    "formatted": "teks"
+   },
+   "loadAvg": [
+    0
+   ],
+   "node": {
+    "heapUsed": 10,
+    "heapTotal": 10,
+    "rss": 10,
+    "external": 10,
+    "eventLoopLag": 1.5
+   },
+   "history": [
+    {
+     "t": 10,
+     "cpu": 0,
+     "ram": 10
+    }
+   ],
+   "network": {
+    "rxBytes": 0,
+    "txBytes": 0,
+    "rxRate": 0,
+    "txRate": 0,
+    "interfaces": [
+     {
+      "name": "Contoh",
+      "rxBytes": 0,
+      "txBytes": 0
+     }
+    ]
+   },
+   "storageActivity": {
+    "uploads": {
+     "sizeBytes": 10,
+     "fileCount": 10
+    },
+    "attachedAssets": {
+     "sizeBytes": 10,
+     "fileCount": 10
+    },
+    "uploadsDelta": 0,
+    "attachedDelta": 0,
+    "changedFiles": 0
+   },
+   "storage": {
+    "uploads": {
+     "size": "teks",
+     "fileCount": 0
+    },
+    "attachedAssets": {
+     "size": "teks",
+     "fileCount": 0
+    },
+    "total": "teks"
+   }
+  }
+ },
+ "get /api/dashboard/todo": {
+  "status": 200,
+  "body": {
+   "success": true,
+   "message": "OK",
+   "data": [
+    {
+     "key": "teks",
+     "count": 1
+    }
+   ]
+  }
+ },
+ "get /api/dashboard/visitor-stats": {
+  "status": 200,
+  "body": {
+   "labels": [
+    "teks"
+   ],
+   "pageviews": [
+    10
+   ],
+   "uniqueVisitors": [
+    10
+   ],
+   "totalPageviews": 10,
+   "totalUnique": 10,
+   "growthPct": 10,
+   "avgPerBucket": 10,
+   "bucketType": "teks",
+   "topPages": [
+    {
+     "path": "/uploads/contoh.webp",
+     "count": 10
+    }
+   ],
+   "referrers": [
+    {
+     "source": "Direct",
+     "count": 10
+    }
+   ],
+   "deviceBreakdown": {
+    "mobile": 10,
+    "desktop": 10,
+    "tablet": 0
+   },
+   "geoBreakdown": [
+    {
+     "country": "teks",
+     "countryCode": "teks",
+     "count": 10
+    }
+   ]
+  }
+ },
+ "get /api/divisions": {
+  "status": 200,
+  "body": [
+   {
+    "_id": "000000000000000000000000",
+    "name": "Contoh",
+    "period": "2098-2099",
+    "displayName": "Contoh",
+    "description": "teks",
+    "positions": [
+     "teks"
+    ],
+    "sortOrder": 0,
+    "color": "teks",
+    "logo": "",
+    "isActive": true,
+    "createdAt": "2098-01-01T00:00:00.000Z",
+    "updatedAt": "2098-01-01T00:00:00.000Z",
+    "__v": 0
+   }
+  ]
+ },
+ "get /api/divisions/available-positions": {
+  "status": 200,
+  "body": []
+ },
+ "get /api/embed-domains/": {
+  "status": 200,
+  "body": {
+   "success": true,
+   "message": "OK",
+   "data": [],
+   "meta": {
+    "blocked": 1
+   }
+  }
+ },
+ "get /api/event-years": {
+  "status": 200,
+  "body": [
+   {
+    "_id": "000000000000000000000000",
+    "year": 10,
+    "isActiveOnHome": false,
+    "createdAt": "2098-01-01T00:00:00.000Z",
+    "updatedAt": "2098-01-01T00:00:00.000Z",
+    "__v": 0
+   }
+  ]
+ },
+ "get /api/event-years/{id}/events-count": {
+  "status": 200,
+  "body": {
+   "count": 10
+  }
+ },
+ "get /api/events": {
+  "status": 200,
+  "body": [
+   {
+    "_id": "000000000000000000000000",
+    "yearId": "000000000000000000000000",
+    "parentId": null,
+    "title": "Contoh",
+    "description": "teks",
+    "thumbnail": "/uploads/contoh.webp",
+    "thumbnailSource": "teks",
+    "gdriveFileId": "",
+    "startDate": "2098-01-01T00:00:00.000Z",
+    "endDate": "2098-01-01T00:00:00.000Z",
+    "month": 5,
+    "attachments": [
+     {
+      "name": "Contoh",
+      "url": "/uploads/contoh.webp",
+      "type": "image",
+      "source": "local",
+      "_id": "000000000000000000000000"
+     }
+    ],
+    "published": true,
+    "viewCount": 10,
+    "createdBy": "000000000000000000000000",
+    "relatedBerita": [],
+    "sourceBeritaId": "000000000000000000000000",
+    "relatedGalleryIds": [],
+    "createdAt": "2098-01-01T00:00:00.000Z",
+    "updatedAt": "2098-01-01T00:00:00.000Z",
+    "__v": 0,
+    "authorsDisplay": "",
+    "authors": []
+   }
+  ]
+ },
+ "get /api/events/{id}": {
+  "status": 200,
+  "body": {
+   "_id": "000000000000000000000000",
+   "yearId": "000000000000000000000000",
+   "parentId": null,
+   "title": "Contoh",
+   "description": "teks",
+   "thumbnail": "/uploads/contoh.webp",
+   "thumbnailSource": "teks",
+   "gdriveFileId": "",
+   "startDate": "2098-01-01T00:00:00.000Z",
+   "endDate": "2098-01-01T00:00:00.000Z",
+   "month": 10,
+   "attachments": [
+    {
+     "name": "Contoh",
+     "url": "https://example.com/contoh",
+     "type": "link",
+     "source": "url",
+     "_id": "000000000000000000000000"
+    }
+   ],
+   "published": true,
+   "viewCount": 10,
+   "createdBy": "000000000000000000000000",
+   "relatedBerita": [
+    {
+     "_id": "000000000000000000000000",
+     "title": "Contoh",
+     "slug": "contoh"
+    }
+   ],
+   "sourceBeritaId": null,
+   "relatedGalleryIds": [
+    "000000000000000000000000"
+   ],
+   "createdAt": "2098-01-01T00:00:00.000Z",
+   "updatedAt": "2098-01-01T00:00:00.000Z",
+   "__v": 0,
+   "children": [],
+   "authorsDisplay": "",
+   "authors": []
+  }
+ },
+ "get /api/events/{id}/related": {
+  "status": 200,
+  "body": [
+   {
+    "_id": "000000000000000000000000",
+    "title": "Contoh",
+    "excerpt": "teks",
+    "thumbnail": "/uploads/contoh.webp",
+    "year": 10,
+    "slug": "contoh",
+    "startDate": "2098-01-01T00:00:00.000Z"
+   }
+  ]
+ },
+ "get /api/events/active-home": {
+  "status": 200,
+  "body": {
+   "year": {
+    "_id": "000000000000000000000000",
+    "year": 10,
+    "isActiveOnHome": true,
+    "createdAt": "2098-01-01T00:00:00.000Z",
+    "updatedAt": "2098-01-01T00:00:00.000Z",
+    "__v": 0
+   },
+   "events": [
+    {
+     "_id": "000000000000000000000000",
+     "yearId": "000000000000000000000000",
+     "parentId": null,
+     "title": "Contoh",
+     "description": "teks",
+     "thumbnail": "/uploads/contoh.webp",
+     "thumbnailSource": "teks",
+     "gdriveFileId": "",
+     "startDate": "2098-01-01T00:00:00.000Z",
+     "endDate": "2098-01-01T00:00:00.000Z",
+     "month": 2,
+     "attachments": [
+      {
+       "name": "Contoh",
+       "url": "/uploads/contoh.webp",
+       "type": "image",
+       "source": "local",
+       "_id": "000000000000000000000000"
+      }
+     ],
+     "published": true,
+     "viewCount": 10,
+     "createdBy": "000000000000000000000000",
+     "relatedBerita": [
+      {
+       "_id": "000000000000000000000000",
+       "title": "Contoh",
+       "slug": "contoh"
+      }
+     ],
+     "sourceBeritaId": "000000000000000000000000",
+     "relatedGalleryIds": [
+      "000000000000000000000000"
+     ],
+     "createdAt": "2098-01-01T00:00:00.000Z",
+     "updatedAt": "2098-01-01T00:00:00.000Z",
+     "__v": 0,
+     "children": [],
+     "authorsDisplay": "",
+     "authors": []
+    }
+   ],
+   "years": [
+    {
+     "year": {
+      "_id": "000000000000000000000000",
+      "year": 10,
+      "isActiveOnHome": true,
+      "createdAt": "2098-01-01T00:00:00.000Z",
+      "updatedAt": "2098-01-01T00:00:00.000Z",
+      "__v": 0
+     },
+     "events": [
+      {
+       "_id": "000000000000000000000000",
+       "yearId": "000000000000000000000000",
+       "parentId": null,
+       "title": "Contoh",
+       "description": "teks",
+       "thumbnail": "/uploads/contoh.webp",
+       "thumbnailSource": "teks",
+       "gdriveFileId": "",
+       "startDate": "2098-01-01T00:00:00.000Z",
+       "endDate": "2098-01-01T00:00:00.000Z",
+       "month": 5,
+       "attachments": [
+        {}
+       ],
+       "published": true,
+       "viewCount": 10,
+       "createdBy": "000000000000000000000000",
+       "relatedBerita": [],
+       "sourceBeritaId": "000000000000000000000000",
+       "relatedGalleryIds": [],
+       "createdAt": "2098-01-01T00:00:00.000Z",
+       "updatedAt": "2098-01-01T00:00:00.000Z",
+       "__v": 0,
+       "children": [],
+       "authorsDisplay": "",
+       "authors": []
+      }
+     ]
+    }
+   ]
+  }
+ },
+ "get /api/events/by-year/{year}": {
+  "status": 200,
+  "body": {
+   "yearDoc": {
+    "_id": "000000000000000000000000",
+    "year": 10,
+    "isActiveOnHome": true,
+    "createdAt": "2098-01-01T00:00:00.000Z",
+    "updatedAt": "2098-01-01T00:00:00.000Z",
+    "__v": 0
+   },
+   "events": [
+    {
+     "_id": "000000000000000000000000",
+     "yearId": "000000000000000000000000",
+     "parentId": null,
+     "title": "Contoh",
+     "description": "teks",
+     "thumbnail": "/uploads/contoh.webp",
+     "thumbnailSource": "teks",
+     "gdriveFileId": "",
+     "startDate": "2098-01-01T00:00:00.000Z",
+     "endDate": "2098-01-01T00:00:00.000Z",
+     "month": 2,
+     "attachments": [
+      {
+       "name": "Contoh",
+       "url": "/uploads/contoh.webp",
+       "type": "image",
+       "source": "local",
+       "_id": "000000000000000000000000"
+      }
+     ],
+     "published": true,
+     "viewCount": 10,
+     "createdBy": "000000000000000000000000",
+     "relatedBerita": [
+      {
+       "_id": "000000000000000000000000",
+       "title": "Contoh",
+       "slug": "contoh"
+      }
+     ],
+     "sourceBeritaId": "000000000000000000000000",
+     "relatedGalleryIds": [
+      "000000000000000000000000"
+     ],
+     "createdAt": "2098-01-01T00:00:00.000Z",
+     "updatedAt": "2098-01-01T00:00:00.000Z",
+     "__v": 0
+    }
+   ]
+  }
+ },
+ "get /api/events/published": {
+  "status": 200,
+  "body": [
+   {
+    "_id": "000000000000000000000000",
+    "yearId": {
+     "_id": "000000000000000000000000",
+     "year": 10
+    },
+    "parentId": null,
+    "title": "Contoh",
+    "description": "teks",
+    "thumbnail": "/uploads/contoh.webp",
+    "thumbnailSource": "teks",
+    "gdriveFileId": "",
+    "startDate": "2098-01-01T00:00:00.000Z",
+    "endDate": "2098-01-01T00:00:00.000Z",
+    "month": 10,
+    "attachments": [
+     {
+      "name": "Contoh",
+      "url": "https://example.com/contoh",
+      "type": "link",
+      "source": "url",
+      "_id": "000000000000000000000000"
+     }
+    ],
+    "published": true,
+    "viewCount": 10,
+    "createdBy": "000000000000000000000000",
+    "relatedBerita": [
+     {
+      "_id": "000000000000000000000000",
+      "title": "Contoh",
+      "slug": "contoh"
+     }
+    ],
+    "sourceBeritaId": null,
+    "relatedGalleryIds": [
+     "000000000000000000000000"
+    ],
+    "createdAt": "2098-01-01T00:00:00.000Z",
+    "updatedAt": "2098-01-01T00:00:00.000Z",
+    "__v": 0
+   }
+  ]
+ },
+ "get /api/events/year/{year}/slug/{slug}": {
+  "status": 200,
+  "body": {
+   "_id": "000000000000000000000000",
+   "yearId": "000000000000000000000000",
+   "parentId": null,
+   "title": "Contoh",
+   "description": "teks",
+   "thumbnail": "/uploads/contoh.webp",
+   "thumbnailSource": "teks",
+   "gdriveFileId": "",
+   "startDate": "2098-01-01T00:00:00.000Z",
+   "endDate": "2098-01-01T00:00:00.000Z",
+   "month": 10,
+   "attachments": [
+    {
+     "name": "Contoh",
+     "url": "https://example.com/contoh",
+     "type": "link",
+     "source": "url",
+     "_id": "000000000000000000000000"
+    }
+   ],
+   "published": true,
+   "viewCount": 10,
+   "createdBy": "000000000000000000000000",
+   "relatedBerita": [
+    {
+     "_id": "000000000000000000000000",
+     "title": "Contoh",
+     "slug": "contoh"
+    }
+   ],
+   "sourceBeritaId": null,
+   "relatedGalleryIds": [
+    "000000000000000000000000"
+   ],
+   "createdAt": "2098-01-01T00:00:00.000Z",
+   "updatedAt": "2098-01-01T00:00:00.000Z",
+   "__v": 0,
+   "children": [],
+   "authorsDisplay": "",
+   "authors": []
+  }
+ },
+ "get /api/feedback/bug-report/count": {
+  "status": 200,
+  "body": {
+   "total": 2,
+   "open": 1,
+   "replied": 0,
+   "closed": 1
+  }
+ },
+ "get /api/feedback/bug-report/list": {
+  "status": 200,
+  "body": {
+   "items": [
+    {
+     "_id": "000000000000000000000000",
+     "description": "teks",
+     "attachments": [],
+     "gdriveLinks": [],
+     "reporterUserId": "000000000000000000000000",
+     "reporterName": "Contoh",
+     "reporterUsername": "Contoh",
+     "reporterEmail": "contoh@example.com",
+     "sourceCommunitySlug": "contoh",
+     "sourceCommunityName": "Contoh",
+     "status": "closed",
+     "reply": {
+      "message": "Sedang diperiksa.",
+      "repliedBy": "000000000000000000000000",
+      "repliedByName": "Contoh",
+      "repliedAt": "2098-01-01T00:00:00.000Z"
+     },
+     "createdAt": "2098-01-01T00:00:00.000Z",
+     "updatedAt": "2098-01-01T00:00:00.000Z",
+     "__v": 0
+    }
+   ],
+   "total": 2,
+   "page": 1,
+   "limit": 10
+  }
+ },
+ "get /api/feedback/config": {
+  "status": 200,
+  "body": {
+   "destinations": [
+    {
+     "id": "teks",
+     "label": "teks",
+     "order": 0,
+     "types": [
+      {
+       "id": "teks",
+       "label": "teks",
+       "order": 0,
+       "enableDecisionWorkflow": true
+      }
+     ],
+     "fields": [
+      {
+       "id": "teks",
+       "label": "teks",
+       "order": 0,
+       "kind": "rich_html",
+       "required": true,
+       "options": [],
+       "maxFiles": null,
+       "placeholder": null,
+       "helpText": null,
+       "useForCardPreview": true
+      }
+     ],
+     "ratings": [
+      {
+       "id": "teks",
+       "label": "teks"
+      }
+     ]
+    }
+   ]
+  }
+ },
+ "get /api/feedback/manage": {
+  "status": 200,
+  "body": {
+   "items": [
+    {
+     "_id": "000000000000000000000000",
+     "target": "teks",
+     "type": "saran",
+     "body": "teks",
+     "isAnonymous": true,
+     "senderName": "Contoh",
+     "senderNim": "",
+     "senderEmail": "contoh@example.com",
+     "ratings": {
+      "website": 0,
+      "rating_2bb1017d": 0,
+      "rating_5ebab67f": 0
+     },
+     "extraFields": {
+      "isi_utama": "teks"
+     },
+     "destinationLabel": "teks",
+     "typeLabel": "teks",
+     "media": [],
+     "gdriveLinks": [],
+     "mediaLinks": [],
+     "guestKeyHash": "teks",
+     "isVisibleCard": false,
+     "ipHash": "teks",
+     "reply": {
+      "adminId": "000000000000000000000000",
+      "adminName": "Contoh",
+      "message": "Terima kasih atas masukannya.",
+      "repliedAt": "2098-01-01T00:00:00.000Z"
+     },
+     "suggestionStatus": "teks",
+     "suggestionDecisionComment": "teks",
+     "suggestionDecidedBy": "000000000000000000000000",
+     "suggestionDeciderName": "Contoh",
+     "suggestionDecidedAt": "2098-01-01T00:00:00.000Z"
+    }
+   ],
+   "total": 3
+  }
+ },
+ "get /api/feedback/manage/config": {
+  "status": 200,
+  "body": {
+   "destinations": [
+    {
+     "id": "teks",
+     "label": "teks",
+     "order": 0,
+     "types": [
+      {
+       "id": "teks",
+       "label": "teks",
+       "order": 0,
+       "enableDecisionWorkflow": true
+      }
+     ],
+     "fields": [
+      {
+       "id": "teks",
+       "label": "teks",
+       "order": 0,
+       "kind": "rich_html",
+       "required": true,
+       "options": [],
+       "maxFiles": null,
+       "placeholder": null,
+       "helpText": null,
+       "useForCardPreview": true
+      }
+     ],
+     "ratings": [
+      {
+       "id": "teks",
+       "label": "teks"
+      }
+     ]
+    }
+   ]
+  }
+ },
+ "get /api/feedback/manage/counts-by-target": {
+  "status": 200,
+  "body": {
+   "counts": {
+    "web": 1,
+    "himatif_encoder": 0,
+    "prodi_ti_umalang": 0,
+    "_all": 3
+   }
+  }
+ },
+ "get /api/feedback/manage/ratings": {
+  "status": 200,
+  "body": {
+   "count": 0
+  }
+ },
+ "get /api/feedback/public": {
+  "status": 200,
+  "body": []
+ },
+ "get /api/feedback/ratings": {
+  "status": 200,
+  "body": {
+   "count": 0
+  }
+ },
+ "get /api/gdrive/stream/{fileId}": {
+  "status": 404
+ },
+ "get /api/home-images": {
+  "status": 200,
+  "body": [
+   {
+    "_id": "000000000000000000000000",
+    "year": 10,
+    "isActive": false,
+    "desktopMode": "teks",
+    "desktopBannerSource": "teks",
+    "bennerfull": "",
+    "orang": "",
+    "desktopBackground": "",
+    "createdAt": "2098-01-01T00:00:00.000Z",
+    "updatedAt": "2098-01-01T00:00:00.000Z",
+    "__v": 0
+   }
+  ]
+ },
+ "get /api/home-images/active": {
+  "status": 200,
+  "body": {
+   "_id": "000000000000000000000000",
+   "year": 10,
+   "isActive": false,
+   "desktopMode": "teks",
+   "desktopBannerSource": "teks",
+   "bennerfull": "",
+   "orang": "",
+   "desktopBackground": "",
+   "createdAt": "2098-01-01T00:00:00.000Z",
+   "updatedAt": "2098-01-01T00:00:00.000Z",
+   "__v": 0
+  }
+ },
+ "get /api/info": {
+  "status": 200,
+  "body": {
+   "slug": null,
+   "name": "Contoh",
+   "isTenant": false
+  }
+ },
+ "get /api/karya/admin/overview": {
+  "status": 200,
+  "body": {
+   "success": true,
+   "message": "OK",
+   "data": {
+    "projects": {
+     "approved": 10,
+     "pending": 1,
+     "revision": 1,
+     "draft": 2
+    },
+    "students": {
+     "active": 5
+    },
+    "suspendedStudents": 4,
+    "pendingShortlinks": 0,
+    "settings": {
+     "enabled": true,
+     "registrationOpen": true,
+     "reviewMode": "teks",
+     "shortlinkReview": true,
+     "uploadsEnabled": true,
+     "tutorialYoutubeUrl": "",
+     "tutorialGdriveUrl": ""
+    }
+   }
+  }
+ },
+ "get /api/karya/admin/projects": {
+  "status": 200,
+  "body": {
+   "success": true,
+   "message": "OK",
+   "data": [
+    {
+     "coverUrl": "/uploads/contoh.webp",
+     "coverGenerated": false,
+     "id": "000000000000000000000000",
+     "slug": "contoh",
+     "title": "Contoh",
+     "summary": "teks",
+     "description": "teks",
+     "descriptionFormat": "teks",
+     "role": "teks",
+     "category": "teks",
+     "categories": [
+      "teks"
+     ],
+     "tags": [
+      "teks"
+     ],
+     "year": 10,
+     "repos": [],
+     "links": [
+      {
+       "kind": "demo",
+       "url": "https://example.com/contoh",
+       "label": "teks"
+      }
+     ],
+     "media": [
+      {
+       "id": "teks",
+       "type": "image",
+       "url": "/uploads/contoh.webp",
+       "size": 10,
+       "caption": ""
+      }
+     ],
+     "coverMediaId": "teks",
+     "related": [],
+     "visibility": "public",
+     "status": "pending",
+     "reviewNote": "",
+     "warnings": [],
+     "contributors": [],
+     "featured": false
+    }
+   ],
+   "meta": {
+    "page": 1,
+    "limit": 10,
+    "total": 1
+   }
+  }
+ },
+ "get /api/karya/admin/settings": {
+  "status": 200,
+  "body": {
+   "success": true,
+   "message": "OK",
+   "data": {
+    "enabled": true,
+    "registrationOpen": true,
+    "reviewMode": "teks",
+    "shortlinkReview": true,
+    "uploadsEnabled": true,
+    "tutorialYoutubeUrl": "",
+    "tutorialGdriveUrl": ""
+   }
+  }
+ },
+ "get /api/karya/admin/shortlinks": {
+  "status": 200,
+  "body": {
+   "success": true,
+   "message": "OK",
+   "data": []
+  }
+ },
+ "get /api/karya/admin/students": {
+  "status": 200,
+  "body": {
+   "success": true,
+   "message": "OK",
+   "data": [
+    {
+     "id": "000000000000000000000000",
+     "email": "contoh@example.com",
+     "emailVerified": false,
+     "nim": "",
+     "angkatan": null,
+     "username": "Contoh",
+     "usernameSet": false,
+     "name": "Contoh",
+     "headline": "",
+     "bio": "",
+     "profileReadme": "",
+     "profileReadmeSync": "",
+     "warnings": [
+      {
+       "id": "teks",
+       "message": "Contoh peringatan dari halaman API.",
+       "byName": "Contoh",
+       "at": "2098-01-01T00:00:00.000Z",
+       "acknowledgedAt": null
+      }
+     ],
+     "avatarUrl": "",
+     "skills": [],
+     "social": {
+      "github": "",
+      "gitlab": "",
+      "linkedin": "",
+      "instagram": "",
+      "website": "",
+      "cv": ""
+     },
+     "profilePublic": true,
+     "hasPassword": false,
+     "googleLinked": false,
+     "verifiedTi": false,
+     "createdByAdmin": true,
+     "storageUsedBytes": 0,
+     "previousLoginAt": null,
+     "createdAt": "2098-01-01T00:00:00.000Z"
+    }
+   ],
+   "meta": {
+    "page": 1,
+    "limit": 10,
+    "total": 5
+   }
+  }
+ },
+ "get /api/karya/admin/students/{id}": {
+  "status": 404,
+  "body": {
+   "success": false,
+   "message": "Akun tidak ditemukan",
+   "error": {
+    "code": "NOT_FOUND"
+   }
+  }
+ },
+ "get /api/karya/auth/access": {
+  "status": 200,
+  "body": {
+   "success": true,
+   "message": "OK",
+   "data": {
+    "state": "teks"
+   }
+  }
+ },
+ "get /api/karya/auth/config": {
+  "status": 200,
+  "body": {
+   "success": true,
+   "message": "OK",
+   "data": {
+    "enabled": true,
+    "registrationOpen": true,
+    "reviewMode": "teks",
+    "uploadsEnabled": true,
+    "shortlinkReview": true,
+    "tutorialYoutubeUrl": "",
+    "tutorialGdriveUrl": "",
+    "googleEnabled": false,
+    "limits": {
+     "quotaBytesPerStudent": 10,
+     "maxProjectsPerStudent": 10,
+     "maxImagesPerProject": 8,
+     "maxImageBytes": 10,
+     "maxVideosPerProject": 1,
+     "maxVideoBytes": 10,
+     "maxLinksPerProject": 10,
+     "maxTagsPerProject": 8,
+     "maxRelatedPerProject": 6,
+     "maxShortlinksPerStudent": 10,
+     "maxSkills": 10
+    },
+    "categories": [
+     {
+      "id": "teks",
+      "label": "teks"
+     }
+    ]
+   }
+  }
+ },
+ "get /api/karya/auth/me": {
+  "status": 200,
+  "body": {
+   "success": true,
+   "message": "OK",
+   "data": {
+    "student": {
+     "id": "000000000000000000000000",
+     "email": "contoh@example.com",
+     "emailVerified": true,
+     "nim": "teks",
+     "angkatan": 10,
+     "username": "Contoh",
+     "usernameSet": true,
+     "name": "Contoh",
+     "headline": "teks",
+     "bio": "",
+     "profileReadme": "",
+     "profileReadmeSync": "",
+     "warnings": [],
+     "avatarUrl": "/uploads/contoh.webp",
+     "skills": [
+      "teks"
+     ],
+     "social": {
+      "github": "",
+      "gitlab": "",
+      "linkedin": "",
+      "instagram": "",
+      "website": "",
+      "cv": ""
+     },
+     "profilePublic": true,
+     "hasPassword": true,
+     "googleLinked": false,
+     "verifiedTi": false,
+     "createdByAdmin": false,
+     "storageUsedBytes": 10,
+     "previousLoginAt": "2098-01-01T00:00:00.000Z",
+     "createdAt": "2098-01-01T00:00:00.000Z"
+    }
+   }
+  }
+ },
+ "get /api/karya/auth/sessions": {
+  "status": 200,
+  "body": {
+   "success": true,
+   "message": "OK",
+   "data": [
+    {
+     "id": "000000000000000000000000",
+     "device": "teks",
+     "browser": "teks",
+     "os": "teks",
+     "ip": "teks",
+     "location": "teks",
+     "lastActive": "2098-01-01T00:00:00.000Z",
+     "createdAt": "2098-01-01T00:00:00.000Z",
+     "current": true
+    }
+   ]
+  }
+ },
+ "get /api/karya/cover/{slug}": {
+  "status": 200,
+  "body": "image/png"
+ },
+ "get /api/karya/me/contributions": {
+  "status": 200,
+  "body": {
+   "success": true,
+   "message": "OK",
+   "data": []
+  }
+ },
+ "get /api/karya/me/profile/preview": {
+  "status": 200,
+  "body": {
+   "success": true,
+   "message": "OK",
+   "data": {
+    "student": {
+     "username": "Contoh",
+     "name": "Contoh",
+     "angkatan": 10,
+     "headline": "teks",
+     "bio": "",
+     "avatarUrl": "/uploads/contoh.webp",
+     "skills": [
+      "teks"
+     ],
+     "social": {
+      "github": "",
+      "gitlab": "",
+      "linkedin": "",
+      "instagram": "",
+      "website": "",
+      "cv": ""
+     },
+     "verifiedTi": false,
+     "profileVisible": true,
+     "profileReadme": ""
+    },
+    "projects": [
+     {
+      "slug": "contoh",
+      "title": "Contoh",
+      "summary": "teks",
+      "category": "teks",
+      "categories": [
+       "teks"
+      ],
+      "tags": [
+       "teks"
+      ],
+      "coverUrl": "/uploads/contoh.webp",
+      "coverGenerated": false,
+      "mediaLabel": "teks",
+      "featured": false,
+      "author": {
+       "username": "Contoh",
+       "name": "Contoh",
+       "angkatan": 10,
+       "avatarUrl": "/uploads/contoh.webp"
+      },
+      "publishedAt": "2098-01-01T00:00:00.000Z",
+      "viewCount": 10,
+      "activeAt": "2098-01-01T00:00:00.000Z",
+      "contributorAvatars": []
+     }
+    ],
+    "preview": true,
+    "visible": true
+   }
+  }
+ },
+ "get /api/karya/me/projects": {
+  "status": 200,
+  "body": {
+   "success": true,
+   "message": "OK",
+   "data": [
+    {
+     "coverUrl": "/uploads/contoh.webp",
+     "coverGenerated": false,
+     "id": "000000000000000000000000",
+     "slug": "contoh",
+     "title": "Contoh",
+     "summary": "",
+     "description": "",
+     "descriptionFormat": "teks",
+     "role": "",
+     "category": "teks",
+     "categories": [
+      "teks"
+     ],
+     "tags": [
+      "teks"
+     ],
+     "year": null,
+     "repos": [],
+     "links": [],
+     "media": [
+      {
+       "id": "teks",
+       "type": "image",
+       "url": "/uploads/contoh.webp",
+       "size": 10,
+       "caption": "",
+       "external": false
+      }
+     ],
+     "coverMediaId": "teks",
+     "related": [],
+     "visibility": "private",
+     "status": "draft",
+     "reviewNote": "",
+     "warnings": [
+      {
+       "id": "teks",
+       "message": "Mohon lengkapi keterangan karyanya.",
+       "byName": "Contoh",
+       "at": "2098-01-01T00:00:00.000Z",
+       "acknowledgedAt": null
+      }
+     ],
+     "contributors": [],
+     "featured": false
+    }
+   ]
+  }
+ },
+ "get /api/karya/me/projects/{id}": {
+  "status": 200,
+  "body": {
+   "success": true,
+   "message": "OK",
+   "data": {
+    "coverUrl": "/uploads/contoh.webp",
+    "coverGenerated": false,
+    "id": "000000000000000000000000",
+    "slug": "contoh",
+    "title": "Contoh",
+    "summary": "",
+    "description": "",
+    "descriptionFormat": "teks",
+    "role": "",
+    "category": "teks",
+    "categories": [
+     "teks"
+    ],
+    "tags": [
+     "teks"
+    ],
+    "year": null,
+    "repos": [],
+    "links": [],
+    "media": [
+     {
+      "id": "teks",
+      "type": "image",
+      "url": "/uploads/contoh.webp",
+      "size": 10,
+      "caption": "",
+      "external": false
+     }
+    ],
+    "coverMediaId": "teks",
+    "related": [],
+    "visibility": "private",
+    "status": "draft",
+    "reviewNote": "",
+    "warnings": [
+     {
+      "id": "teks",
+      "message": "Mohon lengkapi keterangan karyanya.",
+      "byName": "Contoh",
+      "at": "2098-01-01T00:00:00.000Z",
+      "acknowledgedAt": null
+     }
+    ],
+    "contributors": [],
+    "featured": false
+   }
+  }
+ },
+ "get /api/karya/me/projects/{id}/preview": {
+  "status": 200,
+  "body": {
+   "success": true,
+   "message": "OK",
+   "data": {
+    "slug": "contoh",
+    "title": "Contoh",
+    "summary": "",
+    "description": "",
+    "descriptionFormat": "teks",
+    "role": "",
+    "category": "teks",
+    "categories": [
+     "teks"
+    ],
+    "tags": [
+     "teks"
+    ],
+    "year": null,
+    "repos": [],
+    "links": [],
+    "media": [
+     {
+      "id": "teks",
+      "type": "image",
+      "url": "/uploads/contoh.webp",
+      "size": 10,
+      "caption": "",
+      "external": false
+     }
+    ],
+    "coverUrl": "/uploads/contoh.webp",
+    "coverGenerated": false,
+    "related": [],
+    "relatedCards": [],
+    "relatedAuto": [
+     {
+      "slug": "contoh",
+      "title": "Contoh",
+      "summary": "teks",
+      "category": "teks",
+      "categories": [
+       "teks"
+      ],
+      "tags": [
+       "teks"
+      ],
+      "coverUrl": "/uploads/contoh.webp",
+      "coverGenerated": false,
+      "mediaLabel": "teks",
+      "featured": false,
+      "author": {
+       "username": "Contoh",
+       "name": "Contoh",
+       "angkatan": 10,
+       "avatarUrl": "/uploads/contoh.webp"
+      },
+      "publishedAt": "2098-01-01T00:00:00.000Z",
+      "viewCount": 10,
+      "activeAt": "2098-01-01T00:00:00.000Z",
+      "contributorAvatars": []
+     }
+    ],
+    "moreFromAuthor": [
+     {
+      "slug": "contoh",
+      "title": "Contoh",
+      "summary": "teks",
+      "category": "teks",
+      "categories": [
+       "teks"
+      ],
+      "tags": [
+       "teks"
+      ],
+      "coverUrl": "/uploads/contoh.webp",
+      "coverGenerated": false,
+      "mediaLabel": "teks",
+      "featured": false,
+      "author": {
+       "username": "Contoh",
+       "name": "Contoh",
+       "angkatan": 10,
+       "avatarUrl": "/uploads/contoh.webp"
+      },
+      "publishedAt": "2098-01-01T00:00:00.000Z",
+      "viewCount": 10,
+      "activeAt": "2098-01-01T00:00:00.000Z",
+      "contributorAvatars": []
+     }
+    ],
+    "viewCount": 0,
+    "publishedAt": null,
+    "updatedAt": "2098-01-01T00:00:00.000Z",
+    "author": {
+     "username": "Contoh",
+     "name": "Contoh",
+     "angkatan": 10,
+     "headline": "teks",
+     "bio": "",
+     "avatarUrl": "/uploads/contoh.webp",
+     "skills": [
+      "teks"
+     ],
+     "social": {
+      "github": "",
+      "gitlab": "",
+      "linkedin": "",
+      "instagram": "",
+      "website": "",
+      "cv": ""
+     },
+     "verifiedTi": false,
+     "profileVisible": true,
+     "profileReadme": ""
+    },
+    "contributors": []
+   }
+  }
+ },
+ "get /api/karya/me/shortlinks": {
+  "status": 200,
+  "body": {
+   "success": true,
+   "message": "OK",
+   "data": [
+    {
+     "id": "000000000000000000000000",
+     "slug": "contoh",
+     "targetUrl": "https://example.com/contoh",
+     "status": "active",
+     "clicks": 0,
+     "reviewNote": "",
+     "createdAt": "2098-01-01T00:00:00.000Z"
+    }
+   ]
+  }
+ },
+ "get /api/karya/me/stats": {
+  "status": 200,
+  "body": {
+   "success": true,
+   "message": "OK",
+   "data": {
+    "counts": {
+     "approved": 1,
+     "pending": 1,
+     "revision": 1,
+     "draft": 2
+    },
+    "totalViews": 10,
+    "shortlinkClicks": 0,
+    "storageUsedBytes": 10,
+    "quotaBytes": 10
+   }
+  }
+ },
+ "get /api/karya/me/username-available": {
+  "status": 200,
+  "body": {
+   "success": true,
+   "message": "OK",
+   "data": {
+    "username": "Contoh",
+    "valid": true,
+    "available": true
+   }
+  }
+ },
+ "get /api/karya/public/categories": {
+  "status": 200,
+  "body": {
+   "success": true,
+   "message": "OK",
+   "data": [
+    {
+     "id": "teks",
+     "count": 5
+    }
+   ]
+  }
+ },
+ "get /api/karya/public/projects": {
+  "status": 200,
+  "body": {
+   "success": true,
+   "message": "OK",
+   "data": [
+    {
+     "slug": "contoh",
+     "title": "Contoh",
+     "summary": "teks",
+     "category": "teks",
+     "categories": [
+      "teks"
+     ],
+     "tags": [
+      "teks"
+     ],
+     "coverUrl": "https://example.com/contoh",
+     "coverThumb": "/uploads/contoh.webp",
+     "coverGenerated": false,
+     "mediaLabel": "teks",
+     "featured": true,
+     "author": {
+      "username": "Contoh",
+      "name": "Contoh",
+      "angkatan": 10,
+      "avatarUrl": ""
+     },
+     "publishedAt": "2098-01-01T00:00:00.000Z",
+     "viewCount": 10,
+     "activeAt": "2098-01-01T00:00:00.000Z",
+     "contributorAvatars": []
+    }
+   ],
+   "meta": {
+    "page": 1,
+    "limit": 10,
+    "total": 10
+   }
+  }
+ },
+ "get /api/karya/public/projects/{slug}": {
+  "status": 200,
+  "body": {
+   "success": true,
+   "message": "OK",
+   "data": {
+    "slug": "contoh",
+    "title": "Contoh",
+    "summary": "teks",
+    "description": "teks",
+    "descriptionFormat": "teks",
+    "role": "teks",
+    "category": "teks",
+    "categories": [
+     "teks"
+    ],
+    "tags": [
+     "teks"
+    ],
+    "year": 10,
+    "repos": [],
+    "links": [],
+    "media": [
+     {
+      "_id": "000000000000000000000000",
+      "type": "image",
+      "url": "https://example.com/contoh",
+      "caption": "",
+      "thumb": "/uploads/contoh.webp"
+     }
+    ],
+    "coverUrl": "https://example.com/contoh",
+    "coverThumb": "/uploads/contoh.webp",
+    "coverGenerated": false,
+    "related": [],
+    "relatedCards": [],
+    "relatedAuto": [
+     {
+      "slug": "contoh",
+      "title": "Contoh",
+      "summary": "teks",
+      "category": "teks",
+      "categories": [
+       "teks"
+      ],
+      "tags": [
+       "teks"
+      ],
+      "coverUrl": "/uploads/contoh.webp",
+      "coverGenerated": false,
+      "mediaLabel": "teks",
+      "featured": false,
+      "author": {
+       "username": "Contoh",
+       "name": "Contoh",
+       "angkatan": 10,
+       "avatarUrl": ""
+      },
+      "publishedAt": "2098-01-01T00:00:00.000Z",
+      "viewCount": 10,
+      "activeAt": "2098-01-01T00:00:00.000Z",
+      "contributorAvatars": []
+     }
+    ],
+    "moreFromAuthor": [
+     {
+      "slug": "contoh",
+      "title": "Contoh",
+      "summary": "teks",
+      "category": "teks",
+      "categories": [
+       "teks"
+      ],
+      "tags": [
+       "teks"
+      ],
+      "coverUrl": "/uploads/contoh.webp",
+      "coverGenerated": false,
+      "mediaLabel": "teks",
+      "featured": false,
+      "author": {
+       "username": "Contoh",
+       "name": "Contoh",
+       "angkatan": 10,
+       "avatarUrl": ""
+      },
+      "publishedAt": "2098-01-01T00:00:00.000Z",
+      "viewCount": 10,
+      "activeAt": "2098-01-01T00:00:00.000Z",
+      "contributorAvatars": []
+     }
+    ],
+    "viewCount": 10,
+    "publishedAt": "2098-01-01T00:00:00.000Z",
+    "updatedAt": "2098-01-01T00:00:00.000Z",
+    "author": {
+     "username": "Contoh",
+     "name": "Contoh",
+     "angkatan": 10,
+     "headline": "teks",
+     "bio": "",
+     "avatarUrl": "",
+     "skills": [
+      "teks"
+     ],
+     "social": {
+      "github": "https://example.com/contoh",
+      "website": "https://example.com/contoh"
+     },
+     "verifiedTi": true,
+     "profileVisible": true,
+     "profileReadme": ""
+    }
+   }
+  }
+ },
+ "get /api/karya/public/students": {
+  "status": 200,
+  "body": {
+   "success": true,
+   "message": "OK",
+   "data": [
+    {
+     "username": "Contoh",
+     "name": "Contoh",
+     "angkatan": 10,
+     "headline": "teks",
+     "avatarUrl": "/uploads/contoh.webp",
+     "skills": [
+      "teks"
+     ],
+     "projectCount": 1,
+     "topTags": [
+      "teks"
+     ]
+    }
+   ],
+   "meta": {
+    "page": 1,
+    "limit": 10,
+    "total": 4
+   }
+  }
+ },
+ "get /api/karya/public/students/{username}": {
+  "status": 200,
+  "body": {
+   "success": true,
+   "message": "OK",
+   "data": {
+    "student": {
+     "username": "Contoh",
+     "name": "Contoh",
+     "angkatan": 10,
+     "headline": "teks",
+     "bio": "",
+     "avatarUrl": "",
+     "skills": [
+      "teks"
+     ],
+     "social": {
+      "github": "https://example.com/contoh",
+      "website": "https://example.com/contoh"
+     },
+     "verifiedTi": true,
+     "profileVisible": true,
+     "profileReadme": ""
+    },
+    "projects": [
+     {
+      "slug": "contoh",
+      "title": "Contoh",
+      "summary": "teks",
+      "category": "teks",
+      "categories": [
+       "teks"
+      ],
+      "tags": [
+       "teks"
+      ],
+      "coverUrl": "https://example.com/contoh",
+      "coverThumb": "/uploads/contoh.webp",
+      "coverGenerated": false,
+      "mediaLabel": "teks",
+      "featured": true,
+      "author": {
+       "username": "Contoh",
+       "name": "Contoh",
+       "angkatan": 10,
+       "avatarUrl": ""
+      },
+      "publishedAt": "2098-01-01T00:00:00.000Z",
+      "viewCount": 10,
+      "activeAt": "2098-01-01T00:00:00.000Z",
+      "contributorAvatars": [],
+      "asContributor": false
+     }
+    ],
+    "indexable": true
+   }
+  }
+ },
+ "get /api/karya/public/tags": {
+  "status": 200,
+  "body": {
+   "success": true,
+   "message": "OK",
+   "data": [
+    {
+     "tag": "teks",
+     "count": 3
+    }
+   ]
+  }
+ },
+ "get /api/karya/public/tags/{tag}": {
+  "status": 200,
+  "body": {
+   "success": true,
+   "message": "OK",
+   "data": {
+    "tag": "teks",
+    "total": 2,
+    "related": [
+     {
+      "tag": "teks",
+      "count": 1
+     }
+    ]
+   }
+  }
+ },
+ "get /api/library": {
+  "status": 200,
+  "body": [
+   {
+    "_id": "000000000000000000000000",
+    "title": "Contoh",
+    "description": "teks",
+    "fullDescription": "teks",
+    "images": [
+     "teks"
+    ],
+    "imageSources": [
+     "teks"
+    ],
+    "gdriveFileIds": [
+     "teks"
+    ],
+    "mediaKinds": [
+     "teks"
+    ],
+    "type": "photo",
+    "published": true,
+    "activityDate": "2098-01-01T00:00:00.000Z",
+    "relatedEventIds": [
+     "000000000000000000000000"
+    ],
+    "relatedBeritaIds": [
+     "000000000000000000000000"
+    ],
+    "gdriveEmbedFolders": [
+     {
+      "folderId": "teks",
+      "url": "https://example.com/contoh",
+      "_id": "000000000000000000000000"
+     }
+    ],
+    "tags": [
+     "teks"
+    ],
+    "viewCount": 10,
+    "authorId": "000000000000000000000000",
+    "createdAt": "2098-01-01T00:00:00.000Z",
+    "updatedAt": "2098-01-01T00:00:00.000Z",
+    "__v": 0,
+    "date": "teks",
+    "time": "teks",
+    "relatedEventsPreview": [
+     {
+      "_id": "000000000000000000000000",
+      "title": "Contoh",
+      "year": 10
+     }
+    ],
+    "relatedBeritaPreview": []
+   }
+  ]
+ },
+ "get /api/library/{id}": {
+  "status": 200,
+  "body": {
+   "_id": "000000000000000000000000",
+   "title": "Contoh",
+   "description": "teks",
+   "fullDescription": "teks",
+   "images": [
+    "teks"
+   ],
+   "imageSources": [
+    "teks"
+   ],
+   "gdriveFileIds": [
+    "teks"
+   ],
+   "mediaKinds": [
+    "teks"
+   ],
+   "type": "photo",
+   "published": true,
+   "activityDate": "2098-01-01T00:00:00.000Z",
+   "relatedEventIds": [
+    "000000000000000000000000"
+   ],
+   "relatedBeritaIds": [
+    "000000000000000000000000"
+   ],
+   "gdriveEmbedFolders": [
+    {
+     "folderId": "teks",
+     "url": "https://example.com/contoh",
+     "_id": "000000000000000000000000"
+    }
+   ],
+   "tags": [
+    "teks"
+   ],
+   "viewCount": 10,
+   "authorId": "000000000000000000000000",
+   "createdAt": "2098-01-01T00:00:00.000Z",
+   "updatedAt": "2098-01-01T00:00:00.000Z",
+   "__v": 0,
+   "date": "teks",
+   "time": "teks",
+   "relatedEventsPreview": [
+    {
+     "_id": "000000000000000000000000",
+     "title": "Contoh",
+     "year": 10
+    }
+   ],
+   "relatedBeritaPreview": []
+  }
+ },
+ "get /api/library/{id}/related": {
+  "status": 200,
+  "body": [
+   {
+    "_id": "000000000000000000000000",
+    "title": "Contoh",
+    "excerpt": "teks",
+    "slug": "contoh",
+    "type": "photo",
+    "tags": [
+     "teks"
+    ],
+    "image": "teks",
+    "mediaKind": "teks"
+   }
+  ]
+ },
+ "get /api/library/{libraryId}/folder/{folderId}/files": {
+  "status": 403,
+  "body": {
+   "message": "Folder not linked to this library item"
+  }
+ },
+ "get /api/library/manage": {
+  "status": 200,
+  "body": [
+   {
+    "_id": "000000000000000000000000",
+    "title": "Contoh",
+    "description": "teks",
+    "fullDescription": "teks",
+    "images": [
+     "teks"
+    ],
+    "imageSources": [
+     "teks"
+    ],
+    "gdriveFileIds": [
+     "teks"
+    ],
+    "mediaKinds": [
+     "teks"
+    ],
+    "type": "photo",
+    "published": true,
+    "activityDate": "2098-01-01T00:00:00.000Z",
+    "relatedEventIds": [
+     "000000000000000000000000"
+    ],
+    "relatedBeritaIds": [
+     "000000000000000000000000"
+    ],
+    "gdriveEmbedFolders": [
+     {
+      "folderId": "teks",
+      "url": "https://example.com/contoh",
+      "_id": "000000000000000000000000"
+     }
+    ],
+    "tags": [
+     "teks"
+    ],
+    "viewCount": 10,
+    "authorId": "000000000000000000000000",
+    "createdAt": "2098-01-01T00:00:00.000Z",
+    "updatedAt": "2098-01-01T00:00:00.000Z",
+    "__v": 0,
+    "date": "teks",
+    "time": "teks",
+    "relatedEventsPreview": [
+     {
+      "_id": "000000000000000000000000",
+      "title": "Contoh",
+      "year": 10
+     }
+    ],
+    "relatedBeritaPreview": []
+   }
+  ]
+ },
+ "get /api/library/slug/{slug}": {
+  "status": 200,
+  "body": {
+   "_id": "000000000000000000000000",
+   "title": "Contoh",
+   "description": "teks",
+   "fullDescription": "teks",
+   "images": [
+    "teks"
+   ],
+   "imageSources": [
+    "teks"
+   ],
+   "gdriveFileIds": [
+    "teks"
+   ],
+   "mediaKinds": [
+    "teks"
+   ],
+   "type": "photo",
+   "published": true,
+   "activityDate": "2098-01-01T00:00:00.000Z",
+   "relatedEventIds": [
+    "000000000000000000000000"
+   ],
+   "relatedBeritaIds": [
+    "000000000000000000000000"
+   ],
+   "gdriveEmbedFolders": [
+    {
+     "folderId": "teks",
+     "url": "https://example.com/contoh",
+     "_id": "000000000000000000000000"
+    }
+   ],
+   "tags": [
+    "teks"
+   ],
+   "viewCount": 10,
+   "authorId": "000000000000000000000000",
+   "createdAt": "2098-01-01T00:00:00.000Z",
+   "updatedAt": "2098-01-01T00:00:00.000Z",
+   "__v": 0,
+   "date": "teks",
+   "time": "teks",
+   "authorsDisplay": "",
+   "authors": []
+  }
+ },
+ "get /api/mascot/facts": {
+  "status": 200,
+  "body": {
+   "success": true,
+   "message": "OK",
+   "data": {
+    "news": {
+     "id": "000000000000000000000000",
+     "title": "Contoh",
+     "slug": "contoh",
+     "at": "2098-01-01T00:00:00.000Z"
+    },
+    "newsCount": 10,
+    "event": null,
+    "album": {
+     "id": "000000000000000000000000",
+     "title": "Contoh"
+    },
+    "work": {
+     "title": "Contoh",
+     "slug": "contoh"
+    },
+    "product": {
+     "name": "Contoh",
+     "slug": "contoh"
+    }
+   }
+  }
+ },
+ "get /api/mascot/picks": {
+  "status": 200,
+  "body": {
+   "success": true,
+   "message": "OK",
+   "data": [
+    {
+     "id": "teks",
+     "kind": "news",
+     "title": "Contoh",
+     "href": "/uploads/contoh.webp",
+     "reasons": [
+      "teks"
+     ],
+     "tags": [
+      "teks"
+     ],
+     "at": "2098-01-01T00:00:00.000Z"
+    }
+   ]
+  }
+ },
+ "get /api/mascot/tips": {
+  "status": 200,
+  "body": {
+   "success": true,
+   "message": "OK",
+   "data": [
+    {
+     "id": "teks",
+     "area": "teks",
+     "text": "teks",
+     "board": [
+      "teks"
+     ],
+     "href": "/uploads/contoh.webp",
+     "action": "teks"
+    }
+   ]
+  }
+ },
+ "get /api/monitor/v1/bench": {
+  "status": 401,
+  "body": {
+   "success": false,
+   "message": "API key tidak valid, kedaluwarsa, atau sudah dicabut.",
+   "error": {
+    "code": "INVALID_API_KEY",
+    "details": []
+   }
+  }
+ },
+ "get /api/monitor/v1/docs": {
+  "status": 200,
+  "body": {
+   "success": true,
+   "message": "HMPS Server Monitor API",
+   "data": {
+    "name": "Contoh",
+    "version": "teks",
+    "basePath": "/uploads/contoh.webp",
+    "auth": {
+     "type": "teks",
+     "header": "teks",
+     "alternative": "teks",
+     "note": "teks"
+    },
+    "scopes": {
+     "basic": [
+      "teks"
+     ],
+     "full": [
+      "teks"
+     ]
+    },
+    "sections": {
+     "system": {
+      "scope": "basic",
+      "description": "teks"
+     },
+     "cpu": {
+      "scope": "basic",
+      "description": "teks"
+     },
+     "memory": {
+      "scope": "basic",
+      "description": "teks"
+     },
+     "disk": {
+      "scope": "basic",
+      "description": "teks"
+     },
+     "diskio": {
+      "scope": "basic",
+      "description": "teks"
+     },
+     "network": {
+      "scope": "basic",
+      "description": "teks"
+     },
+     "connections": {
+      "scope": "basic",
+      "description": "teks"
+     },
+     "gpu": {
+      "scope": "basic",
+      "description": "teks"
+     },
+     "latency": {
+      "scope": "basic",
+      "description": "teks"
+     },
+     "app": {
+      "scope": "basic",
+      "description": "teks"
+     },
+     "health": {
+      "scope": "basic",
+      "description": "teks"
+     },
+     "processes": {
+      "scope": "full",
+      "description": "teks"
+     },
+     "services": {
+      "scope": "full",
+      "description": "teks"
+     },
+     "database": {
+      "scope": "full",
+      "description": "teks"
+     },
+     "security": {
+      "scope": "full",
+      "description": "teks"
+     }
+    },
+    "endpoints": [
+     {
+      "method": "teks",
+      "path": "/uploads/contoh.webp",
+      "description": "teks"
+     }
+    ],
+    "responseEnvelope": {
+     "success": true,
+     "message": "string",
+     "data": "teks",
+     "meta": {
+      "apiVersion": "teks",
+      "generatedAt": "teks",
+      "tookMs": 10
+     }
+    },
+    "errorEnvelope": {
+     "success": false,
+     "message": "string",
+     "error": {
+      "code": "ERROR_CODE",
+      "details": []
+     }
+    },
+    "limits": {
+     "requestsPerMinutePerKey": "teks",
+     "concurrentStreamsPerKey": 3,
+     "minInterval": 1,
+     "maxStreamSeconds": 10
+    },
+    "units": "teks"
+   }
+  }
+ },
+ "get /api/monitor/v1/history": {
+  "status": 401,
+  "body": {
+   "success": false,
+   "message": "API key tidak valid, kedaluwarsa, atau sudah dicabut.",
+   "error": {
+    "code": "INVALID_API_KEY",
+    "details": []
+   }
+  }
+ },
+ "get /api/monitor/v1/metrics": {
+  "status": 401,
+  "body": {
+   "success": false,
+   "message": "API key tidak valid, kedaluwarsa, atau sudah dicabut.",
+   "error": {
+    "code": "INVALID_API_KEY",
+    "details": []
+   }
+  }
+ },
+ "get /api/monitor/v1/ping": {
+  "status": 401,
+  "body": {
+   "success": false,
+   "message": "API key tidak valid, kedaluwarsa, atau sudah dicabut.",
+   "error": {
+    "code": "INVALID_API_KEY",
+    "details": []
+   }
+  }
+ },
+ "get /api/monitor/v1/processes": {
+  "status": 401,
+  "body": {
+   "success": false,
+   "message": "API key tidak valid, kedaluwarsa, atau sudah dicabut.",
+   "error": {
+    "code": "INVALID_API_KEY",
+    "details": []
+   }
+  }
+ },
+ "get /api/monitor/v1/summary": {
+  "status": 401,
+  "body": {
+   "success": false,
+   "message": "API key tidak valid, kedaluwarsa, atau sudah dicabut.",
+   "error": {
+    "code": "INVALID_API_KEY",
+    "details": []
+   }
+  }
+ },
+ "get /api/notifications/preferences": {
+  "status": 200,
+  "body": {
+   "_id": "000000000000000000000000",
+   "userId": "000000000000000000000000",
+   "news": {
+    "inApp": true,
+    "webPush": true,
+    "email": false
+   },
+   "event": {
+    "inApp": true,
+    "webPush": true,
+    "email": false
+   },
+   "updatedAt": "2098-01-01T00:00:00.000Z",
+   "createdAt": "2098-01-01T00:00:00.000Z",
+   "commentReply": {
+    "inApp": true,
+    "webPush": true,
+    "email": false
+   },
+   "feedbackReply": {
+    "inApp": true,
+    "webPush": true,
+    "email": false
+   },
+   "bugReply": {
+    "inApp": true,
+    "webPush": true,
+    "email": true
+   },
+   "__v": 0
+  }
+ },
+ "get /api/notifications/stream/stats": {
+  "status": 200,
+  "body": {
+   "totalClients": 0,
+   "tenants": []
+  }
+ },
+ "get /api/notifications/webpush/subscription-status": {
+  "status": 200,
+  "body": {
+   "found": false,
+   "isActive": false,
+   "tenantSlug": "contoh",
+   "userId": null,
+   "hasGuest": false,
+   "linked": {
+    "student": false,
+    "buyer": false,
+    "admin": false
+   },
+   "preferences": null,
+   "lastSeenAt": null,
+   "vapidMatchesCurrent": null,
+   "endpointSuffix": "https://example.com/contoh"
+  }
+ },
+ "get /api/notifications/webpush/vapid-key": {
+  "status": 200,
+  "body": {
+   "publicKey": ""
+  }
+ },
+ "get /api/og/berita/{hash}": {
+  "status": 400
+ },
+ "get /api/og/drive/{fileId}": {
+  "status": 404
+ },
+ "get /api/organization/chairs": {
+  "status": 200,
+  "body": {
+   "success": true,
+   "message": "OK",
+   "data": [
+    {
+     "period": "2098-2099",
+     "name": "Contoh",
+     "imageUrl": "/uploads/contoh.webp"
+    }
+   ]
+  }
+ },
+ "get /api/organization/divisions/{period}": {
+  "status": 200,
+  "body": {
+   "success": true,
+   "message": "OK",
+   "data": [
+    {
+     "name": "Contoh",
+     "displayName": "Contoh",
+     "description": "teks",
+     "color": "teks",
+     "logo": "",
+     "positions": [
+      "teks"
+     ],
+     "sortOrder": 0
+    }
+   ]
+  }
+ },
+ "get /api/organization/members": {
+  "status": 200,
+  "body": [
+   {
+    "_id": "000000000000000000000000",
+    "name": "Contoh",
+    "position": "teks",
+    "period": "2098-2099",
+    "imageUrl": "https://example.com/contoh",
+    "createdAt": "2098-01-01T00:00:00.000Z",
+    "updatedAt": "2098-01-01T00:00:00.000Z",
+    "__v": 0
+   }
+  ]
+ },
+ "get /api/organization/members/{id}": {
+  "status": 200,
+  "body": {
+   "_id": "000000000000000000000000",
+   "name": "Contoh",
+   "position": "teks",
+   "period": "2098-2099",
+   "imageUrl": "https://example.com/contoh",
+   "createdAt": "2098-01-01T00:00:00.000Z",
+   "updatedAt": "2098-01-01T00:00:00.000Z",
+   "__v": 0
+  }
+ },
+ "get /api/organization/overview": {
+  "status": 200,
+  "body": {
+   "success": true,
+   "message": "OK",
+   "data": {
+    "periods": [
+     "2098-2099"
+    ],
+    "period": "2098-2099",
+    "members": [
+     {
+      "_id": "000000000000000000000000",
+      "name": "Contoh",
+      "position": "teks",
+      "period": "2098-2099",
+      "imageUrl": "",
+      "createdAt": "2098-01-01T00:00:00.000Z",
+      "updatedAt": "2098-01-01T00:00:00.000Z",
+      "__v": 0
+     }
+    ],
+    "divisions": [
+     {
+      "name": "Contoh",
+      "displayName": "Contoh",
+      "description": "teks",
+      "color": "teks",
+      "logo": "",
+      "positions": [
+       "teks"
+      ],
+      "sortOrder": 0
+     }
+    ],
+    "positions": [
+     {
+      "name": "Contoh",
+      "order": 1,
+      "_id": "000000000000000000000000"
+     }
+    ]
+   }
+  }
+ },
+ "get /api/organization/periods": {
+  "status": 200,
+  "body": [
+   "2098-2099"
+  ]
+ },
+ "get /api/organization/positions": {
+  "status": 200,
+  "body": [
+   {
+    "period": "2098-2099",
+    "positions": [
+     {
+      "_id": "000000000000000000000000",
+      "name": "Contoh",
+      "order": 1
+     }
+    ]
+   }
+  ]
+ },
+ "get /api/organization/positions/{period}": {
+  "status": 200,
+  "body": [
+   {
+    "name": "Contoh",
+    "order": 1,
+    "_id": "000000000000000000000000"
+   }
+  ]
+ },
+ "get /api/permissions": {
+  "status": 200,
+  "body": [
+   {
+    "_id": "000000000000000000000000",
+    "name": "Contoh",
+    "displayName": "Contoh",
+    "description": "teks",
+    "category": "teks",
+    "isActive": true,
+    "createdAt": "2098-01-01T00:00:00.000Z",
+    "__v": 0
+   }
+  ]
+ },
+ "get /api/prodi": {
+  "status": 200,
+  "body": {
+   "profile": {
+    "history": "teks",
+    "vision": "teks",
+    "mission": [],
+    "objectives": [],
+    "strategy": "teks",
+    "milestones": [],
+    "managements": [],
+    "organizationStructureImageUrl": "/uploads/contoh.webp",
+    "organizationStructureDescription": ""
+   },
+   "lecturers": {
+    "headAndSecretary": [],
+    "groups": [],
+    "staff": []
+   },
+   "curriculum": {
+    "periodLabel": "2098-2099",
+    "graduateProfile": [],
+    "knowledgeGroups": [],
+    "structureSummary": "teks",
+    "semesters": [],
+    "optionalSubjects": [],
+    "subjectRpsResources": [],
+    "guidebookUrl": "https://example.com/contoh",
+    "curriculumUrl": "https://example.com/contoh",
+    "officialUrl": "https://example.com/contoh"
+   },
+   "laboratories": {
+    "teaching": [],
+    "research": []
+   },
+   "accreditation": {
+    "s1": {},
+    "s2": {},
+    "s3": {},
+    "s3ManualUrl": "",
+    "lastSyncAt": "2098-01-01T00:00:00.000Z"
+   },
+   "studentHub": {
+    "portals": [],
+    "guides": [],
+    "portalsCustom": true,
+    "guidesCustom": false,
+    "hiddenAnnouncements": [],
+    "campusScholarships": [],
+    "academicCalendars": {},
+    "announcements": [],
+    "skripsiHub": {},
+    "pklHub": {},
+    "scholarshipHub": {}
+   },
+   "curriculumMeta": {
+    "availableYears": [],
+    "activeYear": 10,
+    "levels": {}
+   },
+   "curriculumByYear": {
+    "kunci": {}
+   },
+   "curriculumByLevel": {
+    "s1": {},
+    "s2": {}
+   }
+  }
+ },
+ "get /api/prodi/curriculum/{year}": {
+  "status": 200,
+  "body": {
+   "academicYear": 10,
+   "level": "teks",
+   "periodLabel": "2098-2099",
+   "graduateProfile": [],
+   "knowledgeGroups": [],
+   "structureSummary": "teks",
+   "semesters": [
+    {
+     "semester": 1,
+     "totalSks": "",
+     "subjects": [
+      {
+       "no": "teks",
+       "code": "teks",
+       "name": "Contoh",
+       "sks": "teks",
+       "prerequisite": "",
+       "rpsUrl": "https://example.com/contoh"
+      }
+     ]
+    }
+   ],
+   "optionalSubjects": [
+    {
+     "no": "teks",
+     "code": "teks",
+     "name": "Contoh",
+     "sks": "teks",
+     "prerequisite": "",
+     "rpsUrl": "https://example.com/contoh"
+    }
+   ],
+   "subjectRpsResources": [
+    {
+     "slug": "contoh",
+     "subjectName": "Contoh",
+     "materiPpt": [],
+     "linkFile": [],
+     "parsedAt": "2098-01-01T00:00:00.000Z"
+    }
+   ],
+   "guidebookUrl": "https://example.com/contoh",
+   "curriculumUrl": "https://example.com/contoh",
+   "officialUrl": "https://example.com/contoh",
+   "source": "manual",
+   "updatedAt": "2098-01-01T00:00:00.000Z"
+  }
+ },
+ "get /api/prodi/link-status": {
+  "status": 200,
+  "body": {
+   "success": true,
+   "message": "Tautan prodi yang sedang tidak bisa dibuka",
+   "data": {}
+  }
+ },
+ "get /api/prodi/manage": {
+  "status": 200,
+  "body": {
+   "_id": "000000000000000000000000",
+   "autoSyncEnabled": false,
+   "lastAutoSyncAt": "2098-01-01T00:00:00.000Z",
+   "lastManualSyncAt": "2098-01-01T00:00:00.000Z",
+   "announcementSyncIntervalDays": 1,
+   "lastAnnouncementSyncAt": "2098-01-01T00:00:00.000Z",
+   "syncStatus": "teks",
+   "lastSyncError": "",
+   "content": {
+    "profile": {},
+    "lecturers": {},
+    "curriculum": {},
+    "laboratories": {},
+    "accreditation": {},
+    "studentHub": {}
+   },
+   "sources": {
+    "profileUrl": "https://example.com/contoh",
+    "lecturerUrl": "https://example.com/contoh",
+    "curriculumUrl": "https://example.com/contoh",
+    "teachingLabUrl": "https://example.com/contoh",
+    "researchLabUrl": "https://example.com/contoh"
+   },
+   "curriculumByYear": [
+    {}
+   ],
+   "createdAt": "2098-01-01T00:00:00.000Z",
+   "updatedAt": "2098-01-01T00:00:00.000Z",
+   "__v": 7,
+   "overrides": {
+    "laboratories": {},
+    "studentHub": {}
+   },
+   "syncWarnings": [
+    "teks"
+   ],
+   "lastFullSyncAt": "2098-01-01T00:00:00.000Z",
+   "curriculumYears": [
+    10
+   ],
+   "curriculumYearsByLevel": {
+    "s1": [],
+    "s2": []
+   },
+   "activeAcademicYear": 10,
+   "targetSyncYear": 10
+  }
+ },
+ "get /api/recycle": {
+  "status": 200,
+  "body": {
+   "success": true,
+   "message": "OK",
+   "data": [
+    {
+     "id": "000000000000000000000000",
+     "type": "item",
+     "kind": "tahun",
+     "title": "Contoh",
+     "at": "2098-01-01T00:00:00.000Z",
+     "by": "teks",
+     "role": "owner",
+     "place": "",
+     "name": "Contoh",
+     "files": 1,
+     "picture": true,
+     "until": "2098-01-01T00:00:00.000Z"
+    }
+   ],
+   "meta": {
+    "page": 1,
+    "limit": 10,
+    "total": 10,
+    "counts": {
+     "tahun": 6,
+     "berita": 6,
+     "event": 5,
+     "periode": 10,
+     "pengurus": 3,
+     "galeri": 9,
+     "karya": 3
+    },
+    "days": 10,
+    "enabled": true,
+    "canPurge": true
+   }
+  }
+ },
+ "get /api/recycle/{id}/picture": {
+  "status": 404,
+  "body": {
+   "success": false,
+   "message": "Tidak ada di Sampah",
+   "error": {
+    "code": "NOT_FOUND",
+    "details": []
+   }
+  }
+ },
+ "get /api/registration/codes": {
+  "status": 200,
+  "body": [
+   {
+    "_id": "000000000000000000000000",
+    "code": "teks",
+    "type": "community",
+    "createdBy": "000000000000000000000000",
+    "createdByName": "Contoh",
+    "maxUses": 2,
+    "expiresAt": "2098-01-01T00:00:00.000Z",
+    "status": "active",
+    "note": "teks",
+    "createdAt": "2098-01-01T00:00:00.000Z",
+    "updatedAt": "2098-01-01T00:00:00.000Z",
+    "currentUses": 0,
+    "usedBy": [],
+    "__v": 0
+   }
+  ]
+ },
+ "get /api/registration/communities": {
+  "status": 200,
+  "body": [
+   {
+    "_id": "000000000000000000000000",
+    "name": "Contoh",
+    "slug": "contoh",
+    "dbName": "Contoh",
+    "description": "teks",
+    "ownerUsername": "Contoh",
+    "ownerEmail": "contoh@example.com",
+    "registrationCodeId": {
+     "_id": "000000000000000000000000",
+     "code": "teks",
+     "type": "community",
+     "createdByName": "Contoh",
+     "maxUses": 3,
+     "expiresAt": "2098-01-01T00:00:00.000Z",
+     "status": "revoked",
+     "note": "teks",
+     "createdAt": "2098-01-01T00:00:00.000Z",
+     "currentUses": 1
+    },
+    "status": "active",
+    "initialDivisionCount": 1,
+    "contactEmail": "contoh@example.com",
+    "address": "teks",
+    "socialLinks": {
+     "facebook": "",
+     "tiktok": "",
+     "instagram": "",
+     "youtube": ""
+    },
+    "createdAt": "2098-01-01T00:00:00.000Z",
+    "updatedAt": "2098-01-01T00:00:00.000Z",
+    "logoUrl": "",
+    "__v": 0
+   }
+  ]
+ },
+ "get /api/registration/communities/health": {
+  "status": 200,
+  "body": [
+   {
+    "slug": "contoh",
+    "name": "Contoh",
+    "dbName": "Contoh",
+    "healthy": true,
+    "ownerCount": 1,
+    "rolesCount": 3,
+    "permsCount": 10,
+    "hasSettings": true
+   }
+  ]
+ },
+ "get /api/roles": {
+  "status": 200,
+  "body": [
+   {
+    "_id": "000000000000000000000000",
+    "name": "Contoh",
+    "displayName": "Contoh",
+    "description": "teks",
+    "level": 1,
+    "permissions": [
+     "teks"
+    ],
+    "isActive": true,
+    "createdBy": "000000000000000000000000",
+    "createdAt": "2098-01-01T00:00:00.000Z",
+    "updatedAt": "2098-01-01T00:00:00.000Z",
+    "__v": 0
+   }
+  ]
+ },
+ "get /api/roles/assignable": {
+  "status": 200,
+  "body": {
+   "roles": [
+    {
+     "_id": "000000000000000000000000",
+     "name": "Contoh",
+     "displayName": "Contoh",
+     "description": "teks",
+     "level": 2,
+     "permissions": [
+      "teks"
+     ],
+     "isActive": true,
+     "createdBy": "000000000000000000000000",
+     "createdAt": "2098-01-01T00:00:00.000Z",
+     "updatedAt": "2098-01-01T00:00:00.000Z",
+     "__v": 0
+    }
+   ],
+   "requesterLevel": 1
+  }
+ },
+ "get /api/roles/levels": {
+  "status": 200,
+  "body": [
+   {
+    "_id": "000000000000000000000000",
+    "name": "Contoh",
+    "displayName": "Contoh",
+    "level": 1
+   }
+  ]
+ },
+ "get /api/settings": {
+  "status": 200,
+  "body": {
+   "_id": "000000000000000000000000",
+   "siteName": "Contoh",
+   "siteTagline": "teks",
+   "siteDescription": "teks",
+   "navbarBrand": "teks",
+   "aboutUs": "teks",
+   "aboutVideoUrl": "https://example.com/contoh",
+   "aboutVideoGdriveUrl": "https://example.com/contoh",
+   "visionMission": "teks",
+   "contactEmail": "contoh@example.com",
+   "address": "teks",
+   "enableRegistration": true,
+   "maintenanceMode": false,
+   "footerText": "teks",
+   "logoUrl": "/uploads/contoh.webp",
+   "chairpersonPhoto": "/uploads/contoh.webp",
+   "viceChairpersonPhoto": "/uploads/contoh.webp",
+   "chairpersonName": "Contoh",
+   "viceChairpersonName": "Contoh",
+   "chairpersonTitle": "Contoh",
+   "viceChairpersonTitle": "Contoh",
+   "divisionLogos": {
+    "intelektual": "/uploads/contoh.webp",
+    "public_relation": "/uploads/contoh.webp",
+    "religius": "/uploads/contoh.webp",
+    "technopreneurship": "/uploads/contoh.webp",
+    "senor": "/uploads/contoh.webp",
+    "medinfo": "/uploads/contoh.webp"
+   },
+   "divisionNames": {
+    "intelektual": "teks",
+    "public_relation": "teks",
+    "religius": "teks",
+    "technopreneurship": "teks",
+    "senor": "teks",
+    "medinfo": "teks"
+   },
+   "divisionHeads": {
+    "intelektual": {
+     "name": "Contoh",
+     "photo": "/uploads/contoh.webp"
+    },
+    "public_relation": {
+     "name": "Contoh",
+     "photo": "/uploads/contoh.webp"
+    },
+    "religius": {
+     "name": "Contoh",
+     "photo": "/uploads/contoh.webp"
+    },
+    "technopreneurship": {
+     "name": "Contoh",
+     "photo": "/uploads/contoh.webp"
+    },
+    "senor": {
+     "name": "Contoh",
+     "photo": "/uploads/contoh.webp"
+    },
+    "medinfo": {
+     "name": "Contoh",
+     "photo": "/uploads/contoh.webp"
+    }
+   }
+  }
+ },
+ "get /api/settings/middleware": {
+  "status": 200,
+  "body": {
+   "_id": "000000000000000000000000",
+   "allEnabled": true,
+   "apiProtectionEnabled": true,
+   "apiRateLimitEnabled": true,
+   "ddosProtectionEnabled": true,
+   "sqlInjectionProtectionEnabled": true,
+   "noSqlInjectionProtectionEnabled": true,
+   "antiSpoofingProtectionEnabled": true,
+   "dnsLayerProtectionEnabled": true,
+   "portScanningProtectionEnabled": true,
+   "updatedBy": "000000000000000000000000",
+   "createdAt": "2098-01-01T00:00:00.000Z",
+   "updatedAt": "2098-01-01T00:00:00.000Z",
+   "__v": 0
+  }
+ },
+ "get /api/sharing/{entityType}/{entityId}": {
+  "status": 200,
+  "body": {
+   "owners": [
+    {
+     "_id": "000000000000000000000000",
+     "name": "Contoh",
+     "username": "Contoh",
+     "source": "role_edit_others"
+    }
+   ],
+   "approved": [],
+   "pending": [],
+   "isOwner": true,
+   "isPrimaryOwner": false,
+   "isCoOwnerViaRole": true,
+   "canInvite": true,
+   "canManageShares": true,
+   "canRequestAccess": false
+  }
+ },
+ "get /api/sharing/my-summary": {
+  "status": 200,
+  "body": {
+   "hasSharedAccess": false,
+   "hasPendingAccess": false,
+   "summary": {},
+   "pendingSummary": {}
+  }
+ },
+ "get /api/sharing/notifications": {
+  "status": 200,
+  "body": {
+   "notifications": [
+    {
+     "_id": "000000000000000000000000",
+     "userId": "000000000000000000000000",
+     "type": "store_order",
+     "title": "Contoh",
+     "description": "teks",
+     "entityType": "store",
+     "entityId": null,
+     "entityTitle": "Contoh",
+     "fromUserId": "000000000000000000000000",
+     "fromUserName": "Contoh",
+     "actionUrl": "/uploads/contoh.webp",
+     "image": "",
+     "tag": "teks",
+     "sharingId": null,
+     "read": false,
+     "createdAt": "2098-01-01T00:00:00.000Z",
+     "updatedAt": "2098-01-01T00:00:00.000Z",
+     "__v": 0
+    }
+   ],
+   "unreadCount": 10
+  }
+ },
+ "get /api/sharing/requestable": {
+  "status": 200,
+  "body": []
+ },
+ "get /api/sharing/users/search": {
+  "status": 200,
+  "body": [
+   {
+    "_id": "000000000000000000000000",
+    "name": "Contoh",
+    "username": "Contoh",
+    "role": "owner"
+   }
+  ]
+ },
+ "get /api/social-feed/": {
+  "status": 200,
+  "body": {
+   "success": true,
+   "data": {
+    "config": {
+     "youtube": {
+      "enabled": true,
+      "profileOrChannelUrl": "https://example.com/contoh",
+      "showLiveBadge": true,
+      "showFeaturedEmbed": true,
+      "content": {
+       "videos": true,
+       "shorts": true,
+       "live": true
+      },
+      "homeLimit": 8,
+      "loadMoreStep": 8,
+      "maxItems": 8
+     },
+     "instagram": {
+      "enabled": true,
+      "profileOrChannelUrl": "https://example.com/contoh",
+      "username": "Contoh",
+      "showLiveBadge": false,
+      "content": {
+       "posts": true,
+       "reels": true
+      },
+      "homeLimit": 9,
+      "loadMoreStep": 9,
+      "maxItems": 9
+     }
+    },
+    "youtube": [
+     {
+      "id": "teks",
+      "platform": "youtube",
+      "title": "Contoh",
+      "url": "https://example.com/contoh",
+      "thumbnailUrl": "/uploads/contoh.webp",
+      "kind": "live",
+      "firstSeenAt": "2098-01-01T00:00:00.000Z",
+      "publishedAt": "2098-01-01T00:00:00.000Z",
+      "publishedApprox": true
+     }
+    ],
+    "instagram": [],
+    "youtubeByKind": {
+     "video": [
+      {
+       "id": "teks",
+       "platform": "youtube",
+       "title": "Contoh",
+       "url": "https://example.com/contoh",
+       "thumbnailUrl": "/uploads/contoh.webp",
+       "kind": "video",
+       "firstSeenAt": "2098-01-01T00:00:00.000Z",
+       "publishedAt": "2098-01-01T00:00:00.000Z"
+      }
+     ],
+     "short": [
+      {
+       "id": "teks",
+       "platform": "youtube",
+       "title": "Contoh",
+       "url": "https://example.com/contoh",
+       "thumbnailUrl": "/uploads/contoh.webp",
+       "kind": "short",
+       "firstSeenAt": "2098-01-01T00:00:00.000Z",
+       "publishedAt": "2098-01-01T00:00:00.000Z",
+       "publishedApprox": true
+      }
+     ],
+     "live": [
+      {
+       "id": "teks",
+       "platform": "youtube",
+       "title": "Contoh",
+       "url": "https://example.com/contoh",
+       "thumbnailUrl": "/uploads/contoh.webp",
+       "kind": "live",
+       "firstSeenAt": "2098-01-01T00:00:00.000Z",
+       "publishedAt": "2098-01-01T00:00:00.000Z",
+       "publishedApprox": true
+      }
+     ]
+    },
+    "instagramByKind": {
+     "post": [],
+     "reel": []
+    },
+    "counts": {
+     "youtube": {
+      "all": 10,
+      "live": 10,
+      "video": 10,
+      "short": 10
+     },
+     "instagram": {
+      "all": 0
+     }
+    },
+    "live": {
+     "youtube": {
+      "isLive": false
+     }
+    },
+    "profiles": {},
+    "syncedAt": "2098-01-01T00:00:00.000Z"
+   }
+  }
+ },
+ "get /api/social-feed/items": {
+  "status": 200,
+  "body": {
+   "success": true,
+   "message": "OK",
+   "data": [
+    {
+     "id": "teks",
+     "platform": "youtube",
+     "title": "Contoh",
+     "url": "https://example.com/contoh",
+     "thumbnailUrl": "/uploads/contoh.webp",
+     "kind": "live",
+     "firstSeenAt": "2098-01-01T00:00:00.000Z",
+     "publishedAt": "2098-01-01T00:00:00.000Z",
+     "publishedApprox": true
+    }
+   ],
+   "meta": {
+    "offset": 0,
+    "limit": 10,
+    "total": 10,
+    "counts": {
+     "all": 10,
+     "live": 10,
+     "video": 10,
+     "short": 10
+    },
+    "profileUrl": "https://example.com/contoh",
+    "username": null,
+    "enabled": true,
+    "profile": null,
+    "syncedAt": "2098-01-01T00:00:00.000Z"
+   }
+  }
+ },
+ "get /api/social-feed/manage": {
+  "status": 200,
+  "body": {
+   "success": true,
+   "data": {
+    "config": {
+     "youtube": {
+      "enabled": true,
+      "profileOrChannelUrl": "https://example.com/contoh",
+      "showLiveBadge": true,
+      "showFeaturedEmbed": true,
+      "homeLimit": 8,
+      "loadMoreStep": 8,
+      "content": {},
+      "fetchLimits": {},
+      "manualUrls": []
+     },
+     "instagram": {
+      "enabled": true,
+      "profileOrChannelUrl": "https://example.com/contoh",
+      "userId": "teks",
+      "userIdUsername": "Contoh",
+      "showLiveBadge": false,
+      "homeLimit": 9,
+      "loadMoreStep": 9,
+      "content": {},
+      "fetchLimits": {},
+      "manualUrls": []
+     },
+     "syncIntervalHours": 10
+    },
+    "cache": {
+     "youtube": [
+      {}
+     ],
+     "instagram": [],
+     "live": {
+      "youtube": {}
+     },
+     "status": {
+      "youtube": {},
+      "instagram": {}
+     },
+     "backfilledAt": {
+      "youtube": "2098-01-01T00:00:00.000Z"
+     },
+     "syncedAt": "2098-01-01T00:00:00.000Z",
+     "lastError": "Keterangan"
+    },
+    "status": {
+     "youtube": {
+      "at": "2098-01-01T00:00:00.000Z",
+      "ok": true,
+      "method": "teks",
+      "newCount": 10,
+      "total": 10,
+      "blocked": null,
+      "error": null,
+      "durationMs": 10
+     },
+     "instagram": {
+      "at": "2098-01-01T00:00:00.000Z",
+      "ok": false,
+      "error": "Keterangan",
+      "total": 0,
+      "durationMs": 10
+     }
+    },
+    "lastSocialFeedSyncAt": "2098-01-01T00:00:00.000Z",
+    "nextScheduledSyncAt": "2098-01-01T00:00:00.000Z",
+    "instagramSessionConfigured": false,
+    "instagramSession": {
+     "configured": false,
+     "source": null,
+     "savedAt": null,
+     "autoLoginEnabled": false,
+     "lastLoginError": null,
+     "instagrapiError": null,
+     "memory": {
+      "availableMb": 10,
+      "totalMb": 10
+     },
+     "lastGoodAt": null,
+     "lastRunAt": "2098-01-01T00:00:00.000Z",
+     "lastRunOk": false,
+     "lastRunIssue": "teks"
+    },
+    "logs": [
+     {
+      "id": "teks",
+      "platform": "instagram",
+      "trigger": "teks",
+      "startedAt": "2098-01-01T00:00:00.000Z",
+      "durationMs": 10,
+      "ok": false,
+      "newCount": 0,
+      "total": 0,
+      "error": "Keterangan",
+      "triggeredBy": null
+     }
+    ],
+    "preview": {
+     "config": {
+      "youtube": {},
+      "instagram": {}
+     },
+     "youtube": [
+      {}
+     ],
+     "instagram": [],
+     "youtubeByKind": {
+      "video": [],
+      "short": [],
+      "live": []
+     },
+     "instagramByKind": {
+      "post": [],
+      "reel": []
+     },
+     "counts": {
+      "youtube": {},
+      "instagram": {}
+     },
+     "live": {
+      "youtube": {}
+     },
+     "profiles": {},
+     "syncedAt": "2098-01-01T00:00:00.000Z"
+    }
+   }
+  }
+ },
+ "get /api/social-feed/manage/logs": {
+  "status": 200,
+  "body": {
+   "success": true,
+   "message": "OK",
+   "data": [
+    {
+     "id": "teks",
+     "platform": "instagram",
+     "trigger": "teks",
+     "startedAt": "2098-01-01T00:00:00.000Z",
+     "durationMs": 10,
+     "ok": false,
+     "newCount": 0,
+     "total": 0,
+     "error": "Keterangan",
+     "triggeredBy": null
+    }
+   ],
+   "meta": {
+    "total": 2,
+    "limit": 10
+   }
+  }
+ },
+ "get /api/stats": {
+  "status": 200,
+  "body": {
+   "berita": 10,
+   "libraryItems": 10,
+   "organizationMembers": 1
+  }
+ },
+ "get /api/store/admin/access-summary": {
+  "status": 200,
+  "body": {
+   "hasTokoView": true,
+   "hasTokoManage": true,
+   "hasProductShare": false,
+   "canOpenDashboard": true
+  }
+ },
+ "get /api/store/admin/bundles": {
+  "status": 200,
+  "body": [
+   {
+    "_id": "000000000000000000000000",
+    "slug": "contoh",
+    "name": "Contoh",
+    "favoriteCount": 0,
+    "viewCount": 0,
+    "deletedAt": null,
+    "deletedSlug": "contoh",
+    "shortDescription": "teks",
+    "bundlePrice": 10,
+    "isFreeShipping": false,
+    "addVariantPriceDiff": false,
+    "items": [
+     {
+      "productId": {
+       "_id": "000000000000000000000000",
+       "slug": "contoh",
+       "name": "Contoh",
+       "stock": 1,
+       "published": true
+      },
+      "variantId": "",
+      "qty": 1,
+      "variantMode": "teks"
+     }
+    ],
+    "weightGramsOverride": null,
+    "published": true,
+    "isActive": true,
+    "sortOrder": 0,
+    "thumbnail": "/uploads/contoh.webp",
+    "createdAt": "2098-01-01T00:00:00.000Z",
+    "updatedAt": "2098-01-01T00:00:00.000Z"
+   }
+  ]
+ },
+ "get /api/store/admin/bundles/{id}": {
+  "status": 200,
+  "body": {
+   "_id": "000000000000000000000000",
+   "slug": "contoh",
+   "name": "Contoh",
+   "favoriteCount": 0,
+   "viewCount": 0,
+   "deletedAt": null,
+   "deletedSlug": "contoh",
+   "shortDescription": "teks",
+   "bundlePrice": 10,
+   "isFreeShipping": false,
+   "addVariantPriceDiff": false,
+   "items": [
+    {
+     "productId": {
+      "_id": "000000000000000000000000",
+      "slug": "contoh",
+      "name": "Contoh",
+      "favoriteCount": 0,
+      "viewCount": 6,
+      "deletedAt": null,
+      "deletedSlug": "contoh",
+      "shortDescription": "teks",
+      "descriptionHtml": "",
+      "price": 10,
+      "priceTiers": [],
+      "priceTierMultiples": false,
+      "stock": 1,
+      "categoryId": "000000000000000000000000",
+      "currency": "teks",
+      "shippingWeightGrams": null,
+      "originVillageCodeOverride": "",
+      "isFreeShipping": false,
+      "disableGlobalDiscount": false,
+      "discountOverride": null,
+      "isPreOrder": false,
+      "preOrderOpenAt": null,
+      "preOrderCloseAt": null,
+      "estimatedReadyAt": null
+     },
+     "variantId": "",
+     "qty": 1,
+     "variantMode": "teks"
+    }
+   ],
+   "weightGramsOverride": null,
+   "published": true,
+   "isActive": true,
+   "sortOrder": 0,
+   "thumbnail": "/uploads/contoh.webp",
+   "createdAt": "2098-01-01T00:00:00.000Z",
+   "updatedAt": "2098-01-01T00:00:00.000Z"
+  }
+ },
+ "get /api/store/admin/campaigns": {
+  "status": 200,
+  "body": [
+   {
+    "_id": "000000000000000000000000",
+    "name": "Contoh",
+    "scope": "global",
+    "productIds": [],
+    "mode": "scheduled_range",
+    "discountType": "teks",
+    "discountValue": 10,
+    "startAt": "2098-01-01T00:00:00.000Z",
+    "endAt": "2098-01-01T00:00:00.000Z",
+    "dailyStart": "",
+    "dailyEnd": "",
+    "usageLimit": null,
+    "usageCount": 0,
+    "oneTimeCompleted": false,
+    "priority": 0,
+    "isActive": false,
+    "createdAt": "2098-01-01T00:00:00.000Z",
+    "updatedAt": "2098-01-01T00:00:00.000Z",
+    "__v": 0
+   }
+  ]
+ },
+ "get /api/store/admin/categories": {
+  "status": 200,
+  "body": [
+   {
+    "_id": "000000000000000000000000",
+    "name": "Contoh",
+    "slug": "contoh",
+    "order": 0,
+    "__v": 0,
+    "createdAt": "2098-01-01T00:00:00.000Z",
+    "updatedAt": "2098-01-01T00:00:00.000Z"
+   }
+  ]
+ },
+ "get /api/store/admin/chats": {
+  "status": 200,
+  "body": [
+   {
+    "_id": "000000000000000000000000",
+    "customerName": "Contoh",
+    "status": "open",
+    "unreadForAdmin": 0,
+    "lastMessageAt": "2098-01-01T00:00:00.000Z",
+    "expireAt": "2098-01-01T00:00:00.000Z",
+    "products": [],
+    "lastMessage": {
+     "from": "teks",
+     "text": "teks"
+    }
+   }
+  ]
+ },
+ "get /api/store/admin/chats/{id}": {
+  "status": 200,
+  "body": {
+   "_id": "000000000000000000000000",
+   "buyerId": "000000000000000000000000",
+   "productId": null,
+   "productName": "Contoh",
+   "productSlug": "contoh",
+   "productThumbnail": "",
+   "productPrice": null,
+   "productCurrency": "",
+   "customerName": "Contoh",
+   "messages": [
+    {
+     "from": "teks",
+     "kind": "text",
+     "text": "teks",
+     "senderName": "Contoh",
+     "product": null,
+     "at": "2098-01-01T00:00:00.000Z"
+    }
+   ],
+   "unreadForAdmin": 0,
+   "unreadForBuyer": 4,
+   "status": "closed",
+   "lastMessageAt": "2098-01-01T00:00:00.000Z",
+   "expireAt": "2098-01-01T00:00:00.000Z",
+   "createdAt": "2098-01-01T00:00:00.000Z",
+   "updatedAt": "2098-01-01T00:00:00.000Z",
+   "__v": 0,
+   "storePath": "/uploads/contoh.webp",
+   "products": []
+  }
+ },
+ "get /api/store/admin/customers": {
+  "status": 200,
+  "body": {
+   "items": [
+    {
+     "id": "000000000000000000000000",
+     "name": "Contoh",
+     "email": "contoh@example.com",
+     "phone": "081200000000",
+     "status": "active",
+     "loginMethods": [
+      "teks"
+     ],
+     "createdAt": "2098-01-01T00:00:00.000Z",
+     "lastLoginAt": "2098-01-01T00:00:00.000Z",
+     "orders": 9,
+     "totalSpent": 10,
+     "lastOrderAt": "2098-01-01T00:00:00.000Z"
+    }
+   ],
+   "total": 1,
+   "page": 1,
+   "limit": 10,
+   "canManage": true
+  }
+ },
+ "get /api/store/admin/customers/{id}": {
+  "status": 404,
+  "body": {
+   "message": "Pelanggan tidak ditemukan"
+  }
+ },
+ "get /api/store/admin/orders": {
+  "status": 200,
+  "body": [
+   {
+    "_id": "000000000000000000000000",
+    "orderNo": "teks",
+    "invoiceAccessToken": "teks",
+    "guestSessionKeyHash": "teks",
+    "buyerId": "000000000000000000000000",
+    "items": [
+     {
+      "lineKind": "teks",
+      "productId": "000000000000000000000000",
+      "bundleId": null,
+      "name": "Contoh",
+      "slug": "contoh",
+      "variantId": "",
+      "variantLabel": "",
+      "qty": 1,
+      "unitPrice": 10,
+      "lineSubtotal": 10,
+      "currency": "teks",
+      "bundleComponentSnapshot": [],
+      "preOrderSnapshot": {
+       "wasPreOrder": false,
+       "estimatedReadyAt": null
+      }
+     }
+    ],
+    "subtotal": 10,
+    "taxPercent": 0,
+    "taxAmount": 0,
+    "shippingCost": 0,
+    "shippingCourierCode": "",
+    "shippingServiceLabel": "teks",
+    "shippingEtd": "",
+    "destinationVillageCode": "",
+    "total": 10,
+    "fulfillment": "pickup",
+    "customerName": "Contoh",
+    "customerPhone": "081200000000",
+    "customerEmail": "contoh@example.com",
+    "shippingAddress": "",
+    "storeAddressSnapshot": "teks",
+    "whatsappPhoneUsed": "081200000000",
+    "whatsappMessageSnapshot": "Keterangan",
+    "whatsappAdminName": "081200000000"
+   }
+  ]
+ },
+ "get /api/store/admin/orders/{orderNo}/payment-proof/{paymentId}": {
+  "status": 404,
+  "body": {
+   "message": "Bukti tidak ditemukan"
+  }
+ },
+ "get /api/store/admin/orders/export.xlsx": {
+  "status": 200,
+  "body": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+ },
+ "get /api/store/admin/preorders": {
+  "status": 200,
+  "body": [
+   {
+    "_id": "000000000000000000000000",
+    "orderNo": "teks",
+    "guestSessionKeyHash": "teks",
+    "buyerId": "000000000000000000000000",
+    "items": [
+     {
+      "lineKind": "teks",
+      "productId": "000000000000000000000000",
+      "bundleId": null,
+      "name": "Contoh",
+      "slug": "contoh",
+      "variantId": "teks",
+      "variantLabel": "teks",
+      "qty": 2,
+      "unitPrice": 10,
+      "lineSubtotal": 10,
+      "currency": "teks",
+      "bundleComponentSnapshot": [],
+      "preOrderSnapshot": {
+       "wasPreOrder": true,
+       "estimatedReadyAt": null
+      }
+     }
+    ],
+    "subtotal": 10,
+    "taxPercent": 0,
+    "taxAmount": 0,
+    "shippingCost": 0,
+    "shippingCourierCode": "",
+    "shippingServiceLabel": "teks",
+    "shippingEtd": "",
+    "destinationVillageCode": "",
+    "total": 10,
+    "fulfillment": "pickup",
+    "customerName": "Contoh",
+    "customerPhone": "081200000000",
+    "customerEmail": "contoh@example.com",
+    "shippingAddress": "",
+    "storeAddressSnapshot": "teks",
+    "whatsappPhoneUsed": "081200000000",
+    "whatsappMessageSnapshot": "Keterangan",
+    "whatsappAdminName": "081200000000",
+    "stockDecrements": []
+   }
+  ]
+ },
+ "get /api/store/admin/products": {
+  "status": 200,
+  "body": {
+   "items": [
+    {
+     "_id": "000000000000000000000000",
+     "slug": "contoh",
+     "name": "Contoh",
+     "shortDescription": "teks",
+     "descriptionHtml": "teks",
+     "price": 10,
+     "priceTiers": [],
+     "stock": 4,
+     "categoryId": null,
+     "currency": "",
+     "shippingWeightGrams": 10,
+     "originVillageCodeOverride": "",
+     "isFreeShipping": false,
+     "disableGlobalDiscount": false,
+     "discountOverride": null,
+     "isPreOrder": false,
+     "preOrderOpenAt": null,
+     "preOrderCloseAt": null,
+     "estimatedReadyAt": null,
+     "preOrderDiscountPercent": 0,
+     "preOrderAllowAfterClose": false,
+     "preOrderTimeline": [],
+     "paymentChannelMode": "teks",
+     "paymentChannelIds": []
+    }
+   ],
+   "total": 10,
+   "page": 1,
+   "limit": 10
+  }
+ },
+ "get /api/store/admin/products/{id}": {
+  "status": 200,
+  "body": {
+   "_id": "000000000000000000000000",
+   "slug": "contoh",
+   "name": "Contoh",
+   "favoriteCount": 2,
+   "viewCount": 0,
+   "deletedAt": null,
+   "deletedSlug": "contoh",
+   "shortDescription": "",
+   "descriptionHtml": "",
+   "price": 10,
+   "priceTiers": [],
+   "priceTierMultiples": false,
+   "stock": 1,
+   "categoryId": null,
+   "currency": "",
+   "shippingWeightGrams": null,
+   "originVillageCodeOverride": "",
+   "isFreeShipping": false,
+   "disableGlobalDiscount": false,
+   "discountOverride": null,
+   "isPreOrder": false,
+   "preOrderOpenAt": null,
+   "preOrderCloseAt": null,
+   "estimatedReadyAt": null
+  }
+ },
+ "get /api/store/admin/products/{id}/shares": {
+  "status": 200,
+  "body": []
+ },
+ "get /api/store/admin/reviews": {
+  "status": 200,
+  "body": {
+   "success": true,
+   "data": [
+    {
+     "id": "000000000000000000000000",
+     "productId": "000000000000000000000000",
+     "productName": "Contoh",
+     "variantLabel": "",
+     "orderNo": "teks",
+     "customerName": "Contoh",
+     "author": "teks",
+     "rating": 5,
+     "comment": "teks",
+     "media": [],
+     "status": "visible",
+     "hiddenReason": "",
+     "reportCount": 0,
+     "createdAt": "2098-01-01T00:00:00.000Z",
+     "editedAt": null
+    }
+   ],
+   "meta": {
+    "page": 1,
+    "limit": 10,
+    "total": 2
+   }
+  }
+ },
+ "get /api/store/admin/reviews/{id}/reports": {
+  "status": 200,
+  "body": {
+   "success": true,
+   "data": []
+  }
+ },
+ "get /api/store/admin/settings": {
+  "status": 200,
+  "body": {
+   "_id": "000000000000000000000000",
+   "key": "teks",
+   "navbarLabel": "teks",
+   "navbarPath": "/uploads/contoh.webp",
+   "whatsappPhone": "081200000000",
+   "whatsappContactName": "081200000000",
+   "googleSheetSyncEnabled": true,
+   "defaultBuyMessageTemplate": "Halo, saya tertarik membeli:\n\n{{productName}}\nHarga: {{price}}\nJumlah: {{qty}}\nLink: {{url}}",
+   "checkoutMessageTemplate": "Keterangan",
+   "taxPercent": 0,
+   "taxEnabled": false,
+   "storeAddress": "teks",
+   "shipping": {
+    "enabled": false,
+    "globalOriginVillageCode": "",
+    "defaultWeightGrams": 10,
+    "defaultCouriers": []
+   },
+   "defaultCurrency": "teks",
+   "layoutBlocks": [
+    {
+     "id": "teks",
+     "type": "hero",
+     "visible": true,
+     "order": 0,
+     "props": {
+      "title": "Contoh",
+      "subtitle": "Contoh"
+     }
+    }
+   ],
+   "paymentChannels": [
+    {
+     "id": "teks",
+     "type": "qris",
+     "active": true,
+     "qrisImageUrl": "",
+     "merchantName": "Contoh",
+     "providerId": "",
+     "providerName": "Contoh",
+     "accountNumber": "",
+     "accountHolder": "",
+     "note": ""
+    }
+   ],
+   "unpaidAutoCancelDays": 7,
+   "notifyBuyerEmail": true,
+   "dp": {
+    "enabled": true,
+    "mode": "percent",
+    "percent": 10,
+    "amount": 0,
+    "cancelPolicyText": "teks"
+   },
+   "whatsappAdmins": [
+    {
+     "id": "teks",
+     "name": "Contoh",
+     "phone": "081200000000",
+     "active": true
+    }
+   ],
+   "__v": 0,
+   "createdAt": "2098-01-01T00:00:00.000Z",
+   "updatedAt": "2098-01-01T00:00:00.000Z"
+  }
+ },
+ "get /api/store/admin/sheet-sync": {
+  "status": 200,
+  "body": {
+   "googleSheetId": "",
+   "enabled": false,
+   "status": null
+  }
+ },
+ "get /api/store/cart": {
+  "status": 200,
+  "body": {
+   "items": [
+    {
+     "lineKind": "teks",
+     "selections": [],
+     "lineKey": "teks",
+     "bundleId": "000000000000000000000000",
+     "slug": "contoh",
+     "name": "Contoh",
+     "price": 10,
+     "unitPrice": 10,
+     "lineSubtotal": 10,
+     "compareSubtotal": 10,
+     "promoApplied": [],
+     "currency": "teks",
+     "thumbnail": "/uploads/contoh.webp",
+     "qty": 1,
+     "stockAvailable": 10,
+     "components": [
+      {
+       "productId": "000000000000000000000000",
+       "slug": "contoh",
+       "name": "Contoh",
+       "variantLabel": "",
+       "qty": 1,
+       "thumbnail": "/uploads/contoh.webp"
+      }
+     ]
+    }
+   ],
+   "subtotal": 10,
+   "currency": "teks",
+   "defaultCurrency": "teks",
+   "taxPercent": 0,
+   "taxEnabled": false,
+   "taxAmount": 0,
+   "total": 10,
+   "checkoutDraft": {
+    "customerName": "Contoh",
+    "customerPhone": "081200000000",
+    "customerEmail": "contoh@example.com",
+    "fulfillment": "pickup",
+    "shippingAddress": "",
+    "destinationVillageCode": "",
+    "shippingCourierCode": "",
+    "shippingServiceLabel": ""
+   }
+  }
+ },
+ "get /api/store/chats/mine": {
+  "status": 200,
+  "body": {
+   "chat": {
+    "_id": "000000000000000000000000",
+    "customerName": "Contoh",
+    "status": "closed",
+    "unreadForBuyer": 4,
+    "lastMessageAt": "2098-01-01T00:00:00.000Z",
+    "expireAt": "2098-01-01T00:00:00.000Z",
+    "storePath": "/uploads/contoh.webp",
+    "products": [],
+    "messages": [
+     {
+      "from": "teks",
+      "kind": "text",
+      "text": "teks",
+      "senderName": "Contoh",
+      "product": null,
+      "at": "2098-01-01T00:00:00.000Z"
+     }
+    ]
+   }
+  }
+ },
+ "get /api/store/my-orders": {
+  "status": 200,
+  "body": [
+   {
+    "_id": "000000000000000000000000",
+    "orderNo": "teks",
+    "invoiceAccessToken": "teks",
+    "items": [
+     {
+      "lineKind": "teks",
+      "productId": "000000000000000000000000",
+      "bundleId": null,
+      "name": "Contoh",
+      "slug": "contoh",
+      "variantId": "",
+      "variantLabel": "",
+      "qty": 1,
+      "unitPrice": 10,
+      "lineSubtotal": 10,
+      "currency": "teks",
+      "bundleComponentSnapshot": [],
+      "preOrderSnapshot": {
+       "wasPreOrder": false,
+       "estimatedReadyAt": null
+      }
+     }
+    ],
+    "subtotal": 10,
+    "taxPercent": 0,
+    "taxAmount": 0,
+    "shippingCost": 0,
+    "total": 10,
+    "fulfillment": "pickup",
+    "customerName": "Contoh",
+    "customerPhone": "081200000000",
+    "shippingAddress": "",
+    "status": "paid",
+    "checkoutGroupId": "",
+    "paymentPlan": "teks",
+    "dpAmount": 0,
+    "amountPaid": 10,
+    "balanceDue": 0,
+    "settleBy": null,
+    "paymentStatus": "teks",
+    "createdAt": "2098-01-01T00:00:00.000Z"
+   }
+  ]
+ },
+ "get /api/store/orders/{orderNo}": {
+  "status": 200,
+  "body": {
+   "_id": "000000000000000000000000",
+   "orderNo": "teks",
+   "guestSessionKeyHash": "teks",
+   "buyerId": "000000000000000000000000",
+   "items": [
+    {
+     "lineKind": "teks",
+     "productId": "000000000000000000000000",
+     "bundleId": null,
+     "name": "Contoh",
+     "slug": "contoh",
+     "variantId": "",
+     "variantLabel": "",
+     "qty": 2,
+     "unitPrice": 10,
+     "lineSubtotal": 10,
+     "currency": "teks",
+     "bundleComponentSnapshot": [],
+     "preOrderSnapshot": {
+      "wasPreOrder": false,
+      "estimatedReadyAt": null
+     }
+    }
+   ],
+   "subtotal": 10,
+   "taxPercent": 0,
+   "taxAmount": 0,
+   "shippingCost": 0,
+   "shippingCourierCode": "",
+   "shippingServiceLabel": "teks",
+   "shippingEtd": "",
+   "destinationVillageCode": "",
+   "total": 10,
+   "fulfillment": "pickup",
+   "customerName": "Contoh",
+   "customerPhone": "081200000000",
+   "customerEmail": "contoh@example.com",
+   "shippingAddress": "",
+   "storeAddressSnapshot": "teks",
+   "whatsappPhoneUsed": "081200000000",
+   "whatsappMessageSnapshot": "Keterangan",
+   "whatsappAdminName": "081200000000",
+   "stockDecrements": [
+    {
+     "productId": "000000000000000000000000",
+     "variantId": "",
+     "qty": 2
+    }
+   ]
+  }
+ },
+ "get /api/store/orders/{orderNo}/payment-proof/{paymentId}": {
+  "status": 404,
+  "body": {
+   "message": "Bukti tidak ditemukan"
+  }
+ },
+ "get /api/store/orders/{orderNo}/reviews": {
+  "status": 200,
+  "body": {
+   "success": true,
+   "data": {
+    "orderNo": "teks",
+    "completed": true,
+    "lines": [
+     {
+      "productId": "000000000000000000000000",
+      "name": "Contoh",
+      "slug": "contoh",
+      "variantLabel": "",
+      "review": {
+       "id": "000000000000000000000000",
+       "productId": "000000000000000000000000",
+       "orderNo": "teks",
+       "rating": 5,
+       "comment": "teks",
+       "media": [],
+       "author": "teks",
+       "anonymous": false,
+       "variantLabel": "",
+       "createdAt": "2098-01-01T00:00:00.000Z",
+       "editedAt": null,
+       "mine": true,
+       "hidden": false
+      }
+     }
+    ]
+   }
+  }
+ },
+ "get /api/store/public/bundles": {
+  "status": 200,
+  "body": {
+   "items": [
+    {
+     "_id": "000000000000000000000000",
+     "slug": "contoh",
+     "name": "Contoh",
+     "favoriteCount": 0,
+     "viewCount": 0,
+     "shortDescription": "teks",
+     "bundlePrice": 10,
+     "addVariantPriceDiff": false,
+     "items": [
+      {
+       "productId": "000000000000000000000000",
+       "variantId": "",
+       "qty": 1,
+       "variantMode": "teks"
+      }
+     ],
+     "sortOrder": 0,
+     "thumbnail": "/uploads/contoh.webp",
+     "components": [
+      {
+       "itemIndex": 0,
+       "productId": "000000000000000000000000",
+       "slug": "contoh",
+       "name": "Contoh",
+       "variantLabel": "",
+       "qty": 1,
+       "unitPrice": 10,
+       "thumbnail": "/uploads/contoh.webp",
+       "choose": false
+      }
+     ],
+     "normalTotal": 10,
+     "saving": 10,
+     "available": true,
+     "maxQty": 10,
+     "needsChoice": false
+    }
+   ]
+  }
+ },
+ "get /api/store/public/bundles/{slug}": {
+  "status": 200,
+  "body": {
+   "_id": "000000000000000000000000",
+   "slug": "contoh",
+   "name": "Contoh",
+   "favoriteCount": 0,
+   "viewCount": 0,
+   "deletedAt": null,
+   "deletedSlug": "contoh",
+   "shortDescription": "teks",
+   "bundlePrice": 10,
+   "isFreeShipping": false,
+   "addVariantPriceDiff": false,
+   "items": [
+    {
+     "productId": "000000000000000000000000",
+     "variantId": "",
+     "qty": 1,
+     "variantMode": "teks"
+    }
+   ],
+   "weightGramsOverride": null,
+   "published": true,
+   "isActive": true,
+   "sortOrder": 0,
+   "thumbnail": "/uploads/contoh.webp",
+   "createdAt": "2098-01-01T00:00:00.000Z",
+   "updatedAt": "2098-01-01T00:00:00.000Z",
+   "components": [
+    {
+     "itemIndex": 0,
+     "productId": "000000000000000000000000",
+     "slug": "contoh",
+     "name": "Contoh",
+     "variantLabel": "",
+     "qty": 1,
+     "unitPrice": 10,
+     "thumbnail": "/uploads/contoh.webp",
+     "choose": false
+    }
+   ],
+   "normalTotal": 10,
+   "saving": 10,
+   "available": true,
+   "maxQty": 10
+  }
+ },
+ "get /api/store/public/campaigns": {
+  "status": 200,
+  "body": []
+ },
+ "get /api/store/public/categories": {
+  "status": 200,
+  "body": [
+   {
+    "_id": "000000000000000000000000",
+    "name": "Contoh",
+    "slug": "contoh",
+    "order": 0
+   }
+  ]
+ },
+ "get /api/store/public/gdrive-image/{fileId}": {
+  "status": 404,
+  "body": {
+   "message": "Gambar Google Drive tidak dapat dimuat"
+  }
+ },
+ "get /api/store/public/products": {
+  "status": 200,
+  "body": {
+   "items": [
+    {
+     "_id": "000000000000000000000000",
+     "slug": "contoh",
+     "name": "Contoh",
+     "shortDescription": "",
+     "price": 10,
+     "priceTiers": [],
+     "stock": 0,
+     "categoryId": null,
+     "currency": "",
+     "shippingWeightGrams": null,
+     "originVillageCodeOverride": "",
+     "isFreeShipping": false,
+     "disableGlobalDiscount": false,
+     "discountOverride": null,
+     "isPreOrder": false,
+     "preOrderOpenAt": null,
+     "preOrderCloseAt": null,
+     "estimatedReadyAt": null,
+     "preOrderDiscountPercent": 0,
+     "preOrderAllowAfterClose": false,
+     "preOrderTimeline": [],
+     "paymentChannelMode": "teks",
+     "paymentChannelIds": [],
+     "dpMode": "teks"
+    }
+   ],
+   "total": 10,
+   "page": 1,
+   "limit": 10
+  }
+ },
+ "get /api/store/public/products/{id}/reviews": {
+  "status": 200,
+  "body": {
+   "success": true,
+   "data": {
+    "summary": {
+     "average": 0,
+     "count": 0,
+     "distribution": {
+      "1": 0,
+      "2": 0,
+      "3": 0,
+      "4": 0,
+      "5": 0
+     }
+    },
+    "items": [],
+    "page": 1,
+    "total": 0,
+    "hasMore": false,
+    "viewer": {
+     "loggedIn": false,
+     "canReview": false,
+     "eligibleOrderNo": null,
+     "mine": null
+    }
+   }
+  }
+ },
+ "get /api/store/public/products/{slug}": {
+  "status": 200,
+  "body": {
+   "_id": "000000000000000000000000",
+   "slug": "contoh",
+   "name": "Contoh",
+   "favoriteCount": 2,
+   "viewCount": 0,
+   "deletedAt": null,
+   "deletedSlug": "contoh",
+   "shortDescription": "",
+   "descriptionHtml": "",
+   "price": 10,
+   "priceTiers": [],
+   "priceTierMultiples": false,
+   "stock": 1,
+   "categoryId": null,
+   "currency": "",
+   "shippingWeightGrams": null,
+   "originVillageCodeOverride": "",
+   "isFreeShipping": false,
+   "disableGlobalDiscount": false,
+   "discountOverride": null,
+   "isPreOrder": false,
+   "preOrderOpenAt": null,
+   "preOrderCloseAt": null,
+   "estimatedReadyAt": null
+  }
+ },
+ "get /api/store/public/regional/districts/{code}/villages": {
+  "status": 200,
+  "body": {
+   "data": {
+    "villages": []
+   }
+  }
+ },
+ "get /api/store/public/regional/provinces": {
+  "status": 200,
+  "body": {
+   "is_success": true,
+   "data": {
+    "provinces": []
+   }
+  }
+ },
+ "get /api/store/public/regional/provinces/{code}/regencies": {
+  "status": 200,
+  "body": {
+   "data": {
+    "regencies": []
+   }
+  }
+ },
+ "get /api/store/public/regional/regencies/{code}/districts": {
+  "status": 200,
+  "body": {
+   "data": {
+    "districts": []
+   }
+  }
+ },
+ "get /api/store/public/settings": {
+  "status": 200,
+  "body": {
+   "navbarLabel": "teks",
+   "navbarPath": "/uploads/contoh.webp",
+   "taxPercent": 0,
+   "taxEnabled": false,
+   "whatsappContactName": "081200000000",
+   "waAdmins": [
+    {
+     "id": "teks",
+     "name": "Contoh"
+    }
+   ],
+   "storeOpen": true,
+   "storeAddress": "teks",
+   "defaultCurrency": "teks",
+   "layoutBlocks": [
+    {
+     "id": "teks",
+     "type": "hero",
+     "visible": true,
+     "order": 0,
+     "props": {
+      "title": "Contoh",
+      "subtitle": "Contoh"
+     }
+    }
+   ],
+   "shipping": {
+    "enabled": false,
+    "hasGlobalOrigin": false
+   },
+   "paymentChannels": [
+    {
+     "id": "teks",
+     "type": "qris",
+     "title": "Contoh"
+    }
+   ],
+   "dp": {
+    "enabled": true,
+    "mode": "percent",
+    "percent": 10,
+    "amount": 0,
+    "cancelPolicyText": "teks"
+   },
+   "unpaidAutoCancelDays": 7,
+   "emailNotify": false
+  }
+ },
+ "get /api/system-errors/{id}": {
+  "status": 404,
+  "body": {
+   "message": "Bug tidak ditemukan"
+  }
+ },
+ "get /api/system-errors/count": {
+  "status": 200,
+  "body": {
+   "total": 0,
+   "new": 0,
+   "investigating": 0,
+   "resolved": 0,
+   "ignored": 0,
+   "critical": 0,
+   "high": 0,
+   "byStatusCode": []
+  }
+ },
+ "get /api/system-errors/list": {
+  "status": 200,
+  "body": {
+   "items": [],
+   "total": 0,
+   "page": 1,
+   "limit": 10
+  }
+ },
+ "get /api/test/protection": {
+  "status": 200,
+  "body": {
+   "message": "This route should be protected by API protection middleware"
+  }
+ },
+ "get /api/users": {
+  "status": 200,
+  "body": [
+   {
+    "_id": "000000000000000000000000",
+    "username": "Contoh",
+    "name": "Contoh",
+    "email": "contoh@example.com",
+    "role": "owner",
+    "division": "",
+    "divisionLabel": "teks",
+    "permissionOverrides": {
+     "allow": [],
+     "deny": []
+    },
+    "tokenVersion": 0,
+    "lastLogin": "2098-01-01T00:00:00.000Z",
+    "createdAt": "2098-01-01T00:00:00.000Z",
+    "updatedAt": "2098-01-01T00:00:00.000Z",
+    "__v": 0
+   }
+  ]
+ },
+ "get /api/users/{id}/permission-overrides": {
+  "status": 200,
+  "body": {
+   "overrides": {
+    "allow": [],
+    "deny": []
+   },
+   "basePermissions": []
+  }
+ },
+ "get /api/verify/info": {
+  "status": 404,
+  "body": {
+   "success": false,
+   "message": "Link tidak ditemukan atau sudah kedaluwarsa",
+   "error": {
+    "code": "LINK_EXPIRED"
+   }
+  }
+ },
+ "get /thumb/karya/{width}/{slug}/{hash}.webp": {
+  "status": 404,
+  "body": "text/html"
+ },
+ "patch /api/buyer/me": {
+  "status": 200,
+  "body": {
+   "success": true,
+   "data": {
+    "customer": {
+     "id": "000000000000000000000000",
+     "email": "contoh@example.com",
+     "emailVerified": true,
+     "name": "Contoh",
+     "phone": "081200000000",
+     "hasPassword": true,
+     "googleLinked": false,
+     "addresses": [],
+     "previousLoginAt": "2098-01-01T00:00:00.000Z",
+     "notifyPrefs": {
+      "orderStatus": true,
+      "paymentReminders": true
+     },
+     "createdAt": "2098-01-01T00:00:00.000Z"
+    }
+   }
+  }
+ },
+ "patch /api/comments/{id}": {
+  "status": 200,
+  "body": {
+   "_id": "000000000000000000000000",
+   "targetType": "teks",
+   "targetId": "000000000000000000000000",
+   "parentId": null,
+   "userId": null,
+   "guestKeyHash": "teks",
+   "displayName": "Contoh",
+   "isAnonymous": false,
+   "body": "teks",
+   "editedAt": "2098-01-01T00:00:00.000Z",
+   "createdAt": "2098-01-01T00:00:00.000Z",
+   "updatedAt": "2098-01-01T00:00:00.000Z",
+   "__v": 0,
+   "isOwn": true
+  }
+ },
+ "patch /api/event-years/{id}": {
+  "status": 200,
+  "body": {
+   "_id": "000000000000000000000000",
+   "year": 10,
+   "isActiveOnHome": false,
+   "createdAt": "2098-01-01T00:00:00.000Z",
+   "updatedAt": "2098-01-01T00:00:00.000Z",
+   "__v": 0
+  }
+ },
+ "patch /api/event-years/{id}/activate": {
+  "status": 200,
+  "body": {
+   "_id": "000000000000000000000000",
+   "year": 10,
+   "isActiveOnHome": true,
+   "createdAt": "2098-01-01T00:00:00.000Z",
+   "updatedAt": "2098-01-01T00:00:00.000Z",
+   "__v": 0
+  }
+ },
+ "patch /api/event-years/{id}/deactivate": {
+  "status": 200,
+  "body": {
+   "_id": "000000000000000000000000",
+   "year": 10,
+   "isActiveOnHome": false,
+   "createdAt": "2098-01-01T00:00:00.000Z",
+   "updatedAt": "2098-01-01T00:00:00.000Z",
+   "__v": 0
+  }
+ },
+ "patch /api/events/{id}": {
+  "status": 200,
+  "body": {
+   "_id": "000000000000000000000000",
+   "yearId": "000000000000000000000000",
+   "parentId": null,
+   "title": "Contoh",
+   "description": "teks",
+   "thumbnail": "/uploads/contoh.webp",
+   "thumbnailSource": "teks",
+   "gdriveFileId": "",
+   "startDate": "2098-01-01T00:00:00.000Z",
+   "endDate": "2098-01-01T00:00:00.000Z",
+   "month": 4,
+   "attachments": [],
+   "published": false,
+   "createdBy": "000000000000000000000000",
+   "relatedBerita": [
+    "000000000000000000000000"
+   ],
+   "relatedGalleryIds": [],
+   "viewCount": 0,
+   "sourceBeritaId": null,
+   "createdAt": "2098-01-01T00:00:00.000Z",
+   "updatedAt": "2098-01-01T00:00:00.000Z",
+   "__v": 0
+  }
+ },
+ "patch /api/feedback/bug-report/{id}/status": {
+  "status": 200,
+  "body": {
+   "_id": "000000000000000000000000",
+   "description": "teks",
+   "attachments": [],
+   "gdriveLinks": [],
+   "reporterUserId": "000000000000000000000000",
+   "reporterName": "Contoh",
+   "reporterUsername": "Contoh",
+   "reporterEmail": "contoh@example.com",
+   "sourceCommunitySlug": "contoh",
+   "sourceCommunityName": "Contoh",
+   "status": "closed",
+   "reply": {
+    "message": "Sedang diperiksa.",
+    "repliedBy": "000000000000000000000000",
+    "repliedByName": "Contoh",
+    "repliedAt": "2098-01-01T00:00:00.000Z"
+   },
+   "createdAt": "2098-01-01T00:00:00.000Z",
+   "updatedAt": "2098-01-01T00:00:00.000Z",
+   "__v": 0
+  }
+ },
+ "patch /api/feedback/manage/{id}": {
+  "status": 200,
+  "body": {
+   "_id": "000000000000000000000000",
+   "target": "teks",
+   "type": "saran",
+   "body": "teks",
+   "isAnonymous": true,
+   "senderName": "Contoh",
+   "senderNim": "",
+   "senderEmail": "contoh@example.com",
+   "ratings": {
+    "website": 0,
+    "rating_2bb1017d": 0,
+    "rating_5ebab67f": 0
+   },
+   "extraFields": {
+    "isi_utama": "teks"
+   },
+   "destinationLabel": "teks",
+   "typeLabel": "teks",
+   "media": [],
+   "gdriveLinks": [],
+   "mediaLinks": [],
+   "guestKeyHash": "teks",
+   "isVisibleCard": false,
+   "ipHash": "teks",
+   "reply": null,
+   "suggestionStatus": "teks",
+   "suggestionDecisionComment": "",
+   "suggestionDecidedBy": null,
+   "suggestionDeciderName": "Contoh",
+   "suggestionDecidedAt": null
+  }
+ },
+ "patch /api/feedback/manage/{id}/visibility": {
+  "status": 200,
+  "body": {
+   "_id": "000000000000000000000000",
+   "target": "teks",
+   "type": "saran",
+   "body": "teks",
+   "isAnonymous": true,
+   "senderName": "Contoh",
+   "senderNim": "",
+   "senderEmail": "contoh@example.com",
+   "ratings": {
+    "website": 0,
+    "rating_2bb1017d": 0,
+    "rating_5ebab67f": 0
+   },
+   "extraFields": {
+    "isi_utama": "teks"
+   },
+   "destinationLabel": "teks",
+   "typeLabel": "teks",
+   "media": [],
+   "gdriveLinks": [],
+   "mediaLinks": [],
+   "guestKeyHash": "teks",
+   "isVisibleCard": false,
+   "ipHash": "teks",
+   "reply": {
+    "adminId": "000000000000000000000000",
+    "adminName": "Contoh",
+    "message": "Terima kasih atas masukannya.",
+    "repliedAt": "2098-01-01T00:00:00.000Z"
+   },
+   "suggestionStatus": "teks",
+   "suggestionDecisionComment": "teks",
+   "suggestionDecidedBy": "000000000000000000000000",
+   "suggestionDeciderName": "Contoh",
+   "suggestionDecidedAt": "2098-01-01T00:00:00.000Z"
+  }
+ },
+ "patch /api/feedback/manage/footer-display": {
+  "status": 200,
+  "body": {
+   "feedbackSubmitEnabled": true,
+   "feedbackCardsEnabled": true,
+   "feedbackCardsAutoScrollEnabled": true,
+   "feedbackPublicTypeFilter": "teks"
+  }
+ },
+ "patch /api/feedback/own/{id}": {
+  "status": 200,
+  "body": {
+   "_id": "000000000000000000000000",
+   "target": "teks",
+   "type": "saran",
+   "body": "teks",
+   "isAnonymous": true,
+   "senderName": "Contoh",
+   "senderNim": "",
+   "senderEmail": "contoh@example.com",
+   "ratings": {
+    "website": 0,
+    "rating_2bb1017d": 0,
+    "rating_5ebab67f": 0
+   },
+   "extraFields": {
+    "isi_utama": "teks"
+   },
+   "destinationLabel": "teks",
+   "typeLabel": "teks",
+   "media": [],
+   "gdriveLinks": [],
+   "mediaLinks": [],
+   "guestKeyHash": "teks",
+   "isVisibleCard": false,
+   "ipHash": "teks",
+   "reply": {
+    "adminId": "000000000000000000000000",
+    "adminName": "Contoh",
+    "message": "Terima kasih atas masukannya.",
+    "repliedAt": "2098-01-01T00:00:00.000Z"
+   },
+   "suggestionStatus": "teks",
+   "suggestionDecisionComment": "teks",
+   "suggestionDecidedBy": "000000000000000000000000",
+   "suggestionDeciderName": "Contoh",
+   "suggestionDecidedAt": "2098-01-01T00:00:00.000Z"
+  }
+ },
+ "patch /api/karya/admin/settings": {
+  "status": 200,
+  "body": {
+   "success": true,
+   "message": "Pengaturan disimpan",
+   "data": {
+    "enabled": true,
+    "registrationOpen": true,
+    "reviewMode": "teks",
+    "shortlinkReview": true,
+    "uploadsEnabled": true,
+    "tutorialYoutubeUrl": "",
+    "tutorialGdriveUrl": ""
+   }
+  }
+ },
+ "patch /api/karya/me/profile": {
+  "status": 200,
+  "body": {
+   "success": true,
+   "message": "Profil disimpan",
+   "data": {
+    "student": {
+     "id": "000000000000000000000000",
+     "email": "contoh@example.com",
+     "emailVerified": true,
+     "nim": "teks",
+     "angkatan": 10,
+     "username": "Contoh",
+     "usernameSet": true,
+     "name": "Contoh",
+     "headline": "teks",
+     "bio": "",
+     "profileReadme": "",
+     "profileReadmeSync": "",
+     "warnings": [],
+     "avatarUrl": "/uploads/contoh.webp",
+     "skills": [
+      "teks"
+     ],
+     "social": {
+      "github": "",
+      "gitlab": "",
+      "linkedin": "",
+      "instagram": "",
+      "website": "",
+      "cv": ""
+     },
+     "profilePublic": true,
+     "hasPassword": true,
+     "googleLinked": false,
+     "verifiedTi": false,
+     "createdByAdmin": false,
+     "storageUsedBytes": 10,
+     "previousLoginAt": "2098-01-01T00:00:00.000Z",
+     "createdAt": "2098-01-01T00:00:00.000Z"
+    }
+   }
+  }
+ },
+ "patch /api/karya/me/projects/{id}": {
+  "status": 200,
+  "body": {
+   "success": true,
+   "message": "Karya disimpan",
+   "data": {
+    "coverUrl": "/uploads/contoh.webp",
+    "coverGenerated": true,
+    "id": "000000000000000000000000",
+    "slug": "contoh",
+    "title": "Contoh",
+    "summary": "",
+    "description": "",
+    "descriptionFormat": "teks",
+    "role": "",
+    "category": "teks",
+    "categories": [
+     "teks"
+    ],
+    "tags": [
+     "teks"
+    ],
+    "year": null,
+    "repos": [],
+    "links": [],
+    "media": [],
+    "coverMediaId": "",
+    "related": [],
+    "visibility": "private",
+    "status": "draft",
+    "reviewNote": "",
+    "warnings": [
+     {
+      "id": "teks",
+      "message": "Mohon lengkapi keterangan karyanya.",
+      "byName": "Contoh",
+      "at": "2098-01-01T00:00:00.000Z",
+      "acknowledgedAt": null
+     }
+    ],
+    "contributors": [],
+    "featured": false
+   }
+  }
+ },
+ "patch /api/notifications/preferences": {
+  "status": 200,
+  "body": {
+   "_id": "000000000000000000000000",
+   "userId": "000000000000000000000000",
+   "news": {
+    "inApp": true,
+    "webPush": true,
+    "email": false
+   },
+   "event": {
+    "inApp": true,
+    "webPush": true,
+    "email": false
+   },
+   "updatedAt": "2098-01-01T00:00:00.000Z",
+   "createdAt": "2098-01-01T00:00:00.000Z",
+   "commentReply": {
+    "inApp": true,
+    "webPush": true,
+    "email": false
+   },
+   "feedbackReply": {
+    "inApp": true,
+    "webPush": true,
+    "email": false
+   },
+   "bugReply": {
+    "inApp": true,
+    "webPush": true,
+    "email": true
+   },
+   "__v": 0
+  }
+ },
+ "patch /api/registration/codes/{id}": {
+  "status": 200,
+  "body": {
+   "_id": "000000000000000000000000",
+   "code": "teks",
+   "type": "community",
+   "createdBy": "000000000000000000000000",
+   "createdByName": "Contoh",
+   "maxUses": 2,
+   "expiresAt": "2098-01-01T00:00:00.000Z",
+   "status": "active",
+   "note": "teks",
+   "createdAt": "2098-01-01T00:00:00.000Z",
+   "updatedAt": "2098-01-01T00:00:00.000Z",
+   "currentUses": 0,
+   "usedBy": [],
+   "__v": 0
+  }
+ },
+ "patch /api/store/admin/bundles/{id}": {
+  "status": 200,
+  "body": {
+   "_id": "000000000000000000000000",
+   "slug": "contoh",
+   "name": "Contoh",
+   "shortDescription": "",
+   "bundlePrice": 10,
+   "items": [
+    {
+     "productId": "000000000000000000000000",
+     "qty": 1,
+     "variantId": "",
+     "variantChoice": false
+    }
+   ],
+   "weightGramsOverride": null,
+   "isFreeShipping": false,
+   "addVariantPriceDiff": false,
+   "published": false,
+   "isActive": true,
+   "thumbnail": "/uploads/contoh.webp",
+   "sortOrder": 6,
+   "authorId": "000000000000000000000000",
+   "favoriteCount": 0,
+   "viewCount": 0,
+   "deletedAt": null,
+   "deletedSlug": "contoh",
+   "createdAt": "2098-01-01T00:00:00.000Z",
+   "updatedAt": "2098-01-01T00:00:00.000Z",
+   "__v": 0
+  }
+ },
+ "patch /api/store/admin/campaigns/{id}": {
+  "status": 200,
+  "body": {
+   "_id": "000000000000000000000000",
+   "name": "Contoh",
+   "scope": "global",
+   "productIds": [],
+   "mode": "scheduled_range",
+   "discountType": "teks",
+   "discountValue": 10,
+   "startAt": "2098-01-01T00:00:00.000Z",
+   "endAt": "2098-01-01T00:00:00.000Z",
+   "dailyStart": "",
+   "dailyEnd": "",
+   "usageLimit": null,
+   "usageCount": 0,
+   "oneTimeCompleted": false,
+   "priority": 0,
+   "isActive": false,
+   "createdAt": "2098-01-01T00:00:00.000Z",
+   "updatedAt": "2098-01-01T00:00:00.000Z",
+   "__v": 0
+  }
+ },
+ "patch /api/store/admin/categories/{id}": {
+  "status": 200,
+  "body": {
+   "_id": "000000000000000000000000",
+   "name": "Contoh",
+   "slug": "contoh",
+   "order": 10,
+   "createdAt": "2098-01-01T00:00:00.000Z",
+   "updatedAt": "2098-01-01T00:00:00.000Z",
+   "__v": 0
+  }
+ },
+ "patch /api/store/admin/chats/{id}": {
+  "status": 200,
+  "body": {
+   "_id": "000000000000000000000000",
+   "buyerId": "000000000000000000000000",
+   "productId": null,
+   "productName": "Contoh",
+   "productSlug": "contoh",
+   "productThumbnail": "",
+   "productPrice": null,
+   "productCurrency": "",
+   "customerName": "Contoh",
+   "messages": [
+    {
+     "from": "teks",
+     "kind": "text",
+     "text": "teks",
+     "senderName": "Contoh",
+     "at": "2098-01-01T00:00:00.000Z"
+    }
+   ],
+   "unreadForAdmin": 1,
+   "unreadForBuyer": 3,
+   "status": "closed",
+   "lastMessageAt": "2098-01-01T00:00:00.000Z",
+   "expireAt": "2098-01-01T00:00:00.000Z",
+   "createdAt": "2098-01-01T00:00:00.000Z",
+   "updatedAt": "2098-01-01T00:00:00.000Z",
+   "__v": 0
+  }
+ },
+ "patch /api/store/admin/customers/{id}/status": {
+  "status": 404,
+  "body": {
+   "message": "Pelanggan tidak ditemukan"
+  }
+ },
+ "patch /api/store/admin/orders/{orderNo}": {
+  "status": 400,
+  "body": {
+   "message": "Pesanan sudah lunas — tidak bisa dikembalikan ke Menunggu/Dikonfirmasi. Pakai \"Dibatalkan\" bila perlu."
+  }
+ },
+ "patch /api/store/admin/orders/{orderNo}/payments/{paymentId}": {
+  "status": 404,
+  "body": {
+   "message": "Pembayaran tidak ditemukan"
+  }
+ },
+ "patch /api/store/admin/products/{id}": {
+  "status": 200,
+  "body": {
+   "_id": "000000000000000000000000",
+   "slug": "contoh",
+   "name": "Contoh",
+   "shortDescription": "teks",
+   "descriptionHtml": "teks",
+   "price": 10,
+   "priceTiers": [],
+   "stock": 4,
+   "categoryId": null,
+   "currency": "",
+   "shippingWeightGrams": 10,
+   "originVillageCodeOverride": "",
+   "isFreeShipping": false,
+   "disableGlobalDiscount": false,
+   "discountOverride": null,
+   "isPreOrder": false,
+   "preOrderOpenAt": null,
+   "preOrderCloseAt": null,
+   "estimatedReadyAt": null,
+   "preOrderDiscountPercent": 0,
+   "preOrderAllowAfterClose": false,
+   "preOrderTimeline": [],
+   "paymentChannelMode": "teks",
+   "paymentChannelIds": []
+  }
+ },
+ "patch /api/store/admin/products/reorder": {
+  "status": 200,
+  "body": {
+   "ok": true
+  }
+ },
+ "patch /api/store/admin/reviews/{id}": {
+  "status": 404,
+  "body": {
+   "message": "Ulasan tidak ditemukan"
+  }
+ },
+ "patch /api/store/cart/bundles/{bundleId}": {
+  "status": 200,
+  "body": {
+   "ok": true
+  }
+ },
+ "patch /api/store/cart/items/{productId}": {
+  "status": 200,
+  "body": {
+   "ok": true
+  }
+ },
+ "patch /api/store/reviews/{id}": {
+  "status": 404,
+  "body": {
+   "message": "Ulasan tidak ditemukan"
+  }
+ },
+ "patch /api/system-errors/{id}/status": {
+  "status": 404,
+  "body": {
+   "message": "Bug tidak ditemukan"
+  }
+ },
+ "post /api/account/link": {
+  "status": 401,
+  "body": {
+   "success": false,
+   "message": "Email/password atau akun Google tidak cocok dengan akun yang aktif dan terverifikasi.",
+   "error": {
+    "code": "INVALID_CREDENTIALS"
+   }
+  }
+ },
+ "post /api/account/switch": {
+  "status": 400,
+  "body": {
+   "success": false,
+   "message": "Permintaan tidak valid",
+   "error": {
+    "code": "VALIDATION_ERROR"
+   }
+  }
+ },
+ "post /api/account/unlink": {
+  "status": 400,
+  "body": {
+   "success": false,
+   "message": "Akun tidak valid",
+   "error": {
+    "code": "VALIDATION_ERROR"
+   }
+  }
+ },
+ "post /api/admin/permissions/recompute-owner": {
+  "status": 200,
+  "body": {
+   "message": "Owner role updated with 94 permissions",
+   "permissions": [
+    "teks"
+   ]
+  }
+ },
+ "post /api/assets/trash/restore": {
+  "status": 200,
+  "body": {
+   "success": true,
+   "message": "0 berkas dikembalikan",
+   "data": {
+    "enabled": true,
+    "days": 10,
+    "lastRun": {
+     "at": "2098-01-01T00:00:00.000Z",
+     "scanned": 3,
+     "trashed": 3,
+     "trashedBytes": 10,
+     "restored": 0,
+     "purged": 0,
+     "purgedBytes": 0,
+     "sample": [
+      "teks"
+     ]
+    },
+    "files": 10,
+    "bytes": 10,
+    "loose": 10,
+    "items": [
+     {
+      "key": "teks",
+      "path": "teks",
+      "day": "2098-01-01",
+      "size": 10
+     }
+    ]
+   }
+  }
+ },
+ "post /api/auth/change-email/confirm": {
+  "status": 400,
+  "body": {
+   "message": "Kode OTP tidak ditemukan atau sudah expired"
+  }
+ },
+ "post /api/auth/change-password": {
+  "status": 400,
+  "body": {
+   "message": "Current password is incorrect"
+  }
+ },
+ "post /api/auth/change-password/confirm": {
+  "status": 400,
+  "body": {
+   "message": "Password saat ini salah"
+  }
+ },
+ "post /api/auth/forgot-password/confirm": {
+  "status": 400,
+  "body": {
+   "message": "Sesi tidak ditemukan atau sudah expired"
+  }
+ },
+ "post /api/auth/forgot-password/request-otp": {
+  "status": 200,
+  "body": {
+   "message": "Jika email tersebut terdaftar, kode OTP telah dikirim. Periksa kotak masuk Anda."
+  }
+ },
+ "post /api/auth/forgot-password/verify-otp": {
+  "status": 400,
+  "body": {
+   "message": "Kode OTP tidak ditemukan atau sudah expired"
+  }
+ },
+ "post /api/auth/login": {
+  "status": 401,
+  "body": {
+   "message": "Invalid username or password"
+  }
+ },
+ "post /api/auth/logout": {
+  "status": 200,
+  "body": {
+   "message": "Logged out successfully"
+  }
+ },
+ "post /api/auth/refresh-permissions": {
+  "status": 200,
+  "body": {
+   "permissions": [
+    "teks"
+   ]
+  }
+ },
+ "post /api/auth/sessions/revoke": {
+  "status": 404,
+  "body": {
+   "message": "Session not found"
+  }
+ },
+ "post /api/auth/switch-to-staff": {
+  "status": 403,
+  "body": {
+   "success": false,
+   "message": "Dashboard itu tidak tersedia untuk akun ini.",
+   "error": {
+    "code": "NOT_LINKED"
+   }
+  }
+ },
+ "post /api/backups/restore/confirm": {
+  "status": 400,
+  "body": {
+   "message": "Kode OTP tidak ditemukan atau sudah expired"
+  }
+ },
+ "post /api/berita": {
+  "status": 201,
+  "body": {
+   "_id": "000000000000000000000000",
+   "title": "Contoh",
+   "slug": "contoh",
+   "excerpt": "teks",
+   "content": "teks",
+   "image": "/uploads/contoh.webp",
+   "imageSource": "teks",
+   "gdriveFileId": null,
+   "tags": [
+    "teks"
+   ],
+   "published": false,
+   "authorId": "000000000000000000000000",
+   "author": "teks",
+   "attachments": [],
+   "createdAt": "2098-01-01T00:00:00.000Z",
+   "updatedAt": "2098-01-01T00:00:00.000Z",
+   "viewCount": 0,
+   "sourceEventId": null,
+   "relatedGalleryIds": [],
+   "__v": 0
+  }
+ },
+ "post /api/berita/{id}/attach-event": {
+  "status": 200,
+  "body": {
+   "_id": "000000000000000000000000",
+   "yearId": "000000000000000000000000",
+   "parentId": null,
+   "title": "Contoh",
+   "description": "teks",
+   "thumbnail": "/uploads/contoh.webp",
+   "thumbnailSource": "teks",
+   "gdriveFileId": "",
+   "startDate": "2098-01-01T00:00:00.000Z",
+   "endDate": "2098-01-01T00:00:00.000Z",
+   "month": 3,
+   "attachments": [],
+   "published": false,
+   "createdBy": "000000000000000000000000",
+   "relatedBerita": [
+    "000000000000000000000000"
+   ],
+   "relatedGalleryIds": [],
+   "viewCount": 0,
+   "sourceBeritaId": null,
+   "createdAt": "2098-01-01T00:00:00.000Z",
+   "updatedAt": "2098-01-01T00:00:00.000Z",
+   "__v": 0
+  }
+ },
+ "post /api/berita/{id}/copy-to-event": {
+  "status": 201,
+  "body": {
+   "event": {
+    "_id": "000000000000000000000000",
+    "yearId": "000000000000000000000000",
+    "parentId": null,
+    "title": "Contoh",
+    "description": "teks",
+    "thumbnail": "/uploads/contoh.webp",
+    "thumbnailSource": "teks",
+    "startDate": "2098-01-01T00:00:00.000Z",
+    "endDate": "2098-01-01T00:00:00.000Z",
+    "month": 10,
+    "attachments": [],
+    "published": false,
+    "createdBy": "000000000000000000000000",
+    "relatedBerita": [
+     "000000000000000000000000"
+    ],
+    "sourceBeritaId": "000000000000000000000000",
+    "gdriveFileId": "",
+    "viewCount": 0,
+    "relatedGalleryIds": [],
+    "createdAt": "2098-01-01T00:00:00.000Z",
+    "updatedAt": "2098-01-01T00:00:00.000Z",
+    "__v": 0
+   },
+   "year": 10
+  }
+ },
+ "post /api/buyer/delete": {
+  "status": 400,
+  "body": {
+   "success": false,
+   "message": "Kode OTP tidak valid",
+   "error": {
+    "code": "OTP_INVALID"
+   }
+  }
+ },
+ "post /api/buyer/email/verify": {
+  "status": 400,
+  "body": {
+   "success": false,
+   "message": "Kode OTP tidak valid",
+   "error": {
+    "code": "OTP_INVALID"
+   }
+  }
+ },
+ "post /api/buyer/from-staff": {
+  "status": 409,
+  "body": {
+   "success": false,
+   "message": "Verifikasi email dulu untuk menautkan akun pembeli.",
+   "error": {
+    "code": "LINK_REQUIRED"
+   }
+  }
+ },
+ "post /api/buyer/link-staff/verify": {
+  "status": 400,
+  "body": {
+   "success": false,
+   "message": "Kode OTP tidak valid",
+   "error": {
+    "code": "OTP_INVALID"
+   }
+  }
+ },
+ "post /api/buyer/login": {
+  "status": 400,
+  "body": {
+   "success": false,
+   "message": "Email dan password wajib diisi",
+   "error": {
+    "code": "VALIDATION_ERROR"
+   }
+  }
+ },
+ "post /api/buyer/logout": {
+  "status": 200,
+  "body": {
+   "success": true
+  }
+ },
+ "post /api/buyer/orders/claim": {
+  "status": 400,
+  "body": {
+   "success": false,
+   "message": "Tempel link invoice lengkap (berisi ?inv=...)",
+   "error": {
+    "code": "VALIDATION_ERROR"
+   }
+  }
+ },
+ "post /api/buyer/password/otp": {
+  "status": 200,
+  "body": {
+   "success": true,
+   "message": "Jika email terdaftar sebagai pembeli, kode OTP sudah dikirim.",
+   "data": {
+    "challengeId": null
+   }
+  }
+ },
+ "post /api/buyer/password/reset": {
+  "status": 400,
+  "body": {
+   "success": false,
+   "message": "Kode OTP tidak ditemukan atau sudah expired",
+   "error": {
+    "code": "OTP_INVALID"
+   }
+  }
+ },
+ "post /api/buyer/register/resend": {
+  "status": 200,
+  "body": {
+   "success": true,
+   "message": "Jika email terdaftar dan belum diverifikasi, kode & link verifikasi baru sudah dikirim.",
+   "data": {
+    "challengeId": null
+   }
+  }
+ },
+ "post /api/buyer/register/verify": {
+  "status": 400,
+  "body": {
+   "success": false,
+   "message": "Kode OTP tidak ditemukan atau sudah expired",
+   "error": {
+    "code": "OTP_INVALID"
+   }
+  }
+ },
+ "post /api/buyer/sessions/revoke-others": {
+  "status": 200,
+  "body": {
+   "success": true
+  }
+ },
+ "post /api/chat/new": {
+  "status": 200,
+  "body": {
+   "chat": {
+    "_id": "000000000000000000000000",
+    "userId": "teks",
+    "contextScope": "teks",
+    "messages": [],
+    "createdAt": "2098-01-01T00:00:00.000Z",
+    "lastActivityAt": "2098-01-01T00:00:00.000Z",
+    "expireAt": "2098-01-01T00:00:00.000Z",
+    "__v": 0
+   }
+  }
+ },
+ "post /api/comments/": {
+  "status": 201,
+  "body": {
+   "_id": "000000000000000000000000",
+   "targetType": "teks",
+   "targetId": "000000000000000000000000",
+   "parentId": null,
+   "userId": null,
+   "guestKeyHash": "teks",
+   "displayName": "Contoh",
+   "isAnonymous": false,
+   "body": "teks",
+   "editedAt": null,
+   "createdAt": "2098-01-01T00:00:00.000Z",
+   "updatedAt": "2098-01-01T00:00:00.000Z",
+   "__v": 0,
+   "isOwn": true
+  }
+ },
+ "post /api/community/request-delete-otp": {
+  "status": 403,
+  "body": {
+   "message": "Endpoint ini hanya untuk konteks komunitas"
+  }
+ },
+ "post /api/community/verify-delete-otp": {
+  "status": 403,
+  "body": {
+   "message": "Endpoint ini hanya untuk konteks komunitas"
+  }
+ },
+ "post /api/dashboard/log-activity": {
+  "status": 200,
+  "body": {
+   "_id": "000000000000000000000000",
+   "type": "berita",
+   "action": "teks",
+   "title": "Contoh",
+   "description": "teks",
+   "userId": "000000000000000000000000",
+   "userName": "Contoh",
+   "userRole": "teks",
+   "timestamp": "2098-01-01T00:00:00.000Z",
+   "createdAt": "2098-01-01T00:00:00.000Z",
+   "updatedAt": "2098-01-01T00:00:00.000Z",
+   "__v": 0
+  }
+ },
+ "post /api/divisions": {
+  "status": 201,
+  "body": {
+   "_id": "000000000000000000000000",
+   "name": "Contoh",
+   "period": "2098-2099",
+   "displayName": "Contoh",
+   "description": "teks",
+   "positions": [],
+   "sortOrder": 10,
+   "color": "teks",
+   "logo": "",
+   "isActive": true,
+   "createdAt": "2098-01-01T00:00:00.000Z",
+   "updatedAt": "2098-01-01T00:00:00.000Z",
+   "__v": 0
+  }
+ },
+ "post /api/divisions/copy": {
+  "status": 200,
+  "body": {
+   "message": "Divisi disalin ke periode tujuan"
+  }
+ },
+ "post /api/embed-domains/{host}/decision": {
+  "status": 200,
+  "body": {
+   "success": true,
+   "message": "Keputusan domain disimpan",
+   "data": {
+    "_id": "000000000000000000000000",
+    "host": "teks",
+    "status": "blocked",
+    "decidedBy": "teks",
+    "decidedByName": "Contoh",
+    "reason": "teks",
+    "analyzedAt": "2098-01-01T00:00:00.000Z",
+    "updatedAt": "2098-01-01T00:00:00.000Z",
+    "createdAt": "2098-01-01T00:00:00.000Z",
+    "history": [
+     {
+      "at": "2098-01-01T00:00:00.000Z",
+      "from": "teks",
+      "to": "teks",
+      "by": "teks",
+      "reason": "teks"
+     }
+    ],
+    "checks": [],
+    "sampleUrl": "",
+    "pageTitle": "Contoh",
+    "aiVerdict": "",
+    "analysisCount": 0,
+    "lastSeenAt": "2098-01-01T00:00:00.000Z",
+    "seenCount": 0,
+    "__v": 0
+   }
+  }
+ },
+ "post /api/embed-domains/{host}/undo": {
+  "status": 400,
+  "body": {
+   "success": false,
+   "message": "Tidak ada keputusan sebelumnya yang bisa dikembalikan",
+   "error": {
+    "code": "NOTHING_TO_UNDO"
+   }
+  }
+ },
+ "post /api/embed-domains/resolve": {
+  "status": 200,
+  "body": {
+   "success": true,
+   "message": "OK",
+   "data": {
+    "kunci": {
+     "status": "allowed",
+     "reason": "teks"
+    }
+   }
+  }
+ },
+ "post /api/event-years": {
+  "status": 201,
+  "body": {
+   "_id": "000000000000000000000000",
+   "year": 10,
+   "isActiveOnHome": false,
+   "createdAt": "2098-01-01T00:00:00.000Z",
+   "updatedAt": "2098-01-01T00:00:00.000Z",
+   "__v": 0
+  }
+ },
+ "post /api/events": {
+  "status": 201,
+  "body": {
+   "_id": "000000000000000000000000",
+   "yearId": "000000000000000000000000",
+   "parentId": null,
+   "title": "Contoh",
+   "description": "teks",
+   "thumbnail": "/uploads/contoh.webp",
+   "thumbnailSource": "teks",
+   "gdriveFileId": "",
+   "startDate": "2098-01-01T00:00:00.000Z",
+   "endDate": "2098-01-01T00:00:00.000Z",
+   "month": 3,
+   "attachments": [],
+   "published": false,
+   "createdBy": "000000000000000000000000",
+   "relatedBerita": [],
+   "relatedGalleryIds": [],
+   "viewCount": 0,
+   "sourceBeritaId": null,
+   "createdAt": "2098-01-01T00:00:00.000Z",
+   "updatedAt": "2098-01-01T00:00:00.000Z",
+   "__v": 0
+  }
+ },
+ "post /api/events/{id}/attach-berita": {
+  "status": 200,
+  "body": {
+   "_id": "000000000000000000000000",
+   "yearId": "000000000000000000000000",
+   "parentId": null,
+   "title": "Contoh",
+   "description": "teks",
+   "thumbnail": "/uploads/contoh.webp",
+   "thumbnailSource": "teks",
+   "gdriveFileId": "",
+   "startDate": "2098-01-01T00:00:00.000Z",
+   "endDate": "2098-01-01T00:00:00.000Z",
+   "month": 4,
+   "attachments": [],
+   "published": false,
+   "createdBy": "000000000000000000000000",
+   "relatedBerita": [
+    "000000000000000000000000"
+   ],
+   "relatedGalleryIds": [],
+   "viewCount": 0,
+   "sourceBeritaId": null,
+   "createdAt": "2098-01-01T00:00:00.000Z",
+   "updatedAt": "2098-01-01T00:00:00.000Z",
+   "__v": 0
+  }
+ },
+ "post /api/events/{id}/copy-to-berita": {
+  "status": 201,
+  "body": {
+   "_id": "000000000000000000000000",
+   "title": "Contoh",
+   "slug": "contoh",
+   "excerpt": "teks",
+   "content": "teks",
+   "image": "/uploads/contoh.webp",
+   "imageSource": "teks",
+   "tags": [
+    "teks"
+   ],
+   "published": false,
+   "authorId": "000000000000000000000000",
+   "author": "teks",
+   "sourceEventId": "000000000000000000000000",
+   "attachments": [],
+   "createdAt": "2098-01-01T00:00:00.000Z",
+   "updatedAt": "2098-01-01T00:00:00.000Z",
+   "gdriveFileId": "",
+   "viewCount": 0,
+   "relatedGalleryIds": [],
+   "__v": 0
+  }
+ },
+ "post /api/feedback/": {
+  "status": 201,
+  "body": {
+   "message": "Feedback berhasil dikirim",
+   "_id": "000000000000000000000000"
+  }
+ },
+ "post /api/feedback/bug-report": {
+  "status": 201,
+  "body": {
+   "message": "Bug report berhasil dikirim",
+   "_id": "000000000000000000000000"
+  }
+ },
+ "post /api/feedback/bug-report/{id}/reply": {
+  "status": 200,
+  "body": {
+   "_id": "000000000000000000000000",
+   "description": "teks",
+   "attachments": [],
+   "gdriveLinks": [],
+   "reporterUserId": "000000000000000000000000",
+   "reporterName": "Contoh",
+   "reporterUsername": "Contoh",
+   "reporterEmail": "contoh@example.com",
+   "sourceCommunitySlug": "contoh",
+   "sourceCommunityName": "Contoh",
+   "status": "replied",
+   "reply": {
+    "message": "Sedang diperiksa.",
+    "repliedBy": "000000000000000000000000",
+    "repliedByName": "Contoh",
+    "repliedAt": "2098-01-01T00:00:00.000Z"
+   },
+   "createdAt": "2098-01-01T00:00:00.000Z",
+   "updatedAt": "2098-01-01T00:00:00.000Z",
+   "__v": 0
+  }
+ },
+ "post /api/feedback/manage/{id}/decision": {
+  "status": 200,
+  "body": {
+   "_id": "000000000000000000000000",
+   "target": "teks",
+   "type": "saran",
+   "body": "teks",
+   "isAnonymous": true,
+   "senderName": "Contoh",
+   "senderNim": "",
+   "senderEmail": "contoh@example.com",
+   "ratings": {
+    "website": 0,
+    "rating_2bb1017d": 0,
+    "rating_5ebab67f": 0
+   },
+   "extraFields": {
+    "isi_utama": "teks"
+   },
+   "destinationLabel": "teks",
+   "typeLabel": "teks",
+   "media": [],
+   "gdriveLinks": [],
+   "mediaLinks": [],
+   "guestKeyHash": "teks",
+   "isVisibleCard": false,
+   "ipHash": "teks",
+   "reply": null,
+   "suggestionStatus": "teks",
+   "suggestionDecisionComment": "teks",
+   "suggestionDecidedBy": "000000000000000000000000",
+   "suggestionDeciderName": "Contoh",
+   "suggestionDecidedAt": "2098-01-01T00:00:00.000Z"
+  }
+ },
+ "post /api/feedback/manage/{id}/reply": {
+  "status": 200,
+  "body": {
+   "_id": "000000000000000000000000",
+   "target": "teks",
+   "type": "saran",
+   "body": "teks",
+   "isAnonymous": true,
+   "senderName": "Contoh",
+   "senderNim": "",
+   "senderEmail": "contoh@example.com",
+   "ratings": {
+    "website": 0,
+    "rating_2bb1017d": 0,
+    "rating_5ebab67f": 0
+   },
+   "extraFields": {
+    "isi_utama": "teks"
+   },
+   "destinationLabel": "teks",
+   "typeLabel": "teks",
+   "media": [],
+   "gdriveLinks": [],
+   "mediaLinks": [],
+   "guestKeyHash": "teks",
+   "isVisibleCard": false,
+   "ipHash": "teks",
+   "reply": {
+    "adminId": "000000000000000000000000",
+    "adminName": "Contoh",
+    "message": "Terima kasih atas masukannya.",
+    "repliedAt": "2098-01-01T00:00:00.000Z"
+   },
+   "suggestionStatus": "teks",
+   "suggestionDecisionComment": "teks",
+   "suggestionDecidedBy": "000000000000000000000000",
+   "suggestionDeciderName": "Contoh",
+   "suggestionDecidedAt": "2098-01-01T00:00:00.000Z"
+  }
+ },
+ "post /api/gdrive/check-access": {
+  "status": 200,
+  "body": {
+   "accessible": true,
+   "isFolder": false,
+   "fileId": "teks",
+   "authConfigured": true
+  }
+ },
+ "post /api/gdrive/media-url": {
+  "status": 404,
+  "body": {
+   "message": "File tidak ditemukan pada konten publik"
+  }
+ },
+ "post /api/home-images": {
+  "status": 201,
+  "body": {
+   "_id": "000000000000000000000000",
+   "year": 10,
+   "isActive": false,
+   "desktopMode": "teks",
+   "desktopBannerSource": "teks",
+   "bennerfull": "",
+   "orang": "",
+   "desktopBackground": "",
+   "createdAt": "2098-01-01T00:00:00.000Z",
+   "updatedAt": "2098-01-01T00:00:00.000Z",
+   "__v": 0
+  }
+ },
+ "post /api/home-images/{year}/copy": {
+  "status": 200,
+  "body": {
+   "_id": "000000000000000000000000",
+   "year": 10,
+   "isActive": false,
+   "desktopMode": "teks",
+   "desktopBannerSource": "teks",
+   "bennerfull": "",
+   "orang": "",
+   "desktopBackground": "",
+   "createdAt": "2098-01-01T00:00:00.000Z",
+   "updatedAt": "2098-01-01T00:00:00.000Z",
+   "__v": 0
+  }
+ },
+ "post /api/home-images/{year}/upload-person/{slot}": {
+  "status": 200,
+  "body": {
+   "_id": "000000000000000000000000",
+   "year": 10,
+   "isActive": false,
+   "desktopMode": "teks",
+   "desktopBannerSource": "teks",
+   "bennerfull": "",
+   "orang": "",
+   "desktopBackground": "",
+   "createdAt": "2098-01-01T00:00:00.000Z",
+   "updatedAt": "2098-01-01T00:00:00.000Z",
+   "__v": 0,
+   "people": {
+    "public_relation": "/uploads/contoh.webp"
+   }
+  }
+ },
+ "post /api/home-images/{year}/upload/{slot}": {
+  "status": 200,
+  "body": {
+   "_id": "000000000000000000000000",
+   "year": 10,
+   "isActive": false,
+   "desktopMode": "teks",
+   "desktopBannerSource": "teks",
+   "bennerfull": "",
+   "orang": "",
+   "desktopBackground": "",
+   "createdAt": "2098-01-01T00:00:00.000Z",
+   "updatedAt": "2098-01-01T00:00:00.000Z",
+   "__v": 0,
+   "people": {
+    "public_relation": "/uploads/contoh.webp"
+   },
+   "banners": {
+    "public_relation": "/uploads/contoh.webp"
+   }
+  }
+ },
+ "post /api/karya/admin/projects/{id}/review": {
+  "status": 400,
+  "body": {
+   "success": false,
+   "message": "Karya privat tidak bisa disetujui untuk tayang",
+   "error": {
+    "code": "NOT_PUBLIC"
+   }
+  }
+ },
+ "post /api/karya/admin/projects/{id}/warn": {
+  "status": 200,
+  "body": {
+   "success": true,
+   "message": "Peringatan dikirim",
+   "data": {
+    "id": "teks",
+    "message": "Mohon lengkapi keterangan karyanya.",
+    "byName": "Contoh",
+    "at": "2098-01-01T00:00:00.000Z",
+    "acknowledgedAt": null
+   }
+  }
+ },
+ "post /api/karya/admin/shortlinks/{id}": {
+  "status": 200,
+  "body": {
+   "success": true,
+   "message": "Shortlink diperbarui",
+   "data": {
+    "id": "000000000000000000000000",
+    "slug": "contoh",
+    "targetUrl": "https://example.com/contoh",
+    "status": "active",
+    "clicks": 0,
+    "reviewNote": "",
+    "createdAt": "2098-01-01T00:00:00.000Z"
+   }
+  }
+ },
+ "post /api/karya/admin/students": {
+  "status": 200,
+  "body": {
+   "success": true,
+   "message": "Akun dibuat. Minta mahasiswa masuk dengan Google atau pakai \"Lupa password\" untuk mengatur password.",
+   "data": {
+    "id": "000000000000000000000000",
+    "email": "contoh@example.com",
+    "emailVerified": false,
+    "nim": "",
+    "angkatan": null,
+    "username": "Contoh",
+    "usernameSet": false,
+    "name": "Contoh",
+    "headline": "",
+    "bio": "",
+    "profileReadme": "",
+    "profileReadmeSync": "",
+    "warnings": [],
+    "avatarUrl": "",
+    "skills": [],
+    "social": {
+     "github": "",
+     "gitlab": "",
+     "linkedin": "",
+     "instagram": "",
+     "website": "",
+     "cv": ""
+    },
+    "profilePublic": true,
+    "hasPassword": false,
+    "googleLinked": false,
+    "verifiedTi": false,
+    "createdByAdmin": true,
+    "storageUsedBytes": 0,
+    "previousLoginAt": null,
+    "createdAt": "2098-01-01T00:00:00.000Z"
+   }
+  }
+ },
+ "post /api/karya/admin/students/{id}/moderate": {
+  "status": 200,
+  "body": {
+   "success": true,
+   "message": "Akun diperbarui",
+   "data": {
+    "id": "000000000000000000000000",
+    "email": "contoh@example.com",
+    "emailVerified": false,
+    "nim": "",
+    "angkatan": null,
+    "username": "Contoh",
+    "usernameSet": false,
+    "name": "Contoh",
+    "headline": "",
+    "bio": "",
+    "profileReadme": "",
+    "profileReadmeSync": "",
+    "warnings": [],
+    "avatarUrl": "",
+    "skills": [],
+    "social": {
+     "github": "",
+     "gitlab": "",
+     "linkedin": "",
+     "instagram": "",
+     "website": "",
+     "cv": ""
+    },
+    "profilePublic": true,
+    "hasPassword": false,
+    "googleLinked": false,
+    "verifiedTi": false,
+    "createdByAdmin": true,
+    "storageUsedBytes": 0,
+    "previousLoginAt": null,
+    "createdAt": "2098-01-01T00:00:00.000Z"
+   }
+  }
+ },
+ "post /api/karya/admin/students/{id}/warn": {
+  "status": 200,
+  "body": {
+   "success": true,
+   "message": "Peringatan dikirim",
+   "data": {
+    "id": "teks",
+    "message": "Contoh peringatan dari halaman API.",
+    "byName": "Contoh",
+    "at": "2098-01-01T00:00:00.000Z",
+    "acknowledgedAt": null
+   }
+  }
+ },
+ "post /api/karya/auth/activation/resend": {
+  "status": 200,
+  "body": {
+   "success": true,
+   "message": "Email sudah terverifikasi",
+   "data": {
+    "alreadyVerified": true
+   }
+  }
+ },
+ "post /api/karya/auth/activation/resend-public": {
+  "status": 200,
+  "body": {
+   "success": true,
+   "message": "Jika email terdaftar dan belum diaktivasi, kode & link aktivasi baru sudah dikirim (berlaku 24 jam).",
+   "data": {
+    "sent": true
+   }
+  }
+ },
+ "post /api/karya/auth/delete": {
+  "status": 400,
+  "body": {
+   "success": false,
+   "message": "Kode OTP tidak valid",
+   "error": {
+    "code": "OTP_INVALID"
+   }
+  }
+ },
+ "post /api/karya/auth/from-buyer": {
+  "status": 409,
+  "body": {
+   "success": false,
+   "message": "Akun Karya TI tidak bisa diaktifkan otomatis untuk akun ini.",
+   "error": {
+    "code": "KARYA_NOT_UIN"
+   }
+  }
+ },
+ "post /api/karya/auth/login": {
+  "status": 400,
+  "body": {
+   "success": false,
+   "message": "Email dan password wajib diisi",
+   "error": {
+    "code": "VALIDATION_ERROR"
+   }
+  }
+ },
+ "post /api/karya/auth/logout": {
+  "status": 200,
+  "body": {
+   "success": true,
+   "message": "Berhasil keluar",
+   "data": null
+  }
+ },
+ "post /api/karya/auth/password-targets": {
+  "status": 200,
+  "body": {
+   "success": true,
+   "message": "OK",
+   "data": {
+    "student": false,
+    "buyer": false,
+    "studentEligible": false
+   }
+  }
+ },
+ "post /api/karya/auth/password/change": {
+  "status": 400,
+  "body": {
+   "success": false,
+   "message": "Password lama salah. Belum punya password? Pakai \"Atur password lewat email\".",
+   "error": {
+    "code": "INVALID_PASSWORD"
+   }
+  }
+ },
+ "post /api/karya/auth/password/change/confirm": {
+  "status": 400,
+  "body": {
+   "success": false,
+   "message": "Kode OTP tidak ditemukan atau sudah expired",
+   "error": {
+    "code": "OTP_INVALID"
+   }
+  }
+ },
+ "post /api/karya/auth/password/otp": {
+  "status": 200,
+  "body": {
+   "success": true,
+   "message": "Jika email terdaftar, kode OTP sudah dikirim ke email tersebut.",
+   "data": {
+    "challengeId": null
+   }
+  }
+ },
+ "post /api/karya/auth/password/reset": {
+  "status": 400,
+  "body": {
+   "success": false,
+   "message": "Kode OTP tidak ditemukan atau sudah expired",
+   "error": {
+    "code": "OTP_INVALID"
+   }
+  }
+ },
+ "post /api/karya/auth/register": {
+  "status": 403,
+  "body": {
+   "success": false,
+   "message": "Keterangan",
+   "error": {
+    "code": "NOT_TI_STUDENT"
+   }
+  }
+ },
+ "post /api/karya/auth/register/verify": {
+  "status": 400,
+  "body": {
+   "success": false,
+   "message": "Kode OTP tidak ditemukan atau sudah expired",
+   "error": {
+    "code": "OTP_INVALID"
+   }
+  }
+ },
+ "post /api/karya/auth/sessions/revoke-others": {
+  "status": 200,
+  "body": {
+   "success": true,
+   "message": "Semua perangkat lain dikeluarkan",
+   "data": null
+  }
+ },
+ "post /api/karya/me/avatar": {
+  "status": 200,
+  "body": {
+   "success": true,
+   "message": "Foto profil diperbarui",
+   "data": {
+    "student": {
+     "id": "000000000000000000000000",
+     "email": "contoh@example.com",
+     "emailVerified": true,
+     "nim": "teks",
+     "angkatan": 10,
+     "username": "Contoh",
+     "usernameSet": true,
+     "name": "Contoh",
+     "headline": "teks",
+     "bio": "",
+     "profileReadme": "",
+     "profileReadmeSync": "",
+     "warnings": [],
+     "avatarUrl": "/uploads/contoh.webp",
+     "skills": [
+      "teks"
+     ],
+     "social": {
+      "github": "",
+      "gitlab": "",
+      "linkedin": "",
+      "instagram": "",
+      "website": "",
+      "cv": ""
+     },
+     "profilePublic": true,
+     "hasPassword": true,
+     "googleLinked": false,
+     "verifiedTi": false,
+     "createdByAdmin": false,
+     "storageUsedBytes": 10,
+     "previousLoginAt": "2098-01-01T00:00:00.000Z",
+     "createdAt": "2098-01-01T00:00:00.000Z"
+    }
+   }
+  }
+ },
+ "post /api/karya/me/content-image": {
+  "status": 200,
+  "body": {
+   "success": true,
+   "message": "Gambar diunggah",
+   "data": {
+    "url": "/uploads/contoh.webp",
+    "size": 10
+   }
+  }
+ },
+ "post /api/karya/me/contributions/{id}/visibility": {
+  "status": 404,
+  "body": {
+   "success": false,
+   "message": "Kamu tidak tercatat sebagai kontributor karya ini",
+   "error": {
+    "code": "NOT_FOUND"
+   }
+  }
+ },
+ "post /api/karya/me/projects": {
+  "status": 200,
+  "body": {
+   "success": true,
+   "message": "Karya disimpan",
+   "data": {
+    "coverUrl": "/uploads/contoh.webp",
+    "coverGenerated": true,
+    "id": "000000000000000000000000",
+    "slug": "contoh",
+    "title": "Contoh",
+    "summary": "teks",
+    "description": "teks",
+    "descriptionFormat": "teks",
+    "role": "",
+    "category": "teks",
+    "categories": [
+     "teks"
+    ],
+    "tags": [
+     "teks"
+    ],
+    "year": 10,
+    "repos": [],
+    "links": [],
+    "media": [],
+    "coverMediaId": "",
+    "related": [],
+    "visibility": "private",
+    "status": "draft",
+    "reviewNote": "",
+    "warnings": [],
+    "contributors": [],
+    "featured": false
+   }
+  }
+ },
+ "post /api/karya/me/projects/{id}/media": {
+  "status": 200,
+  "body": {
+   "success": true,
+   "message": "Media diunggah",
+   "data": {
+    "coverUrl": "/uploads/contoh.webp",
+    "coverGenerated": false,
+    "id": "000000000000000000000000",
+    "slug": "contoh",
+    "title": "Contoh",
+    "summary": "",
+    "description": "",
+    "descriptionFormat": "teks",
+    "role": "",
+    "category": "teks",
+    "categories": [
+     "teks"
+    ],
+    "tags": [
+     "teks"
+    ],
+    "year": null,
+    "repos": [],
+    "links": [],
+    "media": [
+     {
+      "id": "teks",
+      "type": "image",
+      "url": "/uploads/contoh.webp",
+      "size": 10,
+      "caption": "",
+      "external": false
+     }
+    ],
+    "coverMediaId": "teks",
+    "related": [],
+    "visibility": "private",
+    "status": "draft",
+    "reviewNote": "",
+    "warnings": [
+     {
+      "id": "teks",
+      "message": "Mohon lengkapi keterangan karyanya.",
+      "byName": "Contoh",
+      "at": "2098-01-01T00:00:00.000Z",
+      "acknowledgedAt": null
+     }
+    ],
+    "contributors": [],
+    "featured": false
+   }
+  }
+ },
+ "post /api/karya/me/shortlinks": {
+  "status": 200,
+  "body": {
+   "success": true,
+   "message": "Shortlink dibuat, menunggu persetujuan pengurus",
+   "data": {
+    "id": "000000000000000000000000",
+    "slug": "contoh",
+    "targetUrl": "https://example.com/contoh",
+    "status": "pending",
+    "clicks": 0,
+    "reviewNote": "",
+    "createdAt": "2098-01-01T00:00:00.000Z"
+   }
+  }
+ },
+ "post /api/karya/me/warnings/{id}/ack": {
+  "status": 404,
+  "body": {
+   "success": false,
+   "message": "Peringatan tidak ditemukan",
+   "error": {
+    "code": "NOT_FOUND"
+   }
+  }
+ },
+ "post /api/library": {
+  "status": 201,
+  "body": {
+   "_id": "000000000000000000000000",
+   "title": "Contoh",
+   "description": "teks",
+   "fullDescription": "teks",
+   "images": [
+    "/uploads/contoh.webp"
+   ],
+   "imageSources": [
+    "teks"
+   ],
+   "gdriveFileIds": [
+    ""
+   ],
+   "mediaKinds": [
+    "teks"
+   ],
+   "gdriveEmbedFolders": [],
+   "type": "photo",
+   "published": false,
+   "relatedEventIds": [],
+   "relatedBeritaIds": [],
+   "authorId": "000000000000000000000000",
+   "tags": [],
+   "createdAt": "2098-01-01T00:00:00.000Z",
+   "updatedAt": "2098-01-01T00:00:00.000Z",
+   "activityDate": null,
+   "viewCount": 0,
+   "__v": 0
+  }
+ },
+ "post /api/monitor/v1/bench": {
+  "status": 401,
+  "body": {
+   "success": false,
+   "message": "API key tidak valid, kedaluwarsa, atau sudah dicabut.",
+   "error": {
+    "code": "INVALID_API_KEY",
+    "details": []
+   }
+  }
+ },
+ "post /api/notifications/webpush/subscribe": {
+  "status": 200,
+  "body": {
+   "message": "Subscribed"
+  }
+ },
+ "post /api/organization/members": {
+  "status": 201,
+  "body": {
+   "_id": "000000000000000000000000",
+   "name": "Contoh",
+   "position": "teks",
+   "period": "2098-2099",
+   "imageUrl": "/uploads/contoh.webp",
+   "createdAt": "2098-01-01T00:00:00.000Z",
+   "updatedAt": "2098-01-01T00:00:00.000Z",
+   "__v": 0
+  }
+ },
+ "post /api/organization/periods": {
+  "status": 201,
+  "body": {
+   "message": "Period \"2098-2099\" created successfully"
+  }
+ },
+ "post /api/organization/positions": {
+  "status": 201,
+  "body": {
+   "_id": "000000000000000000000000",
+   "period": "2098-2099",
+   "positions": [
+    {
+     "_id": "000000000000000000000000",
+     "name": "Contoh",
+     "order": 1
+    }
+   ],
+   "createdAt": "2098-01-01T00:00:00.000Z",
+   "updatedAt": "2098-01-01T00:00:00.000Z",
+   "__v": 0
+  }
+ },
+ "post /api/organization/positions/copy": {
+  "status": 201,
+  "body": {
+   "_id": "000000000000000000000000",
+   "period": "2098-2099",
+   "positions": [
+    {
+     "_id": "000000000000000000000000",
+     "name": "Contoh",
+     "order": 1
+    }
+   ],
+   "createdAt": "2098-01-01T00:00:00.000Z",
+   "updatedAt": "2098-01-01T00:00:00.000Z",
+   "__v": 0
+  }
+ },
+ "post /api/organization/structure-auto-fill/apply": {
+  "status": 400,
+  "body": {
+   "message": "Field previewData wajib (hasil pratinjau sebelumnya)."
+  }
+ },
+ "post /api/organization/structure/copy": {
+  "status": 400,
+  "body": {
+   "message": "Periode sumber/tujuan harus sudah tersedia."
+  }
+ },
+ "post /api/prodi/upload/photo/lab": {
+  "status": 200,
+  "body": {
+   "url": "/uploads/contoh.webp"
+  }
+ },
+ "post /api/prodi/upload/photo/member": {
+  "status": 200,
+  "body": {
+   "url": "/uploads/contoh.webp"
+  }
+ },
+ "post /api/recycle/{id}/restore": {
+  "status": 404,
+  "body": {
+   "success": false,
+   "message": "Tidak ada di Sampah",
+   "error": {
+    "code": "NOT_FOUND",
+    "details": []
+   }
+  }
+ },
+ "post /api/register/community": {
+  "status": 400,
+  "body": {
+   "message": "Kode registrasi tidak valid"
+  }
+ },
+ "post /api/register/upload": {
+  "status": 403,
+  "body": {
+   "message": "Kode registrasi tidak valid atau expired"
+  }
+ },
+ "post /api/register/validate-code": {
+  "status": 200,
+  "body": {
+   "valid": false,
+   "message": "Kode tidak ditemukan"
+  }
+ },
+ "post /api/registration/codes": {
+  "status": 201,
+  "body": {
+   "_id": "000000000000000000000000",
+   "code": "teks",
+   "type": "community",
+   "createdBy": "000000000000000000000000",
+   "createdByName": "Contoh",
+   "maxUses": 1,
+   "expiresAt": "2098-01-01T00:00:00.000Z",
+   "status": "active",
+   "note": "teks",
+   "createdAt": "2098-01-01T00:00:00.000Z",
+   "updatedAt": "2098-01-01T00:00:00.000Z",
+   "currentUses": 0,
+   "usedBy": [],
+   "__v": 0
+  }
+ },
+ "post /api/registration/communities/{id}/repair": {
+  "status": 404,
+  "body": {
+   "message": "Komunitas tidak ditemukan"
+  }
+ },
+ "post /api/registration/communities/{id}/request-delete-otp": {
+  "status": 404,
+  "body": {
+   "message": "Komunitas tidak ditemukan"
+  }
+ },
+ "post /api/registration/communities/{id}/verify-delete-otp": {
+  "status": 400,
+  "body": {
+   "message": "Kode OTP tidak ditemukan atau sudah expired"
+  }
+ },
+ "post /api/roles": {
+  "status": 201,
+  "body": {
+   "_id": "000000000000000000000000",
+   "name": "Contoh",
+   "displayName": "Contoh",
+   "description": "teks",
+   "level": 10,
+   "permissions": [
+    "teks"
+   ],
+   "createdBy": "000000000000000000000000",
+   "isActive": true,
+   "createdAt": "2098-01-01T00:00:00.000Z",
+   "updatedAt": "2098-01-01T00:00:00.000Z",
+   "__v": 0
+  }
+ },
+ "post /api/roles/create-with-shift": {
+  "status": 201,
+  "body": {
+   "_id": "000000000000000000000000",
+   "name": "Contoh",
+   "displayName": "Contoh",
+   "description": "teks",
+   "level": 10,
+   "permissions": [
+    "teks"
+   ],
+   "createdBy": "000000000000000000000000",
+   "isActive": true,
+   "createdAt": "2098-01-01T00:00:00.000Z",
+   "updatedAt": "2098-01-01T00:00:00.000Z",
+   "__v": 0
+  }
+ },
+ "post /api/settings/ui/{section}/image": {
+  "status": 201,
+  "body": {
+   "success": true,
+   "message": "Gambar terunggah",
+   "data": {
+    "url": "/uploads/contoh.webp"
+   }
+  }
+ },
+ "post /api/sharing/{entityType}/{entityId}/invite": {
+  "status": 201,
+  "body": {
+   "message": "Invite sent",
+   "sharing": {
+    "_id": "000000000000000000000000",
+    "entityType": "berita",
+    "entityId": "000000000000000000000000",
+    "kind": "invite",
+    "requesterId": "000000000000000000000000",
+    "targetId": "000000000000000000000000",
+    "permission": "teks",
+    "status": "pending",
+    "expiresAt": "2098-01-01T00:00:00.000Z",
+    "decidedBy": null,
+    "decidedAt": null,
+    "createdAt": "2098-01-01T00:00:00.000Z",
+    "updatedAt": "2098-01-01T00:00:00.000Z",
+    "__v": 0
+   }
+  }
+ },
+ "post /api/sharing/{entityType}/{entityId}/request": {
+  "status": 409,
+  "body": {
+   "message": "Anda sudah punya akses melalui izin edit konten orang lain; tidak perlu mengajukan permintaan."
+  }
+ },
+ "post /api/sharing/decision/{sharingId}": {
+  "status": 404,
+  "body": {
+   "message": "Sharing record not found"
+  }
+ },
+ "post /api/sharing/notifications/read": {
+  "status": 200,
+  "body": {
+   "message": "Notifications marked as read"
+  }
+ },
+ "post /api/store/admin/bundles": {
+  "status": 201,
+  "body": {
+   "_id": "000000000000000000000000",
+   "slug": "contoh",
+   "name": "Contoh",
+   "shortDescription": "",
+   "bundlePrice": 10,
+   "items": [
+    {
+     "productId": "000000000000000000000000",
+     "qty": 1,
+     "variantId": "",
+     "variantChoice": false
+    }
+   ],
+   "weightGramsOverride": null,
+   "isFreeShipping": false,
+   "addVariantPriceDiff": false,
+   "published": false,
+   "isActive": true,
+   "thumbnail": "/uploads/contoh.webp",
+   "sortOrder": 6,
+   "authorId": "000000000000000000000000",
+   "favoriteCount": 0,
+   "viewCount": 0,
+   "deletedAt": null,
+   "deletedSlug": "contoh",
+   "createdAt": "2098-01-01T00:00:00.000Z",
+   "updatedAt": "2098-01-01T00:00:00.000Z",
+   "__v": 0
+  }
+ },
+ "post /api/store/admin/bundles/{id}/restore": {
+  "status": 200,
+  "body": {
+   "ok": true,
+   "message": "Bundling dipulihkan sebagai draft"
+  }
+ },
+ "post /api/store/admin/campaigns": {
+  "status": 201,
+  "body": {
+   "_id": "000000000000000000000000",
+   "name": "Contoh",
+   "scope": "global",
+   "productIds": [],
+   "mode": "scheduled_range",
+   "discountType": "teks",
+   "discountValue": 10,
+   "startAt": "2098-01-01T00:00:00.000Z",
+   "endAt": "2098-01-01T00:00:00.000Z",
+   "dailyStart": "",
+   "dailyEnd": "",
+   "usageLimit": null,
+   "usageCount": 0,
+   "oneTimeCompleted": false,
+   "priority": 0,
+   "isActive": false,
+   "createdAt": "2098-01-01T00:00:00.000Z",
+   "updatedAt": "2098-01-01T00:00:00.000Z",
+   "__v": 0
+  }
+ },
+ "post /api/store/admin/categories": {
+  "status": 201,
+  "body": {
+   "_id": "000000000000000000000000",
+   "name": "Contoh",
+   "slug": "contoh",
+   "order": 10,
+   "createdAt": "2098-01-01T00:00:00.000Z",
+   "updatedAt": "2098-01-01T00:00:00.000Z",
+   "__v": 0
+  }
+ },
+ "post /api/store/admin/chats/{id}/messages": {
+  "status": 201,
+  "body": {
+   "_id": "000000000000000000000000",
+   "buyerId": "000000000000000000000000",
+   "productId": null,
+   "productName": "Contoh",
+   "productSlug": "contoh",
+   "productThumbnail": "",
+   "productPrice": null,
+   "productCurrency": "",
+   "customerName": "Contoh",
+   "messages": [
+    {
+     "from": "teks",
+     "kind": "text",
+     "text": "teks",
+     "senderName": "Contoh",
+     "product": null,
+     "at": "2098-01-01T00:00:00.000Z"
+    }
+   ],
+   "unreadForAdmin": 0,
+   "unreadForBuyer": 4,
+   "status": "closed",
+   "lastMessageAt": "2098-01-01T00:00:00.000Z",
+   "expireAt": "2098-01-01T00:00:00.000Z",
+   "createdAt": "2098-01-01T00:00:00.000Z",
+   "updatedAt": "2098-01-01T00:00:00.000Z",
+   "__v": 0,
+   "storePath": "/uploads/contoh.webp",
+   "products": []
+  }
+ },
+ "post /api/store/admin/orders/{orderNo}/payments": {
+  "status": 200,
+  "body": {
+   "_id": "000000000000000000000000",
+   "orderNo": "teks",
+   "invoiceAccessToken": "teks",
+   "guestSessionKeyHash": "teks",
+   "buyerId": "000000000000000000000000",
+   "items": [
+    {
+     "lineKind": "teks",
+     "productId": "000000000000000000000000",
+     "bundleId": null,
+     "name": "Contoh",
+     "slug": "contoh",
+     "variantId": "",
+     "variantLabel": "",
+     "qty": 1,
+     "unitPrice": 10,
+     "lineSubtotal": 10,
+     "currency": "teks",
+     "bundleComponentSnapshot": [],
+     "preOrderSnapshot": {
+      "wasPreOrder": false,
+      "estimatedReadyAt": null
+     }
+    }
+   ],
+   "subtotal": 10,
+   "taxPercent": 0,
+   "taxAmount": 0,
+   "shippingCost": 0,
+   "shippingCourierCode": "",
+   "shippingServiceLabel": "teks",
+   "shippingEtd": "",
+   "destinationVillageCode": "",
+   "total": 10,
+   "fulfillment": "pickup",
+   "customerName": "Contoh",
+   "customerPhone": "081200000000",
+   "customerEmail": "contoh@example.com",
+   "shippingAddress": "",
+   "storeAddressSnapshot": "teks",
+   "whatsappPhoneUsed": "081200000000",
+   "whatsappMessageSnapshot": "Keterangan",
+   "whatsappAdminName": "081200000000"
+  }
+ },
+ "post /api/store/admin/products": {
+  "status": 201,
+  "body": {
+   "_id": "000000000000000000000000",
+   "slug": "contoh",
+   "name": "Contoh",
+   "shortDescription": "teks",
+   "descriptionHtml": "teks",
+   "price": 10,
+   "priceTiers": [],
+   "stock": 5,
+   "categoryId": null,
+   "currency": "",
+   "shippingWeightGrams": 10,
+   "originVillageCodeOverride": "",
+   "isFreeShipping": false,
+   "disableGlobalDiscount": false,
+   "discountOverride": null,
+   "isPreOrder": false,
+   "preOrderOpenAt": null,
+   "preOrderCloseAt": null,
+   "estimatedReadyAt": null,
+   "preOrderDiscountPercent": 0,
+   "preOrderAllowAfterClose": false,
+   "preOrderTimeline": [],
+   "paymentChannelMode": "teks",
+   "paymentChannelIds": []
+  }
+ },
+ "post /api/store/admin/products/{id}/restore": {
+  "status": 200,
+  "body": {
+   "ok": true,
+   "message": "Produk dipulihkan sebagai draft"
+  }
+ },
+ "post /api/store/admin/products/{id}/shares": {
+  "status": 404,
+  "body": {
+   "message": "User tidak ditemukan"
+  }
+ },
+ "post /api/store/admin/sheet-sync/resync": {
+  "status": 400,
+  "body": {
+   "message": "Google Sheet belum diatur",
+   "count": 0
+  }
+ },
+ "post /api/store/admin/sheet-sync/test": {
+  "status": 400,
+  "body": {
+   "message": "Link / ID Google Sheet tidak valid"
+  }
+ },
+ "post /api/store/admin/upload-product-image": {
+  "status": 200,
+  "body": {
+   "url": "/uploads/contoh.webp"
+  }
+ },
+ "post /api/store/admin/uploads/cleanup": {
+  "status": 200,
+  "body": {
+   "ok": true,
+   "deleted": 0
+  }
+ },
+ "post /api/store/buy-link": {
+  "status": 200,
+  "body": {
+   "whatsappUrl": "081200000000",
+   "message": "Keterangan"
+  }
+ },
+ "post /api/store/cart/bundles": {
+  "status": 200,
+  "body": {
+   "ok": true
+  }
+ },
+ "post /api/store/cart/draft": {
+  "status": 200,
+  "body": {
+   "ok": true
+  }
+ },
+ "post /api/store/cart/items": {
+  "status": 200,
+  "body": {
+   "ok": true
+  }
+ },
+ "post /api/store/chats": {
+  "status": 201,
+  "body": {
+   "chat": {
+    "_id": "000000000000000000000000",
+    "customerName": "Contoh",
+    "status": "open",
+    "unreadForBuyer": 3,
+    "lastMessageAt": "2098-01-01T00:00:00.000Z",
+    "expireAt": "2098-01-01T00:00:00.000Z",
+    "storePath": "/uploads/contoh.webp",
+    "products": [],
+    "messages": [
+     {
+      "from": "teks",
+      "kind": "text",
+      "text": "teks",
+      "senderName": "Contoh",
+      "product": null,
+      "at": "2098-01-01T00:00:00.000Z"
+     }
+    ]
+   }
+  }
+ },
+ "post /api/store/chats/mine/whatsapp": {
+  "status": 200,
+  "body": {
+   "whatsappUrl": "081200000000"
+  }
+ },
+ "post /api/store/checkout": {
+  "status": 400,
+  "body": {
+   "message": "Item kosong"
+  }
+ },
+ "post /api/store/direct-checkout": {
+  "status": 200,
+  "body": {
+   "order": {
+    "_id": "000000000000000000000000",
+    "orderNo": "teks",
+    "guestSessionKeyHash": "teks",
+    "buyerId": "000000000000000000000000",
+    "items": [
+     {
+      "lineKind": "teks",
+      "productId": "000000000000000000000000",
+      "bundleId": null,
+      "name": "Contoh",
+      "slug": "contoh",
+      "variantId": "",
+      "variantLabel": "",
+      "qty": 1,
+      "unitPrice": 10,
+      "lineSubtotal": 10,
+      "currency": "teks",
+      "bundleComponentSnapshot": [],
+      "preOrderSnapshot": {
+       "wasPreOrder": false,
+       "estimatedReadyAt": null
+      }
+     }
+    ],
+    "subtotal": 10,
+    "taxPercent": 0,
+    "taxAmount": 0,
+    "shippingCost": 0,
+    "shippingCourierCode": "",
+    "shippingServiceLabel": "teks",
+    "shippingEtd": "",
+    "destinationVillageCode": "",
+    "total": 10,
+    "fulfillment": "pickup",
+    "customerName": "Contoh",
+    "customerPhone": "081200000000",
+    "customerEmail": "contoh@example.com",
+    "shippingAddress": "",
+    "storeAddressSnapshot": "teks",
+    "whatsappPhoneUsed": "081200000000",
+    "whatsappMessageSnapshot": "Keterangan",
+    "whatsappAdminName": "081200000000",
+    "stockDecrements": [
+     {
+      "productId": "000000000000000000000000",
+      "variantId": "",
+      "qty": 1
+     }
+    ]
+   },
+   "orders": [
+    {
+     "_id": "000000000000000000000000",
+     "orderNo": "teks",
+     "guestSessionKeyHash": "teks",
+     "buyerId": "000000000000000000000000",
+     "items": [
+      {
+       "lineKind": "teks",
+       "productId": "000000000000000000000000",
+       "bundleId": null,
+       "name": "Contoh",
+       "slug": "contoh",
+       "variantId": "",
+       "variantLabel": "",
+       "qty": 1,
+       "unitPrice": 10,
+       "lineSubtotal": 10,
+       "currency": "teks",
+       "bundleComponentSnapshot": [],
+       "preOrderSnapshot": {
+        "wasPreOrder": false,
+        "estimatedReadyAt": null
+       }
+      }
+     ],
+     "subtotal": 10,
+     "taxPercent": 0,
+     "taxAmount": 0,
+     "shippingCost": 0,
+     "shippingCourierCode": "",
+     "shippingServiceLabel": "teks",
+     "shippingEtd": "",
+     "destinationVillageCode": "",
+     "total": 10,
+     "fulfillment": "pickup",
+     "customerName": "Contoh",
+     "customerPhone": "081200000000",
+     "customerEmail": "contoh@example.com",
+     "shippingAddress": "",
+     "storeAddressSnapshot": "teks",
+     "whatsappPhoneUsed": "081200000000",
+     "whatsappMessageSnapshot": "Keterangan",
+     "whatsappAdminName": "081200000000",
+     "stockDecrements": [
+      {
+       "productId": "000000000000000000000000",
+       "variantId": "",
+       "qty": 1
+      }
+     ]
+    }
+   ],
+   "whatsappUrl": "081200000000",
+   "invoiceUrl": "https://example.com/contoh",
+   "payOnWeb": true
+  }
+ },
+ "post /api/store/orders/{orderNo}/cancel": {
+  "status": 200,
+  "body": {
+   "cancelled": false,
+   "requested": true,
+   "order": {
+    "_id": "000000000000000000000000",
+    "orderNo": "teks",
+    "guestSessionKeyHash": "teks",
+    "buyerId": "000000000000000000000000",
+    "items": [
+     {
+      "lineKind": "teks",
+      "productId": "000000000000000000000000",
+      "bundleId": null,
+      "name": "Contoh",
+      "slug": "contoh",
+      "variantId": "",
+      "variantLabel": "",
+      "qty": 1,
+      "unitPrice": 10,
+      "lineSubtotal": 10,
+      "currency": "teks",
+      "bundleComponentSnapshot": [],
+      "preOrderSnapshot": {
+       "wasPreOrder": false,
+       "estimatedReadyAt": null
+      }
+     }
+    ],
+    "subtotal": 10,
+    "taxPercent": 0,
+    "taxAmount": 0,
+    "shippingCost": 0,
+    "shippingCourierCode": "",
+    "shippingServiceLabel": "teks",
+    "shippingEtd": "",
+    "destinationVillageCode": "",
+    "total": 10,
+    "fulfillment": "pickup",
+    "customerName": "Contoh",
+    "customerPhone": "081200000000",
+    "customerEmail": "contoh@example.com",
+    "shippingAddress": "",
+    "storeAddressSnapshot": "teks",
+    "whatsappPhoneUsed": "081200000000",
+    "whatsappMessageSnapshot": "Keterangan",
+    "whatsappAdminName": "081200000000",
+    "stockDecrements": [
+     {
+      "productId": "000000000000000000000000",
+      "variantId": "",
+      "qty": 1
+     }
+    ]
+   }
+  }
+ },
+ "post /api/store/orders/{orderNo}/email": {
+  "status": 200,
+  "body": {
+   "_id": "000000000000000000000000",
+   "orderNo": "teks",
+   "guestSessionKeyHash": "teks",
+   "buyerId": "000000000000000000000000",
+   "items": [
+    {
+     "lineKind": "teks",
+     "productId": "000000000000000000000000",
+     "bundleId": null,
+     "name": "Contoh",
+     "slug": "contoh",
+     "variantId": "",
+     "variantLabel": "",
+     "qty": 1,
+     "unitPrice": 10,
+     "lineSubtotal": 10,
+     "currency": "teks",
+     "bundleComponentSnapshot": [],
+     "preOrderSnapshot": {
+      "wasPreOrder": false,
+      "estimatedReadyAt": null
+     }
+    }
+   ],
+   "subtotal": 10,
+   "taxPercent": 0,
+   "taxAmount": 0,
+   "shippingCost": 0,
+   "shippingCourierCode": "",
+   "shippingServiceLabel": "teks",
+   "shippingEtd": "",
+   "destinationVillageCode": "",
+   "total": 10,
+   "fulfillment": "pickup",
+   "customerName": "Contoh",
+   "customerPhone": "081200000000",
+   "customerEmail": "contoh@example.com",
+   "shippingAddress": "",
+   "storeAddressSnapshot": "teks",
+   "whatsappPhoneUsed": "081200000000",
+   "whatsappMessageSnapshot": "Keterangan",
+   "whatsappAdminName": "081200000000",
+   "stockDecrements": [
+    {
+     "productId": "000000000000000000000000",
+     "variantId": "",
+     "qty": 1
+    }
+   ]
+  }
+ },
+ "post /api/store/orders/{orderNo}/reviews": {
+  "status": 409,
+  "body": {
+   "message": "Ulasan bisa ditulis setelah pesanan selesai"
+  }
+ },
+ "post /api/store/payment-preview": {
+  "status": 200,
+  "body": {
+   "payOnWeb": true,
+   "orderCount": 1,
+   "orders": [
+    {
+     "channels": [
+      {
+       "id": "teks",
+       "type": "qris",
+       "title": "Contoh"
+      }
+     ],
+     "total": 10,
+     "dpAllowed": false,
+     "dpAmount": 10,
+     "balanceDue": 0,
+     "settleBy": null
+    }
+   ],
+   "dpAllowed": false,
+   "total": 10,
+   "dpTotal": 10,
+   "balanceTotal": 0,
+   "settleBy": null,
+   "items": [
+    {
+     "key": "teks",
+     "name": "Contoh",
+     "dp": {
+      "allowed": false,
+      "mode": "percent",
+      "percent": 0,
+      "amount": 0,
+      "settleBy": null,
+      "fullOnly": false
+     }
+    }
+   ],
+   "cancelPolicyText": "teks"
+  }
+ },
+ "post /api/store/public/favorite": {
+  "status": 200,
+  "body": {
+   "success": true,
+   "favoriteCount": 2
+  }
+ },
+ "post /api/store/public/view": {
+  "status": 200,
+  "body": {
+   "success": true,
+   "counted": false
+  }
+ },
+ "post /api/store/reviews/{id}/report": {
+  "status": 404,
+  "body": {
+   "message": "Ulasan tidak ditemukan"
+  }
+ },
+ "post /api/store/shipping/quote": {
+  "status": 400,
+  "body": {
+   "message": "Kode kelurahan asal toko belum diatur"
+  }
+ },
+ "post /api/system-errors/{id}/analyze": {
+  "status": 404,
+  "body": {
+   "message": "Bug tidak ditemukan"
+  }
+ },
+ "post /api/system-errors/cleanup-noise": {
+  "status": 200,
+  "body": {
+   "dryRun": true,
+   "count": 0
+  }
+ },
+ "post /api/system-errors/report": {
+  "status": 202,
+  "body": {
+   "ok": true
+  }
+ },
+ "post /api/upload": {
+  "status": 200,
+  "body": {
+   "url": "/uploads/contoh.webp"
+  }
+ },
+ "post /api/upload/berita-attachment": {
+  "status": 200,
+  "body": {
+   "url": "/uploads/contoh.webp"
+  }
+ },
+ "post /api/upload/berita-thumbnail": {
+  "status": 200,
+  "body": {
+   "url": "/uploads/contoh.webp",
+   "subFolder": "teks",
+   "draftId": "teks"
+  }
+ },
+ "post /api/upload/content-image": {
+  "status": 200,
+  "body": {
+   "url": "/uploads/contoh.webp"
+  }
+ },
+ "post /api/upload/event-content-image": {
+  "status": 200,
+  "body": {
+   "url": "/uploads/contoh.webp"
+  }
+ },
+ "post /api/upload/filosofi": {
+  "status": 200,
+  "body": {
+   "url": "/uploads/contoh.webp"
+  }
+ },
+ "post /api/users": {
+  "status": 201,
+  "body": {
+   "_id": "000000000000000000000000",
+   "username": "Contoh",
+   "name": "Contoh",
+   "email": "contoh@example.com",
+   "role": "teks",
+   "divisionLabel": "teks",
+   "createdAt": "2098-01-01T00:00:00.000Z",
+   "updatedAt": "2098-01-01T00:00:00.000Z",
+   "division": "",
+   "permissionOverrides": {
+    "allow": [],
+    "deny": []
+   },
+   "tokenVersion": 0,
+   "lastLogin": "2098-01-01T00:00:00.000Z",
+   "__v": 0
+  }
+ },
+ "post /api/users/{id}/email": {
+  "status": 200,
+  "body": {
+   "message": "Email user berhasil diubah"
+  }
+ },
+ "post /api/users/{id}/password": {
+  "status": 200,
+  "body": {
+   "message": "Password user berhasil diubah"
+  }
+ },
+ "put /api/assets/trash": {
+  "status": 200,
+  "body": {
+   "success": true,
+   "message": "Pengaturan disimpan",
+   "data": {
+    "enabled": true,
+    "days": 10,
+    "lastRun": {
+     "at": "2098-01-01T00:00:00.000Z",
+     "scanned": 3,
+     "trashed": 3,
+     "trashedBytes": 10,
+     "restored": 0,
+     "purged": 0,
+     "purgedBytes": 0,
+     "sample": [
+      "teks"
+     ]
+    },
+    "files": 10,
+    "bytes": 10,
+    "loose": 10,
+    "items": [
+     {
+      "key": "teks",
+      "path": "teks",
+      "day": "2098-01-01",
+      "size": 10
+     }
+    ]
+   }
+  }
+ },
+ "put /api/auth/profile": {
+  "status": 200,
+  "body": {
+   "_id": "000000000000000000000000",
+   "username": "Contoh",
+   "name": "Contoh",
+   "email": "contoh@example.com",
+   "role": "owner",
+   "division": "",
+   "divisionLabel": "teks",
+   "permissionOverrides": {
+    "allow": [],
+    "deny": []
+   },
+   "tokenVersion": 0,
+   "lastLogin": "2098-01-01T00:00:00.000Z",
+   "createdAt": "2098-01-01T00:00:00.000Z",
+   "updatedAt": "2098-01-01T00:00:00.000Z",
+   "__v": 0
+  }
+ },
+ "put /api/berita/{id}": {
+  "status": 200,
+  "body": {
+   "_id": "000000000000000000000000",
+   "title": "Contoh",
+   "slug": "contoh",
+   "excerpt": "teks",
+   "content": "teks",
+   "image": "/uploads/contoh.webp",
+   "imageSource": "teks",
+   "gdriveFileId": null,
+   "tags": [
+    "teks"
+   ],
+   "published": false,
+   "authorId": "000000000000000000000000",
+   "author": "teks",
+   "attachments": [],
+   "createdAt": "2098-01-01T00:00:00.000Z",
+   "updatedAt": "2098-01-01T00:00:00.000Z",
+   "viewCount": 0,
+   "sourceEventId": null,
+   "relatedGalleryIds": [],
+   "__v": 0
+  }
+ },
+ "put /api/buyer/addresses": {
+  "status": 200,
+  "body": {
+   "success": true,
+   "data": []
+  }
+ },
+ "put /api/buyer/favorites": {
+  "status": 200,
+  "body": {
+   "success": true,
+   "data": [
+    "000000000000000000000000"
+   ]
+  }
+ },
+ "put /api/divisions/{id}": {
+  "status": 200,
+  "body": {
+   "_id": "000000000000000000000000",
+   "name": "Contoh",
+   "period": "2098-2099",
+   "displayName": "Contoh",
+   "description": "teks",
+   "positions": [],
+   "sortOrder": 10,
+   "color": "teks",
+   "logo": "",
+   "isActive": true,
+   "createdAt": "2098-01-01T00:00:00.000Z",
+   "updatedAt": "2098-01-01T00:00:00.000Z",
+   "__v": 0
+  }
+ },
+ "put /api/divisions/order": {
+  "status": 200,
+  "body": [
+   {
+    "_id": "000000000000000000000000",
+    "name": "Contoh",
+    "period": "2098-2099",
+    "displayName": "Contoh",
+    "description": "teks",
+    "positions": [],
+    "sortOrder": 10,
+    "color": "teks",
+    "logo": "",
+    "isActive": true,
+    "createdAt": "2098-01-01T00:00:00.000Z",
+    "updatedAt": "2098-01-01T00:00:00.000Z",
+    "__v": 0
+   }
+  ]
+ },
+ "put /api/home-images/{year}": {
+  "status": 200,
+  "body": {
+   "_id": "000000000000000000000000",
+   "year": 10,
+   "isActive": false,
+   "desktopMode": "teks",
+   "desktopBannerSource": "teks",
+   "bennerfull": "",
+   "orang": "",
+   "desktopBackground": "",
+   "createdAt": "2098-01-01T00:00:00.000Z",
+   "updatedAt": "2098-01-01T00:00:00.000Z",
+   "__v": 0
+  }
+ },
+ "put /api/library/{id}": {
+  "status": 200,
+  "body": {
+   "_id": "000000000000000000000000",
+   "title": "Contoh",
+   "description": "teks",
+   "fullDescription": "teks",
+   "images": [
+    "/uploads/contoh.webp"
+   ],
+   "imageSources": [
+    "teks"
+   ],
+   "gdriveFileIds": [
+    ""
+   ],
+   "mediaKinds": [
+    "teks"
+   ],
+   "gdriveEmbedFolders": [],
+   "type": "photo",
+   "published": false,
+   "relatedEventIds": [],
+   "relatedBeritaIds": [],
+   "authorId": "000000000000000000000000",
+   "tags": [],
+   "createdAt": "2098-01-01T00:00:00.000Z",
+   "updatedAt": "2098-01-01T00:00:00.000Z",
+   "activityDate": null,
+   "viewCount": 0,
+   "__v": 0,
+   "date": "teks",
+   "time": "teks"
+  }
+ },
+ "put /api/organization/members/{id}": {
+  "status": 200,
+  "body": {
+   "_id": "000000000000000000000000",
+   "name": "Contoh",
+   "position": "teks",
+   "period": "2098-2099",
+   "imageUrl": "/uploads/contoh.webp",
+   "createdAt": "2098-01-01T00:00:00.000Z",
+   "updatedAt": "2098-01-01T00:00:00.000Z",
+   "__v": 0
+  }
+ },
+ "put /api/registration/communities/{id}": {
+  "status": 404,
+  "body": {
+   "message": "Komunitas tidak ditemukan"
+  }
+ },
+ "put /api/roles/{id}": {
+  "status": 200,
+  "body": {
+   "_id": "000000000000000000000000",
+   "name": "Contoh",
+   "displayName": "Contoh",
+   "description": "teks",
+   "level": 10,
+   "permissions": [
+    "teks"
+   ],
+   "createdBy": "000000000000000000000000",
+   "isActive": true,
+   "createdAt": "2098-01-01T00:00:00.000Z",
+   "updatedAt": "2098-01-01T00:00:00.000Z",
+   "__v": 0
+  }
+ },
+ "put /api/settings/ui/{section}": {
+  "status": 400,
+  "body": {
+   "success": false,
+   "message": "Isian belum benar. Periksa lagi lalu simpan.",
+   "error": {
+    "code": "VALIDATION_ERROR",
+    "details": [
+     {
+      "path": "teks",
+      "message": "Invalid input: expected boolean, received undefined"
+     }
+    ]
+   }
+  }
+ },
+ "put /api/users/{id}": {
+  "status": 200,
+  "body": {
+   "_id": "000000000000000000000000",
+   "username": "Contoh",
+   "name": "Contoh",
+   "email": "contoh@example.com",
+   "role": "teks",
+   "divisionLabel": "teks",
+   "createdAt": "2098-01-01T00:00:00.000Z",
+   "updatedAt": "2098-01-01T00:00:00.000Z",
+   "division": "",
+   "permissionOverrides": {
+    "allow": [],
+    "deny": []
+   },
+   "tokenVersion": 0,
+   "lastLogin": "2098-01-01T00:00:00.000Z",
+   "__v": 0
+  }
+ },
+ "put /api/users/{id}/permission-overrides": {
+  "status": 200,
+  "body": {
+   "message": "Permission overrides updated",
+   "overrides": {
+    "allow": [
+     "teks"
+    ],
+    "deny": []
+   },
+   "effectivePermissions": [
+    "teks"
+   ]
+  }
+ },
+ "put /api/users/{id}/role": {
+  "status": 200,
+  "body": {
+   "_id": "000000000000000000000000",
+   "username": "Contoh",
+   "name": "Contoh",
+   "email": "contoh@example.com",
+   "role": "teks",
+   "divisionLabel": "teks",
+   "createdAt": "2098-01-01T00:00:00.000Z",
+   "updatedAt": "2098-01-01T00:00:00.000Z",
+   "division": "",
+   "permissionOverrides": {
+    "allow": [
+     "teks"
+    ],
+    "deny": []
+   },
+   "tokenVersion": 0,
+   "lastLogin": "2098-01-01T00:00:00.000Z",
+   "__v": 0
+  }
+ }
+}

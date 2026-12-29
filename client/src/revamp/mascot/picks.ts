@@ -6,6 +6,7 @@ import type { MascotPick, PickKind, PickReason } from '@shared/mascot-picks';
 import type { UiConfig } from '@shared/ui-config';
 import type { EncoNews } from './brain';
 import { shortTitle } from './facts';
+import { fancy } from './mind';
 
 type Suggest = UiConfig['mascot']['suggest'];
 
@@ -60,12 +61,14 @@ const tail = (path: string) => {
 		return part.toLowerCase();
 	}
 };
-const TOPIC_KIND: Partial<Record<string, PickKind>> = { news: 'news', store: 'product', gallery: 'gallery', works: 'work', events: 'event' };
+const TOPIC_KIND: Partial<Record<string, PickKind>> = { news: 'news', store: 'product', gallery: 'gallery', works: 'work', events: 'event', campus: 'scholarship' };
 
+/** Yang tautannya menuju halaman daftar, bukan halaman isinya sendiri. */
+const LISTS: PickKind[] = ['scholarship', 'media'];
 /** Isi yang sedang dibuka, bila halaman ini halaman detail. */
 export function pickOnPage(picks: MascotPick[], path: string): MascotPick | undefined {
 	const last = tail(path);
-	return last ? picks.find((p) => tail(p.href) === last || p.id.endsWith(`-${last}`)) : undefined;
+	return last ? picks.find((p) => !LISTS.includes(p.kind) && (tail(p.href) === last || p.id.endsWith(`-${last}`))) : undefined;
 }
 
 /** Dipanggil tiap pindah halaman: yang dibuka menaikkan minat, minat lama pelan-pelan memudar. */
@@ -115,6 +118,8 @@ export function nextPick({ picks, suggest, path, topic }: Ask): { pick: MascotPi
 			((t.kinds[pick.kind] ?? 0) / totalKind) * 1.2 +
 			(common ? 1.5 : 0) +
 			(TOPIC_KIND[topic] === pick.kind ? 0.5 : 0) +
+			// Jenis yang sering ditekan pengunjung ini didahulukan, yang selalu dibiarkan dijarangkan
+			(fancy(`pick:${pick.kind}`) - 1) * 1.3 +
 			dice(pick.id) * 2.2 -
 			(t.told[pick.id] ?? 0) * 4 -
 			recent.slice(-3).filter((r) => r.kind === pick.kind).length * 0.9 -
@@ -134,8 +139,8 @@ export function markTold(id: string, kind: PickKind, reason: PickReason | 'taste
 
 /* ---------- Kalimatnya ---------- */
 
-const NOUN: Record<PickKind, string> = { news: 'Berita', event: 'Event', gallery: 'Album', work: 'Karya', product: 'Produk' };
-const ACTION: Record<PickKind, string> = { news: 'Baca', event: 'Lihat event', gallery: 'Lihat foto', work: 'Lihat karya', product: 'Lihat produk' };
+const NOUN: Record<PickKind, string> = { news: 'Berita', event: 'Event', gallery: 'Album', work: 'Karya', product: 'Produk', scholarship: 'Beasiswa', media: 'Video' };
+const ACTION: Record<PickKind, string> = { news: 'Baca', event: 'Lihat event', gallery: 'Lihat foto', work: 'Lihat karya', product: 'Lihat produk', scholarship: 'Lihat beasiswa', media: 'Tonton' };
 const BOARD: Partial<Record<PickReason, string>> = { live: 'Sekarang', new: 'Baru!', rising: 'Naik daun', popular: 'Populer' };
 /** {x} = judul, {n} = jenisnya, {t} = topik yang disukai */
 const LINES: Record<PickReason | 'taste', string[]> = {
@@ -147,7 +152,11 @@ const LINES: Record<PickReason | 'taste', string[]> = {
 	hidden: ['Jarang yang tahu ini: {x}', 'Ini bagus tapi masih sepi: {x}', 'Permata tersembunyi: {x}'],
 	taste: ['Kamu suka soal {t}? Coba ini: {x}', 'Masih soal {t}: {x}', 'Sudah lihat ini? {x}', 'Coba intip ini: {x}'],
 };
-const PRODUCT: Partial<Record<PickReason, string[]>> = { new: ['{x} baru masuk toko.'], hidden: ['Sudah lihat {x} di toko?', '{x} ada di Encoder Store, lho.'], popular: ['Paling dicari di toko: {x}'] };
+const OWN_LINES: Partial<Record<PickKind, Partial<Record<PickReason | 'taste', string[]>>>> = {
+	product: { new: ['{x} baru masuk toko.', 'Toko kedatangan {x}. Lihat, yuk.'], hidden: ['Sudah lihat {x} di toko?', '{x} ada di Encoder Store, lho.', 'Kutemani lihat {x}?'], popular: ['Paling dicari di toko: {x}'] },
+	scholarship: { new: ['Ada info beasiswa: {x}', 'Kabar beasiswa baru: {x}. Cek syaratnya.', 'Siapa tahu rezekimu: {x}'], taste: ['Sudah cek info beasiswa? {x}', 'Beasiswa, siapa tahu cocok: {x}'] },
+	media: { new: ['Video baru: {x}', 'Tayang di YouTube kita: {x}', 'Siapkan camilan. {x}'], taste: ['Istirahat sebentar, tonton {x}?', 'Sudah nonton {x}?'] },
+};
 let lineTurn = Math.floor(session * 50);
 
 export function pickNews(found: NonNullable<ReturnType<typeof nextPick>>, storePath: string, now = new Date()): EncoNews {
@@ -156,7 +165,7 @@ export function pickNews(found: NonNullable<ReturnType<typeof nextPick>>, storeP
 	const midnight = (d: Date) => new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
 	const days = Math.round((midnight(new Date(pick.at)) - midnight(now)) / 86_400_000);
 	const when = days <= 0 ? 'hari ini' : days === 1 ? 'besok' : `${days} hari lagi`;
-	const lines = ((pick.kind === 'product' && reason !== 'taste' && PRODUCT[reason]) || LINES[reason]).filter((l) => because || !l.includes('{t}'));
+	const lines = (OWN_LINES[pick.kind]?.[reason] ?? LINES[reason]).filter((l) => because || !l.includes('{t}'));
 	const text = lines[lineTurn++ % lines.length].replace('{x}', title).replace('{n}', NOUN[pick.kind]).replace('{t}', because ?? '').replace('{when}', when);
 	const board = reason === 'soon' ? `H-${Math.max(0, days)}` : reason !== 'taste' ? BOARD[reason] : undefined;
 	return {

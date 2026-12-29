@@ -46,6 +46,11 @@ docs/
 
 ---
 
+## Mulai dari sini
+
+- **[Cara Kerja Web](./architecture/cara-kerja-web.md)**: gambaran seluruh situs untuk pengurus baru dan AI agent.
+- **[Daftar Endpoint](./api/daftar-endpoint.md)** dan **[Panduan Swagger](./api/swagger-guide.md)**: semua endpoint dan cara mencobanya.
+
 ## Quick Links
 
 | Dokumen | Deskripsi |
