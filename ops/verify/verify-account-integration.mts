@@ -1,17 +1,15 @@
-// Uji alur integrasi akun lewat HTTP: server asli di PostgreSQL memori, email ditulis ke berkas (tidak terkirim).
-// UJI_DATABASE_URL = folder yang punya node_modules/PostgreSQL uji.
+// Uji alur integrasi akun lewat HTTP: server asli di database sementara, email ditulis ke berkas (tidak terkirim).
+// UJI_DATABASE_URL = PostgreSQL khusus uji di komputer sendiri (lihat database-uji.mts).
 //   UJI_DATABASE_URL=... npx tsx ops/verify/verify-account-integration.mts
 import { spawn, type ChildProcess } from 'node:child_process';
 import crypto from 'node:crypto';
 import fs from 'node:fs';
-import { createRequire } from 'node:module';
 import os from 'node:os';
 import path from 'node:path';
 import bcrypt from 'bcryptjs';
-import { DbClient } from '../../db/pg';
+import { Client } from '../../db/pg';
+import { createTestDatabase } from './database-uji.mts';
 
-const req = createRequire(`${process.env.UJI_DATABASE_URL}/package.json`);
-const { DbMemoryServer } = req('PostgreSQL uji');
 
 const PORT = 5077;
 const BASE = `http://127.0.0.1:${PORT}`;
@@ -22,14 +20,13 @@ const t = (name: string, ok: boolean, info: unknown = '') => {
 	ok ? pass++ : fail++;
 };
 
-const PostgreSQL = await DbMemoryServer.create();
+const database = await createTestDatabase();
 const outbox = path.join(os.tmpdir(), `outbox-${Date.now()}.jsonl`);
 fs.writeFileSync(outbox, '');
 const env = {
 	...process.env,
 	NODE_ENV: 'development',
-	DATABASE_URL: PostgreSQL.getUri(),
-	DATABASE_URL2: '',
+	DATABASE_URL: database.url,
 	DATABASE_BACKUP_URL: '',
 	DATABASE_NAME: 'integ_test',
 	DB_SYNC_ENABLED: '',
@@ -39,7 +36,7 @@ const env = {
 };
 const run = (args: string[]) => spawn('npx', ['tsx', ...args], { env, shell: true });
 await new Promise((resolve) => {
-	const seed = run(['db/seed-data.ts']);
+	const seed = run(['db/seed.ts']);
 	seed.stdout.resume();
 	seed.stderr.resume();
 	seed.on('exit', resolve);
@@ -53,7 +50,7 @@ for (let i = 0; i < 180; i++) {
 	await new Promise((r) => setTimeout(r, 1000));
 }
 
-const cli = await DbClient.connect(PostgreSQL.getUri());
+const cli = await new Client(database.url).connect();
 const db = cli.db('integ_test');
 const password = `Uji-${crypto.randomBytes(9).toString('hex')}`;
 const hash = await bcrypt.hash(password, 10);
@@ -189,5 +186,5 @@ console.log(`total=${pass + fail} pass=${pass} fail=${fail}`);
 await cli.close();
 if (process.platform === 'win32') spawn('taskkill', ['/pid', String(server.pid), '/T', '/F']);
 else server.kill();
-await PostgreSQL.stop();
+await database.stop();
 setTimeout(() => process.exit(fail ? 1 : 0), 1000);

@@ -54,12 +54,12 @@ Tidak ada Docker/CI resmi di repo saat ini. Catatan ops lokal (gitignore): `docs
 ## Required Env (tema)
 
 - `NODE_ENV=production`
-- `DATABASE_URL`
+- `DATABASE_URL`, `DATABASE_NAME`, `DATABASE_BACKUP_URL`
 - `JWT_SECRET`
 - Email/SMTP untuk OTP
 - Gemini / OpenAI-compatible keys untuk chat & error-monitor AI (sesuai fitur aktif)
 - Google Drive credential path jika Drive aktif
-- Backup cluster URI jika backup aktif
+- Daftar env database: `docs/features/12-runtime-infrastructure/03-database-bootstrap-backup-clients.md`
 - VAPID / webpush keys jika push aktif
 - ClamAV / file-scanner settings jika scanner aktif
 - Trusted proxy / network settings sesuai `server/security.ts` & middleware

@@ -1,10 +1,9 @@
 /**
- * Backup & restore PostgreSQL: main DB <-> backup cluster (situs utama 3 bulan, komunitas 2 bulan rolling)
- * Main memakai klien lapisan model yang sama; backup memakai singleton dari db/backup.ts jika sudah connect saat startup.
+ * Cadangan bulanan dan pemulihan: database utama <-> database cadangan (situs utama 3 bulan, komunitas 2 bulan).
+ * Database cadangan memakai koneksi dari db/backup.ts bila sudah tersambung saat startup.
  */
 import { createHash } from 'crypto';
-import { DbClient } from '../../db/pg';
-import odm from '../../db/pg';
+import odm, { Client } from '../../db/pg';
 import { getBackupClient } from '../../db/backup';
 import { mainStorage } from '../main-storage';
 import {
@@ -19,12 +18,14 @@ import { getSyncTargets } from './db-sync-job';
 import { copyDatabase, markRestored, restoreDatabase } from './db-restore';
 
 const SKIP_COLLECTIONS = ['sessions', 'otpchallenges', SYNC_STATE_COLLECTION];
-const MAX_DB_NAME_BYTES = 38;
+const MAX_DB_NAME_BYTES = 63;
 /** Retensi: situs utama 3 bulan, tiap komunitas 2 bulan (dapat diubah lewat env). */
 const KEEP_MAIN_BACKUPS = Math.max(1, parseInt(process.env.BACKUP_KEEP_MAIN || '3', 10) || 3);
 const KEEP_TENANT_BACKUPS = Math.max(1, parseInt(process.env.BACKUP_KEEP_TENANT || '2', 10) || 2);
-/** Batas koleksi cluster backup (database cloud gratis = 500 TOTAL); disisakan sedikit ruang aman. */
-const MAX_CLUSTER_COLLECTIONS = Math.max(50, parseInt(process.env.BACKUP_MAX_CLUSTER_COLLECTIONS || '480', 10) || 480);
+/** Batas ukuran database cadangan (paket gratis umumnya 500 MB); disisakan sedikit ruang aman. */
+const MAX_BACKUP_MB = Math.max(50, parseInt(process.env.BACKUP_MAX_MB || '450', 10) || 450);
+/** Catatan kunjungan besar dan berumur 90 hari; cukup ada di cermin per jam, tidak ikut snapshot bulanan. */
+const SNAPSHOT_EXCLUDE = ['page_visits'];
 
 /**
  * Build a safe, deterministic snapshot DB name for a tenant backup.
@@ -42,19 +43,9 @@ export function buildTenantSnapshotName(tenantDbName: string, backupKey: string)
 }
 
 function getMainDbName(): string {
-	if (odm.connection.readyState === 1 && odm.connection.name) return odm.connection.name;
-	const explicit = process.env.DATABASE_NAME?.trim();
-	if (explicit) return explicit;
-	const uri = process.env.DATABASE_URL || '';
-	const m = uri.match(/\/([^/?]+)(?:\?|$)/);
-	return m ? m[1] : 'himatifwebmain';
+	return odm.connection.name || process.env.DATABASE_NAME?.trim() || '';
 }
 
-function getBackupUri(): string {
-	const uri = process.env.DATABASE_BACKUP_URL;
-	if (!uri) throw new Error('DATABASE_BACKUP_URL is not defined');
-	return uri;
-}
 
 function getCurrentBackupKey(): string {
 	const now = new Date();
@@ -63,7 +54,7 @@ function getCurrentBackupKey(): string {
 	return `${y}_${m}`;
 }
 
-/** Cek apakah DB snapshot untuk bulan `key` (YYYY_MM) sudah ada di cluster backup */
+/** Cek apakah DB snapshot untuk bulan `key` (YYYY_MM) sudah ada di database cadangan */
 async function hasSnapshotForMonthOnBackup(key: string): Promise<boolean> {
 	const backupUri = process.env.DATABASE_BACKUP_URL;
 	if (!backupUri) return false;
@@ -71,14 +62,13 @@ async function hasSnapshotForMonthOnBackup(key: string): Promise<boolean> {
 	let backupClient = getBackupClient();
 	let closeBackup = false;
 	if (!backupClient) {
-		backupClient = new DbClient(backupUri);
+		backupClient = new Client(backupUri);
 		await backupClient.connect();
 		closeBackup = true;
 	}
 	try {
-		const admin = backupClient.db().admin();
-		const { databases } = await admin.listDatabases();
-		return databases.some((d) => d.name === snapshotDbName);
+		const databases = await backupClient.databaseNames();
+		return databases.some((d) => d === snapshotDbName);
 	} finally {
 		if (closeBackup && backupClient) {
 			await backupClient.close().catch(() => {});
@@ -87,26 +77,16 @@ async function hasSnapshotForMonthOnBackup(key: string): Promise<boolean> {
 }
 
 /** Jumlah koleksi pada tiap snapshot backup yang dikenali (untuk perencanaan retensi dan cek kapasitas). */
-async function listSnapshotInfos(backupClient: DbClient): Promise<SnapshotInfo[]> {
-	const { databases } = await backupClient.db().admin().listDatabases();
+async function listSnapshotInfos(backupClient: Client): Promise<SnapshotInfo[]> {
+	const databases = await backupClient.databaseNames();
 	const out: SnapshotInfo[] = [];
 	for (const d of databases) {
-		const parsed = parseSnapshotName(d.name);
+		const parsed = parseSnapshotName(d);
 		if (!parsed) continue;
-		const cols = await backupClient.db(d.name).listCollections().toArray();
-		out.push({ db: d.name, collections: cols.length, ...parsed });
+		const cols = await backupClient.db(d).listCollections().toArray();
+		out.push({ db: d, collections: cols.length, ...parsed });
 	}
 	return out;
-}
-
-/** Total koleksi di seluruh cluster backup (batas database cloud gratis: 500 koleksi TOTAL). */
-async function countClusterCollections(backupClient: DbClient): Promise<number> {
-	const { databases } = await backupClient.db().admin().listDatabases();
-	let total = 0;
-	for (const d of databases) {
-		total += (await backupClient.db(d.name).listCollections().toArray()).length;
-	}
-	return total;
 }
 
 /** Grup komunitas aktif seperti tertulis pada nama snapshot (slug, dipendekkan bila perlu). */
@@ -132,7 +112,7 @@ async function getActiveTenantGroups(): Promise<Set<string> | null> {
  * BACKUP_PRUNE_DRY_RUN=1 hanya mencatat rencana tanpa menghapus.
  */
 export async function pruneBackups(
-	backupClient: DbClient,
+	backupClient: Client,
 	opts: { beforeCreate: boolean },
 ): Promise<{ removed: string[]; kept: string[]; dryRun: boolean }> {
 	const dryRun = process.env.BACKUP_PRUNE_DRY_RUN === '1';
@@ -159,21 +139,21 @@ export async function pruneBackups(
 }
 
 /**
- * Salin satu database ke snapshot SECARA UTUH. Bila gagal di tengah jalan (mis. batas 500 koleksi), snapshot
+ * Salin satu database ke snapshot SECARA UTUH. Bila gagal di tengah jalan (mis. ruang habis), snapshot
  * parsial dihapus agar tidak dianggap sebagai backup yang sah.
  */
-async function snapshotDatabase(sourceDb: any, backupClient: DbClient, snapshotName: string): Promise<void> {
+async function snapshotDatabase(sourceDb: any, backupClient: Client, snapshotName: string): Promise<void> {
 	try {
-		await copyDatabase(sourceDb, backupClient.db(snapshotName));
+		await copyDatabase(sourceDb, backupClient.db(snapshotName), { exclude: SNAPSHOT_EXCLUDE });
 	} catch (err) {
 		await backupClient.db(snapshotName).dropDatabase().catch(() => {});
 		throw err;
 	}
 }
 
-async function snapshotCollectionCount(backupClient: DbClient, snapshotName: string): Promise<number> {
-	const { databases } = await backupClient.db().admin().listDatabases();
-	if (!databases.some((d) => d.name === snapshotName)) return -1;
+async function snapshotCollectionCount(backupClient: Client, snapshotName: string): Promise<number> {
+	const databases = await backupClient.databaseNames();
+	if (!databases.some((d) => d === snapshotName)) return -1;
 	return (await backupClient.db(snapshotName).listCollections().toArray()).length;
 }
 
@@ -190,7 +170,7 @@ export async function runMonthlyBackup(): Promise<{
 	}
 
 	if (odm.connection.readyState !== 1) {
-		return { success: false, error: 'Main DB (lapisan model) belum terhubung' };
+		return { success: false, error: 'Main DB belum terhubung' };
 	}
 
 	const mainDbName = getMainDbName();
@@ -201,16 +181,16 @@ export async function runMonthlyBackup(): Promise<{
 	let backupClient = getBackupClient();
 	let closeBackup = false;
 	if (!backupClient) {
-		backupClient = new DbClient(backupUri);
+		backupClient = new Client(backupUri);
 		await backupClient.connect();
 		closeBackup = true;
 	}
 
 	try {
 		const mainDb = mainClient.db(mainDbName);
-		const mainSourceCount = (await mainDb.listCollections().toArray()).filter((c: any) => !SKIP_COLLECTIONS.includes(c.name)).length;
+		const mainSourceCount = (await mainDb.listCollections().toArray()).filter((c: any) => !SKIP_COLLECTIONS.includes(c.name) && !SNAPSHOT_EXCLUDE.includes(c.name)).length;
 
-		// Pangkas dulu: membebaskan ruang (batas koleksi cluster backup) dan satu slot untuk bulan ini.
+		// Pangkas dulu: membebaskan ruang dan satu slot untuk bulan ini.
 		await pruneBackups(backupClient, { beforeCreate: true });
 
 		// Situs utama dianggap selesai bila snapshot bulan ini ada, cukup lengkap, dan tercatat sukses.
@@ -223,7 +203,7 @@ export async function runMonthlyBackup(): Promise<{
 		const tenantPlan: { dbName: string; snapshotName: string; sourceCount: number; done: boolean }[] = [];
 		for (const community of communities) {
 			const snapshotName = buildTenantSnapshotName(community.dbName, currentKey);
-			const sourceCount = (await mainClient.db(community.dbName).listCollections().toArray()).filter((c: any) => !SKIP_COLLECTIONS.includes(c.name)).length;
+			const sourceCount = (await mainClient.db(community.dbName).listCollections().toArray()).filter((c: any) => !SKIP_COLLECTIONS.includes(c.name) && !SNAPSHOT_EXCLUDE.includes(c.name)).length;
 			const existing = await snapshotCollectionCount(backupClient, snapshotName);
 			tenantPlan.push({ dbName: community.dbName, snapshotName, sourceCount, done: existing >= Math.ceil(sourceCount * 0.5) });
 		}
@@ -233,10 +213,13 @@ export async function runMonthlyBackup(): Promise<{
 		}
 
 		// Cek kapasitas SEBELUM menyalin: jangan memulai backup yang pasti terpotong.
-		const needed = (mainDone ? 0 : mainSourceCount) + tenantPlan.filter((t) => !t.done).reduce((a, t) => a + t.sourceCount, 0);
-		const inUse = await countClusterCollections(backupClient);
-		if (inUse + needed > MAX_CLUSTER_COLLECTIONS) {
-			const msg = `Cluster backup hampir penuh: ${inUse} koleksi terpakai + ${needed} dibutuhkan > batas ${MAX_CLUSTER_COLLECTIONS}. Kurangi retensi (BACKUP_KEEP_MAIN/BACKUP_KEEP_TENANT) atau hapus database lain di cluster backup.`;
+		const sizeOf = async (name: string) => (await mainClient.db(name).stats()).dataSize;
+		let needed = mainDone ? 0 : await sizeOf(mainDbName);
+		for (const t of tenantPlan) if (!t.done) needed += await sizeOf(t.dbName);
+		const inUse = await backupClient.totalSize();
+		const mb = (n: number) => Math.ceil(n / 1_048_576);
+		if (mb(inUse + needed) > MAX_BACKUP_MB) {
+			const msg = `Database cadangan hampir penuh: terpakai ${mb(inUse)} MB + dibutuhkan ${mb(needed)} MB > batas ${MAX_BACKUP_MB} MB. Kurangi retensi (BACKUP_KEEP_MAIN/BACKUP_KEEP_TENANT) atau naikkan BACKUP_MAX_MB.`;
 			console.error('[Backup]', msg);
 			return { success: false, error: msg };
 		}
@@ -305,15 +288,14 @@ export async function listAvailableTenantBackups(
 	if (!backupUri) return [];
 
 	const pooled = getBackupClient();
-	const client = pooled ?? new DbClient(backupUri);
+	const client = pooled ?? new Client(backupUri);
 	const shouldClose = !pooled;
 	try {
 		if (shouldClose) await client.connect();
-		const admin = client.db().admin();
-		const { databases } = await admin.listDatabases();
+		const databases = await client.databaseNames();
 		const keys: string[] = [];
 		for (const d of databases) {
-			const name = d.name;
+			const name = d;
 			if (!name.startsWith(TENANT_SNAPSHOT_PREFIX)) continue;
 			const m = name.match(/^bk_t_(.+)_(\d{4}_\d{2})$/);
 			if (!m) continue;
@@ -335,15 +317,14 @@ export async function listAvailableBackups(): Promise<
 	if (!backupUri) return [];
 
 	const pooled = getBackupClient();
-	const client = pooled ?? new DbClient(backupUri);
+	const client = pooled ?? new Client(backupUri);
 	const shouldClose = !pooled;
 	try {
 		if (shouldClose) await client.connect();
-		const admin = client.db().admin();
-		const { databases } = await admin.listDatabases();
+		const databases = await client.databaseNames();
 		const backups = databases
-			.filter((d) => d.name.startsWith(SNAPSHOT_PREFIX))
-			.map((d) => d.name.replace(SNAPSHOT_PREFIX, ''))
+			.filter((d) => d.startsWith(SNAPSHOT_PREFIX))
+			.map((d) => d.replace(SNAPSHOT_PREFIX, ''))
 			.sort()
 			.reverse()
 			.slice(0, KEEP_MAIN_BACKUPS);
@@ -376,43 +357,37 @@ async function restoreSnapshotInto(
 	restoring = true;
 
 	const pooledMain = odm.connection.readyState === 1;
-	const mainClient = pooledMain ? odm.connection.getClient() : new DbClient(mainUri);
+	const mainClient = pooledMain ? odm.connection.getClient() : new Client(mainUri);
 	const pooledBackup = getBackupClient();
-	const backupClient = pooledBackup ?? new DbClient(backupUri);
+	const backupClient = pooledBackup ?? new Client(backupUri);
 	try {
 		if (!pooledMain) await mainClient.connect();
 		if (!pooledBackup) await backupClient.connect();
 
-		const { databases } = await backupClient.db().admin().listDatabases();
-		if (!databases.some((d) => d.name === snapshotDbName)) {
+		const databases = await backupClient.databaseNames();
+		if (!databases.some((d) => d === snapshotDbName)) {
 			return { success: false, error: notFound };
 		}
 
 		const mainDbName = getMainDbName();
 		const restored = await restoreDatabase(
 			backupClient.db(snapshotDbName),
-			mainClient as any,
+			mainClient,
 			targetDbName,
 		);
 
 		if (targetDbName === mainDbName) {
 			// Snapshot memuat penanda bulan lama. Tanpa ini, snapshot bulan berjalan dibuang dan dibuat ulang dari data lama.
 			const currentKey = getCurrentBackupKey();
-			if (databases.some((d) => d.name === `${SNAPSHOT_PREFIX}${currentKey}`)) {
+			if (databases.some((d) => d === `${SNAPSHOT_PREFIX}${currentKey}`)) {
 				await mainClient
 					.db(mainDbName)
 					.collection('settings')
 					.updateMany({}, { $set: { lastMonthlyBackupKey: currentKey } });
 			}
-			// Snapshot lama tidak memuat indeks pencarian teks; buat ulang seperti saat aplikasi dinyalakan.
-			if (pooledMain) {
-				await Promise.all(
-					Object.values(odm.models).map((model) => model.createIndexes().catch(() => {})),
-				);
-			}
 		}
 		await markRestored(
-			mainClient.db(mainDbName) as any,
+			mainClient.db(mainDbName),
 			targetDbName,
 			getSyncTargets().map((t) => t.name),
 			restored.documents,
@@ -450,7 +425,7 @@ export async function restoreTenantFromSnapshot(tenantDbName: string, snapshotKe
 	);
 }
 
-/** true jika snapshot bulan ini belum ada di cluster backup (perlu dijalankan) */
+/** true jika snapshot bulan ini belum ada di database cadangan (perlu dijalankan) */
 export async function shouldRunBackupThisMonth(): Promise<boolean> {
 	if (!process.env.DATABASE_BACKUP_URL) return false;
 	const currentKey = getCurrentBackupKey();
@@ -476,7 +451,7 @@ export async function runBackupNowMainOverride(): Promise<{
 	let backupClient = getBackupClient();
 	let closeBackup = false;
 	if (!backupClient) {
-		backupClient = new DbClient(backupUri);
+		backupClient = new Client(backupUri);
 		await backupClient.connect();
 		closeBackup = true;
 	}
@@ -523,16 +498,15 @@ export async function runBackupNowTenantOverride(tenantDbName: string): Promise<
 	let backupClient = getBackupClient();
 	let closeBackup = false;
 	if (!backupClient) {
-		backupClient = new DbClient(backupUri);
+		backupClient = new Client(backupUri);
 		await backupClient.connect();
 		closeBackup = true;
 	}
 
 	try {
 		let existed = false;
-		const admin = backupClient.db().admin();
-		const { databases } = await admin.listDatabases();
-		if (databases.some((d) => d.name === snapshotDbName)) {
+		const databases = await backupClient.databaseNames();
+		if (databases.some((d) => d === snapshotDbName)) {
 			existed = true;
 			await backupClient.db(snapshotDbName).dropDatabase();
 		}

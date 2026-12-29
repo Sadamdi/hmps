@@ -126,7 +126,7 @@ ClamAV tidak mendeteksi ancaman yang relevan (SVG/XSS/XXE/penyamaran ekstensi bu
 
 `server/lib/weak-passwords.ts` memuat password umum/bawaan (`admin123`, dll.). Aturan:
 
-- Tidak ada password bawaan di mana pun. Pembuatan akun selalu acak bila password kosong: registrasi komunitas, **Add User di dashboard** (kolom password boleh kosong; password acak 14 karakter tampil SEKALI), perbaikan owner komunitas, dan seed dev (`db/seed-data.ts` mencetak kredensial acak sekali).
+- Tidak ada password bawaan di mana pun. Pembuatan akun selalu acak bila password kosong: registrasi komunitas, **Add User di dashboard** (kolom password boleh kosong; password acak 14 karakter tampil SEKALI), perbaikan owner komunitas, dan seed dev (`db/seed.ts` mencetak kredensial acak sekali).
 - `hashPassword` dan middleware `post-body-sanitize` menolak password umum saat DIATUR (`400 WEAK_PASSWORD`): kunci `password`, `newPassword`, `ownerPassword` pada rute selain login.
 - Login dengan password umum ditolak `403 PASSWORD_RESET_REQUIRED`; akun lama yang masih memakainya harus direset owner/admin. Skrip `ops/rotate-default-passwords.cjs` (dry-run bawaan, `--apply` untuk menerapkan) mengganti semuanya sekaligus dan mencetak password baru sekali.
 

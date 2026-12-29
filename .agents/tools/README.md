@@ -58,7 +58,7 @@ node .agents/tools/situs/tema.mjs 2027-08-17,16,berita,merdeka 2027-03-10,19,,le
 
 ## Uji yang perlu masuk
 
-Jalankan situs dengan database lokal, isi dengan `npx tsx db/seed-data.ts`, lalu masuk lewat peramban. Salin isi header `Cookie` tiap akun ke berkas JSON **di luar repo** dan tunjuk dengan env `SESI`:
+Jalankan situs dengan database lokal, isi dengan `npx tsx db/seed.ts`, lalu masuk lewat peramban. Salin isi header `Cookie` tiap akun ke berkas JSON **di luar repo** dan tunjuk dengan env `SESI`:
 
 ```json
 { "owner": "<cookie>", "medinfo": "<cookie>" }

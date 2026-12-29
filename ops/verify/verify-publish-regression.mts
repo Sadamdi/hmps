@@ -101,7 +101,7 @@ async function main() {
 		await odm.connect(uri, {
 			dbName: process.env.DATABASE_NAME || undefined,
 		});
-		check('koneksi PostgreSQL', true, odm.connection.name);
+		check('koneksi database', true, odm.connection.name);
 
 		const db = odm.connection.db!;
 		const berita = db.collection('berita'); // nama koleksi eksplisit di schema

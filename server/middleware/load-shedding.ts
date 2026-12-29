@@ -3,7 +3,7 @@ import { getTrustedClientIp } from '../lib/client-ip';
 import { isTrustedHost, isTrustedOrigin } from '../config/trusted-network';
 
 /**
- * Dua lapis tanpa sentuh database:
+ * Dua lapis tanpa menyentuh database:
  * 1) Batas in-flight per IP — satu penyerang tidak bisa memonopoli worker (IP lain tetap dapat slot).
  * 2) Batas in-flight global — cadangan jika total beban seluruh dunia melebihi kapasitas proses.
  */

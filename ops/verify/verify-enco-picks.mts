@@ -3,7 +3,7 @@ import { PICK_KINDS, PICK_REASONS, type MascotPick } from '../../shared/mascot-p
 
 const store = new Map<string, string>();
 (globalThis as any).localStorage = { getItem: (k: string) => store.get(k) ?? null, setItem: (k: string, v: string) => void store.set(k, v), removeItem: (k: string) => void store.delete(k) };
-process.env.DATABASE_URL ||= 'postgres://127.0.0.1:1/tidak-dipakai';
+process.env.DATABASE_URL ||= 'postgres://tidak@127.0.0.1:1/dipakai';
 const { reasonsFor } = await import('../../server/services/mascot-picks.ts');
 const client = await import('../../client/src/revamp/mascot/picks.ts');
 

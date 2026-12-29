@@ -63,7 +63,7 @@ Gunakan skills di `.agents/skills/` sesuai konteks:
 | `frontend-feature` | Membuat/mengubah React pages, components, hooks, lib, tenant UI |
 | `backend-feature` | Membuat/mengubah Express routes, services, storage, runtime helper |
 | `create-endpoint` | Menambah endpoint API baru |
-| `data-repository` | Membuat/ubah model, schema, dan data access lapisan model |
+| `data-repository` | Membuat/ubah model, schema, dan akses data di lapisan `db/pg` |
 | `write-tests` | Menulis atau memperbaiki test |
 | `error-handling` | Implementasi error handling konsisten |
 | `code-review` | Review kode sebelum merge/push |
@@ -110,7 +110,7 @@ Gunakan skills di `.agents/skills/` sesuai konteks:
 | Runtime | Node.js |
 | Server | Express.js + TypeScript (`tsx` dev runtime) |
 | Database | PostgreSQL |
-| ODM | lapisan model |
+| Lapisan data | `db/pg` (skema, validasi, kueri dokumen di atas PostgreSQL) |
 | Auth | JWT, cookies, session tracking, bcryptjs |
 | Upload | Multer + image processing |
 | Email/OTP | Nodemailer + OTP flow |
@@ -130,7 +130,7 @@ server/routes.ts  → Route registration dan endpoint orchestration
 server/routes/    → Modular route files untuk fitur tertentu
 server/services/  → Business logic dan integrasi external service
 server/*storage*  → Data access/storage abstraction
-server/models/    → PostgreSQL-related models
+server/models/    → Model data tambahan
 shared/           → Shared schema, types, constants, utilities
 ```
 
@@ -335,7 +335,7 @@ npm run build            # Build frontend + bundle backend
 npm start                # Run production bundle
 npm run check            # TypeScript typecheck
 npm run docs:api-html    # Generate API docs HTML from OpenAPI
-npx tsx db/seed-data.ts # Seed default local data
+npx tsx db/seed.ts # Seed default local data
 npx tsx .agents/tools/kalender/uji.ts # Uji tanggal tema musiman
 ```
 
@@ -413,4 +413,4 @@ Pakai graph **dulu jika MCP available**. Fall back ke Grep/Glob/Read jika server
 
 ---
 
-*Terakhir diperbarui: 2026-12-27 · Current app version: `4.115.0` — lihat `docs/version/versions.md`*
+*Terakhir diperbarui: 2026-12-27 · Current app version: `5.0.0` — lihat `docs/version/versions.md`*

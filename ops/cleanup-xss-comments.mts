@@ -1,35 +1,33 @@
-#!/usr/bin/env node
 /**
  * Bersihkan komentar payload XSS hasil fuzzing (3 Juli 2026, 14:56–15:06 WIB) dari koleksi `comments` situs utama.
  *
- *   node ops/cleanup-xss-comments.cjs            → DRY-RUN: hanya menampilkan apa yang akan dihapus
- *   node ops/cleanup-xss-comments.cjs --apply    → backup JSON lokal dulu, lalu hapus
+ *   npx tsx ops/cleanup-xss-comments.mts            → DRY-RUN: hanya menampilkan apa yang akan dihapus
+ *   npx tsx ops/cleanup-xss-comments.mts --apply    → backup JSON lokal dulu, lalu hapus
  *
  * Aman: kriteria sempit (isi berpola XSS DAN dibuat dalam jendela waktu serangan). Backup ditulis ke
  * `.local-backups/` (di-gitignore) sehingga bisa dipulihkan: `db.comments.insertMany(<isi file>)`.
  * Opsi: --from=ISO --to=ISO untuk mengganti jendela waktu.
  */
-const fs = require('fs');
-const path = require('path');
-const root = path.resolve(__dirname, '..');
-require('dns').setServers(['8.8.8.8', '1.1.1.1']);
-const odm = require(path.join(root, 'node_modules/odm'));
-require(path.join(root, 'node_modules/dotenv')).config({ path: path.join(root, '.env') });
+import 'dotenv/config';
+import fs from 'node:fs';
+import path from 'node:path';
+import odm from '../db/pg';
+const root = path.resolve(import.meta.dirname, '..');
 
-const arg = (n, d) => (process.argv.find((a) => a.startsWith(`--${n}=`)) || '').split('=')[1] || d;
+const arg = (n: string, d: string) => (process.argv.find((a) => a.startsWith(`--${n}=`)) || '').split('=')[1] || d;
 const APPLY = process.argv.includes('--apply');
 const FROM = new Date(arg('from', '2026-07-03T07:50:00Z'));
 const TO = new Date(arg('to', '2026-07-03T08:10:00Z'));
 const XSS = '<[a-zA-Z]|on[a-z]+ *=|javascript:';
 
 (async () => {
-	await odm.connect(process.env.DATABASE_URL, { dbName: process.env.DATABASE_NAME || 'himatifwebmain' });
+	await odm.connect(process.env.DATABASE_URL!, { dbName: process.env.DATABASE_NAME });
 	const C = odm.connection.db.collection('comments');
 	const filter = { createdAt: { $gte: FROM, $lte: TO }, body: { $regex: XSS, $options: 'i' } };
 	const docs = await C.find(filter).toArray();
 	console.log(`Jendela ${FROM.toISOString()} → ${TO.toISOString()}`);
 	console.log(`Komentar berpola XSS dalam jendela: ${docs.length} dari total ${await C.countDocuments({})}`);
-	const authors = {};
+	const authors: Record<string, number> = {};
 	for (const d of docs) { const k = String(d.userId || d.guestKeyHash || '-').slice(0, 10); authors[k] = (authors[k] || 0) + 1; }
 	console.log('Penulis (hash/ID terpotong):', JSON.stringify(authors));
 	for (const d of docs.slice(0, 3)) console.log('  contoh:', JSON.stringify(String(d.body).slice(0, 80)));

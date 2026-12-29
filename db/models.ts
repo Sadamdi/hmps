@@ -1,76 +1,27 @@
 import odm from './pg';
 
-// Konek ke PostgreSQL
+/** Sambungkan ke PostgreSQL. `DATABASE_NAME` adalah nama schema untuk situs utama. */
 const connectDB = async () => {
+	const url = process.env.DATABASE_URL?.trim();
+	const dbName = process.env.DATABASE_NAME?.trim();
+	if (!url) throw new Error('DATABASE_URL belum diisi. Contoh: postgres://pengguna:sandi@127.0.0.1:5432/hmps');
+	if (!dbName) throw new Error('DATABASE_NAME belum diisi. Isi dengan nama schema situs utama, misalnya: main_site');
+
+	let host: string;
 	try {
-		// Untuk produksi, gunakan database cloud
-		// Contoh URI: postgres://username:password@cluster.database.net/hmti_informatika
-		const DATABASE_URL = process.env.DATABASE_URL;
-
-		if (!DATABASE_URL) {
-			throw new Error('DATABASE_URL is not defined in environment variables.');
-		}
-
-		let parsedUri: URL;
-		try {
-			parsedUri = new URL(DATABASE_URL);
-		} catch {
-			throw new Error('DATABASE_URL tidak valid (gagal parse URL).');
-		}
-
-		const explicitDbName = process.env.DATABASE_NAME?.trim() || '';
-		const dbNameFromUri = parsedUri.pathname.replace(/^\/+/, '').trim();
-		const resolvedDbName = explicitDbName || dbNameFromUri;
-		if (!resolvedDbName) {
-			throw new Error(
-				'DATABASE_URL tidak menyertakan nama database. Tambahkan path DB pada URI (contoh: /himatifwebmain) atau set DATABASE_NAME.',
-			);
-		}
-
-		console.log(
-			`Connecting to PostgreSQL (${parsedUri.hostname}/${resolvedDbName})...`,
-		);
-
-		odm.set('bufferTimeoutMS', 60_000);
-
-		const maxPool = parseInt(process.env.DB_MAX_POOL_SIZE || '14', 10);
-		const pool = Number.isFinite(maxPool) && maxPool > 0 ? maxPool : 14;
-
-		await odm.connect(DATABASE_URL, {
-			dbName: resolvedDbName,
-			serverSelectionTimeoutMS: 5000,
-			connectTimeoutMS: 10000,
-			socketTimeoutMS: 120_000,
-			maxPoolSize: pool,
-			minPoolSize: Math.min(2, pool),
-			maxConnecting: Math.min(3, pool),
-		});
-
-		console.log(`Connected to PostgreSQL database: ${resolvedDbName}`);
-		return true;
-	} catch (error) {
-		console.error('PostgreSQL connection error:', error);
-		console.error(`
-    PETUNJUK: 
-    
-    Untuk menggunakan PostgreSQL, Anda memerlukan koneksi PostgreSQL yang aktif.
-    
-    1. Untuk pengguna Windows lokal:
-       - Instal PostgreSQL dari https://www.database.com/try/download/community
-       - Mulai layanan PostgreSQL
-       - Gunakan URI: postgres://hmps@127.0.0.1:5432/postgres/hmti_informatika
-    
-    2. Untuk pengguna database cloud (direkomendasikan):
-       - Daftar di https://www.database.com/cloud/atlas
-       - Buat cluster gratis
-       - Gunakan URI connection string dari database cloud
-       - Contoh: postgres://username:password@cluster.database.net/hmti_informatika
-    
-    Tambahkan DATABASE_URL ke file .env Anda.
-    `);
-
-		throw error; // Re-throw error instead of falling back to PostgreSQL
+		host = new URL(url).hostname;
+	} catch {
+		throw new Error('DATABASE_URL tidak valid.');
 	}
+	const max = parseInt(process.env.DATABASE_POOL_MAX || '14', 10);
+	try {
+		await odm.connect(url, { dbName, max: Number.isFinite(max) && max > 0 ? max : 14 });
+	} catch (error) {
+		console.error('Gagal terhubung ke database:', (error as Error).message);
+		throw error;
+	}
+	console.log(`Terhubung ke database ${host}/${dbName}`);
+	return true;
 };
 
 // Model User
@@ -1233,7 +1184,6 @@ const prodiContentSchema = new odm.Schema(
 	{ timestamps: true },
 );
 
-// lapisan model 9: hook async tanpa parameter next
 prodiContentSchema.pre('save', async function () {
 	if (this.isNew) {
 		const Model = this.constructor as any;

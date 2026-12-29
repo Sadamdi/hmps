@@ -2178,7 +2178,7 @@ export async function runProdiSyncScoped(
 
 		// Cache images
 		const existingDoc = await mainStorage.getProdiContent();
-		// Objek biasa: menyalin subdokumen lapisan model dengan spread menghilangkan isinya
+		// Objek biasa: subdokumen disalin utuh, bukan rujukannya
 		const existingContent: any = existingDoc?.content ? JSON.parse(JSON.stringify(existingDoc.content)) : {};
 		const overridesDoc = existingDoc?.overrides ?? {};
 		const cachedDestUrls = new Set<string>();

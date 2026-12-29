@@ -44,9 +44,9 @@ function toObjectId(id: string | number): odm.Types.ObjectId | null {
 			return new odm.Types.ObjectId(paddedId);
 		}
 
-		// Check if ID is valid ObjectId format
+		// Check if ID is valid ObjectId
 		if (!odm.Types.ObjectId.isValid(id.toString())) {
-			console.error(`Invalid ObjectId format: ${id}`);
+			console.error(`Invalid ObjectId: ${id}`);
 			return null;
 		}
 
@@ -89,7 +89,7 @@ async function getAllUsers(options?: PaginationOptions): Promise<any[]> {
 async function getUserById(id: string | number): Promise<any | null> {
 	if (!id) return null;
 	try {
-		// Convert ID to ObjectId (handles both string PostgreSQL IDs and numeric PostgreSQL IDs)
+		// Convert ID to ObjectId
 		const objectId = toObjectId(id);
 		if (!objectId) return null;
 
@@ -153,7 +153,7 @@ async function updateUser(id: string | number, userData: any): Promise<any> {
 	// Set updated timestamp
 	userData.updatedAt = new Date();
 
-	// Convert ID to ObjectId (handles both string PostgreSQL IDs and numeric PostgreSQL IDs)
+	// Convert ID to ObjectId
 	const objectId = toObjectId(id);
 	if (!objectId) return null;
 
@@ -295,7 +295,7 @@ async function getLibraryItemsByAuthorId(
 async function getLibraryItemById(id: string | number): Promise<any | null> {
 	if (!id) return null;
 	try {
-		// Convert ID to ObjectId (handles both string PostgreSQL IDs and numeric PostgreSQL IDs)
+		// Convert ID to ObjectId
 		const objectId = toObjectId(id);
 		if (!objectId) return null;
 
@@ -351,7 +351,7 @@ async function updateLibraryItem(
 			.filter(Boolean);
 	}
 
-	// Convert ID to ObjectId (handles both string PostgreSQL IDs or numeric PostgreSQL IDs)
+	// Convert ID to ObjectId
 	const objectId = toObjectId(id);
 	if (!objectId) return null;
 
@@ -441,7 +441,7 @@ async function getOrganizationMemberById(
 ): Promise<any | null> {
 	if (!id) return null;
 	try {
-		// Convert ID to ObjectId (handles both string PostgreSQL IDs and numeric PostgreSQL IDs)
+		// Convert ID to ObjectId
 		const objectId = toObjectId(id);
 		if (!objectId) return null;
 
@@ -468,7 +468,7 @@ async function updateOrganizationMember(
 	// Set updated timestamp
 	memberData.updatedAt = new Date();
 
-	// Convert ID to ObjectId (handles both string PostgreSQL IDs and numeric PostgreSQL IDs)
+	// Convert ID to ObjectId
 	const objectId = toObjectId(id);
 	if (!objectId) return null;
 
@@ -1852,7 +1852,7 @@ async function getFeedbackRatingAverages(): Promise<
 	return out;
 }
 
-// Define PostgreSQL-specific storage functions
+// Fungsi penyimpanan situs utama
 const baseStorage = {
 	// User functions
 	getAllUsers,
@@ -2221,14 +2221,6 @@ let _divisionIndexesEnsured = false;
 async function ensureDivisionIndexesOnce() {
 	if (_divisionIndexesEnsured) return;
 	try {
-		const indexes = await Division.collection.indexes();
-		const legacyNameUnique = indexes.find(
-			(idx: any) =>
-				idx?.name === 'name_1' && idx?.unique && idx?.key?.name === 1,
-		);
-		if (legacyNameUnique) {
-			await Division.collection.dropIndex('name_1');
-		}
 		await Division.collection.createIndex(
 			{ period: 1, name: 1 },
 			{ unique: true, name: 'period_1_name_1' },
@@ -3887,5 +3879,4 @@ const communityOps = {
 	assertValidRegistrationCodeFormat,
 };
 
-// Export PostgreSQL storage directly (no more PostgreSQL fallback)
 export const mainStorage = { ...baseStorage, ...communityOps };

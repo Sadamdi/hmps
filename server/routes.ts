@@ -161,7 +161,7 @@ function envIntRoutes(name: string, fallback: number): number {
 }
 
 const API_BERITA_LIST_CACHE_MS = envIntRoutes('API_BERITA_LIST_CACHE_MS', 6000);
-/** Respons JSON daftar berita publik — kurangi puluhan query database per detik saat traffic tinggi. */
+/** Respons JSON daftar berita publik — kurangi puluhan kueri database per detik saat traffic tinggi. */
 const beritaListPublicCache = new ShortJsonCache(API_BERITA_LIST_CACHE_MS, 48);
 
 const API_SETTINGS_CACHE_MS = envIntRoutes('API_SETTINGS_CACHE_MS', 30000);
@@ -253,7 +253,7 @@ import {
 	validateInput,
 } from './security';
 
-// Define user type to match PostgreSQL schema
+// Define user type sesuai skema akun
 interface UserWithRole {
 	_id: string;
 	username: string;
@@ -5905,7 +5905,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 				if (msg.includes('E11000') && msg.includes('name')) {
 					return res.status(500).json({
 						message:
-							'Database masih memakai index unik lama untuk nama divisi sehingga nama yang sama tidak bisa dipakai lintas periode. Mohon hubungi admin untuk migrasi index PostgreSQL (drop index name_1).',
+							'Database masih memakai index unik lama untuk nama divisi sehingga nama yang sama tidak bisa dipakai lintas periode. Mohon hubungi admin untuk migrasi index database (drop index name_1).',
 					});
 				}
 				res.status(500).json({ message: msg });

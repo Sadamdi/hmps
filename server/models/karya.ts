@@ -216,7 +216,6 @@ const projectSchema = new Schema(
 projectSchema.index({ status: 1, visibility: 1, publishedAt: -1 });
 projectSchema.index({ 'contributors.studentId': 1 });
 projectSchema.index({ 'contributors.key': 1 });
-projectSchema.index({ title: 'text', summary: 'text', tags: 'text' }, { weights: { title: 5, tags: 3, summary: 1 }, name: 'karya_text' });
 
 const shortlinkSchema = new Schema(
 	{

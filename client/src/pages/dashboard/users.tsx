@@ -42,7 +42,7 @@ import {
 } from 'lucide-react';
 import { buildUsersEncoPageData } from '@shared/dashboard-enco-context';
 import { useMemo, useState } from 'react';
-// Define user type to match PostgreSQL schema
+// Define user type sesuai skema akun
 interface UserWithRole {
 	_id: string;
 	username: string;

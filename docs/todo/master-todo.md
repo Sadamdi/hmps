@@ -409,7 +409,7 @@
 |--------|-------|------------|
 | ✅ | Security middleware modules | `server/security.ts`, `server/middleware/` |
 | ✅ | Gemini runtime config | AI configuration |
-| ✅ | Database bootstrap/backup clients | `db/models.ts`, `db/seed-data.ts`, `db/backup.ts` |
+| ✅ | Database bootstrap/backup clients | `db/models.ts`, `db/seed.ts`, `db/backup.ts` |
 | ✅ | Backend relation/display helpers | `server/library-relations.ts`, `server/user-display.ts` |
 | ✅ | Frontend constants/formatting | Shared constants |
 | ✅ | Runtime cache/query/IP helpers | `server/lib/short-cache.ts`, `server/lib/public-json-cache.ts` |

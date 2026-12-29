@@ -17,10 +17,10 @@ export function getSyncTargets(): SyncTarget[] {
 	const main = process.env.DB_SYNC_MAIN_URL?.trim();
 	const backup = process.env.DATABASE_BACKUP_URL?.trim();
 	if (main && main !== process.env.DATABASE_URL) {
-		targets.push({ name: 'utama', uri: main, dbName: (db) => db });
+		targets.push({ name: 'utama', url: main, dbName: (db) => db });
 	}
 	if (backup && backup !== process.env.DATABASE_URL) {
-		targets.push({ name: 'cadangan', uri: backup, dbName: mirrorDbName });
+		targets.push({ name: 'cadangan', url: backup, dbName: mirrorDbName });
 	}
 	return targets;
 }
@@ -52,7 +52,7 @@ export async function runDbSyncJob(opts: { full?: boolean } = {}): Promise<void>
 			...communities.map((c) => String(c.dbName || '')).filter(Boolean),
 		];
 		const results = await syncDatabases({
-			source: odm.connection.getClient() as any,
+			source: odm.connection.getClient(),
 			dbNames,
 			targets,
 			options: opts.full ? { verify: true } : syncOptionsForHour(new Date().getHours()),

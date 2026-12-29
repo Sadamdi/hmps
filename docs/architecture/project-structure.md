@@ -45,7 +45,7 @@ hmps_new/
 | `services/` | Business/external: chat, OTP, email, shipping, notification, social-feed, prodi-sync, error-monitor, backup, file-scanner, dll. |
 | `main-storage.ts` | Main app storage/data access abstraction |
 | `tenant-storage.ts` | Tenant-aware storage/data access |
-| `models/` | Extra lapisan model models (primary schemas mostly in `db/models.ts`) |
+| `models/` | Model tambahan (primary schemas mostly in `db/models.ts`) |
 | `upload.ts` | Multer/upload handlers |
 | `googleDrive.ts` | Google Drive integration |
 | `image-processor.ts` | Image processing helpers |
@@ -65,7 +65,7 @@ Do not put secrets or server-only dependencies here.
 
 - `models.ts`: **primary** PostgreSQL schemas and connection.
 - `tenant.ts`: tenant database/model support.
-- `seed-data.ts`: local seed script.
+- `seed.ts`: local seed script.
 - `backup.ts`: backup client/utility.
 
 ## Runtime Assets

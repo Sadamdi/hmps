@@ -1,6 +1,9 @@
-// Uji pemeriksaan Referer anti-spoofing (tanpa database: pengaturan memakai bawaan "aktif").
+// Uji pemeriksaan Referer anti-spoofing di database sementara yang kosong (pengaturan memakai bawaan "aktif").
 import odm from '../../db/pg';
-odm.set('bufferCommands', false);
+import { createTestDatabase } from './database-uji.mts';
+
+const database = await createTestDatabase();
+await odm.connect(database.url, { dbName: 'utama' });
 const { isSuspiciousReferrer, antiSpoofingProtectionMiddleware } = await import(
 	'../../server/middleware/anti-spoofing-protection'
 );
@@ -64,4 +67,6 @@ t('/dashboard dari berita same-origin diteruskan', (await run('https://himatif-e
 t('/dashboard dengan referrer jaringan internal dialihkan ke /error', (await run('http://10.0.0.5/')) === '/error');
 
 console.log(`total=${pass + fail} pass=${pass} fail=${fail}`);
+await odm.disconnect();
+await database.stop();
 process.exit(fail ? 1 : 0);

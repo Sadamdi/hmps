@@ -1,7 +1,7 @@
 /** Pembacaan sumber halaman Prodi, tanpa jaringan dan tanpa database. Jalankan: npx tsx ops/verify/verify-prodi-hub.mts */
 import * as cheerio from 'cheerio';
 
-process.env.DATABASE_URL ||= 'postgres://127.0.0.1:1/tidak-dipakai';
+process.env.DATABASE_URL ||= 'postgres://tidak@127.0.0.1:1/dipakai';
 const res = await import('../../server/services/prodi-student-resources.ts');
 const { mergeAccreditationLevel, parseCurriculumFromUrl } = await import('../../server/services/prodi-sync.ts');
 const { readableSyncError } = await import('../../server/services/prodi-sync-error.ts');

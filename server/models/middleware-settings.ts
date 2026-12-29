@@ -69,7 +69,6 @@ const middlewareSettingsSchema = new Schema<IMiddlewareSettings>(
 );
 
 // Ensure only one document exists
-// lapisan model 9: hook async tanpa parameter next
 middlewareSettingsSchema.pre('save', async function () {
 	if (this.isNew) {
 		// If this is a new document, remove all existing documents

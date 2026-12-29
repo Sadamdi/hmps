@@ -59,7 +59,7 @@ export function guardServerFetchUrl(rawUrl: string): UrlGuardResult {
 		return { ok: false, status: 400, message: 'Host berupa alamat IP tidak diizinkan' };
 	}
 
-	// Hostname wajib punya titik; menolak "localhost", "database", "redis", dsb.
+	// Hostname wajib punya titik; menolak "localhost", "db", "redis", dsb.
 	if (!host.includes('.')) {
 		return { ok: false, status: 400, message: 'Host tidak valid' };
 	}

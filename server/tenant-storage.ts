@@ -831,13 +831,6 @@ export function createTenantStorage(models: TenantModels) {
 	async function ensureTenantDivisionIndexesOnce() {
 		if (_tenantDivisionIndexesEnsured) return;
 		try {
-			const indexes = await Division.collection.indexes();
-			const legacyNameUnique = indexes.find(
-				(idx: any) => idx?.name === 'name_1' && idx?.unique && idx?.key?.name === 1,
-			);
-			if (legacyNameUnique) {
-				await Division.collection.dropIndex('name_1');
-			}
 			await Division.collection.createIndex(
 				{ period: 1, name: 1 },
 				{ unique: true, name: 'period_1_name_1' },

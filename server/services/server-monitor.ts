@@ -731,7 +731,7 @@ async function collectLatency() {
 	});
 }
 
-// ───────────────────────── Layanan, PostgreSQL, keamanan (scope full) ─────────────────────────
+// ───────────────────────── Layanan, database, keamanan (scope full) ─────────────────────────
 
 const WATCHED_UNITS = ['nginx', 'ssh', 'fail2ban', 'pm2-root', 'cloudflared', '9remote', 'smart-backend', 'smart-tunnel'];
 
@@ -765,20 +765,20 @@ async function collectServices() {
 	});
 }
 
-async function collectDb() {
+async function collectDatabase() {
 	const conn = odm.connection;
 	const states = ['disconnected', 'connected', 'connecting', 'disconnecting'];
 	const out: Record<string, unknown> = { state: states[conn.readyState] || 'unknown' };
-	if (conn.readyState !== 1 || !conn.db) return out;
+	if (conn.readyState !== 1) return out;
 	try {
 		const t0 = process.hrtime.bigint();
-		await conn.db.admin().ping();
+		await conn.db.ping();
 		out.pingMs = round(Number(process.hrtime.bigint() - t0) / 1e6, 1);
 	} catch {
 		/* ping gagal */
 	}
 	try {
-		const s: any = await cached('database-stats', 30_000, () => conn.db!.command({ dbStats: 1 }));
+		const s: any = await cached('db-stats', 30_000, () => conn.db.stats());
 		out.database = {
 			collections: s.collections,
 			objects: s.objects,
@@ -787,7 +787,7 @@ async function collectDb() {
 			indexSizeBytes: s.indexSize,
 		};
 	} catch {
-		/* tidak ada izin dbStats */
+		/* ukuran tidak terbaca */
 	}
 	return out;
 }
@@ -912,7 +912,7 @@ export const SECTIONS: Record<string, SectionDef> = {
 	health: { scope: 'basic', description: 'Status keseluruhan (ok/warning/critical) beserta daftar peringatan', run: () => collectHealth() },
 	processes: { scope: 'full', description: 'Daftar proses ala Task Manager (CPU, RAM, thread, user, umur)', run: (_s, o) => collectProcesses(o.process) },
 	services: { scope: 'full', description: 'Status layanan systemd penting dan aplikasi PM2', run: () => collectServices() },
-	database: { scope: 'full', description: 'Status koneksi, ping, dan ukuran database PostgreSQL', run: () => collectDb() },
+	database: { scope: 'full', description: 'Status koneksi, ping, dan ukuran database', run: () => collectDatabase() },
 	security: { scope: 'full', description: 'Ringkasan fail2ban dan status reboot tertunda', run: () => collectSecurity() },
 };
 

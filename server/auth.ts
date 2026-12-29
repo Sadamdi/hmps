@@ -8,7 +8,7 @@ import { mainStorage } from './main-storage';
 import { getTrustedClientIp } from './lib/client-ip';
 import { fingerprintMismatch, STAFF_IDLE_MS } from './lib/session-guard';
 
-// Define user type for PostgreSQL
+// Bentuk data akun
 interface UserWithRole {
 	_id: string;
 	username: string;

@@ -2,7 +2,7 @@
  * Klasifikasi error → status HTTP yang benar.
  *
  * Dari log produksi (2026-07 s.d. 2026-11) banyak "500" sebenarnya kesalahan input klien:
- * - lapisan model ValidationError / CastError (id bukan ObjectId, tanggal "Invalid Date", enum salah) → 400
+ * - ValidationError / CastError (id bukan ObjectId, tanggal "Invalid Date", enum salah) → 400
  * - body-parser: klien memutus request (stream.not.readable / request.aborted) → 400, tidak dicatat sebagai bug
  * - JSON body rusak (entity.parse.failed) → 400, terlalu besar → 413
  * - URIError (path %c0 dari scanner) → 400

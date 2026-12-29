@@ -126,7 +126,7 @@ const sqlInjectionPatterns = [
 
 // ==================== NOSQL INJECTION PATTERNS ====================
 const noSqlInjectionPatterns = [
-	// PostgreSQL injection patterns
+	// Operator kueri dokumen yang diselipkan
 	/\$where\s*:/i,
 	/\$ne\s*:/i,
 	/\$gt\s*:/i,
@@ -148,7 +148,7 @@ const noSqlInjectionPatterns = [
 	/\$not\s*:/i,
 	/\$nor\s*:/i,
 
-	// JavaScript injection in PostgreSQL
+	// JavaScript di dalam operator kueri
 	/\$where\s*:\s*function/i,
 	/\$where\s*:\s*"function/i,
 	/\$where\s*:\s*'function/i,
@@ -275,7 +275,7 @@ export const sqlInjectionProtectionMiddleware = async (
 				}
 			}
 
-			// Check injeksi query
+			// Check NoSQL injection
 			if (!isInjectionDetected) {
 				for (const pattern of noSqlInjectionPatterns) {
 					if (pattern.test(bodyString)) {
@@ -319,7 +319,7 @@ export const sqlInjectionProtectionMiddleware = async (
 					}
 				}
 
-				// Check injeksi query
+				// Check NoSQL injection
 				if (!isInjectionDetected) {
 					for (const pattern of noSqlInjectionPatterns) {
 						if (pattern.test(queryString)) {
@@ -364,7 +364,7 @@ export const sqlInjectionProtectionMiddleware = async (
 				}
 			}
 
-			// Check injeksi query
+			// Check NoSQL injection
 			if (!isInjectionDetected) {
 				for (const pattern of noSqlInjectionPatterns) {
 					if (pattern.test(paramsString)) {
@@ -556,7 +556,7 @@ export const noSqlInjectionProtectionMiddleware = async (
 		let isInjectionDetected = false;
 		let detectedPattern = '';
 
-		// Check all request data for injeksi query patterns
+		// Check all request data for NoSQL injection patterns
 		const requestData = {
 			body: req.body,
 			query: req.query,
@@ -576,7 +576,7 @@ export const noSqlInjectionProtectionMiddleware = async (
 
 		if (isInjectionDetected) {
 			console.log(
-				`🚨 NoSQL Injection Protection: injeksi query attempt detected from IP ${clientIP}`,
+				`🚨 NoSQL Injection Protection: NoSQL injection attempt detected from IP ${clientIP}`,
 			);
 			console.log(`   Pattern: ${detectedPattern}`);
 			console.log(`   Path: ${req.path}`);
@@ -599,7 +599,7 @@ export const noSqlInjectionProtectionMiddleware = async (
 				res,
 				403,
 				'Security Violation',
-				'Malicious injeksi query attempt detected. This request has been blocked for security reasons.',
+				'Malicious NoSQL injection attempt detected. This request has been blocked for security reasons.',
 				{
 					type: 'NoSQL Injection',
 					pattern: detectedPattern,

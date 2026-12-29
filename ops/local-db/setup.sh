@@ -1,118 +1,63 @@
 #!/usr/bin/env bash
-# Pindahkan database utama ke PostgreSQL lokal. Jalankan SEKALI oleh pemilik di server:
+# Pasang PostgreSQL lokal di server dan siapkan akun aplikasinya. Aman dijalankan ulang.
 #   bash /var/www/hmps/ops/local-db/setup.sh
-# Situs mati sebentar selama data disalin. Bila gagal, .env dikembalikan dan situs memakai cloud lagi.
+# Hasil: berkas akses root /root/.hmps-db.env berisi DATABASE_URL dan DATABASE_NAME untuk disalin ke .env aplikasi.
+# Skrip ini tidak menghentikan situs dan tidak mengubah .env.
 set -euo pipefail
 
-APP_DIR=/var/www/hmps
-VER=8.0.4
-PKG="database-linux-x86_64-ubuntu2404-$VER"
-DATA=/var/lib/hmps-database
-ENV_FILE="$APP_DIR/.env"
-STAMP=$(date +%Y%m%d_%H%M%S)
+DB_NAME="${HMPS_DB_NAME:-hmps}"
+DB_USER="${HMPS_DB_USER:-hmps}"
+SCHEMA="${HMPS_DB_SCHEMA:-main_site}"
+OUT=/root/.hmps-db.env
 
 say() { echo "[local-db] $*"; }
 [[ $(id -u) -eq 0 ]] || { say "Jalankan sebagai root"; exit 1; }
-cd "$APP_DIR"
-export NVM_DIR=/root/.nvm
-# shellcheck disable=SC1091
-. "$NVM_DIR/nvm.sh"
+[[ "$DB_NAME$DB_USER$SCHEMA" =~ ^[a-z0-9_]+$ ]] || { say "Nama hanya boleh huruf kecil, angka, dan garis bawah"; exit 1; }
 
-grep -q '^DB_SYNC_ENABLED=1' "$ENV_FILE" && { say "Sudah memakai database lokal. Berhenti."; exit 0; }
-[[ -f server/services/db-sync.ts ]] || { say "Kode belum terbaru"; exit 1; }
-[[ ! -e "$DATA/PostgreSQL" ]] || { say "$DATA sudah berisi data. Periksa dulu."; exit 1; }
+say "1/4 Pasang PostgreSQL dari repo resmi sistem"
+if ! command -v pg_lsclusters >/dev/null; then
+	# NEEDRESTART_MODE=l: jangan ikut memulai ulang layanan lain
+	export DEBIAN_FRONTEND=noninteractive NEEDRESTART_MODE=l
+	apt-get update -qq
+	apt-get install -y -qq --no-install-recommends postgresql >/dev/null
+fi
+read -r VER CLUSTER PORT < <(pg_lsclusters -h | awk 'NR==1 {print $1, $2, $3}')
+[[ "$VER" -ge 15 ]] || { say "Butuh PostgreSQL 15 ke atas, yang ada versi $VER"; exit 1; }
 
-say "1/5 Unduh PostgreSQL $VER dari fastdl.database.org"
-if [[ ! -x /opt/database/bin/PostgreSQL ]]; then
-	tmp=$(mktemp -d)
-	(cd "$tmp" && curl -sSfO "https://fastdl.database.org/linux/$PKG.tgz" \
-		&& curl -sSfO "https://fastdl.database.org/linux/$PKG.tgz.sha256" \
-		&& sha256sum -c "$PKG.tgz.sha256" && tar xzf "$PKG.tgz")
-	rm -rf /opt/database && mv "$tmp/$PKG" /opt/database && rm -rf "$tmp"
+say "2/4 Setelan hemat memori, hanya 127.0.0.1"
+cat >"/etc/postgresql/$VER/$CLUSTER/conf.d/hmps.conf" <<CONF
+listen_addresses = '127.0.0.1'
+max_connections = 40
+shared_buffers = 128MB
+work_mem = 8MB
+maintenance_work_mem = 48MB
+effective_cache_size = 384MB
+max_wal_size = 512MB
+random_page_cost = 1.1
+max_parallel_workers_per_gather = 0
+jit = off
+statement_timeout = 60s
+idle_in_transaction_session_timeout = 60s
+CONF
+systemctl enable --quiet "postgresql@$VER-$CLUSTER"
+systemctl restart "postgresql@$VER-$CLUSTER"
+
+say "3/4 Akun dan database aplikasi (sandi acak, tidak ditampilkan)"
+sql() { (cd / && runuser -u postgres -- psql -p "$PORT" -v ON_ERROR_STOP=1 -qAt "$@"); }
+if [[ ! -s "$OUT" ]]; then
+	PASSWORD=$(openssl rand -hex 32)
+	if [[ $(sql -c "select 1 from pg_roles where rolname='$DB_USER'") != 1 ]]; then sql -c "create role $DB_USER login"; fi
+	# Lewat stdin agar sandi tidak terlihat di daftar proses
+	echo "alter role $DB_USER password '$PASSWORD'" | sql
+	umask 077
+	printf 'DATABASE_URL="postgres://%s:%s@127.0.0.1:%s/%s"\nDATABASE_NAME="%s"\n' "$DB_USER" "$PASSWORD" "$PORT" "$DB_NAME" "$SCHEMA" >"$OUT"
+fi
+if [[ $(sql -c "select 1 from pg_database where datname='$DB_NAME'") != 1 ]]; then
+	sql -c "create database $DB_NAME owner $DB_USER encoding 'UTF8' template template0"
 fi
 
-# Akun layanan harus bisa menjalankan biner, apa pun umask pemanggil.
-chmod -R a+rX /opt/database
-
-say "2/5 Siapkan layanan (hanya 127.0.0.1, wajib login, cache 256 MB)"
-id postgres >/dev/null 2>&1 || useradd --system --no-create-home --shell /usr/sbin/nologin postgres
-mkdir -p "$DATA" /var/log/hmps-database
-chown -R postgres: "$DATA" /var/log/hmps-database
-chmod 700 "$DATA"
-cat >/etc/postgresql.conf <<EOF
-storage:
-  dbPath: $DATA
-  wiredTiger:
-    engineConfig:
-      cacheSizeGB: 0.25
-systemLog:
-  destination: file
-  path: /var/log/hmps-database/PostgreSQL.log
-  logAppend: true
-net:
-  bindIp: 127.0.0.1
-  port: 27017
-security:
-  authorization: enabled
-EOF
-cat >/etc/systemd/system/postgresql.service <<EOF
-[Unit]
-Description=PostgreSQL lokal HMPS
-After=network.target
-
-[Service]
-User=postgres
-ExecStart=/opt/database/bin/PostgreSQL --config /etc/postgresql.conf
-Restart=always
-RestartSec=5
-LimitNOFILE=64000
-
-[Install]
-WantedBy=multi-user.target
-EOF
-chmod 644 /etc/postgresql.conf /etc/systemd/system/postgresql.service
-systemctl daemon-reload
-systemctl enable --now postgresql
-sleep 8
-systemctl is-active --quiet postgresql || { say "PostgreSQL gagal start, lihat /var/log/hmps-database/PostgreSQL.log"; exit 1; }
-
-say "3/5 Buat user database (sandi acak, tidak ditampilkan)"
-HMPS_DB_PASSWORD=$(openssl rand -hex 32)
-export HMPS_DB_PASSWORD
-node ops/local-db/create-user.cjs
-LOCAL_URI="postgres://hmps:$HMPS_DB_PASSWORD@127.0.0.1:27017/?authSource=admin"
-CLOUD_URI=$(grep -m1 '^DATABASE_URL=' "$ENV_FILE" | cut -d= -f2- | sed -e 's/^"//' -e 's/"$//')
-
-cp -a "$ENV_FILE" "$ENV_FILE.sebelum-lokal-$STAMP"
-restore() {
-	say "GAGAL — kembali memakai database cloud"
-	cp -a "$ENV_FILE.sebelum-lokal-$STAMP" "$ENV_FILE"
-	pm2 restart hmps-app himatif-banner --update-env || true
-}
-trap restore ERR
-
-say "4/5 Hentikan aplikasi lalu salin data"
-pm2 stop hmps-app himatif-banner
-SOURCE_URI="$CLOUD_URI" TARGET_URI="$LOCAL_URI" npx tsx ops/local-db/migrate.mts
-
-say "5/5 Alihkan aplikasi ke database lokal"
-sed -i '/^DATABASE_URL=/d;/^DB_SYNC_ENABLED=/d;/^DB_SYNC_MAIN_URL=/d' "$ENV_FILE"
-{
-	echo
-	echo "DATABASE_URL=\"$LOCAL_URI\""
-	echo "DB_SYNC_MAIN_URL=\"$CLOUD_URI\""
-	echo "DB_SYNC_ENABLED=1"
-} >>"$ENV_FILE"
-chmod 600 "$ENV_FILE" "$ENV_FILE.sebelum-lokal-$STAMP"
-pm2 restart hmps-app himatif-banner --update-env
-ok=0
-for _ in $(seq 1 30); do
-	sleep 3
-	code=$(curl -s -o /dev/null -w '%{http_code}' -m 10 -H 'Host: himatif-encoder.com' -H 'Sec-Fetch-Site: same-origin' -H 'Referer: https://himatif-encoder.com/' http://127.0.0.1:5000/api/stats || true)
-	[[ "$code" == 200 ]] && { ok=1; break; }
-done
-[[ $ok -eq 1 ]]
-trap - ERR
-say "SELESAI. Database utama sekarang lokal; cermin ke cloud tiap 3 jam."
-say "Kembali ke cloud: cp $ENV_FILE.sebelum-lokal-$STAMP $ENV_FILE && pm2 restart hmps-app himatif-banner --update-env"
-say "(data yang ditulis sejak sinkron terakhir tidak ikut bila kembali ke cloud)"
+say "4/4 Periksa sambungan"
+# shellcheck disable=SC1090
+. "$OUT"
+PGCONNECT_TIMEOUT=5 psql "$DATABASE_URL" -qAt -c 'select 1' >/dev/null
+say "SELESAI. PostgreSQL $VER siap di port $PORT. Akses ada di $OUT (hanya root)."

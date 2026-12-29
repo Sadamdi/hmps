@@ -82,24 +82,6 @@ loginAttemptSchema.index(
 	{ expireAfterSeconds: RETENTION_SECONDS },
 );
 
-/**
- * Indeks TTL lama bernilai 30 hari; odm tidak mengubah opsi indeks yang sudah ada. Naikkan ke 90 hari
- * lewat collMod sekali per proses (best-effort, tidak boleh mengganggu login).
- */
-let ttlSynced = false;
-async function syncRetention(): Promise<void> {
-	if (ttlSynced) return;
-	ttlSynced = true;
-	try {
-		await LoginAttempt.db.db?.command({
-			collMod: 'login_attempts',
-			index: { keyPattern: { timestamp: 1 }, expireAfterSeconds: RETENTION_SECONDS },
-		});
-	} catch {
-		/* indeks belum ada / tidak ada izin: abaikan */
-	}
-}
-
 export const LoginAttempt = model<ILoginAttempt>(
 	'LoginAttempt',
 	loginAttemptSchema,
@@ -114,7 +96,6 @@ export async function logLoginAttempt(event: {
 	scope?: 'staff' | 'buyer' | 'student';
 }): Promise<void> {
 	try {
-		void syncRetention();
 		await LoginAttempt.create({
 			ip: event.ip,
 			email: (event.email || '').substring(0, 200),

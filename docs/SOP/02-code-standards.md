@@ -29,6 +29,7 @@
 
 ## PostgreSQL / Storage
 
+- Lapisan data: `db/pg/` (impor `odm` dari sana; jangan menulis SQL mentah di route).
 - Schema/model utama: `db/models.ts` + tipe di `shared/schema.ts`.
 - Model tambahan tipis di `server/models/` (mis. activity, chat, middleware-settings) — jangan asumsikan semua model ada di folder ini.
 - Storage: `server/main-storage.ts`, `server/tenant-storage.ts`, dan helper storage terkait.

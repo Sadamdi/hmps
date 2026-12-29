@@ -1,22 +1,20 @@
-#!/usr/bin/env node
 /**
  * Ganti SEMUA akun (situs utama + semua komunitas) yang masih memakai password bawaan/umum (admin123, dst.)
  * dengan password acak kuat.
  *
- *   node ops/rotate-default-passwords.cjs            → DRY-RUN: hanya daftar akun terdampak (tanpa password)
- *   node ops/rotate-default-passwords.cjs --apply    → backup lokal, ganti password, cabut semua sesi akun itu
+ *   npx tsx ops/rotate-default-passwords.mts            → DRY-RUN: hanya daftar akun terdampak (tanpa password)
+ *   npx tsx ops/rotate-default-passwords.mts --apply    → backup lokal, ganti password, cabut semua sesi akun itu
  *
  * Password baru HANYA dicetak ke layar sekali (tidak ditulis ke file/log). Serahkan ke pemilik akun lewat
  * saluran yang aman. Backup hash lama ke `.local-backups/` (di-gitignore; berisi hash, jangan di-commit).
  */
-const fs = require('fs');
-const path = require('path');
-const crypto = require('crypto');
-const root = path.resolve(__dirname, '..');
-require('dns').setServers(['8.8.8.8', '1.1.1.1']);
-const odm = require(path.join(root, 'node_modules/odm'));
-const bcrypt = require(path.join(root, 'node_modules/bcryptjs'));
-require(path.join(root, 'node_modules/dotenv')).config({ path: path.join(root, '.env') });
+import 'dotenv/config';
+import fs from 'node:fs';
+import path from 'node:path';
+import crypto from 'node:crypto';
+import bcrypt from 'bcryptjs';
+import odm from '../db/pg';
+const root = path.resolve(import.meta.dirname, '..');
 
 const APPLY = process.argv.includes('--apply');
 // Sama dengan server/lib/weak-passwords.ts
@@ -24,9 +22,9 @@ const WEAK = ['admin123', 'admin', 'administrator', 'password', 'password123', '
 const ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789';
 const strong = () => Array.from(crypto.randomBytes(14), (b) => ALPHABET[b % ALPHABET.length]).join('');
 
-async function findWeak(db, label) {
+async function findWeak(db: any, label: string) {
 	const users = await db.collection('users').find({}).project({ username: 1, role: 1, password: 1, tokenVersion: 1 }).toArray();
-	const hits = [];
+	const hits: any[] = [];
 	for (const u of users) {
 		if (!u.password) continue;
 		for (const g of WEAK) {
@@ -38,13 +36,13 @@ async function findWeak(db, label) {
 }
 
 (async () => {
-	await odm.connect(process.env.DATABASE_URL, { dbName: process.env.DATABASE_NAME || 'himatifwebmain' });
+	await odm.connect(process.env.DATABASE_URL!, { dbName: process.env.DATABASE_NAME });
 	const main = odm.connection.db;
-	const targets = [['utama', main]];
+	const targets: [string, any][] = [['utama', main]];
 	for (const c of await main.collection('communities').find({}).project({ slug: 1, dbName: 1 }).toArray()) {
-		targets.push([c.slug, odm.connection.useDb(c.dbName, { useCache: true }).db]);
+		targets.push([c.slug, odm.connection.getClient().db(c.dbName)]);
 	}
-	let all = [];
+	let all: any[] = [];
 	for (const [label, db] of targets) all = all.concat(await findWeak(db, label));
 	console.log(`\nTotal akun terdampak: ${all.length}`);
 	for (const h of all) console.log(`  - [${h.label}] ${h.user.username} (${h.user.role})`);
@@ -57,7 +55,7 @@ async function findWeak(db, label) {
 	fs.writeFileSync(file, JSON.stringify(all.map((h) => ({ community: h.label, _id: String(h.user._id), username: h.user.username, passwordHash: h.user.password, tokenVersion: h.user.tokenVersion || 0 }))));
 	console.log('Backup hash lama:', file);
 
-	const out = [];
+	const out: any[] = [];
 	for (const h of all) {
 		const pw = strong();
 		await h.db.collection('users').updateOne(

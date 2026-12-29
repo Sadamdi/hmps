@@ -12,9 +12,9 @@ flowchart LR
   API --> Tenant[Tenant Resolver]
   API --> Routes[Main + Modular Routes]
   Routes --> Services[Services]
-  Routes --> Storage[database/Tenant Storage]
-  Services --> database[(PostgreSQL)]
-  Storage --> database
+  Routes --> Storage[Main/Tenant Storage]
+  Services --> DB[(PostgreSQL)]
+  Storage --> DB
   Services --> OpenAI[OpenAI-Compatible Provider]
   Services --> Gemini[Gemini Fallback]
   Services --> GDrive[Google Drive]

@@ -1,10 +1,9 @@
 # Semua pemeriksaan sebelum push, satu perintah:  powershell -File ops/verify/run-all.ps1
-# PostgreSQL memori diambil dari $env:UJI_DATABASE_URL (bawaan ~/.cache/hmps-memserver). Sekitar 10 menit.
+# Database uji diambil dari $env:UJI_DATABASE_URL (PostgreSQL di komputer sendiri). Sekitar 5 menit.
 $ErrorActionPreference = 'Continue'
 Set-Location (Join-Path $PSScriptRoot '..\..')
-if (-not $env:UJI_DATABASE_URL) { $env:UJI_DATABASE_URL = (Join-Path $HOME '.cache\hmps-memserver') -replace '\\', '/' }
-if (-not (Test-Path "$($env:UJI_DATABASE_URL)/node_modules/PostgreSQL uji")) {
-	Write-Host "PostgreSQL uji belum ada. Pasang sekali: npm install --prefix `"$($env:UJI_DATABASE_URL)`" PostgreSQL uji"
+if (-not $env:UJI_DATABASE_URL) {
+	Write-Host 'Isi dulu UJI_DATABASE_URL, misalnya postgres://uji@127.0.0.1:5432/postgres (lihat ops/local-db/pc.ps1)'
 	exit 1
 }
 $steps = [ordered]@{
@@ -13,6 +12,8 @@ $steps = [ordered]@{
 	'anti-spoofing'     = { npx tsx ops/verify/verify-anti-spoofing.mts }
 	'cermin database'   = { npx tsx ops/verify/verify-db-sync.mts }
 	'pemulihan cadangan' = { npx tsx ops/verify/verify-db-restore.mts }
+	'sampah'            = { npx tsx ops/verify/verify-recycle-bin.mts }
+	'bersih media'      = { npx tsx ops/verify/verify-media-trash.mts }
 	'integrasi akun'    = { npx tsx ops/verify/verify-account-integration.mts }
 	'build'             = { npm run build }
 }

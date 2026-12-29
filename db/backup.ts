@@ -1,51 +1,34 @@
 /**
- * Koneksi PostgreSQL terpisah ke cluster backup (DATABASE_BACKUP_URL).
- * Tidak dipakai untuk traffic aplikasi — hanya untuk job snapshot / list / restore.
- * Main tetap lewat odm di db/models.ts.
+ * Koneksi terpisah ke database cadangan (DATABASE_BACKUP_URL).
+ * Tidak dipakai untuk lalu lintas aplikasi, hanya untuk snapshot, daftar, dan pemulihan.
  */
-import { DbClient } from './pg';
+import { Client } from './pg';
 
-let backupClient: DbClient | null = null;
+let backupClient: Client | null = null;
 
-/**
- * Hubungkan ke cluster backup jika env diset. Dipanggil sekali setelah connectDB() sukses.
- */
+/** Hubungkan bila env diset. Dipanggil sekali setelah connectDB() sukses. */
 export async function connectBackupIfConfigured(): Promise<boolean> {
-	const uri = process.env.DATABASE_BACKUP_URL?.trim();
-	if (!uri) {
-		return false;
-	}
-	if (backupClient) {
-		return true;
-	}
+	const url = process.env.DATABASE_BACKUP_URL?.trim();
+	if (!url) return false;
+	if (backupClient) return true;
+	const client = new Client(url, { max: 2 });
 	try {
-		const client = new DbClient(uri);
 		await client.connect();
-		await client.db('admin').command({ ping: 1 });
 		backupClient = client;
-		console.log('[PostgreSQL backup] Terhubung ke cluster backup (ping OK)');
+		console.log('[DB cadangan] Terhubung');
 		return true;
 	} catch (err: any) {
-		console.error(
-			'[PostgreSQL backup] Gagal konek ke cluster backup:',
-			err?.message || err,
-		);
-		backupClient = null;
+		console.error('[DB cadangan] Gagal terhubung:', err?.message || err);
+		await client.close().catch(() => {});
 		return false;
 	}
 }
 
-export function getBackupClient(): DbClient | null {
+export function getBackupClient(): Client | null {
 	return backupClient;
 }
 
-export async function disconnectBackupDb(): Promise<void> {
-	if (backupClient) {
-		try {
-			await backupClient.close();
-		} catch {
-			// ignore
-		}
-		backupClient = null;
-	}
+export async function disconnectBackup(): Promise<void> {
+	await backupClient?.close().catch(() => {});
+	backupClient = null;
 }

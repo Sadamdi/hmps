@@ -1,5 +1,5 @@
-// PostgreSQL Schema Types for Client-Side Usage
-// These types match the PostgreSQL schemas defined in db/models.ts
+// Tipe data untuk sisi klien
+// These types match the schemas defined in db/models.ts
 
 import type { SocialFeedConfig } from './social-feed';
 

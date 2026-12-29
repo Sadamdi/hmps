@@ -18,7 +18,7 @@ async function seedDatabase() {
 	console.log('Starting to seed the database...');
 
 	try {
-		// Connect to PostgreSQL
+		// Sambungkan database
 		await connectDB();
 
 		// Check if we already have users to avoid duplicating data

@@ -81,7 +81,7 @@ app.use(ddosProtectionMiddleware);
 app.use(apiProtectionMiddleware);
 app.use(apiRateLimitMiddleware);
 
-// Apply SQL/injeksi query protection
+// Apply SQL/NoSQL injection protection
 app.use(sqlInjectionProtectionMiddleware);
 app.use(noSqlInjectionProtectionMiddleware);
 
@@ -960,7 +960,7 @@ cron.schedule('*/15 * * * *', async () => {
 setInterval(
 	() => {
 		console.log('📊 Server Status: Active');
-		console.log('   - PostgreSQL Connection: ✅ Connected');
+		console.log('   - Database Connection: ✅ Connected');
 		console.log('   - Server Uptime: ✅ Running');
 		console.log('   - Memory Usage: ✅ Normal');
 		console.log('   - Request Handling: ✅ Active');
@@ -982,32 +982,12 @@ process.on('unhandledRejection', (reason: any) => {
 });
 
 (async () => {
-	// Connect to PostgreSQL
+	// Sambungkan database
 	try {
 		await connectDB();
 	} catch (error) {
 		console.error('Error saat inisialisasi database:', error);
 		process.exit(1);
-	}
-
-	// Drop legacy `databaseName_1` index on communities if it exists (migrated to `dbName`)
-	try {
-		const { Community } = await import('../db/models');
-		const indexes = await (Community as any).collection.indexes();
-		const legacy = indexes.find((idx: any) => idx.name === 'databaseName_1');
-		if (legacy) {
-			await (Community as any).collection.dropIndex('databaseName_1');
-			console.log(
-				'[migration] Dropped legacy index databaseName_1 on communities',
-			);
-		} else {
-			console.log('[migration] No legacy databaseName_1 index found — OK');
-		}
-	} catch (migErr) {
-		console.warn(
-			'[migration] Failed to check/drop databaseName_1 index:',
-			migErr,
-		);
 	}
 
 	// Cluster backup (opsional): koneksi persisten + ping — dipakai job snapshot tanpa buka-tutup klien tiap kali
@@ -2304,12 +2284,6 @@ process.on('unhandledRejection', (reason: any) => {
 				console.log('   ✅ Upload sweeper (karantina berkas di luar daftar putih) aktif');
 			})
 			.catch((err) => console.warn('   ⚠️ Upload sweeper tidak aktif:', err.message));
-
-		import('./models/page-visit')
-			.then(({ ensurePageVisitTtlIndex }) => ensurePageVisitTtlIndex())
-			.catch((err) => {
-				console.warn('   ⚠️ PageVisit TTL ensure skipped:', err.message);
-			});
 
 		console.log('🛡️ Security Features Activated:');
 		console.log('   ✅ DDoS Protection (Multi-Tier System)');

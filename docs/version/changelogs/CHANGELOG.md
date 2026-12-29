@@ -9,6 +9,10 @@ SemVer per **unit kerja**. Detail lengkap: [release/](../release/) · Template: 
 
 _Tidak ada._
 
+## [5.0.0] - 2026-12-29
+
+Akses data memakai lapisan db/pg di atas PostgreSQL lokal, dengan cermin per jam dan snapshot bulanan di cloud Detail: [release/5.0.0.md](../release/5.0.0.md).
+
 ## [4.115.0] - 2026-12-27
 
 Satu halaman maintenance untuk mode maintenance dan pemasangan versi baru, dengan game lari Enco Detail: [release/4.115.0.md](../release/4.115.0.md).

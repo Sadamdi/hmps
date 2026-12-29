@@ -1,17 +1,15 @@
-// Uji pembersihan berkas di folder dan PostgreSQL sementara. UJI_DATABASE_URL = folder yang punya PostgreSQL uji.
+// Uji pembersihan berkas di folder dan database sementara (UJI_DATABASE_URL, lihat database-uji.mts).
 import fs from 'node:fs';
-import { createRequire } from 'node:module';
 import os from 'node:os';
 import path from 'node:path';
 import odm from '../../db/pg';
+import { createTestDatabase } from './database-uji.mts';
 
 const root = fs.mkdtempSync(path.join(os.tmpdir(), 'hmps-media-'));
 process.env.MEDIA_ROOT_DIR = root;
 process.env.JWT_SECRET ||= 'uji-lokal-bukan-rahasia-0123456789';
-const req = createRequire(`${process.env.UJI_DATABASE_URL}/package.json`);
-const { DbMemoryServer } = req('PostgreSQL uji');
-const server = await DbMemoryServer.create();
-await odm.connect(server.getUri(), { dbName: 'utama' });
+const server = await createTestDatabase();
+await odm.connect(server.url, { dbName: 'utama' });
 const { Community } = await import('../../db/models');
 const { listTrash, purgeTrash, restoreTrash, trashPath } = await import('../../server/lib/media-trash');
 const { runMediaCleanup, saveMediaCleanup } = await import('../../server/services/media-cleanup');

@@ -10,7 +10,7 @@
 [![TypeScript](https://img.shields.io/badge/TypeScript-007ACC?style=for-the-badge&logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
 [![React](https://img.shields.io/badge/React-20232A?style=for-the-badge&logo=react&logoColor=61DAFB)](https://reactjs.org/)
 [![Express.js](https://img.shields.io/badge/Express.js-404D59?style=for-the-badge&logo=express)](https://expressjs.com/)
-[![PostgreSQL](https://img.shields.io/badge/PostgreSQL-4EA94B?style=for-the-badge&logo=database&logoColor=white)](https://www.database.com/)
+[![PostgreSQL](https://img.shields.io/badge/PostgreSQL-4169E1?style=for-the-badge&logo=postgresql&logoColor=white)](https://www.postgresql.org/)
 [![TailwindCSS](https://img.shields.io/badge/Tailwind_CSS-38B2AC?style=for-the-badge&logo=tailwind-css&logoColor=white)](https://tailwindcss.com/)
 
 </div>
@@ -99,7 +99,7 @@ Melalui platform ini, kami berupaya untuk memberikan akses informasi yang **tran
 ```javascript
 // Robust Express.js Backend
 ├── Express.js + TypeScript
-├── PostgreSQL (ODM) - Primary Database
+├── PostgreSQL - Database utama
 ├── JWT (cookie) + session tracking (`sid`) - Authentication & Authorization
 ├── Multer - File Upload Handling
 ├── bcryptjs - Password Hashing
@@ -114,8 +114,8 @@ Melalui platform ini, kami berupaya untuk memberikan akses informasi yang **tran
 ### 🗄 **Database & Infrastructure**
 ```javascript
 // Scalable Database Design
-├── PostgreSQL - Document Database
-├── lapisan model Schemas - Struktur & validasi data
+├── PostgreSQL - Penyimpanan data
+├── db/pg - Struktur & validasi data
 ├── Indexes untuk query (contoh: `slug`)
 ├── Snapshot backup bulanan (cluster backup)
 ├── Rollback/Restore via OTP (backup restore)
@@ -150,12 +150,12 @@ Melalui platform ini, kami berupaya untuk memberikan akses informasi yang **tran
 │   ├── 🛠 middleware/          # Custom security middleware
 │   ├──  routes/              # Modular routes (chat/comments/feedback/sharing)
 │   ├── 🧾 upload.ts            # Upload handlers + image processing
-│   ├── 📦 models/             # database-related models/schemas
+│   ├── 📦 models/             # Model data tambahan
 │   └── ⚙ config/             # External service configs (Gemini keys, provider env)
 ├── 🗄 db/                       # Database & seeding
-│   ├── 🔗 models.ts            # lapisan model connection + schema models
-│   ├── 🧾 backup.ts    # Backup cluster client (snapshot job)
-│   └── 🌱 seed-data.ts        # Seed script (contoh: akun default)
+│   ├── 🔗 models.ts            # Koneksi database + skema model
+│   ├── 🧾 backup.ts    # Koneksi database cadangan (snapshot)
+│   └── 🌱 seed.ts        # Seed script (contoh: akun default)
 ├──  shared/                   # Shared Code (Frontend + Backend)
 │   ├──  schema.ts             # Shared Type Definitions
 │   ├── 🛠 utils.ts             # Shared Utilities
@@ -235,7 +235,7 @@ Wajib update minimal:
 Pastikan Anda telah menginstall:
 - **Node.js** (v18.0.0 atau lebih tinggi)
 - **npm** (lockfile project: `package-lock.json`)
-- **PostgreSQL** (local atau cloud)
+- **PostgreSQL 15 ke atas** (lokal atau cloud)
 
 ### ⚡ Installation
 
@@ -252,7 +252,7 @@ npm install
 # Edit `.env` dengan konfigurasi Anda
 
 # 4. Setup database
-npx tsx db/seed-data.ts
+npx tsx db/seed.ts
 
 # 5⃣ Start development server
 npm run dev
@@ -263,6 +263,7 @@ npm run dev
 ```env
 # Database
 DATABASE_URL=postgres://hmps@127.0.0.1:5432/hmps
+DATABASE_NAME=main_site
 DISABLE_DATABASE=false
 
 # Opsional: cluster backup untuk snapshot bulanan
@@ -326,7 +327,7 @@ NODE_ENV=development
 | `npm run generate-favicon` | 🧷 Generate favicon assets | SEO |
 | `npm run deploy-seo` | 🚀 Deploy SEO assets | SEO |
  
-🌱 Seed database (akun default, kalau koleksi masih kosong): `npx tsx db/seed-data.ts`
+🌱 Seed database (akun default, kalau koleksi masih kosong): `npx tsx db/seed.ts`
 
 > ⚠ Catatan: script SEO lama (`generate-sitemap`, `generate-favicon`, `deploy-seo`) **sudah tidak dipakai di repo ini**.  
 > Sitemap sekarang digenerate dinamis via endpoint server `/sitemap.xml`.
@@ -617,7 +618,7 @@ Catatan:
 - API request dari halaman tenant otomatis di-rewrite ke `/api/c/:slug/*`.
 
 ### 🗂 Backup, Restore & OTP Safety
-- Snapshot backup bulanan ke backup cluster (jika `DATABASE_BACKUP_URL` diset).
+- Snapshot backup bulanan ke database cadangan (jika `DATABASE_BACKUP_URL` diset).
 - Restore backup wajib OTP (request OTP dulu, baru confirm restore).
 - Ada endpoint manual backup (`POST /api/backups/now`) untuk kebutuhan operasional mendadak.
 - Saat startup, server juga auto-check snapshot bulan aktif (bukan hanya nunggu cron).

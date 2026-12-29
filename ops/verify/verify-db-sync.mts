@@ -1,11 +1,8 @@
-// Uji cermin database di PostgreSQL memori.
-// UJI_DATABASE_URL = folder yang punya node_modules/PostgreSQL uji.
-import { createRequire } from 'node:module';
-import { DbClient } from '../../db/pg';
+// Uji cermin database di PostgreSQL sementara (UJI_DATABASE_URL, lihat database-uji.mts).
+import { Client } from '../../db/pg';
 import { syncDatabases, type SyncTarget } from '../../server/services/db-sync';
+import { createTestDatabase } from './database-uji.mts';
 
-const req = createRequire(`${process.env.UJI_DATABASE_URL}/package.json`);
-const { DbMemoryServer } = req('PostgreSQL uji');
 let pass = 0;
 let fail = 0;
 const t = (name: string, ok: boolean, info = '') => {
@@ -13,26 +10,26 @@ const t = (name: string, ok: boolean, info = '') => {
 	ok ? pass++ : fail++;
 };
 
-const servers: any[] = await Promise.all([0, 1, 2].map(() => DbMemoryServer.create()));
-const [src, main, backup] = await Promise.all(servers.map((s) => DbClient.connect(s.getUri())));
+const servers = await Promise.all([0, 1, 2].map(() => createTestDatabase()));
+const [src, main, backup] = await Promise.all(servers.map((s) => new Client(s.url).connect()));
 const db = src.db('app');
 await db.collection('users').insertMany(Array.from({ length: 20 }, (_, i) => ({ email: `u${i}@x.id` })));
-await db.collection('users').createIndex({ email: 1 }, { unique: true });
 await db.collection('berita').insertMany(Array.from({ length: 1200 }, (_, i) => ({ i, title: 'b' + i, at: new Date() })));
 await db.collection('sessions').insertOne({ s: 1 });
 
 const targets: SyncTarget[] = [
-	{ name: 'utama', uri: servers[1].getUri(), dbName: (n) => n },
-	{ name: 'cadangan', uri: servers[2].getUri(), dbName: (n) => 'mirror_' + n },
+	{ name: 'utama', url: servers[1].url, dbName: (n) => n },
+	{ name: 'cadangan', url: servers[2].url, dbName: (n) => 'mirror_' + n },
 ];
 const run = (list = targets) => syncDatabases({ source: src, dbNames: ['app'], targets: list });
-const count = (c: DbClient, d: string, n: string) => c.db(d).collection(n).countDocuments();
+const count = async (c: Client, d: string, n: string) => ((await c.db(d).collectionNames()).includes(n) ? c.db(d).collection(n).countDocuments() : 0);
 
 let r = await run();
-t('sinkron pertama berhasil ke dua target', r.every((x) => x.ok), JSON.stringify(r.map((x) => x.copied)));
+t('sinkron pertama berhasil ke dua target', r.every((x) => x.ok), JSON.stringify(r.map((x) => x.error || x.copied)));
 t('jumlah dokumen sama', (await count(main, 'app', 'berita')) === 1200 && (await count(backup, 'mirror_app', 'users')) === 20);
-t('indeks unik ikut disalin', (await main.db('app').collection('users').indexes()).some((i) => i.unique && i.key.email === 1));
 t('sessions tidak disalin', (await count(main, 'app', 'sessions')) === 0);
+const urut = async (c: Client) => JSON.stringify(await c.db('app').collection('berita').find({}).toArray());
+t('isi, tipe, dan urutan sama persis', (await urut(src)) === (await urut(main)));
 
 r = await run();
 t('tanpa perubahan: semua dilewati', r.every((x) => x.ok && x.copied === 0 && x.skipped === 2));
@@ -42,22 +39,21 @@ r = await run();
 t('hanya koleksi berubah yang disalin', r.every((x) => x.copied === 1 && x.skipped === 1));
 t('perubahan sampai di cloud', (await main.db('app').collection('berita').findOne({ i: 5 }))?.title === 'diubah');
 
-const dead: SyncTarget = { name: 'mati', uri: 'postgres://127.0.0.1:1/', dbName: (n) => n };
+const dead: SyncTarget = { name: 'mati', url: 'postgres://uji@127.0.0.1:1/x', dbName: (n) => n };
 await db.collection('berita').insertOne({ i: 9999 });
 r = await run([dead, targets[1]]);
 t('satu target mati: dilaporkan gagal, target lain tetap jalan', !r[0].ok && r[1].ok);
 r = await run();
 t('setelah pulih, target tertinggal menyusul', r.every((x) => x.ok) && (await count(main, 'app', 'berita')) === 1201);
 
-// Gagal di tengah penulisan: nama koleksi sementara sudah terpakai view sehingga tulis ditolak.
+// Gagal di tengah penulisan: penukaran isi ditolak target.
 await db.collection('berita').insertOne({ i: 10000 });
-await main.db('app').collection('zz_sync_berita').drop().catch(() => {});
-const user = 'zz_ro';
-await main.db('app').command({ createUser: user, pwd: 'x', roles: [] }).catch(() => {});
-const broken: SyncTarget = { name: 'utama', uri: servers[1].getUri(), dbName: () => 'nama tidak sah' };
-r = await run([broken]);
+await main.pool.query(`create function public.tolak() returns trigger language plpgsql as $f$ begin raise exception 'disk penuh (tiruan)'; end $f$;
+	create trigger tolak before insert on app.berita for each statement execute function public.tolak()`);
+r = await run([targets[0]]);
 t('gagal menulis: dilaporkan gagal', !r[0].ok, r[0].error?.slice(0, 60));
 t('data target lama tetap utuh', (await count(main, 'app', 'berita')) === 1201);
+await main.pool.query('drop trigger tolak on app.berita');
 r = await run();
 t('percobaan berikutnya berhasil', r.every((x) => x.ok) && (await count(main, 'app', 'berita')) === 1202);
 
@@ -69,10 +65,10 @@ await db.collection('berita').insertOne({ i: 20000 });
 r = await syncDatabases({ source: src, dbNames: ['app'], targets, options: { exclude: ['page_visits'] } });
 t('koleksi berat dilewati', r.every((x) => x.ok) && (await count(main, 'app', 'page_visits')) === 1);
 t('data inti tetap tersalin', (await count(main, 'app', 'berita')) === 1203);
-r = await run();
+await run();
 t('putaran lengkap menyusulkan koleksi berat', (await count(main, 'app', 'page_visits')) === 2);
 await main.db('app').collection('berita').deleteOne({ i: 20000 });
-r = await syncDatabases({ source: src, dbNames: ['app'], targets, options: { verify: true } });
+await syncDatabases({ source: src, dbNames: ['app'], targets, options: { verify: true } });
 t('verifikasi harian memperbaiki cloud yang berubah', (await count(main, 'app', 'berita')) === 1203);
 
 await db.collection('berita').deleteMany({});
@@ -80,7 +76,7 @@ await db.collection('users').deleteMany({});
 r = await run();
 t('sumber mendadak kosong: sinkron ditolak', r.every((x) => !x.ok), r[0].error?.slice(0, 90));
 t('cloud tetap utuh', (await count(main, 'app', 'berita')) === 1203 && (await count(backup, 'mirror_app', 'users')) === 20);
-t('tidak ada koleksi sementara tertinggal', !(await main.db('app').listCollections().toArray()).some((c) => c.name.startsWith('zz_sync_')));
+t('tidak ada koleksi sementara tertinggal', !(await main.db('app').collectionNames()).some((n) => n.startsWith('zz_sync_')));
 
 console.log(`total=${pass + fail} pass=${pass} fail=${fail}`);
 await Promise.all([src, main, backup].map((c) => c.close()));

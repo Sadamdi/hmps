@@ -1,6 +1,6 @@
 {
   "name": "rest-express",
-  "version": "4.115.0",
+  "version": "5.0.0",
   "type": "module",
   "license": "MIT",
   "scripts": {
@@ -136,6 +136,7 @@
     "@types/hpp": "^0.2.4",
     "@types/node": "^22.12.0",
     "@types/node-cron": "^3.0.11",
+    "@types/pg": "^8.23.1",
     "@types/react": "^18.3.11",
     "@types/react-dom": "^18.3.1",
     "@types/sanitize-html": "^2.16.2",

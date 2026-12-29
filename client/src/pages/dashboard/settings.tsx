@@ -2342,8 +2342,8 @@ export default function SettingsPage() {
 														NoSQL Injection Protection
 													</Label>
 													<p className="text-sm text-muted-foreground">
-														Detects and blocks injeksi query attempts in
-														PostgreSQL queries
+														Detects and blocks NoSQL injection attempts in
+														kueri database
 													</p>
 												</div>
 												<Switch aria-label="NoSQL Injection Protection"

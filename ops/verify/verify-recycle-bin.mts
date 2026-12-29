@@ -1,17 +1,16 @@
-// Uji Sampah: hapus, copot gambar, kembalikan, hak akses, situs utama dan komunitas. UJI_DATABASE_URL = folder yang punya PostgreSQL uji.
+// Uji Sampah: hapus, copot gambar, kembalikan, hak akses, situs utama dan komunitas. Memakai database sementara (UJI_DATABASE_URL, lihat database-uji.mts).
 import fs from 'node:fs';
 import { EventEmitter } from 'node:events';
-import { createRequire } from 'node:module';
 import os from 'node:os';
 import path from 'node:path';
 import odm from '../../db/pg';
+import { createTestDatabase } from './database-uji.mts';
 
 const root = fs.mkdtempSync(path.join(os.tmpdir(), 'hmps-sampah-'));
 process.env.MEDIA_ROOT_DIR = root;
 process.env.JWT_SECRET ||= 'uji-lokal-bukan-rahasia-0123456789';
-const { DbMemoryServer } = createRequire(`${process.env.UJI_DATABASE_URL}/package.json`)('PostgreSQL uji');
-const server = await DbMemoryServer.create();
-await odm.connect(server.getUri(), { dbName: 'utama' });
+const server = await createTestDatabase();
+await odm.connect(server.url, { dbName: 'utama' });
 await import('../../db/models');
 const { getTenantModels } = await import('../../db/tenant');
 const { trashPath, listTrash } = await import('../../server/lib/media-trash');

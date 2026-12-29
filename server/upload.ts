@@ -1564,7 +1564,7 @@ export function cleanupTempDir(code: string): void {
 
 /**
  * Run periodic cleanup of expired temporary uploads.
- * Deletes disk files and PostgreSQL metadata for uploads past their TTL.
+ * Deletes disk files and metadata for uploads past their TTL.
  */
 export async function runTempUploadCleanup(): Promise<number> {
 	try {

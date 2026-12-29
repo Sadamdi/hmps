@@ -10,25 +10,53 @@ Dokumentasi script dan client database yang mendukung bootstrap lokal, seed data
 
 ---
 
-## Observed Sources
+## Sumber
 
-| Module | Source | Role |
-|--------|--------|------|
-| database connection/schema | `db/models.ts` | Koneksi lapisan model dan model utama |
-| Seed script | `db/seed-data.ts` | Seed akun/data default lokal |
-| Backup client | `db/backup.ts` | Client backup/snapshot PostgreSQL |
-| Backup service | `server/services/db-backup.ts` | Backup/restore orchestration |
-| Restore | `server/services/db-restore.ts`, `ops/local-db/restore.mts` | Pemulihan aman dan uji pulih |
+| Bagian | Berkas | Peran |
+|--------|--------|-------|
+| Lapisan data | `db/pg/` | Skema, validasi, kueri dokumen, dan transaksi di atas PostgreSQL |
+| Koneksi dan model | `db/models.ts`, `db/tenant.ts` | Koneksi situs utama, model utama, dan model komunitas |
+| Data awal | `db/seed.ts` | Akun dan data bawaan untuk komputer sendiri |
+| Koneksi cadangan | `db/backup.ts` | Sambungan ke database cadangan |
+| Cadangan dan pemulihan | `server/services/db-backup.ts`, `server/services/db-restore.ts`, `ops/local-db/restore.mts` | Snapshot bulanan, pemulihan aman, dan uji pulih |
+| Cermin per jam | `server/services/db-sync.ts`, `server/services/db-sync-job.ts` | Salinan ke database cloud |
 
----
+## Isi `db/pg/`
 
-## Commands
+| Berkas | Isi |
+|--------|-----|
+| `values.ts` | `ObjectId`, penyandian tanggal dan ID, pembandingan nilai |
+| `match.ts`, `update.ts`, `aggregate.ts` | Penyaringan, pembaruan, dan penghitungan pada dokumen |
+| `fields.ts`, `group.ts` | Terjemahan penyaringan dan pengelompokan ke SQL |
+| `driver.ts` | Koneksi, tabel, indeks, kunci baris, penghapus data kedaluwarsa |
+| `schema.ts`, `model.ts`, `odm.ts` | Skema, nilai bawaan, validasi, `populate`, dan model |
+
+Aturan penting:
+
+- Penyaringan dijalankan SQL hanya untuk kolom yang pasti bernilai tunggal menurut skema; sisanya diperiksa ulang di memori. Kolom yang sering disaring sebaiknya ada di skema dan diberi indeks.
+- Koleksi besar yang sering dihitung boleh menaruh kolomnya di opsi skema `columns` (contoh: `server/models/page-visit.ts`).
+- Pembaruan bersyarat (stok, kuota) aman bersamaan karena barisnya dikunci. Taruh syaratnya di filter, jangan baca dulu lalu tulis.
+- Data ganda menghasilkan galat dengan `code` 11000.
+- Operator yang tidak didukung menghasilkan galat yang jelas. Tambahkan di `db/pg/`, jangan diakali di pemanggil.
+
+## Env
+
+| Nama | Isi |
+|------|-----|
+| `DATABASE_URL` | Alamat PostgreSQL utama |
+| `DATABASE_NAME` | Nama schema situs utama |
+| `DATABASE_BACKUP_URL` | Database cadangan (cermin dan snapshot bulanan) |
+| `DB_SYNC_ENABLED` | `1` = cermin per jam aktif |
+| `DB_SYNC_MAIN_URL` | Opsional: cermin kedua |
+| `DATABASE_POOL_MAX`, `DB_QUERY_MAX_TIME_MS`, `BACKUP_MAX_MB` | Opsional: batas koneksi, waktu kueri, dan ukuran cadangan |
+
+## Perintah
 
 ```powershell
-npx tsx db/seed-data.ts
+npx tsx db/seed.ts                          # data awal
+ops\local-db\pc.ps1 start                   # PostgreSQL di PC
+powershell -File ops/verify/run-all.ps1     # semua pemeriksaan (butuh UJI_DATABASE_URL)
 ```
-
----
 
 ## Security Rules
 

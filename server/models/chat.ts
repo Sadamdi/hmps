@@ -88,23 +88,3 @@ export const Chat =
 export const ApiKeyUsage =
 	odm.models.ApiKeyUsage ||
 	odm.model('ApiKeyUsage', apiKeyUsageSchema);
-
-// Drop legacy TTL index on createdAt (was: expires: 86400) if it still exists
-(async () => {
-	try {
-		const indexes = await Chat.collection.indexes();
-		for (const idx of indexes) {
-			if (
-				idx.key?.createdAt &&
-				idx.expireAfterSeconds !== undefined
-			) {
-				await Chat.collection.dropIndex(idx.name!);
-				console.log(
-					'[Chat] Dropped legacy TTL index on createdAt'
-				);
-			}
-		}
-	} catch {
-		// collection may not exist yet
-	}
-})();
