@@ -44,6 +44,11 @@ function save() {
 onOwnerChange({ reload: () => (taste = undefined) });
 onForget(() => (taste = undefined));
 
+/** Pernah dibuka pengunjung ini. */
+export const hasRead = (id: string) => load().read.includes(id);
+/** Topik ini sering dibukanya. */
+export const likesTag = (tag: string) => (load().tags[tag] ?? 0) >= 2;
+
 /** Beda tiap kunjungan, supaya dua orang dengan minat sama pun tidak mendapat urutan yang sama. */
 const session = Math.random();
 const dice = (id: string) => {

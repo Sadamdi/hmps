@@ -28,6 +28,7 @@ Enco hadir dalam dua bentuk dari model yang sama: Enco 3D yang hidup di atas hal
 | `scenes.ts`, `scene-lines.ts` | Merangkai adegan dan kalimat dari isi halaman |
 | `picks.ts` | Memilih rekomendasi untuk pengunjung ini |
 | `play.ts`, `play-lines.ts`, `play-lines-extra.ts` | Yang terjadi saat Enco ditekan: obrolan, tebakan, permainan, dan bahannya |
+| `atlas.ts` | Peta isi situs: apa yang diketahui Enco tentang satu kartu, foto, fakta, atau tulisan. Pembaca faktanya di `shared/content-facts.ts` |
 | `things.ts` | Mengenali benda di halaman (video, tag, foto orang, lini masa, beasiswa) dan yang dilakukan padanya |
 | `subjects.ts` | Memahami topik tulisan yang sedang dibaca (35 topik) beserta gerak dan kalimatnya |
 | `mind.ts` | Kepribadian untuk pengunjung ini, nama, dan kesukaannya |
@@ -47,7 +48,7 @@ Enco menawarkan berita, event, galeri, karya, dan produk satu per satu, dengan p
 | Populer | seperlima teratas di jenisnya menurut pembaca 60 hari |
 | Jarang dilirik | isinya lengkap, tetapi pembacanya di bawah 60 persen dari yang biasa |
 
-- **Pembaca** = pengunjung berbeda di `page_visits`. Pengunjung yang membuka lebih dari 40 halaman isi dianggap perayap dan tidak dihitung. Hitungannya disimpan 30 menit (`server/services/mascot-picks.ts`).
+- **Pembaca** = pengunjung berbeda di `page_visits`. Pengunjung yang membuka lebih dari 40 halaman isi dianggap perayap dan tidak dihitung. Hitungannya disimpan 30 menit, daftar isinya 2 menit (`server/services/mascot-picks.ts`).
 - **Pilihannya dibuat di perangkat pengunjung**: jenis dan tag yang pernah dibuka, halaman yang sedang dibuka, serta bobot acak per kunjungan. Yang sudah dibaca tidak ditawarkan, yang sudah ditawarkan turun, jenis dan alasan bergantian. Catatan minat ada di `localStorage` (`hmps-enco-minat`) dan tidak dikirim ke server.
 - **Dashboard**: `GET /api/mascot/tips` memberi saran sesuai izin pengguna (draf, berita yang lama kosong, event yang dekat dan belum lengkap, event tanpa foto, stok habis, sumber prodi yang mati, isi yang naik atau sepi). Saran untuk halaman yang sedang dibuka didahulukan.
 
@@ -121,7 +122,21 @@ Bobotnya dikali seberapa disukai pengunjung ini (Enco ditekan atau isinya dibuka
 
 ### Berinteraksi dengan isi halaman
 
-`things.ts` mengenali 24 jenis benda dari tautan, bentuk, dan judul bagiannya: video, unggahan media sosial, tag, foto orang, sejarah, visi, misi, lambang, lini masa, beasiswa, pengumuman, produk, karya, album, berita, peta, kalender, dokumen, angka, komentar, tanya jawab, kurikulum, mitra, dan ilustrasi. Enco mendatanginya, bergerak sesuai bendanya, dan menyebut tulisan yang ada padanya. Halaman baru ikut dikenali tanpa kode tambahan; yang tidak terbaca dari bentuknya diberi `data-enco-thing="<jenis>"`.
+`things.ts` mengenali 30 jenis benda dari tautan, bentuk, dan judul bagiannya: video, unggahan media sosial, tag, foto orang, sejarah, visi, misi, lambang, lini masa, beasiswa, pengumuman, produk, karya, album, berita, peta, kalender, dokumen, angka, komentar, tanya jawab, kurikulum, mitra, ilustrasi, kartu event, baris fakta ("Tempat: ..."), foto lepas, judul bagian, paragraf, dan tombol utama. Enco mendatanginya, bergerak sesuai bendanya, dan menyebut tulisan yang ada padanya. Halaman baru ikut dikenali tanpa kode tambahan; yang tidak terbaca dari bentuknya diberi `data-enco-thing="<jenis>"`.
+
+### Peta isi: Enco tahu apa yang ia tunjuk
+
+Bendanya didatangi, garis tepinya menyala sebentar, lalu Enco menceritakan isinya yang sebenarnya. Tidak ada yang perlu didaftarkan; kalimatnya hanya memakai yang memang tertulis.
+
+| Sumber | Yang diketahui |
+|--------|----------------|
+| `GET /api/mascot/picks`, dicocokkan lewat tautan kartunya | Inti (kalimat pertama ringkasan), tempat (dari baris "Tempat:" atau "Lokasi:"), kapan, jumlah foto, pembaca, harga, stok, tag yang sama dengan yang sedang dibaca, sudah pernah dibuka atau belum |
+| Halaman itu sendiri | Judul dan tanggal kartu, caption Instagram, judul video, keterangan foto (`alt` atau `figcaption`), baris berlabel, tulisan tebal, kalimat pertama paragraf |
+
+- **Isi baru**: begitu diterbitkan, diubah, atau dihapus, simpanan peta dibuang (`refreshPicksOnWrite`), jadi permintaan berikutnya sudah membawa yang baru. Peramban meminta ulang paling lama tiga menit sekali. Draf tidak pernah ikut.
+- **Foto**: tulis `alt` yang menerangkan isinya. "Gallery 3" dan nama berkas dilewati.
+- **Yang sedang diperhatikan**: kursor diam 0,9 detik di satu benda, atau benda di tengah layar HP sesudah berhenti menggulir, mengundang Enco datang bercerita. Paling cepat 14 detik sekali.
+- **Dashboard tidak dibaca**: di sana ada data orang.
 
 Ia juga mempromosikan isi situs: berita, event, galeri, karya, produk, beasiswa (pengumuman 90 hari terakhir), dan video (180 hari terakhir).
 
@@ -205,11 +220,12 @@ Bawaannya Enco bermain dengan pengunjung, dan tombol chat selalu tampil di pojok
 
 | Perintah | Yang diperiksa |
 |----------|----------------|
-| `npx tsx ops/verify/verify-enco-play.mts` | Tiap jenis halaman punya dialog, tiap rute punya bahan, kalimat muat di balon, soal punya satu jawaban, semua babak jalan |
+| `npx tsx ops/verify/verify-enco-play.mts` | Tiap jenis halaman punya dialog, tiap rute punya bahan, kalimat muat di balon, soal punya satu jawaban, semua babak jalan, peta isi benar, dan format jawaban AI |
 | `npx tsx ops/verify/verify-enco-picks.mts` | Rekomendasi (17 pemeriksaan) |
 | `node .agents/tools/situs/interaksi.mjs pc\|hp <halaman> [babak]` | Di peramban: menaiki hiasan bergerak, menjawab saat ditekan dan ditahan, balon di dalam layar, tombol chat tidak tertutup |
 | `node .agents/tools/situs/interaksi.mjs pc\|hp <halaman> benda` | Mendatangi tiap benda yang dikenali di halaman itu |
-| `node .agents/tools/situs/chat.mjs pc\|hp <halaman>` | Logo, masuk tombol, dan semua kejadian di jendela chat; jawabannya ditiru |
+| `node .agents/tools/situs/kartu.mjs pc\|hp [halaman,halaman]` | Kartu, foto, fakta, judul, dan paragraf: didatangi, menyala, dan ucapannya sesuai isinya. `SOSIAL=<alamat situs>` meminjam daftar Instagram dan YouTube |
+| `node .agents/tools/situs/chat.mjs pc\|hp <halaman>` | Logo, masuk tombol, format jawaban, dan semua kejadian di jendela chat; jawabannya ditiru |
 | `node .agents/tools/situs/ciluk.mjs pc\|hp [halaman]` | Ciluk ba di balik judul, deskripsi, kartu, dan foto; ketahuan saat didekati |
 | `node .agents/tools/situs/obrolan.mjs pc\|hp` | Chat penjual, kotak masuk toko, dan form komentar |
 | `node .agents/tools/situs/semua-halaman.mjs pc\|hp [bagian] [i/n]` | Semua halaman: publik, toko, akun, Ruang Mahasiswa, dashboard, komunitas |

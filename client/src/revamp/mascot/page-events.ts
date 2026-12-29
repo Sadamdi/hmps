@@ -9,7 +9,7 @@ const WRITING = 'textarea,[contenteditable="true"]';
  * Menyambungkan kejadian di halaman ke Enco. Hanya memakai peristiwa bawaan browser,
  * jadi berlaku di semua halaman tanpa menyentuh komponennya. Isi ketikan tidak pernah dibaca.
  */
-export function watchPage(getBrain: () => OtakEnco | null, react: (name: ReactionName) => void, arrive: (heading: HTMLElement) => void): () => void {
+export function watchPage(getBrain: () => OtakEnco | null, react: (name: ReactionName) => void, arrive: (heading: HTMLElement) => void, linger: (el: Element) => void): () => void {
 	const stop = new AbortController();
 	const { signal } = stop;
 	const tell: OtakEnco['kabari'] = (event, detail) => getBrain()?.kabari(event, detail);
@@ -83,14 +83,30 @@ export function watchPage(getBrain: () => OtakEnco | null, react: (name: Reactio
 					const r = el.getBoundingClientRect();
 					return r.width > 40 && r.top > innerHeight * 0.12 && r.bottom < innerHeight * 0.75;
 				});
-				if (!heading) return;
-				met.add(heading);
-				arrive(heading);
+				if (heading) {
+					met.add(heading);
+					return arrive(heading);
+				}
+				// HP tidak punya kursor: yang di tengah layar dianggap sedang dilihat
+				if (matchMedia('(hover: none)').matches) document.elementsFromPoint(innerWidth / 2, innerHeight * 0.45).filter((e) => !e.closest('.eh')).slice(0, 1).forEach(linger);
 			}, 650);
 		},
 		{ signal, passive: true },
 	);
 	signal.addEventListener('abort', () => window.clearTimeout(rest));
+	// Kursor diam di satu kartu, foto, atau tulisan: pengunjung sedang memperhatikannya
+	let dwell = 0;
+	document.addEventListener(
+		'pointermove',
+		(e) => {
+			window.clearTimeout(dwell);
+			if (e.pointerType !== 'mouse' || !(e.target instanceof Element) || e.target.closest('.eh')) return;
+			const { target } = e;
+			dwell = window.setTimeout(() => target.isConnected && linger(target), 900);
+		},
+		{ signal, passive: true },
+	);
+	signal.addEventListener('abort', () => window.clearTimeout(dwell));
 
 	const root = document.documentElement;
 	let dark = root.classList.contains('dark');

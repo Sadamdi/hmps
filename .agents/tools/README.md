@@ -29,6 +29,7 @@ Semua dijalankan dari akar repo. Tidak ada yang menyentuh database produksi atau
 | `kampus/lari.py`, `enco/atlas-lari.py`, `situs/lari.mjs` | Gambar game lari di halaman maintenance, dan pemain otomatis untuk mengujinya |
 | `situs/nangkring.mjs` | Enco berdiri, bergantung, dan mengintip di halaman mana pun tanpa menutupi isi |
 | `situs/interaksi.mjs` | Enco menaiki hiasan bergerak dan menjawab saat ditekan; `babak` menjalankan semua permainannya |
+| `situs/kartu.mjs` | Enco mengenali isi kartu, foto, fakta, dan tulisan, dan ucapannya benar |
 | `situs/interaksi.mjs ... benda` | Mendatangi tiap benda yang dikenali Enco di halaman itu |
 | `situs/chat.mjs` | Enco di tombol dan jendela chat; jawaban AI ditiru, jadi tidak memakai kuota |
 | `situs/ciluk.mjs` | Ciluk ba: sembunyi di balik judul, deskripsi, kartu, foto; ketahuan saat didekati |

@@ -41,7 +41,7 @@ import {
 } from './lib/public-json-cache';
 import { ShortJsonCache } from './lib/short-cache';
 import { getMascotFacts } from './services/mascot-facts';
-import { getMascotPicks, getMascotTips } from './services/mascot-picks';
+import { getMascotPicks, getMascotTips, refreshPicksOnWrite } from './services/mascot-picks';
 import { getProdiDocument, getProdiLinkIssues, ProdiDocumentError, prodiDocumentErrorPage } from './services/prodi-documents';
 import {
 	attachLibraryDisplayFields,
@@ -971,6 +971,7 @@ const DIVISION_LABEL_MAX = 200;
 export async function registerRoutes(app: Express): Promise<Server> {
 	// Use cookie parser for handling JWT tokens
 	app.use(cookieParser());
+	app.use(refreshPicksOnWrite);
 
 	// Yang dihapus atau dicopot dari isi berikut masuk Sampah (server/services/recycle-bin.ts)
 	const recycled: [string, RecycleKind][] = [
@@ -8344,7 +8345,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 	app.get('/api/mascot/picks', async (req, res) => {
 		try {
 			const data = await getMascotPicks(tenantCacheKey(req), resolveModels(req), !!(req as any).isTenantRequest);
-			res.setHeader('Cache-Control', 'public, max-age=600');
+			res.setHeader('Cache-Control', 'public, max-age=120');
 			res.json({ success: true, message: 'OK', data });
 		} catch (error) {
 			console.error('Get mascot picks error:', error);

@@ -200,7 +200,7 @@ check('tiap benda halaman punya kalimat tanpa nama', THINGS.every((t: string) =>
 
 // ---- Memahami topik tulisan
 const topics: [string, string][] = [
-	['Sabet Juara 1, Kanina Resmi Dinobatkan Sebagai The Winner', 'champion'], ['Info Beasiswa KIP Kuliah 2027 Dibuka', 'scholarship'], ['Workshop Flutter untuk Pemula', 'mobile'], ['Pelantikan Pengurus Baru Himpunan', 'inauguration'],
+	['Sabet Juara 1, Tim Robot Resmi Dinobatkan Sebagai The Winner', 'champion'], ['Info Beasiswa KIP Kuliah 2027 Dibuka', 'scholarship'], ['Workshop Flutter untuk Pemula', 'mobile'], ['Pelantikan Pengurus Baru Himpunan', 'inauguration'],
 	['Turnamen Futsal Antar Angkatan', 'contest'], ['Alur Pendaftaran Seminar Proposal Skripsi', 'thesis'], ['Kaos Encoder Hitam', 'merch'], ['Bakti Sosial di Desa', 'charity'],
 ];
 const missed = topics.filter(([text, id]) => subjectOf(text) !== id).map(([text, id]) => [text, id, subjectOf(text)]);
@@ -249,6 +249,51 @@ const size = (store.get('hmps-enco-kenangan') ?? '').length;
 check('buku harian tetap kecil', size > 500 && size < 9000, size);
 mind.forget();
 check('lupakan aku mengosongkan buku harian', !diary.inspectDiary().pages.length && !store.get('hmps-enco-kenangan'));
+
+// ---- Peta isi: yang dikatakan harus benar, muat di balon, dan isi baru langsung dikenali
+const { setAtlas, entryFor, entrySays, factSays, captionOf, atlasSize } = await import(`${base}/atlas.ts`);
+const { labelled, linesOf, clip, whenText, trimNews } = await import('../../shared/content-facts.ts');
+const siang = new Date(2027, 0, 20, 12);
+const lalu = (hari: number) => new Date(siang.getTime() - hari * 86_400_000).toISOString();
+const isi = [
+	{ id: 'news-abc123', kind: 'news', title: 'Tim Robot Juara', href: '/berita/tim-robot-juara', reasons: ['popular'], tags: ['robotika', 'uin malang'], at: lalu(3), facts: { gist: 'Tim robot kampus membawa pulang piala.', place: 'Aula Rektorat', reads: 120 } },
+	{ id: 'news-def456', kind: 'news', title: 'Kelas Robot Dibuka', href: '/berita/kelas-robot', reasons: [], tags: ['robotika', 'uin malang'], at: lalu(30) },
+	{ id: 'event-e1', kind: 'event', title: 'Seminar', href: '/events/2027/seminar', reasons: ['soon'], tags: [], at: lalu(-5), facts: { place: 'Gedung B' } },
+	{ id: 'event-e2', kind: 'event', title: 'Raker', href: '/events/2027/raker', reasons: [], tags: [], at: lalu(20), facts: { end: lalu(19) } },
+	{ id: 'gallery-g1', kind: 'gallery', title: 'Album', href: '/library/album-raker', reasons: [], tags: [], at: lalu(8), facts: { photos: 12 } },
+	{ id: 'product-p1', kind: 'product', title: 'Tumbler', href: 'tumbler', reasons: [], tags: [], at: lalu(8), facts: { price: 42000, stock: 2 } },
+	{ id: 'work-w1', kind: 'work', title: 'Papan', href: '/ruang-mahasiswa/karya/papan', reasons: ['hidden'], tags: [], at: lalu(8) },
+] as any[];
+setAtlas(isi, '/EncoderStore', '');
+check('tiap jenis kartu dikenali dari tautannya', ['/berita/tim-robot-juara', '/berita/abc123?dari=home', '/events/2027/seminar', '/events/2027/e1', '/library/g1/', '/EncoderStore/tumbler', '/encoderstore/Tumbler', '/ruang-mahasiswa/karya/papan'].every((u) => entryFor(u)) && atlasSize() === 7);
+check('halaman daftar bukan isi', ['/berita', '/events/2027', '/library', '/EncoderStore', '/ruang-mahasiswa/karya', '/'].every((u) => !entryFor(u)));
+setAtlas([...isi, { ...isi[0], id: 'news-baru', href: '/berita/baru-terbit', title: 'Baru' }], '/toko', '/ujikom');
+check('berita baru dan alamat komunitas langsung dikenali', !!entryFor('/ujikom/berita/baru-terbit') && !!entryFor('/ujikom/toko/tumbler'));
+const kata = (i: number, here?: any) => entrySays(isi[i], { now: siang, here });
+check('berita: inti, tempat, pembaca, waktu', ['Intinya: Tim robot kampus membawa pulang piala.', 'Kejadiannya di Aula Rektorat.', 'Sudah dibaca 120 kali. Kamu berikutnya?', 'Terbitnya 3 hari lalu.'].every((l) => kata(0).includes(l)), kata(0));
+check('hubungan dengan yang sedang dibaca, bukan tag umum', kata(1, isi[0]).some((l: string) => l.endsWith('soal robotika.')) && !kata(1, isi[0]).some((l: string) => /uin malang/.test(l)), kata(1, isi[0]));
+check('event akan datang dan yang sudah lewat tidak tertukar', kata(2).includes('Mulainya 5 hari lagi. Catat, ya.') && kata(3).some((l: string) => /^Acaranya 3 minggu lalu/.test(l)) && !kata(3).some((l: string) => /Mulainya|berlangsung/.test(l)), [kata(2), kata(3)]);
+check('album, harga, dan stok', kata(4).includes('Ada 12 foto di album ini.') && kata(5).includes('Harganya Rp 42.000.') && kata(5).some((l: string) => l.startsWith('Tinggal 2.')), [kata(4), kata(5)]);
+check('baris berlabel dibaca', factSays('📍 Tempat: Aula Rektorat Lantai 5, UIN Maulana Malik Ibrahim Malang')[0] === 'Tempatnya di Aula Rektorat Lantai 5, UIN Malang.' && factSays('Capaian: Tim Robot – Juara 1')[0].startsWith('Hasilnya: Tim Robot') && !factSays('Kalimat biasa tanpa label.').length && !factSays('https://contoh.id').length, factSays('Capaian: Tim Robot – Juara 1'));
+check('keterangan foto: nama berkas dan "Gallery 3" dilewati', !captionOf('Gallery 3') && !captionOf('IMG_2031.jpg') && !captionOf('public_relation') && captionOf('Tim robot bersama rekan di aula') === 'Tim robot bersama rekan di aula');
+check('HTML berita menjadi baris', linesOf('<p><strong>📍 Tempat:</strong> Aula&nbsp;A</p><p>Isi &amp; lainnya</p>').join('|') === '📍 Tempat: Aula A|Isi & lainnya' && labelled('📍 Tempat: Aula A')?.kind === 'place');
+check('potongan rapi', clip('Gedung B Kampus 1 UIN Malang (Lantai 1 dan 2) sebelah timur', 40) === 'Gedung B Kampus 1 UIN Malang…' && trimNews('Malang, 1 November 2026 – Arena robot') === 'Arena robot', clip('Gedung B Kampus 1 UIN Malang (Lantai 1 dan 2) sebelah timur', 40));
+check('waktu dalam kata', [0, 1, 6, 21, 90, 500].map((h) => whenText(lalu(h), siang)).join('|') === 'hari ini|kemarin|6 hari lalu|3 minggu lalu|3 bulan lalu|tahun 2025', [0, 1, 6, 21, 90, 500].map((h) => whenText(lalu(h), siang)));
+check('semua kalimat isi muat di balon', isi.flatMap((_, i) => kata(i, isi[0])).every((l: string) => l.length <= 130 && !/undefined|NaN|[{}]/.test(l)));
+
+// ---- Format jawaban AI
+const { parseChat, ChatText } = await import('../../client/src/components/public/chat-text.tsx');
+const { renderToStaticMarkup } = await import('react-dom/server');
+const React = (await import('react')).default;
+(globalThis as any).React = React;
+const { createElement } = React;
+const tampil = (text: string) => renderToStaticMarkup(createElement(ChatText, { text, onOpen: () => {} }));
+const contoh = tampil("Assalamu'alaikum! Saya **Enco**, asisten.\n\n• **E – Encoder**: wadah\n• **N – Navigate**: arah\n\nBerita **\"Sabet Juara 1\"**. Mau?");
+check('tebal dan daftar tampil, penandanya hilang', (contoh.match(/<strong/g) ?? []).length === 4 && (contoh.match(/<li/g) ?? []).length === 2 && !contoh.includes('**') && !contoh.includes('•'), contoh);
+check('judul, nomor, miring, kode, tautan', ['## Judul', '1. satu\n2. dua', 'ini *miring* ya', 'pakai `npm run dev`', '[Berita](/berita)', 'lihat https://uin-malang.ac.id.'].map(tampil).join('').match(/font-bold|<ol|<em|<code|href="\/berita"|href="https:\/\/uin-malang.ac.id"/g)?.length === 6);
+check('tulisan AI tidak pernah menjadi HTML', !/<img|<script|javascript:/i.test(['<img src=x onerror=alert(1)>', '<script>1</script>', '[x](javascript:alert(1))', '**<img src=x>**'].map(tampil).join('').replace(/&lt;/g, '')));
+check('perkalian dan nama_berkas tidak ikut miring', !/<em|<strong/.test(tampil('2 * 3 * 4 dan nama_berkas_saya')), tampil('2 * 3 * 4 dan nama_berkas_saya'));
+check('jawaban terpotong tetap rapi', !tampil('Ini **belum selesai').includes('**') && parseChat('```\nkode').length === 1);
 
 const n = countPlay();
 console.log('     bahan:', JSON.stringify(n));

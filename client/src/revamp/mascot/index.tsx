@@ -23,7 +23,8 @@ import { learn, markTold, nextPick, PACE, pickNews } from './picks';
 import { watchPage } from './page-events';
 import type { Player, PlayOptions } from './play';
 import { heard, nextScene, pageKind, peekScene, reaction, remarkScene, tidy } from './scenes';
-import { seeThings, thingScene } from './things';
+import { seeThings, thingAt, thingScene } from './things';
+import { setAtlas } from './atlas';
 import { setMascotHidden, setMascotPhase, setMascotReachable, useMascotState } from './state';
 
 type MascotConfig = UiConfig['mascot'];
@@ -124,7 +125,9 @@ function useSuggestions(alive: boolean, config: MascotConfig, path: string, topi
 		if (!res.ok) throw new Error(`HTTP ${res.status}`);
 		return (await res.json()).data;
 	};
-	const { data: picks } = useQuery<MascotPick[]>({ queryKey: [picksUrl], queryFn: () => read(picksUrl), enabled: on && !inDashboard, staleTime: 30 * 60_000, retry: false });
+	const { data: picks } = useQuery<MascotPick[]>({ queryKey: [picksUrl], queryFn: () => read(picksUrl), enabled: alive && !inDashboard, staleTime: 3 * 60_000, refetchOnWindowFocus: true, retry: false });
+	// Peta isi: berita, event, album, karya, dan produk yang baru terbit ikut dikenali di kartu mana pun
+	useEffect(() => setAtlas(picks ?? [], storePath, basePath ?? ''), [picks, storePath, basePath]);
 	const { data: tips } = useQuery<MascotTip[]>({ queryKey: [tipsUrl], queryFn: () => read(tipsUrl), enabled: on && inDashboard, staleTime: 5 * 60_000, retry: false });
 	const [offer, setOffer] = useState<EncoNews | null>(null);
 	const told = useRef(new Set<string>());
@@ -489,7 +492,7 @@ export default function Mascot({ config }: { config: MascotConfig }) {
 		// Ciluk ba, benda yang sedang terlihat, atau adegan halamannya; ciluk ba mengikuti selera pengunjung ini
 		enco.adegan = () => {
 			if (mayPeek && Math.random() < 0.2 * fancy('scene:peek')) return peekScene({ speech: config.speech, name: callName() });
-			return (Math.random() < 0.42 ? thingScene(things) : null) ?? nextScene(kindNow(localPath), options);
+			return (Math.random() < 0.55 ? thingScene(things) : null) ?? nextScene(kindNow(localPath), options);
 		};
 		enco.saatKetemu = () => {
 			did('found', '');
@@ -520,7 +523,9 @@ export default function Mascot({ config }: { config: MascotConfig }) {
 		const thing = (e: Event) => {
 			const { detail } = e as CustomEvent<string>;
 			if (detail === '?') return void (document.documentElement.dataset.encoThings = seeThings(false).map((t) => t.kind).join(' '));
-			const scene = thingScene({ allowed: config.activities, speech: config.speech, dashboard: false, only: detail });
+			const { detail: chosen } = e as CustomEvent<string | Element>;
+			const thing = chosen instanceof Element ? thingAt(chosen, false) ?? undefined : undefined;
+			const scene = thingScene({ allowed: config.activities, speech: config.speech, dashboard: false, only: thing ? undefined : detail, thing });
 			if (scene) void brain.current?.mainkan(scene);
 		};
 		// Ciluk ba: di balik elemen tertentu, atau di mana pun yang muat (semua-halaman.mjs, ciluk.mjs)
@@ -553,6 +558,13 @@ export default function Mascot({ config }: { config: MascotConfig }) {
 				if (Date.now() - last < 16_000 || Math.random() > 0.62) return;
 				const peek = config.activities.includes('play') && Math.random() < 0.45 * fancy('scene:peek');
 				const scene = peek ? peekScene({ speech: config.speech, el: heading, name: callName() }) : remarkScene(kindNow(localPath), { allowed: config.activities, speech: config.speech, personal: () => personalLines() });
+				if (scene && brain.current?.kejutkan(scene)) last = Date.now();
+			},
+			(el) => {
+				// Yang sedang diperhatikan pengunjung: Enco datang dan bercerita tentang isinya
+				if (Date.now() - last < 14_000 || Math.random() > 0.8) return;
+				const thing = thingAt(el, inDashboard);
+				const scene = thing && thing.know.says.length ? thingScene({ allowed: config.activities, speech: config.speech, dashboard: inDashboard, thing }) : null;
 				if (scene && brain.current?.kejutkan(scene)) last = Date.now();
 			},
 		);

@@ -1236,7 +1236,12 @@ export class OtakEnco {
 			const di = this.pojok || this.hanyaLantai || p.bebas ? null : this.#lapang(a.cara, a.tuju) || this.#lapang(undefined, a.tuju);
 			if (di && !['gantung', 'samping'].includes(di.p.jenis)) return [this.#ke(di.p, di.x), di.p.jenis ? [{ pose: 'tengger', t: 1.4 }, this.#muat(this.#kotak(a.tuju), di.x) ? { pose: 'panjat', t: .9, naik: 1 } : null] : null, langkah];
 			if (di) return [this.#ke(di.p, di.x), { pose: di.p.jenis === 'samping' ? 'intipSamping' : 'gantung', t: 3 }, { pose: 'kaget', t: .8, hadap: 0 }];
-			return [{ pose: 'tunjuk', t: 1.5, tuju: a.tuju }, langkah.map((k, i) => (i ? k : { ...k, lirik: a.tuju }))];
+			// Berjalan ke sampingnya dulu supaya jelas mana yang ditunjuk, dan bicara sambil menunjuk
+			const kotak = a.tuju.getBoundingClientRect(),
+				lebarnya = Math.min(p.b, innerWidth) - Math.max(p.a, 0),
+				sisi = this.x > kotak.left + kotak.width / 2 ? kotak.right + this.t * .7 : kotak.left - this.t * .7,
+				dekat = !p.bebas && !this.pojok && !p.jenis && lebarnya > 260 && Math.abs(sisi - this.x) > this.t * .6;
+			return [dekat ? this.#ke(p, this.#masuk(p, sisi)) : null, langkah.map((k, i) => (i ? { ...k, lirik: a.tuju } : { ...k, pose: 'tunjuk', benda: undefined, tuju: a.tuju, lirik: a.tuju }))];
 		}
 		const lebar = Math.min(p.b, innerWidth) - Math.max(p.a, 0),
 			kanan = this.x > (p.a + p.b) / 2,
@@ -1743,6 +1748,7 @@ export class OtakEnco {
 				if (k.tulis && !jenis) e.tulis(k.tulis);else e.benda(jenis && jenis !== 'bingkai' && jenis !== 'dalam' ? null : k.benda || (k.bawa ? 'kardus' : k.luncur ? 'luncur' : null));
 				if (k.ucap && !(this.intip && k.pose === 'bicara')) this.ucap(k.ucap, k.tombol ? k.t * 1000 : 0);
 				if (k.ucap && k.tombol && !this.intip) this.#tombol(...k.tombol);
+				if (k.sorot?.isConnected) this.#sorot(k.sorot);
 				if (k.tari) k.tari.forEach((el, i) => [0, 1, 2].forEach(n => setTimeout(() => this.#pentalkan(el, -2.4), 300 + i * 110 + n * 900)));
 				if (k.getar) for (const i of [0, 1, 2]) setTimeout(() => this.#pentalkan(k.getar, .5), i * 300);
 				this.kilatT = k.kilat ? 1.5 : 0;
@@ -2038,6 +2044,10 @@ export class OtakEnco {
 			jeda: 0
 		});
 		this.u.s = this.#ukuran(p) / this.t;
+	}
+	/** Garis tepi yang menyala sebentar pada benda yang sedang ia tunjuk. Tidak menggeser tata letak. */
+	#sorot(el) {
+		el.animate?.([{ outline: '3px solid rgba(72,190,244,0)', outlineOffset: '10px' }, { outline: '3px solid rgba(72,190,244,.95)', outlineOffset: '3px', offset: .18 }, { outline: '3px solid rgba(72,190,244,.95)', outlineOffset: '3px', offset: .75 }, { outline: '3px solid rgba(72,190,244,0)', outlineOffset: '3px' }], { duration: 2400, easing: 'ease-out' });
 	}
 	#tombol(label, tujuan) {
 		const b = document.createElement('button');

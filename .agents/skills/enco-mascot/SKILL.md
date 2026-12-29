@@ -22,6 +22,7 @@ description: Use when changing Enco (3D poses, props, hats, perching, behavior, 
 | Move usable in scenes and the dashboard | `shared/enco-moves.ts` |
 | Lines and page-specific moves | `client/src/revamp/mascot/scene-lines.ts` |
 | What happens when he is tapped: talks, riddles, games | `client/src/revamp/mascot/play.ts`, `play-lines.ts`, `shared/enco-play.ts` |
+| What he knows about a card, photo, fact or paragraph | `client/src/revamp/mascot/atlas.ts`, `shared/content-facts.ts` (automatic; never add content by hand) |
 | Things he recognizes on a page | `client/src/revamp/mascot/things.ts` (`data-enco-thing`) |
 | Which line he says, peekaboo targets | `client/src/revamp/mascot/scenes.ts` (`remark`, `peekScene`), lines in `scene-lines.ts` |
 | Topics he understands in titles and descriptions | `client/src/revamp/mascot/subjects.ts` |

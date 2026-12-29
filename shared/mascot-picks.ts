@@ -14,6 +14,18 @@ export const PICK_REASON_LABEL: Record<PickReason, [label: string, hint: string]
 	hidden: ['Jarang dilirik', 'Isinya lengkap, tetapi belum banyak yang membuka'],
 };
 
+export interface PickFacts {
+	/** Kalimat pertama ringkasannya */
+	gist?: string;
+	place?: string;
+	/** Tanggal selesai event */
+	end?: string;
+	photos?: number;
+	/** Berapa kali dibuka, seperti yang tampil di kartunya */
+	reads?: number;
+	price?: number;
+	stock?: number;
+}
 export interface MascotPick {
 	id: string;
 	kind: PickKind;
@@ -24,6 +36,8 @@ export interface MascotPick {
 	tags: string[];
 	/** Tanggal mulai untuk event, tanggal terbit untuk yang lain */
 	at: string;
+	/** Yang bisa diceritakan Enco tentang isinya, dibaca otomatis dari isinya */
+	facts?: PickFacts;
 }
 
 /** Saran untuk pengurus di dashboard, hanya tentang menu yang boleh ia kerjakan. */

@@ -19,6 +19,8 @@ export interface EncoStep {
 	kilat?: 1;
 	/** Mata dan kepalanya mengarah ke elemen ini */
 	lirik?: Element;
+	/** Garis tepinya menyala sebentar */
+	sorot?: Element;
 	mundur?: 1;
 	tidur?: 1;
 }

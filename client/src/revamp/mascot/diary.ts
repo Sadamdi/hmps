@@ -46,6 +46,8 @@ let here: PageNote | null = null;
 let previous: PageNote | null = null;
 let again = 0;
 let timer = 0;
+/** Hari kunjungan sebelum hari ini; 0 bila baru pertama */
+let seenBefore = 0;
 const num = (v: unknown, or = 0) => (typeof v === 'number' && Number.isFinite(v) ? v : or);
 function load(): Diary {
 	if (diary) return diary;
@@ -72,6 +74,7 @@ function save() {
 }
 const reload = () => {
 	diary = undefined;
+	seenBefore = 0;
 	here = null;
 };
 onOwnerChange({ flush, reload });
@@ -89,6 +92,7 @@ export function openPage(path: string, id: PageId, title: string, now = new Date
 	const d = load();
 	const today = dayOf(now);
 	if (d.last !== today) {
+		seenBefore = d.last;
 		d.streak = d.last === today - 1 ? d.streak + 1 : 1;
 		d.days++;
 		d.first ||= today;
@@ -175,6 +179,8 @@ export function memories(now = new Date()): Memory[] {
 	if (subject && (weight ?? 0) >= 2.5) say(`Kamu suka topik ${SUBJECTS[subject as SubjectId].label}, ya? Aku perhatikan.`);
 	return out;
 }
+/** Awal hari kunjungan sebelumnya, untuk mengenali isi yang terbit sejak itu; null bila tidak diketahui. */
+export const lastVisit = () => (seenBefore ? new Date((seenBefore + 1) * DAY + new Date().getTimezoneOffset() * 60_000) : null);
 /** Seberapa sering pengunjung ini membuka topik itu. */
 export const interestIn = (id: SubjectId) => load().subjects[id] ?? 0;
 /** Ringkasan untuk pemeriksaan. */

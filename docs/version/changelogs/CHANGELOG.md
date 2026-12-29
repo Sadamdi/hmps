@@ -9,6 +9,10 @@ SemVer per **unit kerja**. Detail lengkap: [release/](../release/) · Template: 
 
 _Tidak ada._
 
+## [5.5.0] - 2026-12-29
+
+Enco menceritakan isi kartu, foto, dan tulisan yang ia tunjuk, dan isi baru langsung dikenali. Jawaban AI di chat tampil berformat. Detail: [release/5.5.0.md](../release/5.5.0.md).
+
 ## [5.4.1] - 2026-12-29
 
 Alat uji ciluk ba dan memori; tampilan situs tidak berubah. Detail: [release/5.4.1.md](../release/5.4.1.md).

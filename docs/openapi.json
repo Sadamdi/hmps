@@ -2,7 +2,7 @@
   "openapi": "3.0.3",
   "info": {
     "title": "API HIMATIF ENCODER",
-    "version": "5.4.1",
+    "version": "5.5.0",
     "description": "Semua endpoint situs, dengan contoh yang bisa langsung dijalankan: buka satu endpoint, lalu tekan **Execute**.\n- **Masuk dulu** lewat tombol Login di situs ini (atau `POST /api/auth/login`). Sesinya otomatis dipakai di sini.\n- Endpoint **baca** memakai data yang benar-benar ada.\n- Endpoint **ubah dan hapus** memakai id kosong, jadi data asli aman. Setelah menjalankan endpoint **buat**, id barunya otomatis dipakai.\n- Tulisan `acak000` diganti huruf acak setiap kali dijalankan, supaya nama tidak kembar.\n- Komunitas memakai alamat yang sama dengan awalan `/api/c/{slug}/`."
   },
   "servers": [
@@ -11507,6 +11507,32 @@
                           },
                           "at": {
                             "type": "string"
+                          },
+                          "facts": {
+                            "type": "object",
+                            "properties": {
+                              "gist": {
+                                "type": "string"
+                              },
+                              "place": {
+                                "type": "string"
+                              },
+                              "end": {
+                                "type": "string"
+                              },
+                              "photos": {
+                                "type": "integer"
+                              },
+                              "reads": {
+                                "type": "integer"
+                              },
+                              "price": {
+                                "type": "integer"
+                              },
+                              "stock": {
+                                "type": "integer"
+                              }
+                            }
                           }
                         }
                       }
@@ -11528,7 +11554,16 @@
                       "tags": [
                         "teks"
                       ],
-                      "at": "2098-01-01T00:00:00.000Z"
+                      "at": "2098-01-01T00:00:00.000Z",
+                      "facts": {
+                        "gist": "teks",
+                        "place": "teks",
+                        "end": "2098-01-01T00:00:00.000Z",
+                        "photos": 1,
+                        "reads": 1,
+                        "price": 1,
+                        "stock": 1
+                      }
                     }
                   ]
                 }

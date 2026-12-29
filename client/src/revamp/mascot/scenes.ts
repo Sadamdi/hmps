@@ -64,7 +64,7 @@ export function createMemory(storageKey: PocketKey, size: number) {
 		const unseen = list.filter((item) => rank(item) < 0);
 		return unseen.length ? pick(unseen) : [...list].sort((a, b) => rank(a) - rank(b))[0];
 	}
-	return { seen, remember, freshest };
+	return { seen, remember, freshest, has: (key: string) => seen().includes(key) };
 }
 const { seen, remember, freshest } = createMemory('hmps-enco-adegan', 240);
 

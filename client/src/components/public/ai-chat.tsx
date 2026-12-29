@@ -23,6 +23,7 @@ import {
 } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useLocation } from 'wouter';
+import { ChatText } from './chat-text';
 import { EncoAvatar } from './enco-avatar';
 import type { EncoMascotState } from './enco-mascot-viewer';
 
@@ -205,6 +206,16 @@ function parseMessageActions(text: string): {
 	const PLAIN_URL_REGEX = /https?:\/\/[^\s<>"']+/gi;
 	const seenUrls = new Set(linkActions.map((l) => l.url));
 	const cleanText = withStructuredLinksRemoved
+		// Tautan Markdown ke luar menjadi tombol, namanya tetap di kalimatnya
+		.replace(/\[([^\]\n]{1,160})\]\((https?:\/\/[^\s)]+)\)/gi, (_, label: string, rawUrl: string) => {
+			const url = sanitizeExtractedUrl(rawUrl);
+			if (!isSafeExternalUrl(url)) return label;
+			if (!seenUrls.has(url)) {
+				seenUrls.add(url);
+				linkActions.push({ url, label: `Buka ${label.replace(/[*_`]/g, '')}` });
+			}
+			return /^https?:/i.test(label) ? '' : label;
+		})
 		.replace(PLAIN_URL_REGEX, (rawUrl) => {
 			const normalized = sanitizeExtractedUrl(rawUrl);
 			if (!isSafeExternalUrl(normalized)) return rawUrl;
@@ -1121,9 +1132,17 @@ export default function AIChat({ pageContext }: AIChatProps) {
 											: 'bg-primary/25 text-foreground rounded-tr-none border border-primary/20'
 									}`}>
 								{msg.isBot ? (
-									<div className="whitespace-pre-wrap">
-										{msg.text}
-									</div>
+									<ChatText
+										text={msg.text}
+										onOpen={(href, label) => {
+											// Sama dengan tombol di bawah pesan: ditanya dulu sebelum berpindah
+											if (/^https?:/i.test(href)) return isSafeExternalUrl(href) && setPendingExternalLink({ url: href, label });
+											const path = normalizeNavPath(href);
+											if (!isAllowedNavPath(path)) return;
+											setPendingNav({ path, label });
+											setNavOfferWaitingConfirm(null);
+										}}
+									/>
 								) : (
 									<p className="whitespace-pre-wrap">
 										{msg.text}

@@ -49,9 +49,10 @@ await Promise.all(
 		const g = await hal(b, { hp, jam: 10, akun: u.includes('dashboard') ? 'owner' : undefined });
 		await g.addInitScript(() => {
 			const asli = window.fetch;
+			const JAWAB = 'Ada **tiga berita** terbaru minggu ini:\n\n• **Juara robot**: tim kampus menang\n• **Kelas baru**: dibuka [di sini](/berita)\n\n1. Buka *Media*\n2. Pilih `Berita`\n\nBaca **"Sabet Juara 1"**?';
 			const tunda = (ms) => new Promise((r) => setTimeout(r, ms));
 			window.fetch = (url, opsi) => {
-				if (/\/chat\/uji\//.test(String(url))) return Promise.resolve(Response.json({ messages: [] }));
+				if (/\/chat\/uji\//.test(String(url))) return Promise.resolve(Response.json({ messages: window.dijawab ? [{ role: 'user', content: 'berita terbaru' }, { role: 'assistant', content: JAWAB }] : [] }));
 				if (!/\/chat[^?]*\/message$/.test(String(url)) || opsi?.method !== 'POST') return asli(url, opsi);
 				const kirim = (e, d) => new TextEncoder().encode(`event: ${e}\ndata: ${JSON.stringify(d)}\n\n`);
 				const isi = new ReadableStream({
@@ -62,7 +63,7 @@ await Promise.all(
 						c.enqueue(kirim('step', { step: { id: 'b', label: 'Menulis jawaban', status: 'running' } }));
 						await tunda(1800);
 						if (window.gagalkan) c.enqueue(kirim('error', { message: 'uji gagal' }));
-						else c.enqueue(kirim('done', { chat: { _id: 'uji', messages: [{ role: 'assistant', content: 'Ada tiga berita terbaru minggu ini.' }] } }));
+						else window.dijawab = true, c.enqueue(kirim('done', { chat: { _id: 'uji', messages: [{ role: 'assistant', content: JAWAB }] } }));
 						c.close();
 					},
 				});
@@ -109,6 +110,12 @@ await Promise.all(
 		cek(`${nama} keluar menunjukkan jawaban`, !jawab.habis, jawab);
 		await g.waitForTimeout(500);
 		await foto('6-jawaban');
+		const bentuk = await g.evaluate(() => {
+			const p = document.querySelector('[data-chat-panel]');
+			const isi = [...p.querySelectorAll('ul')].pop()?.parentElement;
+			return { tebal: isi?.querySelectorAll('strong').length, butir: isi?.querySelectorAll('ul li').length, nomor: isi?.querySelectorAll('ol li').length, miring: isi?.querySelectorAll('em').length, kode: isi?.querySelectorAll('code').length, tautan: isi?.querySelector('a')?.getAttribute('href'), mentah: /\*\*|•|`|\]\(/.test(isi?.textContent ?? '**'), luber: !!isi && isi.scrollWidth > isi.clientWidth + 1 };
+		});
+		cek(`${nama} jawaban tampil berformat`, bentuk.tebal === 4 && bentuk.butir === 2 && bentuk.nomor === 2 && bentuk.miring === 1 && bentuk.kode === 1 && bentuk.tautan === '/berita' && !bentuk.mentah && !bentuk.luber, bentuk);
 
 		await g.evaluate(() => (window.gagalkan = true));
 		await g.fill('[data-chat-input]', 'namaku Rani');
