@@ -18,6 +18,8 @@ Dibaca sebelum menyentuh bagiannya. Tambah baris baru bersama perbaikannya.
 | Enco jatuh saat tempat duduknya hilang | Pindahkan dengan `langsung()` sebelum elemennya dilepas dari halaman, jangan lewat antrean gerak biasa |
 | Enco "masuk" ke jendela tetapi tidak kelihatan | Lapisannya kalah: dialog dan panel samping memakai `z-[70]` ke atas. Atur di `mascot.css` untuk `.eh.tamu`, dan uji bahwa ia tergambar, bukan sekadar bahwa kelasnya terpasang |
 | Kejadian pertama di obrolan hilang | `chat-life.ts` diunduh saat pertama dibutuhkan. Kejadian yang datang lebih dulu ditampung di `early` (`index.tsx`) dan diputar ulang, termasuk `open` |
+| Balon keluar layar saat Enco berjalan atau terbang | Geseran dan ukuran balon jangan ditaruh di `transform` yang bertransisi, karena akan telat. Pakai `left`, `translate`, dan `scale` (`mascot.css`) |
+| "Page crashed" di alat uji | Biasanya batas waktu perintahnya habis dan perambannya ikut dimatikan. Pastikan dengan `situs/memori.mjs` |
 | Ciluk ba selalu memakai sayap | Halamannya padat, dan hanya satu tempat yang dicoba. `peekScene()` memberi beberapa calon, lalu tepi bawah layar |
 | Komentar bersarang jadi sempit di HP | Jorokannya dibatasi dua tingkat (`MAX_INDENT`) |
 | Tangan tidak menggenggam benda | Letak dan titik pegang diatur di tabel `BENDA` (`props.js`); lengannya dihitung menuju titik itu. Pose cukup mendekati |

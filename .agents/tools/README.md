@@ -34,6 +34,7 @@ Semua dijalankan dari akar repo. Tidak ada yang menyentuh database produksi atau
 | `situs/ciluk.mjs` | Ciluk ba: sembunyi di balik judul, deskripsi, kartu, foto; ketahuan saat didekati |
 | `situs/obrolan.mjs` | Enco di chat penjual, kotak masuk toko, dan form komentar. Hanya server uji |
 | `situs/pembuka-beranda.mjs` | Foto beranda PC tetap tampil setelah layar pemuatan, di prosesor cepat dan lambat |
+| `situs/memori.mjs` | Memori halaman selama Enco bermain: harus datar, tidak menumpuk |
 | `situs/lancar.mjs` | Gambar per detik dan tugas panjang. Jalankan sendirian |
 | `situs/swagger.mjs` | `/api-docs`: buat, ubah, hapus dengan id otomatis. Hanya server uji |
 | `situs/komentar.mjs` | Komentar dari form sampai database, termasuk yang harus ditolak. Hanya server uji |

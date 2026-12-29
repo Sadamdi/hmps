@@ -56,7 +56,9 @@ await Promise.all(halaman.slice(0, 3).map(async (u, i) => {
 	// Didekati selagi sembunyi
 	let ketahuan = false;
 	const riwayat = [];
-	for (let n = 0; n < 3 && !ketahuan; n++) {
+	for (let n = 0; n < 5 && !ketahuan; n++) {
+		// Persembunyian sebelumnya selesai dulu. Yang menutup mata dengan sayap tidak bersembunyi, jadi tidak dihitung
+		if (n) await g.waitForTimeout(5000);
 		await g.evaluate(() => {
 			scrollTo({ top: 300 });
 			window.dispatchEvent(new CustomEvent('hmps:enco-peek'));
@@ -65,9 +67,11 @@ await Promise.all(halaman.slice(0, 3).map(async (u, i) => {
 			await g.waitForTimeout(120);
 			const s = await g.evaluate(lihat);
 			if (!/Ciluuu?k|Ciluk|Sst|dua|Tutup|hilang|Mana|Hihi/.test(s.teks)) continue;
+			await g.waitForTimeout(350);
+			Object.assign(s, await g.evaluate(lihat), { teks: s.teks });
 			if (hp) await g.touchscreen.tap(Math.min(380, Math.max(10, s.x)), s.y - s.t - 8);
 			else await g.mouse.move(s.x + 4, s.y - s.t - 6, { steps: 4 });
-			await g.waitForTimeout(250);
+			await g.waitForTimeout(350);
 			const sesudah = await g.evaluate(lihat);
 			ketahuan = /Ketahuan|ketemu|tahu aku|menang|Curang/.test(sesudah.teks);
 			riwayat.push([s.teks, s.potong, sesudah.teks]);
