@@ -9,6 +9,10 @@ SemVer per **unit kerja**. Detail lengkap: [release/](../release/) · Template: 
 
 _Tidak ada._
 
+## [5.3.2] - 2026-12-29
+
+Halaman /api-docs hanya untuk owner, admin, ketua, wakil ketua, dan Medinfo. Komentar anonim tidak lagi membuka akunnya, dan beberapa bug komentar diperbaiki. Detail: [release/5.3.2.md](../release/5.3.2.md).
+
 ## [5.3.1] - 2026-12-29
 
 Foto pembuka beranda di PC tidak lagi hilang setelah layar pemuatan. Detail: [release/5.3.1.md](../release/5.3.1.md).

@@ -2,7 +2,7 @@ import { sendRouteError } from '../lib/http-error';
 import crypto from 'crypto';
 import type { Request } from 'express';
 import { Router } from 'express';
-import { Berita, Comment, Event, Library } from '../../db/models';
+import { Berita, Comment, Event, EventYear, Library } from '../../db/models';
 import { authenticate, authenticateOptional, requirePermission } from '../auth';
 import { commentRateLimiter } from '../middleware/public-rate-limit';
 import { mainStorage } from '../main-storage';
@@ -16,6 +16,7 @@ function resolveModels(req: Request) {
 		Comment: tm?.Comment || Comment,
 		Berita: tm?.Berita || Berita,
 		Event: tm?.Event || Event,
+		EventYear: tm?.EventYear || EventYear,
 		Library: tm?.Library || Library,
 	};
 }
@@ -29,12 +30,32 @@ function hashGuestKey(secret: string): string {
 	return crypto.createHmac('sha256', GUEST_PEPPER).update(secret).digest('hex');
 }
 
+/** Id yang salah bentuk membuat basis data melempar galat; dianggap tidak ditemukan. */
+const isId = (id: unknown): id is string => typeof id === 'string' && /^[a-f0-9]{24}$/i.test(id);
+
+/** Komentar untuk penulisnya sendiri: tanpa sidik kunci tamu. */
+function ownView(comment: any) {
+	const { guestKeyHash: _hash, ...rest } = comment.toObject();
+	return { ...rest, displayName: rest.isAnonymous ? 'Anonim' : rest.displayName, isOwn: true };
+}
+
+/** Alamat halaman yang dikomentari. Halaman event memakai tahunnya, dan situs komunitas memakai awalan slug. */
+async function targetPath(models: ReturnType<typeof resolveModels>, targetType: string, targetId: string, tenantSlug: string): Promise<string> {
+	const prefix = tenantSlug ? `/${tenantSlug}` : '';
+	if (targetType === 'berita') return `${prefix}/berita/${targetId}`;
+	if (targetType === 'library') return `${prefix}/library/${targetId}`;
+	const event: any = await models.Event.findById(targetId).select('yearId').lean();
+	const year: any = event?.yearId ? await models.EventYear.findById(event.yearId).select('year').lean() : null;
+	return year?.year ? `${prefix}/events/${year.year}/${targetId}` : `${prefix}/events`;
+}
+
 async function verifyTargetExists(
 	models: ReturnType<typeof resolveModels>,
 	targetType: string,
 	targetId: string,
 	requirePublished: boolean,
 ): Promise<boolean> {
+	if (!isId(targetId)) return false;
 	try {
 		if (targetType === 'berita') {
 			const doc: any = await models.Berita.findById(targetId).lean();
@@ -46,7 +67,7 @@ async function verifyTargetExists(
 		}
 		if (targetType === 'library') {
 			const doc: any = await models.Library.findById(targetId).lean();
-			return !!doc;
+			return doc ? (!requirePublished || doc.published !== false) : false;
 		}
 	} catch {
 		return false;
@@ -97,7 +118,8 @@ router.get('/', authenticateOptional, async (req, res) => {
 				targetType: c.targetType,
 				targetId: c.targetId,
 				parentId: c.parentId,
-				userId: c.userId,
+				// Id akun pada komentar anonim akan membuka siapa penulisnya
+				userId: c.isAnonymous && !isOwn ? null : c.userId,
 				displayName: c.isAnonymous ? 'Anonim' : c.displayName,
 				isAnonymous: c.isAnonymous,
 				body: c.body,
@@ -149,8 +171,9 @@ router.post('/', commentRateLimiter, authenticateOptional, async (req, res) => {
 		}
 
 		if (parentId) {
-			const parent = await models.Comment.findById(parentId).lean();
-			if (!parent) {
+			// Balasan hanya boleh menempel pada komentar di halaman yang sama
+			const parent: any = isId(parentId) ? await models.Comment.findById(parentId).lean() : null;
+			if (!parent || parent.targetType !== targetType || String(parent.targetId) !== String(targetId)) {
 				return res.status(404).json({ message: 'Parent comment not found' });
 			}
 		}
@@ -195,15 +218,15 @@ router.post('/', commentRateLimiter, authenticateOptional, async (req, res) => {
 
 		if (parentId) {
 			try {
+				const tenantSlug = (req as any).tenantSlug || '';
 				const parentComment: any = await models.Comment.findById(parentId).lean();
 				if (parentComment?.userId && parentComment.userId.toString() !== (userId?.toString() || '')) {
 					const { dispatchNotification } = await import('../services/notification-orchestrator');
-					const tenantSlug = (req as any).tenantSlug || '';
 					let NotifModel: any;
 					if (tenantSlug && (req as any).tenantModels) {
 						NotifModel = (req as any).tenantModels.UserNotification;
 					}
-					const pathPrefix = targetType === 'berita' ? 'berita' : targetType === 'event' ? 'events' : 'library';
+					const actionUrl = await targetPath(models, targetType, targetId, tenantSlug);
 					await dispatchNotification(
 						'comment_reply',
 						{ userId: userId?.toString() || 'guest', name: finalDisplayName },
@@ -211,7 +234,7 @@ router.post('/', commentRateLimiter, authenticateOptional, async (req, res) => {
 						{
 							title: `${finalDisplayName} membalas komentar Anda`,
 							description: bodyCheck.value.slice(0, 200),
-							actionUrl: `/${pathPrefix}/${targetId}`,
+							actionUrl,
 							entityType: targetType,
 							entityId: targetId,
 							tag: 'komentar',
@@ -220,19 +243,19 @@ router.post('/', commentRateLimiter, authenticateOptional, async (req, res) => {
 					);
 				} else if (!parentComment?.userId && parentComment?.guestKeyHash) {
 					const { dispatchGuestNotification } = await import('../services/notification-orchestrator');
-					const pathPrefix = targetType === 'berita' ? 'berita' : targetType === 'event' ? 'events' : 'library';
+					const actionUrl = await targetPath(models, targetType, targetId, tenantSlug);
 					await dispatchGuestNotification(
 						'comment_reply',
 						parentComment.guestKeyHash,
 						{
 							title: `${finalDisplayName} membalas komentar Anda`,
 							description: bodyCheck.value.slice(0, 200),
-							actionUrl: `/${pathPrefix}/${targetId}`,
+							actionUrl,
 							entityType: targetType,
 							entityId: targetId,
 							tag: 'komentar',
 						},
-						{ tenantSlug: (req as any).tenantSlug || '' },
+						{ tenantSlug },
 					);
 				}
 			} catch (notifErr) {
@@ -240,12 +263,7 @@ router.post('/', commentRateLimiter, authenticateOptional, async (req, res) => {
 			}
 		}
 
-		const result = comment.toObject();
-		res.status(201).json({
-			...result,
-			displayName: result.isAnonymous ? 'Anonim' : result.displayName,
-			isOwn: true,
-		});
+		res.status(201).json(ownView(comment));
 	} catch (error) {
 		console.error('Error creating comment:', error);
 		res.status(500).json({ message: 'Internal server error' });
@@ -265,7 +283,7 @@ router.patch('/:id', commentRateLimiter, authenticateOptional, async (req, res) 
 		}
 
 		const { Comment: CommentModel } = resolveModels(req);
-		const comment: any = await CommentModel.findById(id);
+		const comment: any = isId(id) ? await CommentModel.findById(id) : null;
 		if (!comment) {
 			return res.status(404).json({ message: 'Comment not found' });
 		}
@@ -287,12 +305,7 @@ router.patch('/:id', commentRateLimiter, authenticateOptional, async (req, res) 
 		comment.editedAt = new Date();
 		await comment.save();
 
-		const result = comment.toObject();
-		res.json({
-			...result,
-			displayName: result.isAnonymous ? 'Anonim' : result.displayName,
-			isOwn: true,
-		});
+		res.json(ownView(comment));
 	} catch (error) {
 		console.error('Error editing comment:', error);
 		res.status(500).json({ message: 'Internal server error' });
@@ -307,7 +320,7 @@ router.delete('/:id', commentRateLimiter, authenticateOptional, async (req, res)
 
 		const { Comment: CommentModel } = resolveModels(req);
 		const storage = resolveStorage(req);
-		const comment: any = await CommentModel.findById(id);
+		const comment: any = isId(id) ? await CommentModel.findById(id) : null;
 		if (!comment) {
 			return res.status(404).json({ message: 'Comment not found' });
 		}

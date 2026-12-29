@@ -813,4 +813,4 @@ Dokumen ini.
 
 | Endpoint | Kegunaan | Siapa | Kode |
 |---|---|---|---|
-| `GET /api-docs/spec` | Dokumen API lengkap dalam JSON | Siapa saja, tanpa masuk | `server/swagger.ts` |
+| `GET /api-docs/spec` | Dokumen API lengkap dalam JSON | Pengurus yang sudah masuk, dengan izin `api_docs.view` | `server/swagger.ts` |

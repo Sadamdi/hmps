@@ -10,6 +10,12 @@ Fitur **Roles Permissions Divisions** terdokumentasi ulang dari audit code HMPS 
 
 ---
 
+## Izin yang Diberikan Sekali
+
+`api_docs.view` (**Buka API Docs**) dibuat saat server menyala dan diberikan satu kali ke admin, ketua, wakil ketua, dan Medinfo. Setelah itu pengurus bebas mencabut atau menambahkannya di Role Management tanpa dikembalikan lagi. Divisi Medinfo mendapatkannya dari `server/division-permissions.ts`.
+
+---
+
 ## User Stories
 
 1. Sebagai user/admin HMPS, saya ingin memakai fitur **Roles Permissions Divisions** melalui UI terkait agar kebutuhan operasional atau informasi terpenuhi.

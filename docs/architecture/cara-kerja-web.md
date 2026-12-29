@@ -62,7 +62,7 @@ Letak berkas yang lebih rinci: [`.agents/knowledge/peta-proyek.md`](../../.agent
 
 ## API
 
-- **Mencoba**: buka `/api-docs` di situs. Tiap endpoint sudah berisi contoh; buka satu, tekan **Execute**. Cara lengkap: [swagger-guide](../api/swagger-guide.md).
+- **Mencoba**: masuk sebagai pengurus, lalu buka `/api-docs` (owner, admin, ketua, wakil, Medinfo). Tiap endpoint sudah berisi contoh; buka satu, tekan **Execute**. Cara lengkap: [swagger-guide](../api/swagger-guide.md).
 - **Membaca daftarnya**: [daftar-endpoint](../api/daftar-endpoint.md) memuat semua endpoint, kegunaan, siapa yang boleh, dan letak kodenya.
 - **Alamat komunitas** sama, dengan awalan `/api/c/<slug>/`. Toko himpunan di `/api/store`.
 - **Menambah endpoint**: tulis rutenya, tambah satu baris di `ops/openapi/catalog.mts`, jalankan `build.mts`. Pemeriksaan di GitHub gagal bila langkah ini terlewat.

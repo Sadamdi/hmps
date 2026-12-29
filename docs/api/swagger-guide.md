@@ -2,9 +2,15 @@
 
 Semua endpoint ada di `/api-docs`, lengkap dengan contoh yang langsung bisa dijalankan.
 
+## Siapa yang boleh membuka
+
+Hanya pengurus yang sudah masuk dan berizin **Buka API Docs** (`api_docs.view`): owner, admin, ketua, wakil ketua, dan Medinfo (perannya maupun divisinya). Yang belum masuk diantar ke halaman login lalu kembali ke sini; yang tidak berizin melihat penjelasannya. Akun komunitas, mahasiswa, dan pembeli tidak bisa.
+
+Izinnya bisa dicabut atau diberikan ke peran lain di Dashboard > Role Management, atau ke satu orang lewat pengecualian. Yang dikunci adalah halaman dokumen dan contoh datanya; endpoint publik tetap terbuka karena dipakai situs.
+
 ## Memakai
 
-1. Buka `/api-docs`. Baris paling atas menunjukkan kamu sedang masuk sebagai siapa. Sesi dari situs ini otomatis dipakai.
+1. Buka `/api-docs` setelah masuk sebagai pengurus. Baris paling atas menunjukkan kamu sedang masuk sebagai siapa. Sesi dari situs ini otomatis dipakai.
 2. Buka satu endpoint, tekan **Execute**. Isinya sudah terisi.
 
 | Yang terjadi otomatis | Penjelasan |
@@ -60,7 +66,7 @@ npx tsx ops/openapi/build.mts
 
 `SESI` adalah berkas JSON di luar repo: `{ "owner": "<isi Cookie>", "pembeli": "...", "mahasiswa": "..." }`. Balasan yang disimpan sudah dibersihkan dari data asli; tetap baca ulang sebelum commit.
 
-Halamannya sendiri diuji dengan `node .agents/tools/situs/swagger.mjs pc` dan `hp`.
+Halamannya sendiri diuji dengan `node .agents/tools/situs/swagger.mjs pc` dan `hp`, dan hak aksesnya dengan `node .agents/tools/situs/akses-swagger.mjs`.
 
 ## Berkas
 

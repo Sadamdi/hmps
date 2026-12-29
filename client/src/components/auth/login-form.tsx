@@ -124,6 +124,11 @@ export default function LoginForm() {
 			navigate(`/ruang-mahasiswa/masuk?next=${encodeURIComponent(nextParam)}`, { replace: true });
 			return;
 		}
+		// Halaman API disajikan server, bukan bagian aplikasi ini
+		if (/^\/api-docs\/?$/.test(nextParam)) {
+			window.location.replace('/api-docs/');
+			return;
+		}
 		// Hanya tujuan di dalam dashboard yang diterima dari ?next=.
 		navigate(/^\/dashboard(\/[\w-]+)?$/.test(nextParam) ? nextParam : '/dashboard');
 	}, [sessionUser, navigate, isTenant, nextParam]);

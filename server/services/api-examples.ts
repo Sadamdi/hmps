@@ -70,15 +70,10 @@ async function ownerExamples(): Promise<Found> {
  * Dokumen API dengan contoh yang menunjuk data sungguhan. Hanya endpoint baca (dan yang ditandai `x-asli`) yang diganti;
  * endpoint ubah dan hapus tetap memakai id kosong.
  */
-export async function documentFor(req: Request, document: Record<string, any>): Promise<{ document: Record<string, any>; personal: boolean }> {
+export async function documentFor(req: Request, document: Record<string, any>): Promise<Record<string, any>> {
 	const owner = (req.user as any)?.role === 'owner' && !req.isTenantRequest;
 	const found: Found = { ...(await publicExamples()), ...(owner ? await ownerExamples() : {}) };
 	const fill = (op: any) => {
-		// Letak kode dan catatan penguji hanya untuk pengurus
-		if (!req.user && op && typeof op === 'object' && !Array.isArray(op)) {
-			const { 'x-kode': _code, 'x-lewati': _skip, 'x-harap': _expected, ...open } = op;
-			op = open;
-		}
 		const keys = (op?.['x-asli'] ?? []) as ExampleKey[];
 		const swaps = keys.filter((k) => found[k]).map((k) => [exampleValue(k), found[k]!] as const);
 		if (!swaps.length) return op;
@@ -87,5 +82,5 @@ export async function documentFor(req: Request, document: Record<string, any>): 
 		return { ...JSON.parse(filled), responses };
 	};
 	const paths = Object.fromEntries(Object.entries<Record<string, any>>(document.paths).map(([at, item]) => [at, Object.fromEntries(Object.entries(item).map(([method, op]) => [method, fill(op)]))]));
-	return { document: { ...document, paths }, personal: !!req.user };
+	return { ...document, paths };
 }

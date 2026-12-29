@@ -751,5 +751,5 @@ export const CATALOG: Record<string, { tentang: string; siapa?: Persona; izin?: 
 		],
 	},
 	test: { tentang: 'Uji perlindungan.', siapa: 'umum', isi: [['GET /test/protection', 'Apakah perlindungan server menyala', { harap: [200, 401, 403, 404] }]] },
-	docs: { tentang: 'Dokumen ini.', siapa: 'umum', isi: [['GET /api-docs/spec', 'Dokumen API lengkap dalam JSON']] },
+	docs: { tentang: 'Dokumen ini.', isi: [['GET /api-docs/spec', 'Dokumen API lengkap dalam JSON']] },
 };

@@ -2784,6 +2784,12 @@ async function initializeDefaultPermissions() {
 				description: 'Mengatur semua ilustrasi halaman publik dan mengunggah gambarnya',
 				category: 'ilustrasi',
 			},
+			{
+				name: 'api_docs.view',
+				displayName: 'Buka API Docs',
+				description: 'Membuka /api-docs: daftar endpoint, contoh data, dan mencobanya',
+				category: 'api_docs',
+			},
 
 			{
 				name: 'social_feed.view',
@@ -3009,6 +3015,7 @@ async function initializeDefaultPermissions() {
 		let addedCount = 0;
 		let addedRolesEditOther = false;
 		let addedIllustrations = false;
+		let addedApiDocs = false;
 		for (const perm of defaultPermissions) {
 			const exists = await Permission.findOne({ name: perm.name });
 			if (!exists) {
@@ -3016,6 +3023,7 @@ async function initializeDefaultPermissions() {
 				addedCount++;
 				if (perm.name === 'roles.edit_other') addedRolesEditOther = true;
 				if (perm.name === 'ilustrasi.edit') addedIllustrations = true;
+				if (perm.name === 'api_docs.view') addedApiDocs = true;
 			}
 		}
 		if (addedCount > 0) {
@@ -3069,6 +3077,14 @@ async function initializeDefaultPermissions() {
 			await Role.updateMany(
 				{ $or: [{ name: { $in: ['admin', 'chair', 'vice_chair', 'medinfo'] } }, { permissions: 'home_settings.edit' }] },
 				{ $addToSet: { permissions: 'ilustrasi.edit' }, $set: { updatedAt: new Date() } },
+			);
+		}
+
+		// API Docs: owner, admin, ketua, wakil, dan Medinfo. Sekali saja, seperti ilustrasi di atas.
+		if (addedApiDocs) {
+			await Role.updateMany(
+				{ name: { $in: ['admin', 'chair', 'vice_chair', 'medinfo'] } },
+				{ $addToSet: { permissions: 'api_docs.view' }, $set: { updatedAt: new Date() } },
 			);
 		}
 
@@ -3352,6 +3368,7 @@ async function initializeDefaultRoles() {
 				permissions: [
 					'dashboard.view',
 					'ilustrasi.edit',
+					'api_docs.view',
 					'dashboard.activities',
 					'dashboard.stats',
 					'users.view',
@@ -3403,6 +3420,7 @@ async function initializeDefaultRoles() {
 				permissions: [
 					'dashboard.view',
 					'ilustrasi.edit',
+					'api_docs.view',
 					'dashboard.activities',
 					'dashboard.stats',
 					'users.view',

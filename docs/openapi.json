@@ -2,7 +2,7 @@
   "openapi": "3.0.3",
   "info": {
     "title": "API HIMATIF ENCODER",
-    "version": "5.3.1",
+    "version": "5.3.2",
     "description": "Semua endpoint situs, dengan contoh yang bisa langsung dijalankan: buka satu endpoint, lalu tekan **Execute**.\n- **Masuk dulu** lewat tombol Login di situs ini (atau `POST /api/auth/login`). Sesinya otomatis dipakai di sini.\n- Endpoint **baca** memakai data yang benar-benar ada.\n- Endpoint **ubah dan hapus** memakai id kosong, jadi data asli aman. Setelah menjalankan endpoint **buat**, id barunya otomatis dipakai.\n- Tulisan `acak000` diganti huruf acak setiap kali dijalankan, supaya nama tidak kembar.\n- Komunitas memakai alamat yang sama dengan awalan `/api/c/{slug}/`."
   },
   "servers": [
@@ -61325,9 +61325,13 @@
             "$ref": "#/components/responses/NotFound"
           }
         },
-        "description": "**Siapa:** Siapa saja, tanpa masuk.",
-        "security": [],
-        "x-siapa": "umum",
+        "description": "**Siapa:** Pengurus yang sudah masuk, dengan izin `api_docs.view`.",
+        "security": [
+          {
+            "pengurus": []
+          }
+        ],
+        "x-siapa": "pengurus",
         "x-kode": "server/swagger.ts"
       }
     }

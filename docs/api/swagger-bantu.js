@@ -112,9 +112,9 @@
 		bar.replaceChildren();
 		const add = (tag, text, extra = {}) => bar.append(Object.assign(document.createElement(tag), { textContent: text, ...extra }));
 		if (people.length) people.forEach((p) => add('span', p));
-		else add('span', 'Belum masuk. Endpoint publik tetap bisa dicoba.');
+		else add('span', 'Sesi berakhir. Masuk lagi untuk melanjutkan.');
 		const link = (href, text) => add('a', text, { href, target: '_blank', style: 'color:#7fd3ff;text-decoration:underline;padding:6px 0' });
-		if (!people.some((p) => p.startsWith('Pengurus'))) link('/login', 'Masuk sebagai pengurus');
+		if (!people.some((p) => p.startsWith('Pengurus'))) link('/login?next=/api-docs/', 'Masuk sebagai pengurus');
 		if (!people.some((p) => p.startsWith('Mahasiswa'))) link('/ruang-mahasiswa/masuk', 'Masuk sebagai mahasiswa');
 		const count = Object.keys(made).length;
 		if (count) {

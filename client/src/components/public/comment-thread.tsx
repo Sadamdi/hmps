@@ -69,7 +69,7 @@ export default function CommentThread({
 		? ['/api/comments/manage', targetType, targetId]
 		: ['/api/comments', targetType, targetId];
 
-	const { data: comments = [], isLoading } = useQuery<CommentItem[]>({
+	const { data: comments = [], isLoading, isError, refetch } = useQuery<CommentItem[]>({
 		queryKey,
 		queryFn: async () => {
 			const guest = getGuestIdentity();
@@ -112,6 +112,13 @@ export default function CommentThread({
 					<Loader2 className="h-5 w-5 animate-spin mr-2" />
 					Memuat komentar...
 				</div>
+			) : isError ? (
+				<p className="text-center py-6 text-muted-foreground text-sm" role="alert">
+					Komentar belum bisa dimuat.{' '}
+					<button type="button" className="underline underline-offset-4 hover:text-foreground" onClick={() => void refetch()}>
+						Coba lagi
+					</button>
+				</p>
 			) : tree.length === 0 ? (
 				<p className="text-center py-6 text-muted-foreground text-sm">
 					Belum ada komentar. Jadilah yang pertama!
@@ -185,6 +192,7 @@ function CommentForm({
 		},
 		onSuccess: () => {
 			setBody('');
+			toast({ title: parentId ? 'Balasan terkirim' : 'Komentar terkirim' });
 			queryClient.invalidateQueries({ queryKey });
 			onCancel?.();
 		},
@@ -204,6 +212,9 @@ function CommentForm({
 			{!user && !isAnonymous && (
 				<Input
 					placeholder="Nama Anda"
+					aria-label="Nama Anda"
+					maxLength={80}
+					autoComplete="name"
 					value={displayName}
 					onChange={(e) => setDisplayName(e.target.value)}
 					className="max-w-xs"
@@ -213,6 +224,8 @@ function CommentForm({
 				placeholder={parentId ? 'Tulis balasan...' : 'Tulis komentar...'}
 				value={body}
 				onChange={(e) => setBody(e.target.value)}
+				aria-label={parentId ? 'Balasan' : 'Komentar'}
+				maxLength={2000}
 				rows={parentId ? 2 : 3}
 				autoFocus={autoFocus}
 				className="resize-none"
@@ -309,11 +322,12 @@ function CommentNode({
 			const guest = getGuestIdentity();
 			const headers: Record<string, string> = {};
 			if (guest?.secret) headers['x-guest-key'] = guest.secret;
-			await fetch(`/api/comments/${comment._id}`, {
+			const res = await fetch(`/api/comments/${comment._id}`, {
 				method: 'DELETE',
 				credentials: 'include',
 				headers,
 			});
+			if (!res.ok) throw new Error((await res.json().catch(() => null))?.message || 'Terjadi kesalahan');
 		},
 		onSuccess: () => {
 			queryClient.invalidateQueries({ queryKey });

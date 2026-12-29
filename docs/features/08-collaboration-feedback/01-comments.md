@@ -10,6 +10,15 @@ Fitur **Comments** terdokumentasi ulang dari audit code HMPS New, bukan dari pay
 
 ---
 
+## Aturan yang Berlaku
+
+- Balasan hanya menempel pada komentar di berita, event, atau galeri yang sama; menghapus induk ikut menghapus balasannya
+- Komentar anonim tampil sebagai "Anonim", dan `userId` pengirimnya hanya dikirim ke pengirimnya sendiri
+- Id yang salah bentuk atau tidak ada menjawab 404; yang bukan pemilik menjawab 403
+- Uji ujung ke ujung: `.agents/tools/situs/komentar.mjs` (hanya server uji)
+
+---
+
 ## User Stories
 
 1. Sebagai user/admin HMPS, saya ingin memakai fitur **Comments** melalui UI terkait agar kebutuhan operasional atau informasi terpenuhi.

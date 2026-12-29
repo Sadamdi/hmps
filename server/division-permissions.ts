@@ -12,8 +12,11 @@ export const KARYA_PERMISSIONS = ['karya.view', 'karya.manage'] as const;
 /** Mengatur ilustrasi situs dan mengunggah gambarnya. */
 export const ILLUSTRATION_PERMISSIONS = ['ilustrasi.edit'] as const;
 
+/** Membuka halaman API (`/api-docs`) beserta contoh datanya. */
+export const API_DOCS_PERMISSION = 'api_docs.view';
+
 const DIVISION_GRANTS: Array<{ match: RegExp; permissions: readonly string[] }> = [
-	{ match: /^(medinfo|media\s*(dan|&)\s*informasi|divisi\s*medinfo)$/i, permissions: [...SOCIAL_FEED_PERMISSIONS, ...KARYA_PERMISSIONS, ...ILLUSTRATION_PERMISSIONS] },
+	{ match: /^(medinfo|media\s*(dan|&)\s*informasi|divisi\s*medinfo)$/i, permissions: [...SOCIAL_FEED_PERMISSIONS, ...KARYA_PERMISSIONS, ...ILLUSTRATION_PERMISSIONS, API_DOCS_PERMISSION] },
 ];
 
 export function divisionPermissionGrants(user: { division?: unknown; divisionLabel?: unknown } | null | undefined): string[] {
