@@ -409,6 +409,9 @@ fi
 if [[ "${HMPS_APPLY_NGINX:-1}" == "1" && -f "$APP_DIR/ops/apply-nginx-sse.sh" ]]; then
 	bash "$APP_DIR/ops/apply-nginx-sse.sh" || log "apply-nginx-sse warning (non-fatal)"
 fi
+if [[ "${HMPS_APPLY_NGINX:-1}" == "1" && -f "$APP_DIR/ops/apply-nginx-auth.sh" ]]; then
+	bash "$APP_DIR/ops/apply-nginx-auth.sh" || log "apply-nginx-auth warning (non-fatal)"
+fi
 
 NEED_NPM=0
 NEED_BUILD=0

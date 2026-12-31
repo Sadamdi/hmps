@@ -97,6 +97,10 @@ Jangan commit nilai secret. Credential JSON service account tidak boleh masuk so
 
 `ops/deploy-server.sh` menjalankan `ops/apply-nginx-thumb.sh` pada setiap deploy. Skrip hanya menyisipkan blok `location /thumb/` bila belum ada, mencadangkan konfigurasi ke `/var/backups/hmps-nginx`, menguji dengan `nginx -t`, dan mengembalikan cadangan bila gagal. Matikan dengan `HMPS_APPLY_NGINX=0`.
 
+## Nginx untuk login Google (`/__/auth/`)
+
+`ops/apply-nginx-auth.sh` ikut berjalan pada setiap deploy dengan pengaman yang sama. Skrip meneruskan `/__/auth/` ke pembantu login proyek yang namanya dibaca dari `FIREBASE_PROJECT_ID` di `.env`, supaya layar Google menampilkan himatif-encoder.com. Cookie pengunjung tidak ikut diteruskan. Selama `FIREBASE_AUTH_DOMAIN` memakai himatif-encoder.com, blok ini wajib ada: tanpa blok itu login Google berhenti. Saat memindah server, jalankan skrip ini sebelum situs dibuka.
+
 ## Nginx untuk notifikasi langsung (SSE)
 
 `ops/apply-nginx-sse.sh` ikut berjalan pada setiap deploy dengan pengaman yang sama. Skrip menyamakan angka `limit_conn hmps_conn_sse` dengan `HMPS_NGINX_SSE_PER_IP` (bawaan 40) dan memberi jalur ini zona laju sendiri, `hmps_sse` (`HMPS_NGINX_SSE_RATE` 10 per detik, `HMPS_NGINX_SSE_BURST` 40). Sebelum 4.110.2 zonanya sama dengan `/api/` dengan cadangan 5, sehingga jatahnya habis oleh permintaan lain saat halaman dimuat dan sambungannya dijawab 503. Satu WiFi kampus berbagi satu IP, jadi angka kecil membuat pengunjung berikutnya tidak menerima notifikasi langsung.

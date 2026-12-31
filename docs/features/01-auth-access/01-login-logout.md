@@ -169,6 +169,18 @@ Keamanan:
 - Helmet: COOP `same-origin-allow-popups` (popup Google), CSP `script-src https://apis.google.com`, `frame-src https://*.firebaseapp.com https://accounts.google.com`.
 - Firebase Analytics sengaja tidak dipasang (tidak ada consent banner).
 
+### Alamat yang tampil di layar Google (5.7.0)
+
+Google menulis "Lanjutkan ke <alamat>" memakai `FIREBASE_AUTH_DOMAIN`. Supaya yang tampil himatif-encoder.com:
+
+1. Google Cloud Console → Google Auth Platform → Clients → klien web: asal `https://himatif-encoder.com` dan redirect `https://himatif-encoder.com/__/auth/handler` harus terdaftar. Alamat bawaan proyek jangan dihapus, itu jalan kembalinya.
+2. Nginx meneruskan `/__/auth/` ke pembantu login proyek. Dipasang `ops/apply-nginx-auth.sh` tiap deploy, tujuannya dibaca dari `FIREBASE_PROJECT_ID`. Periksa: `curl -sI https://himatif-encoder.com/__/auth/handler` menjawab 200 dan isinya memuat `handler.js`.
+3. Baru setelah itu `FIREBASE_AUTH_DOMAIN=himatif-encoder.com` di `.env` server, lalu `pm2 restart` dengan `--update-env`.
+
+Bila login Google bermasalah, kembalikan `FIREBASE_AUTH_DOMAIN` ke alamat bawaan proyek dan nyalakan ulang. Akun tidak terpengaruh, karena token tetap diperiksa terhadap `FIREBASE_PROJECT_ID`.
+
+Nama dan logo di layar itu diatur di Google Auth Platform → Branding dan baru tampil setelah disetujui Google. Syaratnya antara lain beranda, `/kebijakan-privasi`, dan `/ketentuan-layanan` yang bisa dibuka tanpa login.
+
 Setup Firebase Console (sekali): Authentication → Sign-in method → Google **Enabled**; Authentication → Settings → **Authorized domains**: `himatif-encoder.com` (+ `localhost` untuk dev).
 
 | Status | Code |

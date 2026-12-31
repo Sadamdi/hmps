@@ -502,6 +502,10 @@ export const PAGE_TALKS: Record<PageId, PageTalk[]> = {
 		t('Belajar sendiri atau bareng?', ['Bareng', 'hug', ['Ada yang mengingatkan kalau malas.']], ['Sendiri', 'meditate', ['Fokus. Sesekali cerita ke kami.']]),
 		t('Berani kenalan duluan?', ['Berani', 'hello', ['Halo! Aku Enco. Sudah kenal, kan?']], ['Pemalu', 'shy', ['Senyum dulu juga cukup.']]),
 	],
+	legal: [
+		t('Dibaca sampai habis?', ['Sampai habis', 'clap', ['Jarang ada yang begitu. Hebat!']], ['Loncat-loncat', 'pointDown', ['Pakai daftar isinya, tinggal tekan.']]),
+		t('Ada yang bikin bingung?', ['Ada', 'think', ['Tanya lewat chat, atau kirim email ke pengurus.']], ['Aman', 'dab', ['Sip. Datamu juga aman.']]),
+	],
 	social: [
 		t('Sudah ikuti akunnya?', ['Sudah', 'hug', ['Terima kasih!']], ['Belum', 'pointUp', ['Cari tombol ikuti, sekali tekan saja.']]),
 		t('Suka video panjang atau pendek?', ['Panjang', 'sit', ['Siapkan camilan.']], ['Pendek', 'spin', ['Satu lagi, lalu satu lagi, lalu malam.']]),

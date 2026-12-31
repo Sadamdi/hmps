@@ -10,6 +10,7 @@ import { addPagePreloads } from './page-preload';
 import { addSiteIntro } from './site-intro';
 import { applyGuideConfig, buildProdiGuide, PRODI_GUIDE_PATH } from '@shared/prodi-guide';
 import { MAIN_PAGE_SEO } from '@shared/seo-titles';
+import { LEGAL_PAGES } from '@shared/legal-pages';
 import { MAIN_STORE_PATH } from '@shared/store-path';
 import { isReservedTenantSlug, SITE_ORIGIN } from '@shared/tenant-paths';
 
@@ -71,6 +72,7 @@ const MAIN_LINKS: Link[] = [
 	{ href: '/prodi', label: 'Prodi Teknik Informatika' },
 	{ href: PRODI_GUIDE_PATH, label: 'Kuliah di Teknik Informatika UIN Malang' },
 	{ href: '/communities', label: 'Komunitas' },
+	...LEGAL_PAGES.map((p) => ({ href: p.path, label: p.title })),
 ];
 
 type Index = {
@@ -288,6 +290,8 @@ async function resolvePage(segs: string[]): Promise<PageSeo> {
 	if (a === 'kelembagaan' && n === 1) return { ...MAIN_PAGE_SEO.kelembagaan, h1: 'Kelembagaan HIMATIF Encoder', text: idx.kelembagaanText };
 	if (a === 'youtube' && n === 1) return { h1: 'YouTube Himatif Encoder', text: 'Video kegiatan dan dokumentasi resmi Himatif Encoder.' };
 	if (a === 'instagram' && n === 1) return { h1: 'Instagram Himatif Encoder', text: 'Postingan dan reels resmi Himatif Encoder.' };
+	const legal = n === 1 && LEGAL_PAGES.find((p) => p.path === `/${a}`);
+	if (legal) return { title: legal.seoTitle, description: legal.description, h1: legal.title, text: legal.line, body: legal.sections };
 	if (a === 'communities' && n === 1) return { ...MAIN_PAGE_SEO.communities, h1: 'Komunitas Teknik Informatika UIN Malang', sections: [{ heading: 'Komunitas', links: idx.communityLinks }] };
 
 	if (a === 'prodi') {

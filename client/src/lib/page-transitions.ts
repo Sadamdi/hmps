@@ -27,7 +27,7 @@ function fallbackFade() {
 }
 
 /** Awalan halaman situs utama yang aman dipindah tanpa muat ulang (komunitas lain tetap muat ulang penuh). */
-const SPA_ROOTS = ['', 'berita', 'profil', 'kelembagaan', 'prodi', 'events', 'library', 'youtube', 'instagram', 'toko', 'ruang-mahasiswa', 'communities', 'verifikasi', 'daftar', 'login', 'register', 'forgot-password', 'dashboard'];
+const SPA_ROOTS = ['', 'berita', 'profil', 'kelembagaan', 'prodi', 'events', 'library', 'youtube', 'instagram', 'toko', 'ruang-mahasiswa', 'communities', 'kebijakan-privasi', 'ketentuan-layanan', 'verifikasi', 'daftar', 'login', 'register', 'forgot-password', 'dashboard'];
 
 /** Alamat toko bisa diubah dari pengaturan (mis. /EncoderStore); daftarkan agar ikut tanpa muat ulang. */
 export function addSpaRoot(path: string) {

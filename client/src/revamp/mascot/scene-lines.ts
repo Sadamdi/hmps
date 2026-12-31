@@ -13,7 +13,7 @@ export type PageId =
 	| 'dash-works' | 'dash-feedback' | 'dash-users' | 'dash-settings' | 'dash' | 'news-item' | 'news'
 	| 'event-item' | 'events' | 'album' | 'gallery' | 'cart' | 'orders' | 'product'
 	| 'store' | 'work-item' | 'works' | 'campus-item' | 'lecturers' | 'curriculum' | 'labs'
-	| 'thesis' | 'internship' | 'calendar' | 'campus' | 'organization' | 'profile' | 'communities'
+	| 'thesis' | 'internship' | 'calendar' | 'campus' | 'organization' | 'profile' | 'communities' | 'legal'
 	| 'social' | 'auth' | 'account' | 'home' | 'other'
 	| 'lost' | 'join' | 'student-auth' | 'work-tag' | 'student-page' | 'guide' | 'lecturer-item' | 'course-item' | 'lab-item'
 	| 'accreditation' | 'portal' | 'service' | 'scholarships' | 'notices' | 'dash-trash' | 'dash-campus' | 'dash-profile' | 'dash-join';
@@ -91,6 +91,7 @@ export const PAGE_KINDS: PageKind[] = [
 	// Himpunan
 	{ id: 'organization', path: /\/kelembagaan/, topic: 'organization', acts: ['march', 'salute', 'flag', 'hero'], lines: ['Tekan ruangannya untuk masuk.', 'Tiap divisi punya tugasnya sendiri.', 'Kamu cocok di divisi mana?', 'Coba ganti bentuk tampilannya.'] },
 	{ id: 'profile', path: /\/profil/, topic: 'organization', acts: ['salute', 'proud', 'flag', 'statue'], lines: ['Lambangnya bisa diputar, lho.', 'Sejarah kita dimulai tahun 2013.', 'Tekan mataharinya, langitnya berubah.'] },
+	{ id: 'legal', path: /\/(kebijakan-privasi|ketentuan-layanan)/, topic: 'organization', acts: ['book', 'pointDown', 'hello'], lines: ['Panjang sedikit, tapi penting.', 'Datamu kami jaga baik-baik.', 'Bingung? Tanya lewat tombol chat.'] },
 	{ id: 'communities', path: /\/(communities|komunitas)/, topic: 'organization', acts: ['hug', 'ripple', 'hello', 'guitar'], lines: ['Tiap komunitas punya halaman sendiri.', 'Belajar bareng lebih seru.', 'Cari yang sesuai minatmu.'] },
 	{ id: 'social', path: /\/(youtube|instagram)/, topic: 'general', acts: ['photo', 'dance', 'selfie', 'guitar'], lines: ['Jangan lupa ikuti akunnya.', 'Ada kabar kegiatan kita di sini.', 'Satu video lagi, lalu belajar.'] },
 	// Akun

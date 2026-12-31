@@ -23,6 +23,8 @@ const PAGE_MODULES: Record<string, string[]> = {
 	prodi: ['src/pages/prodi.tsx'],
 	'prodi/kuliah-teknik-informatika-uin-malang': ['src/pages/kuliah-teknik-informatika.tsx', 'src/revamp/world/guide.tsx'],
 	communities: ['src/pages/communities.tsx'],
+	'kebijakan-privasi': ['src/pages/legal.tsx'],
+	'ketentuan-layanan': ['src/pages/legal.tsx'],
 };
 const PAGE_DATA: Record<string, string[]> = { kelembagaan: ['/api/organization/overview'] };
 

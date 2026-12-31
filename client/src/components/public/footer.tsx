@@ -15,6 +15,7 @@ import {
 	withHimatifQuickLinks,
 	withHimatifSocial,
 } from '@shared/himatif-defaults';
+import { LEGAL_PAGES } from '@shared/legal-pages';
 import { useTenant } from '@/lib/tenant-context';
 import { cn } from '@/lib/utils';
 import { CampusSkyline } from '@/revamp/campus';
@@ -829,6 +830,11 @@ export default function Footer() {
 						</>
 					) : null}
 					<p>{footerText}</p>
+					<p className={cn('flex flex-wrap items-center justify-center gap-x-5', skyline ? '' : 'mt-1')}>
+						{LEGAL_PAGES.map((p) => (
+							<a key={p.path} href={p.path} className="inline-flex min-h-11 items-center underline-offset-4 hover:underline">{p.title}</a>
+						))}
+					</p>
 					{isNew && ui.mascot.enabled && mascot.hidden ? (
 						<button type="button" onClick={() => setMascotHidden(false)} className={cn('mt-1 min-h-11 px-3 font-medium hover:underline', skyline ? 'underline underline-offset-4' : 'text-primary')}>
 							Tampilkan Enco lagi

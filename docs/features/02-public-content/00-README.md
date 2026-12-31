@@ -12,6 +12,7 @@ Public Content & CMS feature category for HMPS. This README is the local index f
 | [02-berita-cms.md](./02-berita-cms.md) | 02-berita-cms.md |
 | [03-profil-page.md](./03-profil-page.md) | 03-profil-page.md |
 | [04-ssr-sitemap.md](./04-ssr-sitemap.md) | 04-ssr-sitemap.md |
+| [05-halaman-legal.md](./05-halaman-legal.md) | Kebijakan Privasi dan Ketentuan Layanan |
 | [99-openapi-endpoint-coverage.md](./99-openapi-endpoint-coverage.md) | OpenAPI Endpoint Coverage — Public Content & CMS |
 
 ## OpenAPI Tag Mapping

@@ -3,6 +3,7 @@ import { usePublicBrand } from '@/hooks/use-public-brand';
 import { cn } from '@/lib/utils';
 import { useState, type FocusEvent, type ReactNode } from 'react';
 import { CampusPiece } from './campus';
+import { PRIVACY_PAGE, TERMS_PAGE, type LegalPage } from '@shared/legal-pages';
 import { useUiConfig } from './use-ui-config';
 import { EncoFigure } from './world/enco-figure';
 
@@ -66,9 +67,20 @@ export function AuthFrame({
 				<div className="ui-auth-body">
 					{crumbs ? <PageBreadcrumb className="mb-5" items={[{ label: 'Beranda', href: '/' }, ...crumbs]} /> : null}
 					{children}
+					<p className="mt-6 text-center text-[13px] leading-5 text-muted-foreground">
+						Dengan masuk atau mendaftar, Anda setuju dengan <LegalLink page={TERMS_PAGE} /> dan <LegalLink page={PRIVACY_PAGE} />.
+					</p>
 				</div>
 			</div>
 		</div>
+	);
+}
+
+function LegalLink({ page }: { page: LegalPage }) {
+	return (
+		<a href={page.path} target="_blank" rel="noopener" className="font-medium text-primary underline underline-offset-4">
+			{page.title}
+		</a>
 	);
 }
 

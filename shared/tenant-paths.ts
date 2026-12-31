@@ -28,6 +28,8 @@ export const RESERVED_FIRST_SEGMENTS: readonly string[] = [
 	'daftar',
 	'dashboard',
 	'communities',
+	'kebijakan-privasi',
+	'ketentuan-layanan',
 	'sitemap.xml',
 	'robots.txt',
 ];

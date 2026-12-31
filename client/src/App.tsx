@@ -80,6 +80,7 @@ const KaryaLoginPage = lazy(() => import('@/pages/karya/masuk'));
 const KaryaDashboardPage = lazy(() => import('@/pages/karya/saya'));
 const KaryaEditorPage = lazy(() => import('@/pages/karya/editor'));
 const VerifikasiPage = lazy(() => import('@/pages/verifikasi'));
+const LegalPage = lazy(() => import('@/pages/legal'));
 const DaftarPage = lazy(() => import('@/pages/daftar'));
 const KaryaTagPage = lazy(() => import('@/pages/karya/tag'));
 const KaryaPreviewPage = lazy(() => import('@/pages/karya/pratinjau'));
@@ -238,6 +239,8 @@ function Router() {
 		'/toko',
 		'/dashboard',
 		'/communities',
+		'/kebijakan-privasi',
+		'/ketentuan-layanan',
 	];
 	// Selama setting toko belum ada, segmen tak dikenal bisa toko ATAU komunitas → tunggu dulu
 	const isLikelyDynamicStorePath =
@@ -343,6 +346,8 @@ function Router() {
 				<Route path="/mahasiswa" component={LegacyStudentRedirect} />
 				{/* Link verifikasi email (kode + link sekali pakai) */}
 				<Route path="/verifikasi" component={VerifikasiPage} />
+				<Route path="/kebijakan-privasi" component={LegalPage} />
+				<Route path="/ketentuan-layanan" component={LegalPage} />
 				{/* Daftar satu pintu: pilih Mahasiswa TI atau Pembeli */}
 				<Route path="/daftar" component={DaftarPage} />
 				{storeBasePath !== '/toko' && (
@@ -407,6 +412,8 @@ const MAIN_SITE_ROOT_PREFIXES = [
 	'register',
 	'forgot-password',
 	'error',
+	'kebijakan-privasi',
+	'ketentuan-layanan',
 ];
 
 function PublicNotifStream() {

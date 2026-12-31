@@ -21,7 +21,7 @@ const isi = (d, f) => (d ? [f(d)] : []);
 const DAFTAR = {
 	publik: ['/', '/berita', ...isi(satu(berita), (d) => `/berita/${d.slug}`), '/events', '/events/all', ...(tahunnya ? [`/events/${tahunnya}`] : []), ...isi(acara, (d) => `/events/${tahunnya}/${d._id}`), '/library', ...isi(satu(galeri), (d) => `/library/${d._id}`), '/profil', '/kelembagaan', '/communities', '/youtube', '/instagram', '/prodi', '/prodi?tab=beasiswa', '/prodi?tab=pengumuman', '/kuliah-teknik-informatika', '/tidak-ada-halaman-ini/x'],
 	toko: [T, ...isi(satu(produk), (d) => `${T}/${d.slug}`), `${T}/cart`, `${T}/masuk`, ['pembeli', `${T}/orders`], ['pembeli', `${T}/akun`]],
-	masuk: ['/login', '/daftar', '/register', '/forgot-password', '/verifikasi', '/error', '/ruang-mahasiswa/masuk'],
+	masuk: ['/login', '/daftar', '/register', '/forgot-password', '/verifikasi', '/kebijakan-privasi', '/ketentuan-layanan', '/error', '/ruang-mahasiswa/masuk'],
 	mahasiswa: ['/ruang-mahasiswa', '/ruang-mahasiswa/karya', ...isi(satu(karya), (d) => `/ruang-mahasiswa/karya/${d.slug}`), ['mahasiswa', '/ruang-mahasiswa/dashboard'], ['mahasiswa', '/ruang-mahasiswa/dashboard/karya/baru']],
 	dashboard: ['', '/berita', '/library', '/events', '/users', '/roles', '/settings', '/profil', '/kelembagaan', '/ilustrasi', '/sampah', '/prodi', '/karya', '/feedback', '/registration', '/toko'].map((u) => ['owner', `/dashboard${u}`]),
 	komunitas: ['', '/berita', '/events', '/library', '/profil', '/kelembagaan', '/toko', '/login'].map((u) => `/${slug}${u}`),

@@ -68,7 +68,7 @@ mindmap
 | # | Category | Feature Docs | OpenAPI Ops | OpenAPI Tags |
 |---|----------|--------------|-------------|--------------|
 | 01 | [Auth & Access](./01-auth-access/00-README.md) | 9 | 43 | `auth`, `divisions`, `permissions`, `roles`, `users` |
-| 02 | [Public Content & CMS](./02-public-content/00-README.md) | 5 | 26 | `berita`, `dashboard`, `settings`, `stats` |
+| 02 | [Public Content & CMS](./02-public-content/00-README.md) | 6 | 26 | `berita`, `dashboard`, `settings`, `stats` |
 | 03 | [Events & Library](./03-events-library/00-README.md) | 6 | 27 | `event-years`, `events`, `library` |
 | 04 | [Organization & Prodi](./04-organization-prodi/00-README.md) | 9 | 27 | `organization`, `prodi` |
 | 05 | [Community Tenant](./05-community-tenant/00-README.md) | 7 | 19 | `communities`, `community`, `register`, `registration` |

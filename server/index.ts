@@ -40,6 +40,7 @@ import {
 	noSqlInjectionProtectionMiddleware,
 	sqlInjectionProtectionMiddleware,
 } from './middleware/sql-injection-protection';
+import { LEGAL_PAGES } from '@shared/legal-pages';
 import { sanitizeInput, securityLogger, securityMiddleware } from './security';
 
 // Import models to ensure they are registered
@@ -282,6 +283,7 @@ app.get('/sitemap.xml', async (_req, res) => {
 				priority: '0.7',
 				lastmod: now,
 			},
+			...LEGAL_PAGES.map((p) => ({ loc: `${host}${p.path}`, changefreq: 'yearly' as const, priority: '0.3', lastmod: p.updated })),
 		];
 
 		let beritaUrls: SitemapUrlEntry[] = [];
@@ -1989,6 +1991,8 @@ process.on('unhandledRejection', (reason: any) => {
 				canonicalUrl: 'https://himatif-encoder.com/communities',
 			}),
 		);
+		for (const p of LEGAL_PAGES)
+			app.get(p.path, serveHtmlWithMeta({ title: p.seoTitle, description: p.description, canonicalUrl: `https://himatif-encoder.com${p.path}` }));
 		app.get(
 			'/instagram',
 			serveHtmlWithMeta({
