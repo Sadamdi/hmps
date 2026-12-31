@@ -30,7 +30,7 @@ const lowest = (height: number) => {
 
 /**
  * Arah gulir halaman di `html[data-scroll]`, dipakai CSS untuk menepikan tombol melayang.
- * Menggulir ke bawah berarti sedang membaca; ke atas atau sampai puncak halaman, tombolnya kembali.
+ * Menggulir ke bawah berarti sedang membaca; ke atas atau sampai puncak halaman, tombolnya kembali; di footer selalu menepi.
  * Dihitung per arah supaya getaran jari tidak membuat tombol bolak-balik.
  */
 let scrollUsers = 0;
@@ -41,7 +41,9 @@ const onPageScroll = () => {
 	const step = y - lastY;
 	lastY = y;
 	run = step > 0 === run > 0 ? run + step : step;
-	const next = y < 80 || run < -12 ? 'up' : run > 24 ? 'down' : null;
+	// Di footer isinya kontak dan tautan yang harus bisa ditekan: tombolnya tetap menepi ke arah mana pun digulir
+	const foot = document.querySelector('footer')?.getBoundingClientRect().top ?? Infinity;
+	const next = foot < window.innerHeight * 0.6 ? 'down' : y < 80 || run < -12 ? 'up' : run > 24 ? 'down' : null;
 	if (next) document.documentElement.dataset.scroll = next;
 };
 function useScrollDirection() {

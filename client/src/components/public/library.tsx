@@ -25,6 +25,7 @@ import { Badge } from '@/components/ui/badge';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
 import AOS from '@/lib/reveal';
 import { BookOpen, Calendar, ChevronDown, ChevronLeft, ChevronRight, Eye, Filter, Search, Tag, User } from 'lucide-react';
+import { HOME_CARDS, HOME_CARDS_MORE, homeGridClass, HomeMore } from './home-sections/home-grid';
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'wouter';
 import { thumb } from '@/lib/thumb';
@@ -269,6 +270,7 @@ export default function Library({ variant = 'section' }: LibraryProps) {
 	const [searchQuery, setSearchQuery] = useState('');
 	const [selectedTags, setSelectedTags] = useState<string[]>([]);
 	const [selectedYear, setSelectedYear] = useState<number | null>(null);
+	const [showAll, setShowAll] = useState(false);
 	const [filtersOpen, setFiltersOpen] = useState(false);
 	const { ref: headingRef, isVisible: headingVisible } = useRevealAnimation();
 
@@ -334,6 +336,10 @@ export default function Library({ variant = 'section' }: LibraryProps) {
 		}
 		return items;
 	}, [libraryItems, searchQuery, selectedTags, selectedYear]);
+
+	// Beranda hanya memuat beberapa album terbaru; saat mencari, semua yang cocok ditampilkan
+	const trimmed = variant === 'section' && !searchQuery.trim();
+	const shownItems = trimmed ? filteredLibraryItems.slice(0, showAll ? HOME_CARDS_MORE : HOME_CARDS) : filteredLibraryItems;
 
 	const toggleTag = (tag: string) =>
 		setSelectedTags((p) => p.includes(tag) ? p.filter((t) => t !== tag) : [...p, tag]);
@@ -424,8 +430,8 @@ export default function Library({ variant = 'section' }: LibraryProps) {
 
 				{isLoading ? (
 					<div className="animate-pulse space-y-8">
-						<div className="grid grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-6 lg:gap-8">
-							{[...Array(4)].map((_, i) => (
+						<div className={homeGridClass()}>
+							{[...Array(HOME_CARDS)].map((_, i) => (
 								<div
 									key={i}
 									className="bg-card rounded-xl sm:rounded-lg overflow-hidden shadow-sm border border-border/60">
@@ -440,8 +446,8 @@ export default function Library({ variant = 'section' }: LibraryProps) {
 					</div>
 				) : (
 					<>
-						<div className="grid grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-6 lg:gap-8">
-							{filteredLibraryItems.map((item: LibraryItem, index) => (
+						<div className={trimmed ? homeGridClass(showAll) : 'grid grid-cols-2 gap-3 sm:gap-6 lg:grid-cols-3'}>
+							{shownItems.map((item: LibraryItem, index) => (
 								<LibraryGalleryCard
 									key={item._id || item.id}
 									item={item}
@@ -452,16 +458,13 @@ export default function Library({ variant = 'section' }: LibraryProps) {
 						</div>
 
 						{variant === 'section' && (
-							<div
-								className="text-center mt-10"
-								data-aos="fade-up"
-								data-aos-delay="200">
-								<Link href="/library">
-									<Button variant="outline" className="btn-secondary">
-										Lihat semua galeri
-									</Button>
-								</Link>
-							</div>
+							<HomeMore
+								total={trimmed ? filteredLibraryItems.length : 0}
+								expanded={showAll}
+								onToggle={() => setShowAll(!showAll)}
+								allHref="/library"
+								allLabel="Semua galeri"
+							/>
 						)}
 					</>
 				)}

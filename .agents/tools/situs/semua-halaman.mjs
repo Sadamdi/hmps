@@ -19,7 +19,7 @@ let tahunnya, acara;
 for (tahunnya of (Array.isArray(tahun) ? tahun : (tahun?.data ?? [])).map((x) => x.year).sort((p, q) => q - p)) if ((acara = satu((await ambil(`/api/events/by-year/${tahunnya}?parentOnly=true`))?.events))) break;
 const isi = (d, f) => (d ? [f(d)] : []);
 const DAFTAR = {
-	publik: ['/', '/berita', ...isi(satu(berita), (d) => `/berita/${d.slug}`), '/events', '/events/all', ...(tahunnya ? [`/events/${tahunnya}`] : []), ...isi(acara, (d) => `/events/${tahunnya}/${d._id}`), '/library', ...isi(satu(galeri), (d) => `/library/${d._id}`), '/profil', '/kelembagaan', '/communities', '/youtube', '/instagram', '/prodi', '/prodi?tab=beasiswa', '/prodi?tab=pengumuman', '/kuliah-teknik-informatika', '/tidak-ada-halaman-ini/x'],
+	publik: ['/', '/berita', ...isi(satu(berita), (d) => `/berita/${d.slug}`), '/events', '/events/all', ...(tahunnya ? [`/events/${tahunnya}`] : []), ...isi(acara, (d) => `/events/${tahunnya}/${d._id}`), '/library', ...isi(satu(galeri), (d) => `/library/${d._id}`), '/profil', '/kelembagaan', '/communities', '/youtube', '/instagram', '/prodi', '/prodi?tab=beasiswa', '/prodi?tab=pengumuman', '/prodi/kuliah-teknik-informatika-uin-malang', '/tidak-ada-halaman-ini/x'],
 	toko: [T, ...isi(satu(produk), (d) => `${T}/${d.slug}`), `${T}/cart`, `${T}/masuk`, ['pembeli', `${T}/orders`], ['pembeli', `${T}/akun`]],
 	masuk: ['/login', '/daftar', '/register', '/forgot-password', '/verifikasi', '/kebijakan-privasi', '/ketentuan-layanan', '/error', '/ruang-mahasiswa/masuk'],
 	mahasiswa: ['/ruang-mahasiswa', '/ruang-mahasiswa/karya', ...isi(satu(karya), (d) => `/ruang-mahasiswa/karya/${d.slug}`), ['mahasiswa', '/ruang-mahasiswa/dashboard'], ['mahasiswa', '/ruang-mahasiswa/dashboard/karya/baru']],

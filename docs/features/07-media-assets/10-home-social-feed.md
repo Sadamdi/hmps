@@ -69,8 +69,8 @@ Hanya **post & reel** yang disimpan/ditampilkan. Urutan = profil asli: **pinned 
 | Navbar | Item YouTube/Instagram: *Di beranda* (`/#youtube`), *Lihat semua*, *Buka di …* (URL dari config dashboard; item hilang bila platform nonaktif). Ikut grup merge `homeConfig.navbarGroups` (mis. grup "Media") seperti Berita/Galeri. |
 | Dashboard | `/dashboard/settings` tab Media Sosial Beranda |
 
-- **YouTube beranda**: tab Semua/Video/Shorts/Live (hanya yang berisi, dengan hitungan), video unggulan (live bila sedang live, selain itu terbaru; tidak di tab Shorts), grid `homeLimit` (8) → **Lebih banyak** (+`loadMoreStep` 8 = 16) → **Lihat semua** ke `/youtube`. Badge **Baru** (≤7 hari, `isNewSocialItem`).
-- **Instagram beranda**: gaya profil aplikasi IG di HP — header profil asli (avatar, @handle + verified, nama, bio, post/pengikut/mengikuti, tombol Ikuti; fallback ikon bila profil belum tersinkron), tab ikon Post/Reels, grid 3 kolom rapat **3:4 seragam** (baris rata saat post & reel bercampur), badge **Pinned** & **Baru**, ikon carousel/reel, 9 → Lebih banyak (18) → Lihat semua.
+- **YouTube beranda**: tab Semua/Video/Shorts/Live (hanya yang berisi, dengan hitungan), video unggulan (live bila sedang live, selain itu terbaru; tidak di tab Shorts), `homeLimit` (8) dibulatkan ke baris penuh 4 kolom, jadi 1 besar + 4 kecil → **Lihat lebih banyak** (+`loadMoreStep` 8, menjadi 12 kecil; HP 8) → **Semua video** ke `/youtube`. Di HP awalnya selalu 4 kecil. Badge **Baru** (≤7 hari, `isNewSocialItem`).
+- **Instagram beranda**: gaya profil aplikasi IG di HP — header profil asli (avatar, @handle + verified, nama, bio, post/pengikut/mengikuti, tombol Ikuti; fallback ikon bila profil belum tersinkron), tab ikon Post/Reels, grid 3 kolom rapat **3:4 seragam** (baris rata saat post & reel bercampur), badge **Pinned** & **Baru**, ikon carousel/reel, 9 → Lihat lebih banyak (18) → Semua postingan.
 - **Halaman detail**: `ArchiveHeader` + tab mono + `Pagination` (YT 12/halaman, IG 18/halaman), `?kind=` tersinkron ke URL.
 - **Dashboard**: kartu status per platform (fetch terakhir relatif + WIB, hasil, metode, item baru, jumlah per kategori, peringatan blokir, status sesi dummy IG — boolean saja), **Fetch sekarang** per platform & semua, jadwal berikutnya, pengaturan (URL, jenis konten, batas simpan, batas tampil & langkah "lebih banyak", embed unggulan, badge live), pengelola link manual IG, tabel **log** 20 fetch terakhir.
 
@@ -134,7 +134,7 @@ Migrasi `social-feed-roles-v2` berjalan sekali (penanda di `Settings.appliedMigr
 
 1. Sync YouTube `/c/HimatifEncoder` → ≤10 video, ≤10 shorts, ≤5 live, semua ber-`publishedAt`; sync kedua `newCount = 0`.
 2. IG tanpa sesi → status `blocked`, item dari link manual ter-enrich (tipe, carousel, caption, tanggal).
-3. Beranda: tab YT, Lebih banyak 8→16, Lihat semua → `/media/youtube?kind=…`; IG tab Post/Reels.
+3. Beranda: tab YT, Lihat lebih banyak, Semua video → `/media/youtube?kind=…`; IG tab Post/Reels.
 4. `/media/youtube` pagination 12/halaman; `/media/instagram?kind=reel` membuka tab Reels.
 5. Fetch sekarang dua kali < 60 dtk → 429.
 6. Tenant `/:slug` → data & pengaturan terpisah.

@@ -1,6 +1,6 @@
 # HMPS Versions
 
-**Current version:** `5.7.0`  
+**Current version:** `5.8.0`  
 **Policy:** setiap selesai satu unit kerja, bump SemVer dan tulis release note **lengkap** dari [version-template.md](./version-template.md).
 
 ## Structure
@@ -25,7 +25,8 @@ docs/version/
 
 | Version | Date | Title | Bump | Commits | Status |
 |---------|------|-------|------|---------|--------|
-| [`5.7.0`](./release/5.7.0.md) | 2027-01-01 | Kebijakan privasi, ketentuan layanan, login Google beralamat situs sendiri | MINOR | 1 | **Current** |
+| [`5.8.0`](./release/5.8.0.md) | 2027-01-01 | Beranda ringkas dan serasi | MINOR | 1 | **Current** |
+| [`5.7.0`](./release/5.7.0.md) | 2027-01-01 | Kebijakan privasi, ketentuan layanan, login Google beralamat situs sendiri | MINOR | 1 |  |
 | [`5.6.0`](./release/5.6.0.md) | 2026-12-29 | Kabar Prodi, YouTube, dan Instagram otomatis, dan semua format jawaban AI | MINOR | 1 |  |
 | [`5.5.0`](./release/5.5.0.md) | 2026-12-29 | Enco tahu isi yang ia tunjuk, dan jawaban chat berformat | MINOR | 1 |  |
 | [`5.4.1`](./release/5.4.1.md) | 2026-12-29 | Alat uji Enco lebih teliti | PATCH | 1 |  |

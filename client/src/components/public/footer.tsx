@@ -18,6 +18,7 @@ import {
 import { LEGAL_PAGES } from '@shared/legal-pages';
 import { useTenant } from '@/lib/tenant-context';
 import { cn } from '@/lib/utils';
+import { MapPin } from 'lucide-react';
 import { CampusSkyline } from '@/revamp/campus';
 import { useSky } from '@/revamp/world/sky';
 import { setMascotHidden, useMascotState } from '@/revamp/mascot/state';
@@ -359,7 +360,7 @@ function FeedbackCarousel({ cards, enabled, onCardClick }: { cards: PublicFeedba
 }
 
 /** Peta Google dimuat saat footer mendekati layar (bukan saat sudah terlihat) lalu memudar masuk setelah selesai dimuat. */
-function DeferredMap({ title, src }: { title: string; src: string }) {
+function DeferredMap({ title, src, address }: { title: string; src: string; address: string }) {
 	const ref = useRef<HTMLDivElement>(null);
 	const [mount, setMount] = useState(false);
 	const [loaded, setLoaded] = useState(false);
@@ -383,7 +384,17 @@ function DeferredMap({ title, src }: { title: string; src: string }) {
 	}, [mount]);
 	return (
 		<div ref={ref} className="relative h-full w-full bg-muted/40">
-			{!loaded && <div className="absolute inset-0 animate-pulse bg-muted/50" aria-hidden />}
+			{/* Tidak pernah kotak kosong: selama peta belum tampil, alamatnya bisa langsung dibuka */}
+			{!loaded && (
+				<a
+					href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(address || title)}`}
+					target="_blank"
+					rel="noopener noreferrer"
+					className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-2 text-sm font-medium text-primary">
+					<MapPin className="h-7 w-7" aria-hidden />
+					Buka di Google Maps
+				</a>
+			)}
 			{mount && (
 				<iframe
 					title={title}
@@ -752,7 +763,7 @@ export default function Footer() {
 						<h3 className="text-lg font-semibold mb-4">Lokasi</h3>
 						{address || mapsEmbedUrl ? (
 						<div className={cn('w-full rounded-lg overflow-hidden border border-border', isNew ? 'h-[132px] md:h-[168px]' : 'h-48 md:h-56 lg:h-64 shadow-md')}>
-							<DeferredMap title={`Lokasi ${address || 'organisasi'}`} src={mapsEmbedUrl || 'https://www.google.com/maps?q=' + encodeURIComponent(address) + '&output=embed'} />
+							<DeferredMap address={address} title={`Lokasi ${address || 'organisasi'}`} src={mapsEmbedUrl || 'https://www.google.com/maps?q=' + encodeURIComponent(address) + '&output=embed'} />
 						</div>
 						) : (
 							<p className="text-sm text-muted-foreground">Alamat belum diatur.</p>

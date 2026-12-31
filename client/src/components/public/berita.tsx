@@ -24,6 +24,7 @@ import { apiRequest } from '@/lib/queryClient';
 import { QuerySectionError } from '@/components/public/query-section-error';
 import { useQuery } from '@tanstack/react-query';
 import { Calendar, FileText, User } from 'lucide-react';
+import { HOME_CARDS, HOME_CARDS_MORE, homeGridClass, HomeMore } from './home-sections/home-grid';
 import { useEffect, useState } from 'react';
 import { Link } from 'wouter';
 import { DEFAULT_IMAGE_URL } from '@/constants/default-image';
@@ -111,12 +112,7 @@ export default function BeritaList() {
 		return () => window.removeEventListener('resize', checkIsMobile);
 	}, []);
 
-	const initialCount = isMobile ? 4 : 6;
-	const maxCount = isMobile ? 8 : 12;
-
-	const displayedBerita = showAll
-		? items.slice(0, maxCount)
-		: items.slice(0, initialCount);
+	const displayedBerita = items.slice(0, showAll ? HOME_CARDS_MORE : HOME_CARDS);
 
 	const getBeritaUrl = (item: BeritaItem) => {
 		if (item.slug) return `/berita/${item.slug}`;
@@ -147,8 +143,8 @@ export default function BeritaList() {
 						<Skeleton className="h-px w-28 mb-3 mx-auto" />
 						<Skeleton className="h-5 w-72 max-w-full mx-auto" />
 					</div>
-					<div className="grid grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-6">
-						{[...Array(isMobile ? 4 : 6)].map((_, i) => (
+					<div className={homeGridClass()}>
+						{[...Array(HOME_CARDS)].map((_, i) => (
 							<Card key={i} className="overflow-hidden">
 								<Skeleton className="aspect-[4/3] w-full" />
 								<div className="p-3 space-y-2">
@@ -189,7 +185,7 @@ export default function BeritaList() {
 					</div>
 				) : (
 					<>
-						<div className="grid grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-6">
+						<div className={homeGridClass(showAll)}>
 							{displayedBerita.map((item, index) => {
 								const href = getBeritaUrl(item);
 								return (
@@ -330,26 +326,7 @@ export default function BeritaList() {
 							})}
 						</div>
 
-						{(items.length > initialCount || showAll) && (
-							<div className="text-center mt-8 sm:mt-12">
-								{items.length > initialCount && (
-									<Button
-										onClick={() => setShowAll(!showAll)}
-										variant="outline"
-										className="px-6 sm:px-8 min-h-11">
-										{showAll ? 'Tampilkan lebih sedikit' : 'Lihat lebih banyak'}
-									</Button>
-								)}
-							</div>
-						)}
-
-						<div className="text-center mt-4 sm:mt-8">
-							<Link href="/berita">
-								<Button variant="default" className="px-6 sm:px-8 min-h-11">
-									Semua berita
-								</Button>
-							</Link>
-						</div>
+						<HomeMore total={items.length} expanded={showAll} onToggle={() => setShowAll(!showAll)} allHref="/berita" allLabel="Semua berita" />
 					</>
 				)}
 			</div>

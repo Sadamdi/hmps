@@ -150,6 +150,59 @@ export function KaryaCard({ item, className }: { item: Card; className?: string 
 	);
 }
 
+/** Kartu karya di beranda: bentuk, ukuran gambar, dan urutan isinya sama dengan kartu berita dan galeri. */
+export function KaryaHomeCard({ item }: { item: Card }) {
+	const cover = useCoverUrl(item.coverUrl, item.coverGenerated);
+	const isRepoOg = /opengraph\.githubassets\.com|gitlab\.com\/uploads|avatar/.test(cover);
+	const href = KARYA_PATHS.project(item.slug);
+	return (
+		<article className="group flex min-w-0 flex-col overflow-hidden rounded-xl border border-border/70 bg-card transition-[border-color,box-shadow,transform] duration-200 focus-within:ring-2 focus-within:ring-primary/40 hover:border-primary/35 hover:shadow-md active:scale-[0.99] sm:rounded-2xl">
+			<Link href={href} tabIndex={-1} className={cn('relative block aspect-[4/3] overflow-hidden sm:aspect-[16/10]', isRepoOg ? 'bg-white' : 'bg-muted')}>
+				{cover ? (
+					<KaryaImage
+						src={cover} alt={item.title}
+						variants={item.coverThumb}
+						sizes="(min-width: 1024px) 400px, 50vw"
+						loading="lazy"
+						decoding="async"
+						className={cn('h-full w-full transition-transform duration-500 group-hover:scale-[1.03] motion-reduce:transition-none', isRepoOg ? 'object-contain' : 'object-cover', item.coverGenerated && 'object-left')}
+					/>
+				) : (
+					<span className="absolute inset-0 grid place-items-center text-muted-foreground">
+						<Code2 className="h-8 w-8" aria-hidden />
+					</span>
+				)}
+			</Link>
+			<div className="flex flex-1 flex-col p-3 sm:p-6">
+				<h3 className="text-sm font-bold leading-snug sm:text-xl">
+					<Link href={href} className="line-clamp-2 transition-colors duration-200 group-hover:text-primary">{item.title}</Link>
+				</h3>
+				<p className="mt-1.5 flex min-w-0 items-center gap-1.5 text-[11px] text-muted-foreground sm:mt-2 sm:text-sm">
+					<KaryaAvatar name={item.author.name} url={item.author.avatarUrl} className="h-4 w-4 shrink-0 text-[8px] sm:h-5 sm:w-5 sm:text-[10px]" />
+					<span className="truncate">
+						{item.author.name}
+						{item.author.angkatan ? `, ${item.author.angkatan}` : ''}
+					</span>
+				</p>
+				{item.summary ? <p className="mt-2 line-clamp-2 text-xs leading-relaxed text-muted-foreground sm:line-clamp-3 sm:text-base">{plainText(item.summary)}</p> : null}
+				{item.tags.length ? (
+					<p className="mt-2 flex flex-wrap gap-1 sm:mt-3">
+						{item.tags.slice(0, 2).map((t) => (
+							<Badge key={t} variant="secondary" className="max-w-full text-[10px] sm:text-xs">
+								<span className="truncate">{t}</span>
+							</Badge>
+						))}
+						{item.tags.length > 2 ? <Badge variant="outline" className="text-[10px] sm:text-xs">+{item.tags.length - 2}</Badge> : null}
+					</p>
+				) : null}
+				<p className="mt-auto pt-2">
+					<Link href={href} className="inline-flex min-h-8 items-center text-xs font-medium text-primary hover:text-primary/80 sm:text-sm">Lihat karya</Link>
+				</p>
+			</div>
+		</article>
+	);
+}
+
 export function KaryaCardSkeleton() {
 	return (
 		<div className="overflow-hidden rounded-xl border border-border bg-card">

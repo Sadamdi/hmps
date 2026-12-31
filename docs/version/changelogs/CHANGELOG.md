@@ -9,6 +9,10 @@ SemVer per **unit kerja**. Detail lengkap: [release/](../release/) · Template: 
 
 _Tidak ada._
 
+## [5.8.0] - 2027-01-01
+
+Toko, karya, berita, dan galeri di beranda memakai jumlah dan tombol yang sama; Enco dan tombol melayang tidak lagi menutupi tombol footer. Detail: [release/5.8.0.md](../release/5.8.0.md).
+
 ## [5.7.0] - 2027-01-01
 
 Halaman Kebijakan Privasi dan Ketentuan Layanan, dan layar login Google yang bisa menampilkan himatif-encoder.com. Detail: [release/5.7.0.md](../release/5.7.0.md).

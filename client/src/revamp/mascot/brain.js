@@ -429,6 +429,18 @@ export class OtakEnco {
 	#adaTombol(x = this.x) {
 		return [-.2, .2].some(dx => document.elementsFromPoint(x + dx * this.t, this.y - this.t * .25).some(q => !this.d.contains(q) && q.closest('button,input,select,textarea,[role="tab"]')));
 	}
+	/** Selagi mengintip dari lantai, bagian badan yang kelihatan ada di depan tombol, tautan, atau isian. */
+	#tertutup(x = this.x) {
+		const y = this.#lantai().y;
+		return [-.3, 0, .3].some(dx => [.06, .28, .5].some(h => document.elementsFromPoint(x + dx * this.t, y - this.t * h).some(q => !this.d.contains(q) && q.closest('button,a[href],input,select,textarea,[role="tab"]'))));
+	}
+	/** Titik lantai terdekat dari pojok kanan yang tidak menutupi apa pun yang bisa ditekan. */
+	#sudutLega(p) {
+		const kanan = this.#sudut(p);
+		if (this.pojok) return kanan;
+		for (let x = kanan; x >= this.#masuk(p, p.a) - 1; x -= this.t * .3) if (!this.#tertutup(x)) return x;
+		return kanan;
+	}
 	/** Sedang melayang atau berjalan melewati tombol: tekanannya milik tombol itu, bukan Enco. */
 	#melintasTombol() {
 		if (this.mode === 'dibawa' || this.mode === 'darat' && !('jalan' in (this.kini || {}))) return false;
@@ -1946,7 +1958,7 @@ export class OtakEnco {
 			}
 			// Mengintip di pojok: tetap bisa ditekan seperti tombol chat, kecuali menutupi tombol dashboard
 			if (this.batasTombol && this.mode === 'darat' && this.plat?.lantai && !('jalan' in (this.kini || {})) && this.x > this.batasTombol - this.t * .25) this.lakukan(this.#ke(this.#lantai(), this.#sudut(this.#lantai())));
-			const jaga = !!this.intip && this.#diSudut() && !(this.pojok && this.#adaTombol());
+			const jaga = !!this.intip && !!this.plat?.lantai && (this.pojok ? this.#diSudut() && !this.#adaTombol() : !this.#tertutup());
 			this.d.classList.toggle('jaga', jaga);
 			if (this.pojok && this.mode === 'darat' && this.plat?.lantai && !('jalan' in (this.kini || {})) && this.x < this.#lantai().a) this.lakukan(this.#ke(this.#lantai(), this.#sudut(this.#lantai())));
 			const bisa = jaga || !g && !this.intip && (this.plat?.jenis === 'gantung' || this.y > this.t * .55) && this.y <= innerHeight + 4;
@@ -1958,9 +1970,9 @@ export class OtakEnco {
 				this.halang = -4;
 				const lantai = this.#lantai(),
 					sini = this.#carikan(this.plat);
-				// Bergeser sedikit, pindah tempat, atau mengintip dari pojok kanan bawah: jangan berdiri di depan tulisan
-				const ke = sini.g < 1 && !this.plat.jenis ? { p: this.plat, x: sini.x } : this.#lapang() || (this.#diSudut() ? null : { p: lantai, x: this.#sudut(lantai) });
-				if (ke) {
+				// Bergeser sedikit, pindah tempat, atau mengintip dari bawah di tempat yang tidak ada tombolnya: jangan berdiri di depan tulisan
+				const ke = sini.g < 1 && !this.plat.jenis ? { p: this.plat, x: sini.x } : this.#lapang() || (this.plat.lantai && (this.pojok ? this.#diSudut() : this.intip && !this.#tertutup()) ? null : { p: lantai, x: this.#sudutLega(lantai) });
+				if (ke && !(ke.p.lantai && this.plat.lantai && this.intip && Math.abs(ke.x - this.x) < 8)) {
 					pergi = 1;
 					this.lakukan(this.#ke(ke.p, ke.x), {
 						pose: 'diam',
@@ -1973,9 +1985,11 @@ export class OtakEnco {
 				if (!this.intip) this.ucap('');
 				this.intip = 1;
 			}
+			// Lantainya penuh tombol: turun lebih dalam, tinggal ujung kepalanya
+			if (this.intip) this.intip = !this.pojok && this.#tertutup() ? 2 : 1;
 		}
 		const umpet = this.mode === 'darat' && (this.plat?.jenis === 'intip' || this.plat?.jenis === 'samping' || this.plat?.lantai && (this.kini?.nongol || this.kini?.lonjak)) ? this.kini?.umpet ? 1.02 : this.kini?.lonjak ? .26 : TENGGELAM : 0;
-		this.sembul = campur(this.sembul || 0, this.intip ? .46 : umpet, 1 - Math.exp(-dt * 9));
+		this.sembul = campur(this.sembul || 0, this.intip === 2 ? .74 : this.intip ? .46 : umpet, 1 - Math.exp(-dt * 9));
 		this.d.classList.toggle('intip', this.sembul > .23);
 		this.d.classList.toggle('tamu', !!this.tamu);
 		const di = this.mode === 'darat' && this.plat?.jenis === 'bingkai' ? this.plat.el : null;

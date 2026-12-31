@@ -77,6 +77,7 @@ Enco menawarkan berita, event, galeri, karya, dan produk satu per satu, dengan p
 - Judul bagian dan deskripsi (paragraf di atas 50 huruf) ikut menjadi tempatnya. Tepinya diukur dari hurufnya, bukan dari kotaknya.
 - Badannya diperiksa di 16 titik. Bila menutupi tulisan, tombol, foto, atau video, ukurannya dikecilkan (100, 82, 66, 52 persen, paling kecil 50 px); bila tetap tidak muat, tempat lain dicari.
 - Elemen yang tergulir atau hilang membuatnya terbang pulang ke lantai. Naik jauh sesekali memakai balon.
+- Bila tidak ada tempat yang lapang, ia mengintip dari lantai di titik terdekat dari pojok kanan yang bebas tombol dan tautan. Bila seluruh lantai penuh, ia turun lebih dalam sampai tinggal ujung kepalanya, dan tekanan diteruskan ke tombol di belakangnya.
 - Dashboard: ia menetap di pojok, baru jalan-jalan setelah 25 detik tanpa kegiatan, dan pulang begitu tetikus bergerak.
 - Pengunjung tetap bisa memindahkannya, menyembunyikannya, atau menekannya untuk bermain. Lantainya berakhir di sebelah tombol chat, jadi ia tidak berhenti di atasnya.
 

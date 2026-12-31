@@ -1,4 +1,3 @@
-import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { PublicSectionHeader } from '@/components/public/section-header';
@@ -7,19 +6,14 @@ import { apiErrorText, apiRequest } from '@/lib/queryClient';
 import { useApiUrl, useTenant } from '@/lib/tenant-context';
 import { flyStoreCartIcon } from '@/lib/store-cart-fly';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { ArrowRight, ShoppingBag } from 'lucide-react';
-import { useEffect, useMemo, useState } from 'react';
-import { Link } from 'wouter';
+import { ShoppingBag } from 'lucide-react';
+import { useMemo, useState } from 'react';
 import { normalizeStoreCurrency } from '@shared/store-currency';
+import { HOME_CARDS, HOME_CARDS_MORE, homeGridClass, HomeMore } from './home-sections/home-grid';
 import StoreProductCard from './store-product-card';
 import { useStoreQuickView } from '@/components/toko/store-quick-view';
 
 type PublicProductsPage = { items: any[]; total: number; page: number; limit: number };
-
-const INITIAL_DESKTOP = 6;
-const INITIAL_MOBILE = 4;
-const MAX_DESKTOP = 12;
-const MAX_MOBILE = 6;
 
 export default function TokoSection() {
 	const { toast } = useToast();
@@ -34,15 +28,6 @@ export default function TokoSection() {
 	const cartUrl = useApiUrl('/store/cart');
 
 	const [showAll, setShowAll] = useState(false);
-	const [isMobile, setIsMobile] = useState(false);
-
-	useEffect(() => {
-		const sync = () => setIsMobile(window.innerWidth < 768);
-		sync();
-		window.addEventListener('resize', sync);
-		return () => window.removeEventListener('resize', sync);
-	}, []);
-
 	const { data: storeSettings } = useQuery<{
 		navbarLabel?: string;
 		navbarPath?: string;
@@ -84,11 +69,7 @@ export default function TokoSection() {
 	});
 
 	const allProducts = productsPayload?.items ?? [];
-	const initialCount = isMobile ? INITIAL_MOBILE : INITIAL_DESKTOP;
-	const maxCount = isMobile ? MAX_MOBILE : MAX_DESKTOP;
-	const displayedProducts = showAll
-		? allProducts.slice(0, maxCount)
-		: allProducts.slice(0, initialCount);
+	const displayedProducts = allProducts.slice(0, showAll ? HOME_CARDS_MORE : HOME_CARDS);
 
 	const quickView = useStoreQuickView();
 	const quickAddMutation = useMutation({
@@ -119,8 +100,8 @@ export default function TokoSection() {
 						<Skeleton className="h-px w-28 mx-auto mb-4" />
 						<Skeleton className="h-6 w-96 max-w-full mx-auto" />
 					</div>
-					<div className="grid grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-6">
-						{[...Array(4)].map((_, i) => (
+					<div className={homeGridClass()}>
+						{[...Array(HOME_CARDS)].map((_, i) => (
 							<Card key={i} className="overflow-hidden">
 								<Skeleton className="aspect-[4/3] w-full" />
 								<CardContent className="p-4 space-y-2">
@@ -155,7 +136,7 @@ export default function TokoSection() {
 					</div>
 				) : (
 					<>
-						<div className="grid grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-6">
+						<div className={homeGridClass(showAll)}>
 							{displayedProducts.map((p: any, index: number) => (
 								<StoreProductCard
 									key={p._id}
@@ -172,31 +153,7 @@ export default function TokoSection() {
 							))}
 						</div>
 
-						{allProducts.length > initialCount && (
-							<div
-								className="text-center mt-12"
-								data-aos="fade-up"
-								data-aos-delay="200">
-								<Button
-									onClick={() => setShowAll(!showAll)}
-									variant="outline"
-									className="px-8 py-2">
-									{showAll ? 'Tampilkan Lebih Sedikit' : 'Lihat Lebih Banyak Katalog'}
-								</Button>
-							</div>
-						)}
-
-						<div
-							className="text-center mt-8"
-							data-aos="fade-up"
-							data-aos-delay="300">
-							<Link href={catalogHref}>
-								<Button variant="default" className="px-8 py-2">
-									Lihat Semua Katalog
-									<ArrowRight className="h-4 w-4 ml-2" />
-								</Button>
-							</Link>
-						</div>
+						<HomeMore total={allProducts.length} expanded={showAll} onToggle={() => setShowAll(!showAll)} allHref={catalogHref} allLabel="Semua katalog" />
 					</>
 				)}
 			</div>

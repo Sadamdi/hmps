@@ -7,13 +7,13 @@ import {
 	YoutubeCard,
 	YT_KIND_LABEL,
 } from '@/components/public/social/social-cards';
-import { Button } from '@/components/ui/button';
 import { usePublicBrand } from '@/hooks/use-public-brand';
 import { useQuery } from '@tanstack/react-query';
 import type { SocialFeedItem, SocialFeedLiveState, SocialProfile } from '@shared/social-feed';
-import { ArrowRight, BadgeCheck, Clapperboard, ExternalLink, Grid3x3, Instagram, Youtube } from 'lucide-react';
+import { BadgeCheck, Clapperboard, ExternalLink, Grid3x3, Instagram, Youtube } from 'lucide-react';
+import { cn } from '@/lib/utils';
+import { HomeMore, homeLimitClass } from './home-sections/home-grid';
 import { useState } from 'react';
-import { Link } from 'wouter';
 
 type Counts = Record<string, number> & { all: number };
 
@@ -111,34 +111,6 @@ function igUsernameFromUrl(url: string): string | null {
 	}
 }
 
-/** Tombol "Lebih banyak" (sekali, sampai homeLimit + loadMoreStep) lalu "Lihat semua". */
-function MoreControls({
-	canExpand,
-	onExpand,
-	allHref,
-	allLabel,
-}: {
-	canExpand: boolean;
-	onExpand: () => void;
-	allHref: string;
-	allLabel: string;
-}) {
-	return (
-		<div className="mt-6 flex flex-wrap items-center justify-center gap-3">
-			{canExpand && (
-				<Button type="button" variant="outline" onClick={onExpand}>
-					Lebih banyak
-				</Button>
-			)}
-			<Link href={allHref}>
-				<Button variant="ghost" className="text-primary hover:bg-primary/10">
-					{allLabel} <ArrowRight className="ml-1 h-4 w-4" />
-				</Button>
-			</Link>
-		</div>
-	);
-}
-
 // ============================ YouTube ============================
 
 type YtTab = 'all' | 'video' | 'short' | 'live';
@@ -157,7 +129,6 @@ export function YoutubeHomeSection() {
 	const pool: SocialFeedItem[] = tab === 'all' ? data?.youtube || [] : byKind(data, 'youtube', tab);
 	const shown = pool.slice(0, expanded ? homeLimit + step : homeLimit);
 	const total = tab === 'all' ? counts?.all ?? pool.length : counts?.[tab] ?? pool.length;
-	const canExpand = !expanded && pool.length > homeLimit;
 
 	const tabs = (['all', 'video', 'short', 'live'] as YtTab[])
 		.filter((k) => k === 'all' || (counts?.[k] ?? 0) > 0)
@@ -166,7 +137,12 @@ export function YoutubeHomeSection() {
 	const live = data?.live?.youtube;
 	const featured = live?.isLive && live.url ? live.url : cfg.showFeaturedEmbed && tab !== 'short' ? shown[0]?.url : null;
 	const featuredId = featured ? extractYoutubeVideoId(featured) : null;
-	const gridItems = featuredId && !live?.isLive ? shown.slice(1) : shown;
+	// Satu video besar, lalu video kecil dalam baris penuh (4 kolom di PC); di HP empat dulu
+	const rest = featuredId && !live?.isLive ? pool.slice(1) : pool;
+	const room = shown.length - (pool.length - rest.length);
+	const fill = (n: number) => (n > 4 ? n - (n % 4) : n);
+	const gridItems = rest.slice(0, fill(room));
+	const firstCount = fill(homeLimit - (pool.length - rest.length));
 
 	return (
 		<section id="youtube" className="scroll-mt-20 py-14 md:py-16">
@@ -220,16 +196,18 @@ export function YoutubeHomeSection() {
 								</div>
 							</div>
 						)}
-						<div className="grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-4 md:gap-4">
+						<div className={cn('grid grid-cols-2 gap-3 md:grid-cols-4 md:gap-4', homeLimitClass(expanded))}>
 							{gridItems.map((item) => (
 								<YoutubeCard key={item.id} item={item} />
 							))}
 						</div>
-						<MoreControls
-							canExpand={canExpand}
-							onExpand={() => setExpanded(true)}
+						<HomeMore
+							total={rest.length}
+							first={firstCount}
+							expanded={expanded}
+							onToggle={() => setExpanded(!expanded)}
 							allHref={tab === 'all' ? '/youtube' : `/youtube?kind=${tab}`}
-							allLabel={`Lihat semua${total ? ` (${total})` : ''}`}
+							allLabel={`Semua video${total ? ` (${total})` : ''}`}
 						/>
 					</>
 				)}
@@ -326,7 +304,6 @@ export function InstagramHomeSection() {
 			: tab;
 	const pool = byKind(data, 'instagram', effectiveTab);
 	const shown = pool.slice(0, expanded ? homeLimit + step : homeLimit);
-	const canExpand = !expanded && pool.length > homeLimit;
 
 	return (
 		<section id="instagram" className="scroll-mt-20 py-14 md:py-16">
@@ -406,11 +383,14 @@ export function InstagramHomeSection() {
 					)}
 
 					{shown.length > 0 && (
-						<MoreControls
-							canExpand={canExpand}
-							onExpand={() => setExpanded(true)}
+						<HomeMore
+							total={pool.length}
+							first={homeLimit}
+							phoneFirst={homeLimit}
+							expanded={expanded}
+							onToggle={() => setExpanded(!expanded)}
 							allHref={`/instagram?kind=${effectiveTab}`}
-							allLabel={`Lihat semua${counts?.all ? ` (${counts.all})` : ''}`}
+							allLabel={`Semua postingan${counts?.all ? ` (${counts.all})` : ''}`}
 						/>
 					)}
 				</div>

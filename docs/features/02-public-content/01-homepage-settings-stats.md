@@ -36,6 +36,16 @@ Flow umum:
 
 ---
 
+### Jumlah kartu di beranda (5.8.0)
+
+| Bagian | HP | PC | Diatur di |
+|--------|----|----|-----------|
+| Toko, karya, berita, galeri | 4, lalu 8 | 6, lalu 12 | `client/src/components/public/home-sections/home-grid.tsx` |
+| YouTube | 1 besar + 4 kecil, lalu 8 kecil | 1 besar + 4 kecil, lalu 12 kecil | Dashboard, pengaturan media sosial |
+| Instagram | 9, lalu 18 | 9, lalu 18 | Dashboard, pengaturan media sosial |
+
+Tiap bagian ditutup komponen yang sama, `HomeMore`: "Lihat lebih banyak" (bisa ditutup lagi) dan "Semua ...". Saat mencari di galeri, semua album yang cocok ditampilkan. Pilihan kategori karya hanya ada di halaman Karya.
+
 ## Observed Endpoints From Code
 
 | Method | Endpoint | Source | Observed Input | Observed Response |

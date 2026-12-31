@@ -14,7 +14,7 @@ import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import type { EventItem, EventYear, EventStatus } from '@shared/schema';
 import { useQuery } from '@tanstack/react-query';
-import { Calendar, Download, ExternalLink, Eye, FileText } from 'lucide-react';
+import { ArrowRight, Calendar, Download, ExternalLink, Eye, FileText } from 'lucide-react';
 import { useCallback, useEffect, useImperativeHandle, useMemo, useRef, useState } from 'react';
 import { Link } from 'wouter';
 import { toSlug } from '@/utils/slug';
@@ -777,20 +777,20 @@ export default function EventsTree({
 				<div className="mt-8 text-center" data-aos="fade-up" data-aos-delay="400">
 					{yearEntries.length <= 1 ? (
 						<Link href={`/events/${primaryYear}`}>
-							<Button variant="outline" className="border-primary/40 text-primary hover:bg-primary/10">
-								Lihat Semua Event {primaryYear}
+							<Button className="min-h-11 px-6">
+								Semua event {primaryYear} <ArrowRight className="ml-2 h-4 w-4" aria-hidden />
 							</Button>
 						</Link>
 					) : yearEntries.length <= 5 ? (
 						<Link href="/events/all">
-							<Button variant="outline" className="border-primary/40 text-primary hover:bg-primary/10">
-								Lihat Semua Event
+							<Button className="min-h-11 px-6">
+								Semua event <ArrowRight className="ml-2 h-4 w-4" aria-hidden />
 							</Button>
 						</Link>
 					) : (
 						<Link href="/events">
-							<Button variant="outline" className="border-primary/40 text-primary hover:bg-primary/10">
-								Lihat Semua Event
+							<Button className="min-h-11 px-6">
+								Semua event <ArrowRight className="ml-2 h-4 w-4" aria-hidden />
 							</Button>
 						</Link>
 					)}
